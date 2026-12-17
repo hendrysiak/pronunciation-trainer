@@ -1,47 +1,87 @@
-# Glossary
+# Pronunciation trainer
 
-**Uczeń** (Learner): osoba ćwicząca angielski w narzędziu. Na razie jedynym uczniem jest właściciel (Łukasz).
+Language of a personal tool for advanced (B2/C1) Polish speakers of English to train intelligible pronunciation and to audit their skills.
 
-**Audyt umiejętności** (Skills Audit): okresowa ocena umiejętności ucznia w wymowie, mówieniu, słuchaniu, czytaniu, pisaniu, gramatyce i słownictwie, kończąca się wynikiem i planem nauki. _Unikaj_: "audyt skilli" (myli się ze skillami Claude'a).
+## Learner and goal
 
-**Test poziomu** (Placement Test): część audytu umiejętności, która ustala poziom CEFR dla każdej umiejętności. Pierwszy audyt pełni rolę wejściowego testu poziomu.
+**Learner**:
+The person practising English in the tool. For now the only **Learner** is the owner (Łukasz).
 
-**Diagnoza wymowy** (Pronunciation Diagnosis): nagranie tekstu diagnostycznego, słów z listy i krótkiej swobodnej wypowiedzi, z którego powstaje lub aktualizuje się profil błędów. Jest częścią audytu, a między audytami powtarza się co 4 tygodnie.
+**Intelligibility**:
+The goal of pronunciation training: speech that is easy to understand, free of typical Polish errors. Imitating a particular accent is not the goal.
 
-**Tekst diagnostyczny** (Diagnostic Passage): stały, wersjonowany tekst do czytania na głos, w którym każda pozycja katalogu błędów pojawia się kilka razy. Zmiana tekstu zaczyna nową linię bazową porównań.
+## Assessment
 
-**Świeży akapit** (Fresh Passage): krótki tekst do czytania, nowy przy każdej diagnozie wymowy i nigdy niepowtarzany; sprawdza, czy postęp nie wynika tylko ze znajomości tekstu diagnostycznego.
+**Skills Audit**:
+A periodic assessment of the **Learner**'s pronunciation, speaking, listening, reading, writing, grammar and vocabulary, ending in a result and a learning plan.
+_Avoid_: skills check (confuses with Claude skills), test
 
-**Linia bazowa** (Baseline): wyniki z pierwszych dwóch diagnoz wymowy (lub z pierwszej diagnozy po zmianie tekstu diagnostycznego), z którymi porównuje się kolejne; różnica między nimi wyznacza, jaka zmiana jest tylko szumem.
+**Placement Test**:
+The part of the **Skills Audit** that sets a CEFR level for each skill. The first **Skills Audit** serves as the entry **Placement Test**.
 
-**Kryterium skuteczności** (Effectiveness Criterion): warunek, po którego spełnieniu po 3 i 6 miesiącach uznajemy, że narzędzie poprawia zrozumiałość wymowy ucznia.
+**Pronunciation Diagnosis**:
+A recording of the **Diagnostic Passage**, a **Fresh Passage**, words from the **Word List** and a short free response, from which the **Error Profile** is created or updated. Part of every **Skills Audit**, and repeated every 4 weeks between audits.
 
-**Zrozumiałość** (Intelligibility): cel treningu wymowy: mowa łatwa do zrozumienia, bez typowo polskich błędów. Nie jest nim naśladowanie konkretnego akcentu.
+**Diagnostic Passage**:
+A fixed, versioned text read aloud, in which every **Error Catalogue** item appears several times. Changing it starts a new **Baseline**.
 
-**Katalog błędów** (Error Catalogue): uporządkowana lista typowych błędów wymowy Polaków (głoski, akcent wyrazowy, rytm i słabe formy, mowa łączona, intonacja), z priorytetem według wpływu na zrozumiałość.
+**Fresh Passage**:
+A short text, new at every **Pronunciation Diagnosis** and never repeated; it checks that progress is not just familiarity with the **Diagnostic Passage**.
 
-**Profil błędów** (Error Profile): podzbiór katalogu błędów, które uczeń faktycznie popełnia, wraz z ich częstością.
+**Baseline**:
+The results of the first two **Pronunciation Diagnoses** (or of the first one after the **Diagnostic Passage** changes) that later ones are compared with; the difference between them sets what change counts as noise.
 
-**Cel** (Target): jeden błąd z profilu błędów, nad którym uczeń aktualnie pracuje. Aktywne są naraz 2–3 cele. _Unikaj_: "lekcja" (program nie jest liniowy).
+**Effectiveness Criterion**:
+The condition which, when met after 3 and 6 months, shows that the tool improves the **Learner**'s **Intelligibility**.
 
-**Drabinka ćwiczeń** (Exercise Ladder): kolejne typy ćwiczeń, przez które przechodzi cel: pary minimalne, czytanie na głos, shadowing, swobodna wypowiedź. Awans następuje po osiągnięciu progu wyniku.
+**Indicative Measure**:
+A score for an area the engine does not measure reliably (e.g. word stress, intonation); shown to the **Learner** but left out of the hard progress metrics.
 
-**Cel utrwalany** (Consolidating Target): cel, który przeszedł całą drabinkę ćwiczeń i wyszedł z aktywnych; wraca w kontrolach celu w rosnących odstępach.
+## Errors and targets
 
-**Cel opanowany** (Mastered Target): cel utrwalany, który zaliczył wszystkie zaplanowane kontrole; nadal sprawdzany od czasu do czasu, a oblanie cofa go do utrwalanych.
+**Error Catalogue**:
+An ordered list of typical pronunciation errors of Polish speakers (sounds, word stress, rhythm and weak forms, connected speech, intonation), prioritised by impact on **Intelligibility**.
 
-**Kontrola celu** (Target Check): krótkie sprawdzenie celu utrwalanego lub opanowanego w trakcie sesji; słaby wynik cofa cel. _Unikaj_ mylenia z diagnozą wymowy, która obejmuje cały katalog błędów.
+**Error Profile**:
+The subset of the **Error Catalogue** that the **Learner** actually makes, with how often each error occurs.
 
-**Trening celowany** (Targeted Practice): ćwiczenia na aktywnych celach.
+**Target**:
+One error from the **Error Profile** that the **Learner** is currently working on. Two or three are active at once.
+_Avoid_: lesson (the programme is not linear)
 
-**Trening swobodny** (Free Practice): rozmowy, czytanie na głos i shadowing niezwiązane z konkretnym celem; wyłapane w nim błędy zasilają profil błędów.
+**Exercise Ladder**:
+The sequence of exercise types a **Target** climbs: minimal pairs, reading aloud, shadowing, free response. The **Target** moves up a rung on reaching a score threshold.
 
-**Lista słów do wymowy** (Word List): słowa często wymawiane przez Polaków błędnie, oznaczone tagami (IT, codzienne), uzupełniane przez ucznia.
+**Consolidating Target**:
+A **Target** that has climbed the whole **Exercise Ladder** and left the active ones; it returns in **Target Checks** at growing intervals.
 
-**Pomiar orientacyjny** (Indicative Measure): ocena obszaru, którego silnik nie mierzy wiarygodnie (np. akcent wyrazowy, intonacja); pokazywana uczniowi, ale niewliczana do twardych metryk postępu.
+**Mastered Target**:
+A **Consolidating Target** that passed all scheduled **Target Checks**; still checked now and then, and a failed check moves it back to consolidating.
 
-**Czytelnia** (Reading Room): część narzędzia do czytania i słuchania książek po angielsku, z tłumaczeniem słów po dotknięciu. Nie jest oceniana w audycie umiejętności.
+**Target Check**:
+A short in-session check of a **Consolidating Target** or **Mastered Target**; a weak score moves the **Target** back.
+_Avoid_: confusing it with a **Pronunciation Diagnosis**, which covers the whole **Error Catalogue**
 
-**Słówka do nauki** (Vocabulary List): słowa, których znaczenie uczeń chce utrwalić, dodawane ręcznie (np. z Czytelni) i powtarzane. _Unikaj_ mylenia z listą słów do wymowy, która dotyczy wymowy, nie znaczenia.
+## Practice
 
-**Test rozumienia** (Comprehension Check): kilka krótkich pytań o treść po rozdziale w Czytelni; odpowiedź pisemna, wybór lub na głos.
+**Targeted Practice**:
+Exercises on the active **Targets**.
+
+**Free Practice**:
+Conversations, reading aloud and shadowing not tied to a specific **Target**; errors caught there feed the **Error Profile**.
+
+**Word List**:
+Words Polish speakers often mispronounce, tagged (IT, everyday) and extended by the **Learner**.
+_Avoid_: confusing it with the **Vocabulary List**
+
+**Vocabulary List**:
+Words whose meaning the **Learner** wants to retain, added by hand (e.g. from the **Reading Room**) and reviewed.
+_Avoid_: confusing it with the **Word List**, which is about pronunciation, not meaning
+
+## Reading
+
+**Reading Room**:
+The part of the tool for reading and listening to English books, with word translation on tap. Not assessed in the **Skills Audit**.
+
+**Comprehension Check**:
+A few short questions about the content after a chapter in the **Reading Room**; answered in writing, by choice or aloud.

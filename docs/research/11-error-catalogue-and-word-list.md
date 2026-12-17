@@ -1,308 +1,308 @@
-# Treść katalogu błędów i startowa lista słów
+# Error Catalogue content and starter Word List
 
-Ticket: [11-tresc-katalogu-i-listy-slow](../issues/11-tresc-katalogu-i-listy-slow.md) · Stan na 2026-12-17 · Akcent wzorcowy: General American (GA) · Kształt katalogu: [06-katalog-bledow-i-program](../issues/06-katalog-bledow-i-program.md) · Fakty o silniku: [01-ocena-wymowy-narzedzia](01-pronunciation-scoring-tools.md)
+Ticket: [What exactly is in the starter catalogue and the word list?](https://github.com/hendrysiak/pronunciation-trainer/issues/12) · As of 2026-12-17 · Reference accent: General American (GA) · Catalogue shape: [Which pronunciation errors do we train, and in what order?](https://github.com/hendrysiak/pronunciation-trainer/issues/7) · Engine facts: [01-pronunciation-scoring-tools](01-pronunciation-scoring-tools.md)
 
-**Konwencja zapisu.** Transkrypcje podaję w symbolach IPA, których Azure używa dla en-US (np. /i/ zamiast /iː/, /u/, /ɑ/, /ɔ/, /ɝ/, /ɚ/; bez znaku długości i bez flapu /ɾ/, bo nie ma go w zestawie en-US) [3]. Dzięki temu zapis w katalogu da się wprost porównać z polem `Phoneme` w wyniku Azure. Wymowę GA z flapem (np. *data* [ˈdeɪɾə]) zaznaczam w uwagach.
+**Notation.** Transcriptions use the IPA symbols Azure uses for en-US (e.g. /i/ instead of /iː/, /u/, /ɑ/, /ɔ/, /ɝ/, /ɚ/; no length mark and no flap /ɾ/, which is not in the en-US set) [3]. This way the catalogue can be compared directly with the `Phoneme` field in Azure's result. GA pronunciation with a flap (e.g. *data* [ˈdeɪɾə]) is noted in remarks.
 
-**Oznaczenie źródeł.** (W) = źródło wtórne (opis cudzych badań). Gdzie pierwotnego tekstu nie udało się przeczytać (Brown 1988/1991, Catford 1987, Munro i Derwing 2006, książki Sobkowiaka i Szpyry-Kozłowskiej 2015), podaję to wprost.
+**Source marking.** (S) = secondary source (a description of others' research). Where the primary text could not be read (Brown 1988/1991, Catford 1987, Munro and Derwing 2006, the books by Sobkowiak and Szpyra-Kozłowska 2015), this is stated explicitly.
 
 ## TL;DR
 
-- **Najwyżej w kolejce (duży wpływ na zrozumiałość i częsty u Polaków):** aspiracja /p t k/, ubezdźwięcznianie na końcu wyrazu razem z długością samogłoski przed spółgłoską dźwięczną, /ɪ/–/i/, /æ/–/ɛ/, samogłoska /ɝ/ (NURSE: *work*, *nurse*), akcent zdaniowy (nuclear stress), oraz **słowa wymawiane „z pisowni”** (*said*, *foreign*, *height*). Te pozycje są w Lingua Franca Core (LFC) albo mają wysokie obciążenie funkcjonalne, a literatura polska opisuje je jako typowe [5][6][7][8][13][14][23][24].
-- **Środek:** akcent wyrazowy (zwłaszcza przesuwanie w lewo w słowach typu *develop*, *computer*), /oʊ/–/ɔ/–/ɑ/, /ʌ/ (w tym błędy z pisowni: *country*), schwa w sylabach nieakcentowanych, /ŋ/ (+[k/g]), /w/–/v/, łączenie zamiast zwarcia krtaniowego.
-- **Nisko (ćwiczyć, ale nie na start):** /θ ð/, /ʊ/–/u/, ciemne /l/, jakość /r/, polskie „twarde” /ʃ tʃ/, rytm akcentowy i słabe formy, ruch tonu. LFC uznaje je za niekonieczne dla zrozumiałości, a /θ/–/f/ i /ʊ/–/u/ mają niskie obciążenie funkcjonalne [6][7][9][10].
-- **Azure mierzy twardo głoski** (wynik głoski + NBest: co powiedziano zamiast wzorca) i słowa [1]. **Pomiar orientacyjny**: akcent wyrazowy (brak pola stresu w wyniku sylab), intonacja (tylko flaga `Monotone`), rytm, słabe formy, łączenie (pośrednio przez `UnexpectedBreak`/Fluency/ProsodyScore) oraz aspiracja i ciemne /l/ (brak osobnych symboli w zestawie en-US) [1][3].
-- **Lista słów:** 52 słowa (24 IT, 28 codzienne). Część codziennych pochodzi z badań Szpyry-Kozłowskiej, która za priorytet uważa właśnie często źle wymawiane słowa, a nie pojedyncze głoski [23][24][25]. Słowa IT dobrałem sam (brak badań pierwotnych), według tych samych mechanizmów błędu.
+- **Top of the queue (large impact on intelligibility and common among Poles):** aspiration of /p t k/, final devoicing together with vowel length before a voiced consonant, /ɪ/–/i/, /æ/–/ɛ/, the vowel /ɝ/ (NURSE: *work*, *nurse*), sentence stress (nuclear stress), and **words pronounced "from spelling"** (*said*, *foreign*, *height*). These items are in the Lingua Franca Core (LFC) or have high functional load, and the Polish literature describes them as typical [5][6][7][8][13][14][23][24].
+- **Middle:** word stress (especially shifting left in words like *develop*, *computer*), /oʊ/–/ɔ/–/ɑ/, /ʌ/ (including spelling errors: *country*), schwa in unstressed syllables, /ŋ/ (+[k/g]), /w/–/v/, linking instead of a glottal stop.
+- **Low (practise, but not at the start):** /θ ð/, /ʊ/–/u/, dark /l/, /r/ quality, Polish "hard" /ʃ tʃ/, stress-timed rhythm and weak forms, tone movement. LFC considers them unnecessary for intelligibility, and /θ/–/f/ and /ʊ/–/u/ have low functional load [6][7][9][10].
+- **Azure measures phonemes hard** (phoneme score + NBest: what was said instead of the reference) and words [1]. **Indicative Measure**: word stress (no stress field in the syllable result), intonation (only the `Monotone` flag), rhythm, weak forms, linking (indirectly via `UnexpectedBreak`/Fluency/ProsodyScore), and aspiration and dark /l/ (no separate symbols in the en-US set) [1][3].
+- **Word List:** 52 words (24 IT, 28 everyday). Some everyday ones come from Szpyra-Kozłowska's research, which treats frequently mispronounced words, not single sounds, as the priority [23][24][25]. The IT words are my own selection (no primary research), using the same error mechanisms.
 
-## 1. Podstawy priorytetyzacji
+## 1. Basis for prioritisation
 
-**Priorytet = wpływ na zrozumiałość × typowa częstość u Polaków** (decyzja z ticketu 06). W profilu ucznia częstość zastępuje się jego własną częstością z diagnozy.
+**Priority = impact on intelligibility × typical frequency among Poles** (decision from the error-catalogue ticket). In the learner's profile, frequency is replaced by their own frequency from the diagnosis.
 
-**Lingua Franca Core (Jenkins 2000, 2002).** LFC to zestaw cech, bez których w rozmowach nie-rodzimych użytkowników angielskiego dochodziło do niezrozumienia [5].
-- *Rdzeń (ważne):* wszystkie spółgłoski poza /θ ð/; aspiracja początkowego /p t k/; zbitki spółgłosek na początku wyrazu (opuszczanie w środku i na końcu jest dopuszczalne); długość samogłosek, w tym skracanie przed spółgłoską bezdźwięczną (*kit* krótsze niż *kid*); jakość samogłoski NURSE /ɝ/; akcent zdaniowy, w tym kontrastywny [6][7].
-- *Poza rdzeniem:* /θ ð/, ciemne /l/, jakość samogłosek (poza NURSE, o ile spójna), słabe formy, część zjawisk mowy łączonej (np. asymilacja), akcent wyrazowy, rytm akcentowy, ruch tonu [6][7].
-- *Uwagi:* LFC wymaga też rotycznego /r/ i niewymawiania flapu /t/ [7] (W). W GA flap jest normą, więc flap uznajemy za poprawny, ale [t] też nie jest błędem. LFC opisuje komunikację między nie-rodzimymi mówcami; Szpyra-Kozłowska uważa go za wstępny i wymagający dalszych badań [25] (W). Część pozycji LFC kwestionowano (np. /θ ð/, akcent wyrazowy) [7] (W). Dlatego LFC traktuję jako jeden z dwóch filarów, nie jako jedyne kryterium.
+**Lingua Franca Core (Jenkins 2000, 2002).** LFC is the set of features without which misunderstandings occurred in conversations between non-native English users [5].
+- *Core (important):* all consonants except /θ ð/; aspiration of initial /p t k/; word-initial consonant clusters (omission in middle and final positions is acceptable); vowel length, including shortening before a voiceless consonant (*kit* shorter than *kid*); the quality of the NURSE vowel /ɝ/; sentence stress, including contrastive stress [6][7].
+- *Outside the core:* /θ ð/, dark /l/, vowel quality (except NURSE, as long as consistent), weak forms, some connected-speech phenomena (e.g. assimilation), word stress, stress-timed rhythm, tone movement [6][7].
+- *Notes:* LFC also requires rhotic /r/ and not flapping /t/ [7] (S). In GA the flap is the norm, so we accept the flap as correct, but [t] is not an error either. LFC describes communication between non-native speakers; Szpyra-Kozłowska considers it preliminary and in need of further research [25] (S). Some LFC items have been disputed (e.g. /θ ð/, word stress) [7] (S). So I treat LFC as one of two pillars, not the only criterion.
 
-**Obciążenie funkcjonalne (functional load, FL).** FL mierzy, ile par wyrazów rozróżnia dany kontrast. Catford (1987) liczył pary minimalne; Brown (1988/1991) dodał ważenie częstością słów i części mowy. Obie listy są w dużej mierze zgodne [8] (W).
-- *Wysokie FL* (wg źródeł wtórnych): /p/–/b/ (najwyżej u Browna), /l/–/r/, /i/–/ɪ/, /æ/–/ɛ/, /ɔ/–/oʊ/ [8][9][10] (W); w rankingu Gilnera i Moralesa dla 10 000 najczęstszych słów także /t/–/d/, /k/–/g/, /s/–/z/, /ɪ/–/ɛ/, /ɛ/–/ʌ/ [12].
-- *Niskie FL:* /f/–/θ/ (najniżej u Browna), /θ/–/t/, /ʊ/–/u/, /tʃ/–/dʒ/ [9][10] (W); w badaniu Suzukidy i Saito także /ð/–/z/, /θ/–/s/ [11].
-- *Dowody na wpływ:* Munro i Derwing (2006) pokazali, że błędy w kontrastach o wysokim FL bardziej obniżają zrozumiałość niż błędy o niskim FL [8] (W; oryginału nie czytałem). Suzukida i Saito: tylko błędy w spółgłoskach o wysokim FL konsekwentnie obniżały ocenę zrozumiałości u rodzimych słuchaczy [11].
-- *Nie zweryfikowano:* dokładnych numerów rang Browna dla par spoza listy powyżej (np. /w/–/v/, /n/–/ŋ/, /ʌ/–/ɑ/). Oryginał Browna i tabela w pracy Gilnera były niedostępne.
+**Functional load (FL).** FL measures how many word pairs a contrast distinguishes. Catford (1987) counted minimal pairs; Brown (1988/1991) added weighting by word frequency and part of speech. The two lists largely agree [8] (S).
+- *High FL* (per secondary sources): /p/–/b/ (highest in Brown), /l/–/r/, /i/–/ɪ/, /æ/–/ɛ/, /ɔ/–/oʊ/ [8][9][10] (S); in Gilner and Morales' ranking for the 10,000 most frequent words also /t/–/d/, /k/–/g/, /s/–/z/, /ɪ/–/ɛ/, /ɛ/–/ʌ/ [12].
+- *Low FL:* /f/–/θ/ (lowest in Brown), /θ/–/t/, /ʊ/–/u/, /tʃ/–/dʒ/ [9][10] (S); in Suzukida and Saito's study also /ð/–/z/, /θ/–/s/ [11].
+- *Evidence of impact:* Munro and Derwing (2006) showed that errors in high-FL contrasts reduce intelligibility more than low-FL errors [8] (S; original not read). Suzukida and Saito: only errors in high-FL consonants consistently lowered native listeners' intelligibility ratings [11].
+- *Not verified:* Brown's exact rank numbers for pairs outside the list above (e.g. /w/–/v/, /n/–/ŋ/, /ʌ/–/ɑ/). Brown's original and the table in Gilner's paper were unavailable.
 
-**Błędy leksykalne.** Szpyra-Kozłowska i Stasiak twierdzą, że słowa zapamiętane w złej, „pisownianej” formie (*foreign* jako [foˈrejn]) przeszkadzają w komunikacji bardziej niż ogólne błędy głoskowe i prozodyczne [24]. To twierdzenie opiera się na ich wcześniejszych badaniach, nie na danych z tego artykułu [24]. W badaniu zaawansowanych studentów tylko 41% z 1600 wymówień testowych słów było poprawnych [23]. Stąd osobna lista słów (sekcja 7).
+**Lexical errors.** Szpyra-Kozłowska and Stasiak argue that words memorised in a wrong, "spelling" form (*foreign* as [foˈrejn]) hinder communication more than general phonemic and prosodic errors [24]. This claim rests on their earlier research, not on data in that article [24]. In a study of advanced students only 41% of 1600 test-word pronunciations were correct [23]. Hence a separate Word List (section 9).
 
-## 2. Co Azure mierzy twardo, a co orientacyjnie
+## 2. What Azure measures hard and what indicatively
 
-| Obszar | Co daje Azure | Ocena |
+| Area | What Azure gives | Rating |
 |---|---|---|
-| Głoski | `AccuracyScore` dla każdej głoski (en-US, IPA) i `NBestPhonemes`, czyli głoski-kandydaci z wynikiem (np. wzorzec /ɛ/, usłyszane /ə/) [1] | **twardo** dla kontrastów, które zestaw en-US zapisuje różnymi symbolami: /ɪ/ vs /i/, /æ/ vs /ɛ/, /ʌ/ vs /ɑ/, /ɝ/, /θ/ vs /f/ /t/ /s/, /ŋ/, /w/ vs /v/, /d/ vs /t/ [3] |
-| Cechy bez symbolu | Zestaw en-US nie ma aspiracji (ʰ), ciemnego /l/ ani flapu [3] | **orientacyjnie** (co najwyżej pośrednio przez wynik głoski) |
-| Długość | `Duration` każdej głoski (jednostki 100 ns) [1] | **orientacyjnie** (stosunek długości samogłosek trzeba liczyć samemu; brak normy od Microsoftu) |
-| Słowa | `AccuracyScore` słowa; `Mispronunciation` przy wyniku < 60; `Omission`/`Insertion` tylko z tekstem wzorcowym [1] | **twardo**, z zastrzeżeniem: podobnie brzmiące inne słowo (*they* zamiast *there*) może dostać wysoki wynik; Microsoft zaleca porównać rozpoznany tekst z wzorcowym i traktować wyniki głosek jako heurystykę [4] |
-| Sylaby | `AccuracyScore` sylaby (tylko en-US) [1] | brak znacznika akcentu w wyniku [1], więc akcent wyrazowy: **orientacyjnie** |
-| Prozodia | `ProsodyScore` (akcent, intonacja, tempo, rytm; całość wypowiedzi, tylko en-US) [1][2] | **orientacyjnie** |
-| Pauzy | `UnexpectedBreak` / `MissingBreak` z poziomem pewności (zalecany próg 0,75) [1] | **orientacyjnie** |
-| Intonacja | tylko `Monotone`, wykrywane dla całej wypowiedzi i doklejane do każdego słowa; brak tonu per słowo [1] | **orientacyjnie** |
+| Phonemes | `AccuracyScore` per phoneme (en-US, IPA) and `NBestPhonemes`, i.e. candidate phonemes with scores (e.g. reference /ɛ/, heard /ə/) [1] | **hard** for contrasts the en-US set writes with different symbols: /ɪ/ vs /i/, /æ/ vs /ɛ/, /ʌ/ vs /ɑ/, /ɝ/, /θ/ vs /f/ /t/ /s/, /ŋ/, /w/ vs /v/, /d/ vs /t/ [3] |
+| Features without a symbol | The en-US set has no aspiration (ʰ), dark /l/ or flap [3] | **indicative** (at most indirectly via the phoneme score) |
+| Length | `Duration` of each phoneme (100 ns units) [1] | **indicative** (vowel-length ratios must be computed ourselves; no norm from Microsoft) |
+| Words | Word `AccuracyScore`; `Mispronunciation` at a score < 60; `Omission`/`Insertion` only with a reference text [1] | **hard**, with a caveat: a similar-sounding different word (*they* instead of *there*) can get a high score; Microsoft recommends comparing the recognised text with the reference and treating phoneme scores as a heuristic [4] |
+| Syllables | Syllable `AccuracyScore` (en-US only) [1] | no stress marker in the result [1], so word stress: **indicative** |
+| Prosody | `ProsodyScore` (stress, intonation, pace, rhythm; whole utterance, en-US only) [1][2] | **indicative** |
+| Pauses | `UnexpectedBreak` / `MissingBreak` with a confidence level (recommended threshold 0.75) [1] | **indicative** |
+| Intonation | only `Monotone`, detected for the whole utterance and attached to every word; no per-word tone [1] | **indicative** |
 
-Ogólne zastrzeżenie: wynik to „odległość” od rodzimych mówców z danych treningowych (ponad 100 000 h), nie miara zrozumiałości [2]. Na wynik wpływa jakość głosu i szum [2].
+General caveat: the score is a "distance" from native speakers in the training data (over 100,000 h), not a measure of intelligibility [2]. Voice quality and noise affect the score [2].
 
-## 3. Głoski
+## 3. Sounds
 
-Kolejność według priorytetu. Pary minimalne w IPA zgodnym z Azure.
+Ordered by priority. Minimal pairs in Azure-compatible IPA.
 
-### G1. Brak aspiracji /p t k/ — **priorytet: wysoki**
-- **Błąd:** polskie /p t k/ są nieprzydechowe; rodzimy słuchacz może usłyszeć /b d g/ (*town* jak *down*); trudno przenieść aspirację do swobodnej mowy [13].
-- **Uzasadnienie:** LFC rdzeń [6][7]; /p/–/b/, /t/–/d/, /k/–/g/ to kontrasty o wysokim FL [9][10][12].
-- **Przykłady:** pin /pɪn/ – bin /bɪn/; town /taʊn/ – down /daʊn/; coat /koʊt/ – goat /goʊt/; pair /pɛr/ – bear /bɛr/; *ale bez przydechu po /s/:* spin, stack, skill.
-- **Azure:** **pomiar orientacyjny**. Aspiracja nie ma osobnego symbolu [3]; brak przydechu może obniżyć wynik /p t k/ albo dać /b d g/ w NBest, ale to niepewne. Do sprawdzenia na nagraniach testowych.
+### G1. Missing aspiration of /p t k/ — **priority: high**
+- **Error:** Polish /p t k/ are unaspirated; a native listener may hear /b d g/ (*town* as *down*); aspiration is hard to carry into free speech [13].
+- **Rationale:** LFC core [6][7]; /p/–/b/, /t/–/d/, /k/–/g/ are high-FL contrasts [9][10][12].
+- **Examples:** pin /pɪn/ – bin /bɪn/; town /taʊn/ – down /daʊn/; coat /koʊt/ – goat /goʊt/; pair /pɛr/ – bear /bɛr/; *but no aspiration after /s/:* spin, stack, skill.
+- **Azure:** **Indicative Measure**. Aspiration has no separate symbol [3]; missing aspiration may lower the /p t k/ score or give /b d g/ in NBest, but this is uncertain. To check on test recordings.
 
-### G2. Ubezdźwięcznianie na końcu wyrazu + długość samogłoski — **priorytet: wysoki**
-- **Błąd:** polskie ubezdźwięcznianie końcowe (*bad* jak *bat*), często z krótszą samogłoską; zacierają się pary *pat/pad* [14] (W). W angielskim główną wskazówką dźwięczności końcowej jest dłuższa samogłoska; w polskim ta różnica jest minimalna [16]. Schwartz łączy ubezdźwięcznianie u Polaków ze zwarciem krtaniowym przed następnym słowem na samogłoskę [15].
-- **Uzasadnienie:** LFC rdzeń (spółgłoski i skracanie przed bezdźwięczną) [6][7]; /t/–/d/, /s/–/z/ o wysokim FL [10][12].
-- **Przykłady:** bad /bæd/ – bat /bæt/; leave /liv/ – leaf /lif/; eyes /aɪz/ – ice /aɪs/; dog /dɔg/ – dock /dɑk/; *IT:* code /koʊd/ – coat /koʊt/.
-- **Azure:** głoska końcowa **twardo** (/d/ vs /t/ w NBest); długość samogłoski **orientacyjnie** (z pola `Duration`) [1].
+### G2. Final devoicing + vowel length — **priority: high**
+- **Error:** Polish final devoicing (*bad* as *bat*), often with a shorter vowel; pairs like *pat/pad* merge [14] (S). In English the main cue to final voicing is the longer vowel; in Polish this difference is minimal [16]. Schwartz links devoicing in Poles with a glottal stop before a following vowel-initial word [15].
+- **Rationale:** LFC core (consonants and shortening before voiceless) [6][7]; /t/–/d/, /s/–/z/ high FL [10][12].
+- **Examples:** bad /bæd/ – bat /bæt/; leave /liv/ – leaf /lif/; eyes /aɪz/ – ice /aɪs/; dog /dɔg/ – dock /dɑk/; *IT:* code /koʊd/ – coat /koʊt/.
+- **Azure:** final consonant **hard** (/d/ vs /t/ in NBest); vowel length **indicative** (from the `Duration` field) [1].
 
-### G3. /ɪ/–/i/ — **priorytet: wysoki**
-- **Błąd:** jedno polskie [i] dla obu (*ship/sheep*), brak kontrastu długości [14] (W); u zaawansowanych bardzo trudne słowa z ciągiem samogłosek przednich wysokich (*cheating*, *receiving*: 7,5% poprawnych) [23].
-- **Uzasadnienie:** LFC rdzeń (długość) [6][7]; wysokie FL u Catforda i Browna [8] (W).
-- **Przykłady:** ship /ʃɪp/ – sheep /ʃip/; live /lɪv/ – leave /liv/; fill /fɪl/ – feel /fil/; bit /bɪt/ – beat /bit/; *IT:* fit /fɪt/ – feat /fit/.
-- **Azure:** **twardo** (osobne symbole /ɪ/ i /i/) [3].
+### G3. /ɪ/–/i/ — **priority: high**
+- **Error:** one Polish [i] for both (*ship/sheep*), no length contrast [14] (S); for advanced learners words with a sequence of high front vowels are very hard (*cheating*, *receiving*: 7.5% correct) [23].
+- **Rationale:** LFC core (length) [6][7]; high FL in Catford and Brown [8] (S).
+- **Examples:** ship /ʃɪp/ – sheep /ʃip/; live /lɪv/ – leave /liv/; fill /fɪl/ – feel /fil/; bit /bɪt/ – beat /bit/; *IT:* fit /fɪt/ – feat /fit/.
+- **Azure:** **hard** (separate symbols /ɪ/ and /i/) [3].
 
-### G4. /æ/–/ɛ/ (i /æ/→[a]) — **priorytet: wysoki**
-- **Błąd:** /æ/ zastępowane polskim [ɛ] albo [a], częściej [a] [13]; *man/men* [14] (W).
-- **Uzasadnienie:** /æ/–/ɛ/ to kontrast o wysokim FL [9][12] (W). LFC nie wymaga jakości samogłoski, ale tu kontrast opiera się głównie na jakości, więc FL przeważa.
-- **Przykłady:** bad /bæd/ – bed /bɛd/; man /mæn/ – men /mɛn/; sad /sæd/ – said /sɛd/; pan /pæn/ – pen /pɛn/; *IT:* cache /kæʃ/, stack /stæk/, back-end /ˈbækˌɛnd/.
-- **Azure:** **twardo** (/æ/, /ɛ/ osobno; [a] pojawi się jako /ɑ/ lub /ʌ/ w NBest) [1][3].
+### G4. /æ/–/ɛ/ (and /æ/→[a]) — **priority: high**
+- **Error:** /æ/ replaced by Polish [ɛ] or [a], more often [a] [13]; *man/men* [14] (S).
+- **Rationale:** /æ/–/ɛ/ is a high-FL contrast [9][12] (S). LFC does not require vowel quality, but here the contrast rests mainly on quality, so FL prevails.
+- **Examples:** bad /bæd/ – bed /bɛd/; man /mæn/ – men /mɛn/; sad /sæd/ – said /sɛd/; pan /pæn/ – pen /pɛn/; *IT:* cache /kæʃ/, stack /stæk/, back-end /ˈbækˌɛnd/.
+- **Azure:** **hard** (/æ/, /ɛ/ separate; [a] shows up as /ɑ/ or /ʌ/ in NBest) [1][3].
 
-### G5. NURSE /ɝ/ i /ɚ/ — **priorytet: wysoki**
-- **Błąd:** /ɝ/ jako polskie [o] lub [ɛ] [14] (W), często z wymową z pisowni: *work* jak [work], *nurse* jak [nars], *Turner* [ˈtarner] [24].
-- **Uzasadnienie:** jedyna samogłoska, której jakość LFC uznaje za konieczną [7] (W). Mylenie *work*/*walk* bezpośrednio grozi niezrozumieniem.
-- **Przykłady:** work /wɝk/ – walk /wɔk/; word /wɝd/ – ward /wɔrd/; firm /fɝm/ – farm /fɑrm/; burn /bɝn/ – barn /bɑrn/; *IT:* server /ˈsɝvɚ/, framework /ˈfreɪmwɝk/.
-- **Azure:** **twardo** (/ɝ/ i /ɚ/ to osobne symbole) [3].
+### G5. NURSE /ɝ/ and /ɚ/ — **priority: high**
+- **Error:** /ɝ/ as Polish [o] or [ɛ] [14] (S), often with spelling pronunciation: *work* as [work], *nurse* as [nars], *Turner* [ˈtarner] [24].
+- **Rationale:** the only vowel whose quality LFC considers necessary [7] (S). Confusing *work*/*walk* directly risks misunderstanding.
+- **Examples:** work /wɝk/ – walk /wɔk/; word /wɝd/ – ward /wɔrd/; firm /fɝm/ – farm /fɑrm/; burn /bɝn/ – barn /bɑrn/; *IT:* server /ˈsɝvɚ/, framework /ˈfreɪmwɝk/.
+- **Azure:** **hard** (/ɝ/ and /ɚ/ are separate symbols) [3].
 
-### G6. /oʊ/, /ɔ/, /ɑ/ zlane w polskie [o] — **priorytet: średni–wysoki**
-- **Błąd:** monoftongizacja dyftongów (*don't* jak [dont], *near*) i dyftong tam, gdzie go nie ma (*saw* jak [sow]) [24]; /ɔ/ jako [o] lub [ow] [14] (W). Dodatkowo GA /ɑ/ w pisowni „o” (*hot*, *lock*) czytane jako [o].
-- **Uzasadnienie:** /ɔ/–/oʊ/ ma wysokie FL u Catforda i Browna [8] (W); /ɔ/–/oʊ/ w rankingu Gilnera [12]. W części GA /ɑ/ i /ɔ/ się zlewają (cot–caught), więc ważniejszy jest kontrast z /oʊ/.
-- **Przykłady:** coat /koʊt/ – caught /kɔt/; low /loʊ/ – law /lɔ/; won't /woʊnt/ – want /wɑnt/; boat /boʊt/ – bought /bɔt/; hole /hoʊl/ – hall /hɔl/.
-- **Azure:** **twardo** [3].
+### G6. /oʊ/, /ɔ/, /ɑ/ merged into Polish [o] — **priority: medium–high**
+- **Error:** monophthongising diphthongs (*don't* as [dont], *near*) and a diphthong where there is none (*saw* as [sow]) [24]; /ɔ/ as [o] or [ow] [14] (S). Also GA /ɑ/ spelled "o" (*hot*, *lock*) read as [o].
+- **Rationale:** /ɔ/–/oʊ/ has high FL in Catford and Brown [8] (S); /ɔ/–/oʊ/ in Gilner's ranking [12]. In some GA /ɑ/ and /ɔ/ merge (cot–caught), so the contrast with /oʊ/ matters more.
+- **Examples:** coat /koʊt/ – caught /kɔt/; low /loʊ/ – law /lɔ/; won't /woʊnt/ – want /wɑnt/; boat /boʊt/ – bought /bɔt/; hole /hoʊl/ – hall /hɔl/.
+- **Azure:** **hard** [3].
 
-### G7. /ʌ/ (i błędy pisowni wokół niego) — **priorytet: średni**
-- **Błąd:** /ʌ/ odbierane jako polskie [a] [13]; wg innych opisów też [u] lub [o] [14] (W). Największy problem to pisownia: *country* [ˈkawntri], *come*, *month* [24].
-- **Uzasadnienie:** /ɛ/–/ʌ/ w rankingu Gilnera [12]; polskie [a] jest dość bliskie GA /ʌ/, więc sama jakość waży mniej niż wymowa z pisowni.
-- **Przykłady:** cup /kʌp/ – cop /kɑp/; luck /lʌk/ – lock /lɑk/; bug /bʌg/ – bag /bæg/; color /ˈkʌlɚ/; *IT:* debug /diˈbʌg/.
-- **Azure:** **twardo** [3].
+### G7. /ʌ/ (and spelling errors around it) — **priority: medium**
+- **Error:** /ʌ/ perceived as Polish [a] [13]; per other descriptions also [u] or [o] [14] (S). The biggest problem is spelling: *country* [ˈkawntri], *come*, *month* [24].
+- **Rationale:** /ɛ/–/ʌ/ in Gilner's ranking [12]; Polish [a] is fairly close to GA /ʌ/, so quality alone weighs less than spelling pronunciation.
+- **Examples:** cup /kʌp/ – cop /kɑp/; luck /lʌk/ – lock /lɑk/; bug /bʌg/ – bag /bæg/; color /ˈkʌlɚ/; *IT:* debug /diˈbʌg/.
+- **Azure:** **hard** [3].
 
-### G8. /ŋ/ z dodanym [k]/[g] — **priorytet: średni**
-- **Błąd:** /ŋ/ z dodatkowym [k] lub [g] (*singing*, *strong*) [14] (W).
-- **Uzasadnienie:** LFC rdzeń (spółgłoski) [6]; FL /n/–/ŋ/ niezweryfikowane. Dodane [g] rzadko myli słowa, ale jest bardzo słyszalne i częste.
-- **Przykłady:** sin /sɪn/ – sing /sɪŋ/; thin /θɪn/ – thing /θɪŋ/; ban /bæn/ – bang /bæŋ/; singer /ˈsɪŋɚ/ (bez [g]); *IT:* string /strɪŋ/, logging /ˈlɔgɪŋ/.
-- **Azure:** **twardo** (dodane /g/ powinno wyjść jako `Insertion`/obniżony wynik; /ŋ/ ma własny symbol) [1][3].
+### G8. /ŋ/ with added [k]/[g] — **priority: medium**
+- **Error:** /ŋ/ with an extra [k] or [g] (*singing*, *strong*) [14] (S).
+- **Rationale:** LFC core (consonants) [6]; FL of /n/–/ŋ/ not verified. An added [g] rarely confuses words, but it is very audible and common.
+- **Examples:** sin /sɪn/ – sing /sɪŋ/; thin /θɪn/ – thing /θɪŋ/; ban /bæn/ – bang /bæŋ/; singer /ˈsɪŋɚ/ (no [g]); *IT:* string /strɪŋ/, logging /ˈlɔgɪŋ/.
+- **Azure:** **hard** (an added /g/ should come out as `Insertion`/lower score; /ŋ/ has its own symbol) [1][3].
 
-### G9. /w/–/v/ — **priorytet: średni (głównie słownictwo IT)**
-- **Błąd:** polska litera „w” = [v]; w słowach znanych z pisowni (*Windows*, *web*, *wiki*) Polacy mówią [v]. Odwrotnie, rzadziej, [w] za /v/ (hiperkorekta). Opis mechanizmu: obserwacja autorska, bez źródła pierwotnego. Tergujeff wymienia /w/–/v/ wśród kontrastów o wysokim FL [10] (W).
-- **Przykłady:** wet /wɛt/ – vet /vɛt/; west /wɛst/ – vest /vɛst/; wine /waɪn/ – vine /vaɪn/; *IT:* Windows /ˈwɪndoʊz/, web /wɛb/.
-- **Azure:** **twardo** [3].
+### G9. /w/–/v/ — **priority: medium (mainly IT vocabulary)**
+- **Error:** the Polish letter "w" = [v]; in words known from spelling (*Windows*, *web*, *wiki*) Poles say [v]. Conversely, less often, [w] for /v/ (hypercorrection). Mechanism: author's observation, no primary source. Tergujeff lists /w/–/v/ among high-FL contrasts [10] (S).
+- **Examples:** wet /wɛt/ – vet /vɛt/; west /wɛst/ – vest /vɛst/; wine /waɪn/ – vine /vaɪn/; *IT:* Windows /ˈwɪndoʊz/, web /wɛb/.
+- **Azure:** **hard** [3].
 
-### G10. Schwa i redukcja w sylabach nieakcentowanych — **priorytet: średni**
-- **Błąd:** pełne samogłoski w miejscu /ə/ (polski nie ma redukcji jakościowej) [13][14].
-- **Uzasadnienie:** Ghosh i Levis: utrata zrozumiałości przy złym akcencie wyrazowym wynika głównie ze zmiany jakości samogłoski [19]. LFC nie wymaga słabych form [6].
-- **Przykłady:** about /əˈbaʊt/; computer /kəmˈpjutɚ/; problem /ˈprɑbləm/; parameter /pəˈræmətɚ/; method /ˈmɛθəd/.
-- **Azure:** **twardo** dla schwa wewnątrz słowa (/ə/ ma swój symbol; przykład w dokumentacji pokazuje /ə/ w NBest zamiast /ɛ/) [1][3]. Dla słabych form słów funkcyjnych zob. R2.
+### G10. Schwa and reduction in unstressed syllables — **priority: medium**
+- **Error:** full vowels in place of /ə/ (Polish has no qualitative reduction) [13][14].
+- **Rationale:** Ghosh and Levis: loss of intelligibility from wrong word stress comes mainly from a change in vowel quality [19]. LFC does not require weak forms [6].
+- **Examples:** about /əˈbaʊt/; computer /kəmˈpjutɚ/; problem /ˈprɑbləm/; parameter /pəˈræmətɚ/; method /ˈmɛθəd/.
+- **Azure:** **hard** for schwa within a word (/ə/ has its own symbol; a documentation example shows /ə/ in NBest instead of /ɛ/) [1][3]. For weak forms of function words see R2.
 
-### G11. /θ ð/ — **priorytet: niski–średni**
-- **Błąd:** zastępowanie przez [f s t v z d] [14] (W); zbitki /θ/ + /s/ (*strengths*, *months*) to jedno z najtrudniejszych miejsc nawet u zaawansowanych (12% poprawnych) [23].
-- **Uzasadnienie:** poza LFC [6][7]; /f/–/θ/ ma najniższe FL u Browna [10] (W); błędy /θ/→/s/, /ð/→/z/ nie obniżały zrozumiałości [11]. Bardzo częste i słyszalne, więc nie zero.
-- **Przykłady:** think /θɪŋk/ – sink /sɪŋk/; three /θri/ – tree /tri/; thin /θɪn/ – fin /fɪn/; they /ðeɪ/ – day /deɪ/; *IT:* thread /θrɛd/, method /ˈmɛθəd/.
-- **Azure:** **twardo**, ale Microsoft potwierdził niestabilny wynik /θ/ w niektórych ciągach (*thigh*) [4].
+### G11. /θ ð/ — **priority: low–medium**
+- **Error:** replacement by [f s t v z d] [14] (S); /θ/ + /s/ clusters (*strengths*, *months*) are among the hardest spots even for advanced learners (12% correct) [23].
+- **Rationale:** outside LFC [6][7]; /f/–/θ/ has the lowest FL in Brown [10] (S); /θ/→/s/, /ð/→/z/ errors did not lower intelligibility [11]. Very common and audible, so not zero.
+- **Examples:** think /θɪŋk/ – sink /sɪŋk/; three /θri/ – tree /tri/; thin /θɪn/ – fin /fɪn/; they /ðeɪ/ – day /deɪ/; *IT:* thread /θrɛd/, method /ˈmɛθəd/.
+- **Azure:** **hard**, but Microsoft confirmed an unstable /θ/ score in some sequences (*thigh*) [4].
 
-### G12. /ʊ/–/u/ — **priorytet: niski**
-- **Błąd:** jedno polskie [u] dla obu.
-- **Uzasadnienie:** niskie FL (u Browna poniżej rangi 4) [9] (W).
-- **Przykłady:** full /fʊl/ – fool /ful/; pull /pʊl/ – pool /pul/; look /lʊk/ – Luke /luk/; *IT:* push /pʊʃ/, input /ˈɪnpʊt/.
-- **Azure:** **twardo** [3].
+### G12. /ʊ/–/u/ — **priority: low**
+- **Error:** one Polish [u] for both.
+- **Rationale:** low FL (below rank 4 in Brown) [9] (S).
+- **Examples:** full /fʊl/ – fool /ful/; pull /pʊl/ – pool /pul/; look /lʊk/ – Luke /luk/; *IT:* push /pʊʃ/, input /ˈɪnpʊt/.
+- **Azure:** **hard** [3].
 
-### G13. Pozostałe cechy polskiego akcentu — **priorytet: niski**
-- **/r/:** drżące lub uderzeniowe [r] zamiast GA [ɹ] [14] (W). LFC wymaga obecności /r/ po samogłosce, a nie jego jakości [7]; GA jest rotyczny, więc polskie wymawianie /r/ po samogłosce jest tu zaletą. Azure: **twardo** tylko co do obecności /ɹ/; jakość orientacyjnie.
-- **Ciemne /l/:** polskie jasne [l] [14] (W); poza LFC [7]. Azure: brak symbolu, **nie mierzy** [3].
-- **„Twarde” /ʃ ʒ tʃ dʒ/ i zębowe /t d/:** [14] (W); FL /tʃ/–/dʒ/ niskie [9]. Azure: tylko orientacyjnie (te same symbole).
-- **/h/ jako [x]:** obserwacja autorska; niski wpływ.
+### G13. Other features of a Polish accent — **priority: low**
+- **/r/:** trilled or tapped [r] instead of GA [ɹ] [14] (S). LFC requires post-vocalic /r/ to be present, not its quality [7]; GA is rhotic, so Polish pronunciation of post-vocalic /r/ is an advantage here. Azure: **hard** only for the presence of /ɹ/; quality indicative.
+- **Dark /l/:** Polish clear [l] [14] (S); outside LFC [7]. Azure: no symbol, **not measured** [3].
+- **"Hard" /ʃ ʒ tʃ dʒ/ and dental /t d/:** [14] (S); FL of /tʃ/–/dʒ/ low [9]. Azure: indicative only (same symbols).
+- **/h/ as [x]:** author's observation; low impact.
 
-## 4. Akcent wyrazowy
+## 4. Word stress
 
-### A1. Akcent w złym miejscu — **priorytet: średni**
-- **Błąd:** u polskich studentów błędy przesuwają akcent głównie w lewo, na pierwszą sylabę; najsłabiej wypadają słowa z akcentem na drugiej sylabie (*computer*, *professor*, *develop*, *determine*), nie stwierdzono konsekwentnego przenoszenia polskiego akcentu na przedostatnią sylabę [17]. Często źle akcentowane: *area*, *event*, *success*, *professor*, *computer* [17]. Polacy słabo wykrywają świadomie zły akcent („głuchota akcentowa”) [18]. Zaawansowani mają z akcentem mniej problemów niż średniozaawansowani [23].
-- **Uzasadnienie:** LFC uznaje akcent wyrazowy za niekonieczny [6][7]. Badania nad słuchaczem pokazują jednak, że zły akcent szkodzi zrozumiałości głównie wtedy, gdy zmienia jakość samogłoski; przesunięcie w prawo szkodzi bardziej niż w lewo (Field 2005, opis w [19]) [19]. Wniosek: ćwiczyć akcent razem ze schwa (G10), szczególnie w długich słowach IT.
-- **Przykłady:** deVELop /dɪˈvɛləp/ (nie *DEvelop*); comPUter /kəmˈpjutɚ/; paRAMeter /pəˈræmətɚ/; reCORD (cz.) /rɪˈkɔrd/ – REcord (rz.) /ˈrɛkɚd/; aNALysis /əˈnæləsɪs/.
-- **Azure:** **pomiar orientacyjny**. Wynik sylab nie ma znacznika akcentu [1]; akcent wchodzi tylko do całościowego `ProsodyScore` [1][2]. Pośrednio pomaga wynik głosek: zły akcent zwykle zmienia /ə/ w pełną samogłoskę, co Azure wyłapuje twardo (G10). Feedback jakościowy: wzorzec, shadowing, samoocena, komentarz Claude'a (zgodnie z ticketem 06).
+### A1. Stress in the wrong place — **priority: medium**
+- **Error:** in Polish students, errors shift stress mainly to the left, onto the first syllable; words stressed on the second syllable fare worst (*computer*, *professor*, *develop*, *determine*); no consistent transfer of Polish penultimate stress was found [17]. Often misstressed: *area*, *event*, *success*, *professor*, *computer* [17]. Poles are poor at consciously detecting wrong stress ("stress deafness") [18]. Advanced learners have fewer stress problems than intermediate ones [23].
+- **Rationale:** LFC considers word stress unnecessary [6][7]. Listener research shows, however, that wrong stress harms intelligibility mainly when it changes vowel quality; shifting right hurts more than shifting left (Field 2005, described in [19]) [19]. Conclusion: practise stress together with schwa (G10), especially in long IT words.
+- **Examples:** deVELop /dɪˈvɛləp/ (not *DEvelop*); comPUter /kəmˈpjutɚ/; paRAMeter /pəˈræmətɚ/; reCORD (v.) /rɪˈkɔrd/ – REcord (n.) /ˈrɛkɚd/; aNALysis /əˈnæləsɪs/.
+- **Azure:** **Indicative Measure**. The syllable result has no stress marker [1]; stress only feeds the overall `ProsodyScore` [1][2]. The phoneme score helps indirectly: wrong stress usually turns /ə/ into a full vowel, which Azure catches hard (G10). Qualitative feedback: model, shadowing, self-assessment, Claude's comment (per the error-catalogue ticket).
 
-## 5. Rytm i słabe formy
+## 5. Rhythm and weak forms
 
-### R1. Rytm sylabiczny zamiast akcentowego — **priorytet: niski**
-- **Błąd:** wszystkie sylaby podobnej długości i wagi; brak redukcji [13][14].
-- **Uzasadnienie:** rytm akcentowy poza LFC [6][7]; Rojczyk i Porzuczek nie uważają rytmu za obowiązkowy element nauczania [13].
-- **Przykłady:** *I WANT to GO to the OFfice* (słowa funkcyjne krótkie); *WHAT do you THINK*; *SEND it to me*.
-- **Azure:** **pomiar orientacyjny** (`ProsodyScore`, częściowo `FluencyScore`) [1].
+### R1. Syllable-timed instead of stress-timed rhythm — **priority: low**
+- **Error:** all syllables of similar length and weight; no reduction [13][14].
+- **Rationale:** stress-timed rhythm outside LFC [6][7]; Rojczyk and Porzuczek do not consider rhythm a mandatory element of teaching [13].
+- **Examples:** *I WANT to GO to the OFfice* (function words short); *WHAT do you THINK*; *SEND it to me*.
+- **Azure:** **Indicative Measure** (`ProsodyScore`, partly `FluencyScore`) [1].
 
-### R2. Pełne formy słów funkcyjnych — **priorytet: niski–średni**
-- **Błąd:** u zaawansowanych Polaków brak akcentu na słowach funkcyjnych jest łatwy, ale redukcja jakości samogłoski (/tə/, /ən/, /əv/) jest niespójna [20].
-- **Uzasadnienie:** poza LFC; nadużywanie słabych form może nawet szkodzić zrozumiałości [7] (W). Ważne głównie dla płynności i rozumienia ze słuchu.
-- **Przykłady:** to /tə/, for /fɚ/, and /ən/, of /əv/, can /kən/ (*I can do it*); *a cup of coffee* /ə ˈkʌp əv ˈkɔfi/.
-- **Azure:** **pomiar orientacyjny**. Dokumentacja nie mówi, czy wzorzec dla *to*, *of* zakłada formę słabą czy mocną; do sprawdzenia na nagraniach testowych.
+### R2. Full forms of function words — **priority: low–medium**
+- **Error:** for advanced Poles, not stressing function words is easy, but reducing vowel quality (/tə/, /ən/, /əv/) is inconsistent [20].
+- **Rationale:** outside LFC; overusing weak forms may even harm intelligibility [7] (S). Important mainly for fluency and listening comprehension.
+- **Examples:** to /tə/, for /fɚ/, and /ən/, of /əv/, can /kən/ (*I can do it*); *a cup of coffee* /ə ˈkʌp əv ˈkɔfi/.
+- **Azure:** **Indicative Measure**. The docs do not say whether the reference for *to*, *of* assumes the weak or strong form; to check on test recordings.
 
-## 6. Mowa łączona
+## 6. Connected speech
 
-### M1. Zwarcie krtaniowe zamiast łączenia — **priorytet: średni**
-- **Błąd:** polskie wstawianie zwarcia krtaniowego przed słowem zaczynającym się od samogłoski (*George [ʔ]often*); Schwartz łączy je z ubezdźwięcznianiem końcowym i proponuje łączenie (spółgłoska końcowa jako początek następnej sylaby) jako cel nauczania [15].
-- **Uzasadnienie:** sama asymilacja jest poza LFC [6], ale łączenie wspiera pozycję G2 (rdzeń LFC). Porzuczek dzieli błędy na globalne (dotyczące całych wypowiedzi) i lokalne (pojedyncze słowa); błędy globalne zaleca uczyć regułami [26].
-- **Przykłady:** *check it out* /tʃɛk ɪt aʊt/; *log in* /lɔg ɪn/; *an issue* /ən ˈɪʃu/; *find out* /faɪnd aʊt/; *pick it up*.
-- **Azure:** **pomiar orientacyjny**. Brak symbolu zwarcia krtaniowego [3]; pośrednio `UnexpectedBreak` i `FluencyScore` [1], a przy łączeniu zachowana dźwięczność /d g/ (G2) twardo.
+### M1. Glottal stop instead of linking — **priority: medium**
+- **Error:** Polish insertion of a glottal stop before a vowel-initial word (*George [ʔ]often*); Schwartz links it with final devoicing and proposes linking (the final consonant as the onset of the next syllable) as a teaching goal [15].
+- **Rationale:** assimilation itself is outside LFC [6], but linking supports G2 (LFC core). Porzuczek divides errors into global (whole utterances) and local (single words); he recommends teaching global errors through rules [26].
+- **Examples:** *check it out* /tʃɛk ɪt aʊt/; *log in* /lɔg ɪn/; *an issue* /ən ˈɪʃu/; *find out* /faɪnd aʊt/; *pick it up*.
+- **Azure:** **Indicative Measure**. No glottal-stop symbol [3]; indirectly `UnexpectedBreak` and `FluencyScore` [1], and with linking, preserved voicing of /d g/ (G2) is hard.
 
-### M2. Asymilacja i elizja — **priorytet: niski**
-- **Błąd:** brak asymilacji, elizji i słabych form w produkcji; nauczanie przez Negotiation of Form dawało lepsze efekty niż wykład [21].
-- **Uzasadnienie:** poza LFC [6][7]. Ważne bardziej do słuchania niż do zrozumiałości ucznia.
-- **Przykłady:** *did you* [dɪdʒu]; *want to* [ˈwɑnə]; *next day* [nɛks deɪ]; *handbag* [ˈhæmbæg].
-- **Azure:** **pomiar orientacyjny** (słownikowy wzorzec może karać formy zasymilowane; do sprawdzenia).
+### M2. Assimilation and elision — **priority: low**
+- **Error:** no assimilation, elision or weak forms in production; teaching through Negotiation of Form worked better than lecturing [21].
+- **Rationale:** outside LFC [6][7]. Matters more for listening than for the learner's intelligibility.
+- **Examples:** *did you* [dɪdʒu]; *want to* [ˈwɑnə]; *next day* [nɛks deɪ]; *handbag* [ˈhæmbæg].
+- **Azure:** **Indicative Measure** (the dictionary reference may penalise assimilated forms; to check).
 
-## 7. Intonacja (okrojona)
+## 7. Intonation (trimmed)
 
-### I1. Akcent zdaniowy (nuclear stress) w złym miejscu — **priorytet: średni–wysoki**
-- **Błąd:** akcent zdaniowy na ostatnim słowie z przyzwyczajenia albo na informacji już znanej; brak akcentu kontrastywnego. Brak badań pierwotnych dla Polaków w przeczytanych źródłach; Rojczyk i Porzuczek uważają błędy prozodyczne za główne źródło nieporozumień i trudne do nauczenia [13].
-- **Uzasadnienie:** akcent zdaniowy i kontrastywny to rdzeń LFC [6][7].
-- **Przykłady:** *I said the TEST server, not PROD*; *It's not a BUG, it's a FEATURE*; *I don't KNOW* vs *I don't know HIM*; *Did you deploy it? – I DID deploy it.*
-- **Azure:** **pomiar orientacyjny** (brak pomiaru per słowo; tylko `ProsodyScore`) [1]. Feedback jakościowy.
+### I1. Sentence stress (nuclear stress) in the wrong place — **priority: medium–high**
+- **Error:** sentence stress on the last word by habit or on already-known information; no contrastive stress. No primary research on Poles in the sources read; Rojczyk and Porzuczek consider prosodic errors the main source of misunderstanding and hard to teach [13].
+- **Rationale:** sentence and contrastive stress are LFC core [6][7].
+- **Examples:** *I said the TEST server, not PROD*; *It's not a BUG, it's a FEATURE*; *I don't KNOW* vs *I don't know HIM*; *Did you deploy it? – I DID deploy it.*
+- **Azure:** **Indicative Measure** (no per-word measurement; only `ProsodyScore`) [1]. Qualitative feedback.
 
-### I2. Wąska skala tonu, monotonia — **priorytet: niski–średni**
-- **Błąd:** polska mowa w sytuacjach formalnych jest mniej zróżnicowana tonalnie; najsłabszy student w badaniu stosował akcent tonalny mniej więcej w co trzeciej grupie zdaniowej [22].
-- **Uzasadnienie:** ruch tonu poza LFC [6][7]; ważne dla wrażenia zaangażowania (prezentacje, spotkania).
-- **Przykłady:** pytania tak/nie (*Is it ready?* ↗) vs pytania szczegółowe (*When is the release?* ↘); wyliczenia (*dev ↗, staging ↗ and prod ↘*).
-- **Azure:** **pomiar orientacyjny**: flaga `Monotone` dla całej wypowiedzi [1].
+### I2. Narrow pitch range, monotony — **priority: low–medium**
+- **Error:** Polish speech in formal settings varies less in pitch; the weakest student in a study used a pitch accent in about every third intonation phrase [22].
+- **Rationale:** tone movement outside LFC [6][7]; matters for the impression of engagement (presentations, meetings).
+- **Examples:** yes/no questions (*Is it ready?* ↗) vs wh-questions (*When is the release?* ↘); lists (*dev ↗, staging ↗ and prod ↘*).
+- **Azure:** **Indicative Measure**: the `Monotone` flag for the whole utterance [1].
 
-## 8. Tabela zbiorcza katalogu
+## 8. Catalogue summary table
 
-| Kod | Pozycja | Priorytet | LFC | FL | Azure |
+| Code | Item | Priority | LFC | FL | Azure |
 |---|---|---|---|---|---|
-| G1 | Aspiracja /p t k/ | wysoki | rdzeń | wysokie | orientacyjnie |
-| G2 | Ubezdźwięcznianie końcowe + długość | wysoki | rdzeń | wysokie | twardo (głoska) / orient. (długość) |
-| G3 | /ɪ/–/i/ | wysoki | rdzeń (długość) | wysokie | twardo |
-| G4 | /æ/–/ɛ/ | wysoki | poza (jakość) | wysokie | twardo |
-| G5 | /ɝ/ NURSE | wysoki | rdzeń | – | twardo |
-| G6 | /oʊ/–/ɔ/–/ɑ/ | średni–wysoki | poza (jakość) | wysokie (/ɔ/–/oʊ/) | twardo |
-| I1 | Akcent zdaniowy | średni–wysoki | rdzeń | – | orientacyjnie |
-| G7 | /ʌ/ + pisownia | średni | poza | średnie | twardo |
-| G8 | /ŋ/ + [g] | średni | rdzeń | ? | twardo |
-| G9 | /w/–/v/ | średni | rdzeń | wysokie wg [10] | twardo |
-| G10 | Schwa | średni | poza | – | twardo |
-| A1 | Akcent wyrazowy | średni | poza | – | orientacyjnie |
-| M1 | Łączenie vs zwarcie krtaniowe | średni | (wspiera rdzeń) | – | orientacyjnie |
-| G11 | /θ ð/ | niski–średni | poza | niskie | twardo (niestabilne) |
-| R2 | Słabe formy | niski–średni | poza | – | orientacyjnie |
-| I2 | Skala tonu | niski–średni | poza | – | orientacyjnie |
-| G12 | /ʊ/–/u/ | niski | poza | niskie | twardo |
-| R1 | Rytm | niski | poza | – | orientacyjnie |
-| M2 | Asymilacja, elizja | niski | poza | – | orientacyjnie |
-| G13 | /r/, ciemne /l/, /ʃ tʃ/, /h/ | niski | poza / częściowo | niskie | orient. / nie mierzy |
+| G1 | Aspiration /p t k/ | high | core | high | indicative |
+| G2 | Final devoicing + length | high | core | high | hard (phoneme) / indic. (length) |
+| G3 | /ɪ/–/i/ | high | core (length) | high | hard |
+| G4 | /æ/–/ɛ/ | high | outside (quality) | high | hard |
+| G5 | /ɝ/ NURSE | high | core | – | hard |
+| G6 | /oʊ/–/ɔ/–/ɑ/ | medium–high | outside (quality) | high (/ɔ/–/oʊ/) | hard |
+| I1 | Sentence stress | medium–high | core | – | indicative |
+| G7 | /ʌ/ + spelling | medium | outside | medium | hard |
+| G8 | /ŋ/ + [g] | medium | core | ? | hard |
+| G9 | /w/–/v/ | medium | core | high per [10] | hard |
+| G10 | Schwa | medium | outside | – | hard |
+| A1 | Word stress | medium | outside | – | indicative |
+| M1 | Linking vs glottal stop | medium | (supports core) | – | indicative |
+| G11 | /θ ð/ | low–medium | outside | low | hard (unstable) |
+| R2 | Weak forms | low–medium | outside | – | indicative |
+| I2 | Pitch range | low–medium | outside | – | indicative |
+| G12 | /ʊ/–/u/ | low | outside | low | hard |
+| R1 | Rhythm | low | outside | – | indicative |
+| M2 | Assimilation, elision | low | outside | – | indicative |
+| G13 | /r/, dark /l/, /ʃ tʃ/, /h/ | low | outside / partly | low | indic. / not measured |
 
-Uwaga dla diagnozy (ticket 07): kolumna „Priorytet” to wartość startowa; w profilu mnoży się ją przez częstość błędu u ucznia.
+Note for the diagnosis (audit ticket): the "Priority" column is the starting value; in the profile it is multiplied by how often the learner makes the error.
 
-## 9. Startowa lista słów do wymowy
+## 9. Starter Word List
 
-Źródła: [24] = lista 50 słów Szpyry-Kozłowskiej i Stasiaka (z polską wymową błędną z artykułu), [23] = test zaawansowanych studentów, [17] = test akcentu Porzuczka i Rojczyka. Bez oznaczenia = dobór autorski według tych samych mechanizmów (pisownia, polskie zapożyczenie, akcent, pozycje katalogu); traktować jako hipotezę do sprawdzenia w diagnozie. IPA w symbolach Azure en-US; flap zaznaczony w nawiasie.
+Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erroneous Polish pronunciation from the article), [23] = test of advanced students, [17] = Porzuczek and Rojczyk's stress test. Unmarked = own selection using the same mechanisms (spelling, Polish loanword, stress, catalogue items); treat as a hypothesis to check in the diagnosis. IPA in Azure en-US symbols; flap noted in brackets.
 
 ### IT (24)
 
-| Słowo | GA IPA | Typowy błąd | Kod |
+| Word | GA IPA | Typical error | Code |
 |---|---|---|---|
-| data | /ˈdeɪtə/ ([ˈdeɪɾə]) | [ˈdata] z polskiego | G4/pisownia |
-| database | /ˈdeɪtəbeɪs/ | [ˈdatabejs] | pisownia |
+| data | /ˈdeɪtə/ ([ˈdeɪɾə]) | [ˈdata] from Polish | G4/spelling |
+| database | /ˈdeɪtəbeɪs/ | [ˈdatabejs] | spelling |
 | cache | /kæʃ/ | [keʃ], [kaʃ], [ˈkaʃe] | G4 |
 | Linux | /ˈlɪnəks/ | [ˈlinuks] | G3, G10 |
 | Azure | /ˈæʒɚ/ | [aˈzur], [ˈejdʒur] | G4, G5 |
 | width | /wɪdθ/ | [vit], [wit] | G9, G2, G11 |
-| height | /haɪt/ | [xejt] | pisownia |
-| suite | /swit/ | [sjut], [sujt] | pisownia |
-| queue | /kju/ | [kweu], [kwi] | pisownia |
-| router | /ˈraʊtɚ/ (też /ˈrutɚ/) | [ˈruter] z „r” drżącym | G5 |
+| height | /haɪt/ | [xejt] | spelling |
+| suite | /swit/ | [sjut], [sujt] | spelling |
+| queue | /kju/ | [kweu], [kwi] | spelling |
+| router | /ˈraʊtɚ/ (also /ˈrutɚ/) | [ˈruter] with a trilled "r" | G5 |
 | server | /ˈsɝvɚ/ | [ˈserver] | G5 |
 | framework | /ˈfreɪmwɝk/ | [ˈfrejmwork] | G5 |
-| developer | /dɪˈvɛləpɚ/ | [ˈdevɛloper] (akcent w lewo) [17] | A1, G10 |
+| developer | /dɪˈvɛləpɚ/ | [ˈdevɛloper] (stress shifted left) [17] | A1, G10 |
 | deploy | /dɪˈplɔɪ/ | [ˈdiplɔj] | A1 |
 | parameter | /pəˈræmətɚ/ | [paraˈmetr] | A1, G10 |
 | analysis | /əˈnæləsɪs/ | [anaˈlizis] | A1, G4 |
 | repository | /rɪˈpɑzətɔri/ | [repoˈzitori] | A1 |
 | method | /ˈmɛθəd/ | [ˈmetot] | G11, G2, G10 |
 | thread | /θrɛd/ | [fret], [tret] | G11, G2 |
-| authentication | /ɔˌθɛntɪˈkeɪʃən/ | [awtentiˈkejʃn] | G11, pisownia |
+| authentication | /ɔˌθɛntɪˈkeɪʃən/ | [awtentiˈkejʃn] | G11, spelling |
 | Windows | /ˈwɪndoʊz/ | [ˈvindows] | G9, G6, G2 |
 | debug | /diˈbʌg/ | [ˈdebak] | A1, G7, G2 |
-| integer | /ˈɪntɪdʒɚ/ | [ˈinteger] z [g] | pisownia |
-| variable | /ˈvɛriəbəl/ | [variˈejbl] | pisownia, A1 |
+| integer | /ˈɪntɪdʒɚ/ | [ˈinteger] with [g] | spelling |
+| variable | /ˈvɛriəbəl/ | [variˈejbl] | spelling, A1 |
 
-### Codzienne (28)
+### Everyday (28)
 
-| Słowo | GA IPA | Typowy błąd | Kod / źródło |
+| Word | GA IPA | Typical error | Code / source |
 |---|---|---|---|
-| said | /sɛd/ | [sejt] | pisownia, G2 [24] |
-| says | /sɛz/ | [sejs] | pisownia [24] |
-| foreign | /ˈfɔrən/ | [foˈrejn] | pisownia, A1 [24] |
-| comfortable | /ˈkʌmftɚbəl/ | [komforˈtejbl] | pisownia, A1 [24] |
-| vegetables | /ˈvɛdʒtəbəlz/ | [vedʒeˈtejbls] | pisownia, A1 [24] |
-| colonel | /ˈkɝnəl/ | [koˈlonel] | pisownia [24] |
+| said | /sɛd/ | [sejt] | spelling, G2 [24] |
+| says | /sɛz/ | [sejs] | spelling [24] |
+| foreign | /ˈfɔrən/ | [foˈrejn] | spelling, A1 [24] |
+| comfortable | /ˈkʌmftɚbəl/ | [komforˈtejbl] | spelling, A1 [24] |
+| vegetables | /ˈvɛdʒtəbəlz/ | [vedʒeˈtejbls] | spelling, A1 [24] |
+| colonel | /ˈkɝnəl/ | [koˈlonel] | spelling [24] |
 | work | /wɝk/ | [work] | G5 [24] |
-| walk | /wɔk/ | [wolk] | pisownia, G6 [24] |
+| walk | /wɔk/ | [wolk] | spelling, G6 [24] |
 | nurse | /nɝs/ | [nars] | G5 [24] |
 | country | /ˈkʌntri/ | [ˈkawntri] | G7 [24] |
 | climate | /ˈklaɪmət/ | [ˈklajmejt] | G10 [24] |
 | captain | /ˈkæptən/ | [ˈkeptejn] | G4, G10 [24] |
-| ancient | /ˈeɪnʃənt/ | [ˈenʃent] | pisownia [24] |
+| ancient | /ˈeɪnʃənt/ | [ˈenʃent] | spelling [24] |
 | lettuce | /ˈlɛtəs/ ([ˈlɛɾəs]) | [ˈletjus] | G10 [24] |
-| steak | /steɪk/ | [stik] | pisownia [24] |
-| sweat | /swɛt/ | [swit] | pisownia [24] |
+| steak | /steɪk/ | [stik] | spelling [24] |
+| sweat | /swɛt/ | [swit] | spelling [24] |
 | don't | /doʊnt/ | [dont] | G6 [24] |
 | saw | /sɔ/ | [sow] | G6 [24] |
 | certificate | /sɚˈtɪfɪkət/ | [serˈtifikejt] | G5, G10 [24] |
 | surface | /ˈsɝfəs/ | [ˈserfejs] | G5, G10 [24] |
-| ceiling | /ˈsilɪŋ/ | samogłoski [i]–[i] wyrównane, [g] na końcu | G3, G8 [23] |
-| strengths | /strɛŋkθs/ | uproszczona zbitka | G11 [23] |
+| ceiling | /ˈsilɪŋ/ | vowels [i]–[i] levelled, [g] at the end | G3, G8 [23] |
+| strengths | /strɛŋkθs/ | simplified cluster | G11 [23] |
 | event | /ɪˈvɛnt/ | [ˈivent] | A1 [17] |
 | success | /səkˈsɛs/ | [ˈsukses] | A1, G10 [17] |
-| area | /ˈɛriə/ | [aˈrea] | A1, pisownia [17] |
+| area | /ˈɛriə/ | [aˈrea] | A1, spelling [17] |
 | determine | /dɪˈtɝmɪn/ | [ˈdetermajn] | A1, G5 [17] |
-| receipt | /rɪˈsit/ | [reˈsipt] | pisownia (litera nieme) |
-| Wednesday | /ˈwɛnzdeɪ/ | [ˈwednezdej] | pisownia, G9 |
+| receipt | /rɪˈsit/ | [reˈsipt] | spelling (silent letter) |
+| Wednesday | /ˈwɛnzdeɪ/ | [ˈwednezdej] | spelling, G9 |
 
-## Otwarte kwestie (do sprawdzenia przy wdrożeniu)
+## Open questions (to check at build time)
 
-1. **Aspiracja (G1):** czy brak przydechu obniża wynik /p t k/ lub daje /b d g/ w NBest. Bez tego G1 jest tylko orientacyjne, mimo wysokiego priorytetu. Test: 10 nagrań *pin/bin*, *town/down* z przydechem i bez.
-2. **Słabe formy (R2) i asymilacja (M2):** czy wzorzec Azure dla *to*, *of*, *can* zakłada formę słabą; czy formy zasymilowane są karane.
-3. **Długość samogłosek (G2, G3):** czy stosunek `Duration` samogłoski przed /d/ i /t/ da się użyć jako miary; brak normy od Microsoftu.
-4. **Rangi Browna:** dokładne liczby dla /w/–/v/, /n/–/ŋ/, /ʌ/–/ɑ/ nie zostały zweryfikowane w oryginale (Brown 1988/1991 niedostępny).
-5. **Słowa IT:** nie znaleziono badań pierwotnych o wymowie słownictwa IT przez Polaków; lista IT to hipoteza, którą ma potwierdzić lub odrzucić diagnoza w audycie.
+1. **Aspiration (G1):** whether missing aspiration lowers the /p t k/ score or gives /b d g/ in NBest. Without that, G1 is only indicative despite its high priority. Test: 10 recordings of *pin/bin*, *town/down* with and without aspiration.
+2. **Weak forms (R2) and assimilation (M2):** whether Azure's reference for *to*, *of*, *can* assumes the weak form; whether assimilated forms are penalised.
+3. **Vowel length (G2, G3):** whether the `Duration` ratio of a vowel before /d/ and /t/ can be used as a measure; no norm from Microsoft.
+4. **Brown's ranks:** exact numbers for /w/–/v/, /n/–/ŋ/, /ʌ/–/ɑ/ not verified in the original (Brown 1988/1991 unavailable).
+5. **IT words:** no primary research found on Poles' pronunciation of IT vocabulary; the IT list is a hypothesis for the audit's diagnosis to confirm or reject.
 
-## Źródła
+## Sources
 
-1. https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment (Microsoft, dokumentacja Pronunciation Assessment)
+1. https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment (Microsoft, Pronunciation Assessment docs)
 2. https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/pronunciation-assessment/transparency-note-pronunciation-assessment (Microsoft, Transparency Note)
-3. https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets (Microsoft, zestawy fonetyczne; treść przeczytana z lustra https://docs.azure.cn/en-us/ai-services/speech-service/speech-ssml-phonetic-sets)
-4. https://learn.microsoft.com/en-us/answers/questions/5707709/azure-speech-pronunciation-assessment-word-and-pho (Microsoft Q&A, odpowiedź moderatora Microsoft; forum)
-5. https://eprints.soton.ac.uk/46170/ (Jenkins 2002, *Applied Linguistics* 23(1), opis i streszczenie)
-6. https://pedagogie-archive.ac-orleans-tours.fr/fileadmin/user_upload/anglaisLP/dossier_ressources/global_english_teaching_pronunciation.pdf (Jenkins, „Global English and the teaching of pronunciation”, tekst autorki)
-7. https://en.wikipedia.org/wiki/Lingua_Franca_Core (W; streszcza Jenkins 2002, s. 96–98, i krytykę)
-8. https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378 (W; Sewell 2021, opis Catforda, Browna, Munro i Derwing 2006)
-9. http://www.pronunciationforteachers.com/uploads/6/0/5/9/60596853/key_concepts_functional_load_asewell.pdf (W; Sewell 2018, opis rang Browna)
-10. https://jyx.jyu.fi/bitstreams/d793bd16-25bd-445a-82dc-67047df25cd7/download (W co do Browna; Tergujeff 2022)
-11. https://discovery.ucl.ac.uk/id/eprint/10079887/1/LTR2019.pdf (Suzukida i Saito, *Language Teaching Research*)
-12. https://core.ac.uk/download/235243802.pdf (Gilner i Morales, FL dla 10 000 najczęstszych słów)
-13. https://core.ac.uk/download/477999735.pdf (Rojczyk i Porzuczek 2019, nauczanie wymowy polskich studentów anglistyki)
-14. https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.ojs-doi-10_25312_2391-5137_17_2022_17agb/c/articles-2191876.pdf.pdf (W co do katalogu błędów; Gralińska-Brawata 2022, za Sobkowiakiem 2004 i Śpiewak i Gołębiowską 2001)
-15. https://dspace.uni.lodz.pl/handle/11089/9643 (Schwartz 2012, zwarcie krtaniowe i ubezdźwięcznianie w polskim angielskim)
-16. https://core.ac.uk/download/197748921.pdf (Porzuczek 2012, timing; część teoretyczna)
-17. https://czasopisma.uni.lodz.pl/research/article/download/2985/2596/10163 (Porzuczek i Rojczyk 2017, akcent wyrazowy u Polaków)
-18. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3485581/ (Domahs i in. 2012, „głuchota akcentowa” u Polaków)
-19. https://www.frontiersin.org/articles/10.3389/fcomm.2021.628780 (Ghosh i Levis 2021; W co do Field 2005)
-20. https://czasopisma.uni.lodz.pl/research/article/download/6408/6024/17834 (Barańska i Zając 2014, słabe formy)
-21. https://doi.org/10.1515/rela-2016-0024 (Kul 2016, nauczanie mowy łączonej w polskiej klasie)
-22. https://czasopisma.uni.lodz.pl/research/article/download/21535/21368/50486 (Klimczak-Pawlak i Waniek-Klimczak 2023, akcent tonalny)
-23. https://czasopisma.uni.lodz.pl/research/article/download/7918/7806/20165 (Szpyra-Kozłowska 2012, źle wymawiane słowa u zaawansowanych)
-24. https://czasopisma.uni.lodz.pl/research/article/download/8288/8195/21374 (Szpyra-Kozłowska i Stasiak 2010, „From focus on sounds to focus on words”)
-25. https://hrcak.srce.hr/file/244993 (W; Josipović Smojver, recenzja Szpyra-Kozłowska *Pronunciation in EFL Instruction*)
-26. https://rd.springer.com/chapter/10.1007/978-3-319-11092-9_10 (Porzuczek 2015, błędy globalne i lokalne; tylko streszczenie, oparte na liście Sobkowiaka 2001)
+3. https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets (Microsoft, phonetic sets; content read from the mirror https://docs.azure.cn/en-us/ai-services/speech-service/speech-ssml-phonetic-sets)
+4. https://learn.microsoft.com/en-us/answers/questions/5707709/azure-speech-pronunciation-assessment-word-and-pho (Microsoft Q&A, Microsoft moderator answer; forum)
+5. https://eprints.soton.ac.uk/46170/ (Jenkins 2002, *Applied Linguistics* 23(1), description and abstract)
+6. https://pedagogie-archive.ac-orleans-tours.fr/fileadmin/user_upload/anglaisLP/dossier_ressources/global_english_teaching_pronunciation.pdf (Jenkins, "Global English and the teaching of pronunciation", author's text)
+7. https://en.wikipedia.org/wiki/Lingua_Franca_Core (S; summarises Jenkins 2002, pp. 96–98, and the critique)
+8. https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378 (S; Sewell 2021, describes Catford, Brown, Munro and Derwing 2006)
+9. http://www.pronunciationforteachers.com/uploads/6/0/5/9/60596853/key_concepts_functional_load_asewell.pdf (S; Sewell 2018, describes Brown's ranks)
+10. https://jyx.jyu.fi/bitstreams/d793bd16-25bd-445a-82dc-67047df25cd7/download (S regarding Brown; Tergujeff 2022)
+11. https://discovery.ucl.ac.uk/id/eprint/10079887/1/LTR2019.pdf (Suzukida and Saito, *Language Teaching Research*)
+12. https://core.ac.uk/download/235243802.pdf (Gilner and Morales, FL for the 10,000 most frequent words)
+13. https://core.ac.uk/download/477999735.pdf (Rojczyk and Porzuczek 2019, teaching pronunciation to Polish English-studies students)
+14. https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.ojs-doi-10_25312_2391-5137_17_2022_17agb/c/articles-2191876.pdf.pdf (S regarding the error catalogue; Gralińska-Brawata 2022, after Sobkowiak 2004 and Śpiewak and Gołębiowska 2001)
+15. https://dspace.uni.lodz.pl/handle/11089/9643 (Schwartz 2012, glottal stop and devoicing in Polish English)
+16. https://core.ac.uk/download/197748921.pdf (Porzuczek 2012, timing; theoretical part)
+17. https://czasopisma.uni.lodz.pl/research/article/download/2985/2596/10163 (Porzuczek and Rojczyk 2017, word stress in Poles)
+18. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3485581/ (Domahs et al. 2012, "stress deafness" in Poles)
+19. https://www.frontiersin.org/articles/10.3389/fcomm.2021.628780 (Ghosh and Levis 2021; S regarding Field 2005)
+20. https://czasopisma.uni.lodz.pl/research/article/download/6408/6024/17834 (Barańska and Zając 2014, weak forms)
+21. https://doi.org/10.1515/rela-2016-0024 (Kul 2016, teaching connected speech in a Polish classroom)
+22. https://czasopisma.uni.lodz.pl/research/article/download/21535/21368/50486 (Klimczak-Pawlak and Waniek-Klimczak 2023, pitch accent)
+23. https://czasopisma.uni.lodz.pl/research/article/download/7918/7806/20165 (Szpyra-Kozłowska 2012, mispronounced words in advanced learners)
+24. https://czasopisma.uni.lodz.pl/research/article/download/8288/8195/21374 (Szpyra-Kozłowska and Stasiak 2010, "From focus on sounds to focus on words")
+25. https://hrcak.srce.hr/file/244993 (S; Josipović Smojver, review of Szpyra-Kozłowska *Pronunciation in EFL Instruction*)
+26. https://rd.springer.com/chapter/10.1007/978-3-319-11092-9_10 (Porzuczek 2015, global and local errors; abstract only, based on Sobkowiak's 2001 list)
