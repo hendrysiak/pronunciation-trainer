@@ -38,3 +38,15 @@ CI runs `npm run typecheck` and `npm test`; everything also runs locally without
 4. **App.** Put the Worker's URL in `app/.env.local` as `VITE_API_URL`, run `npm run deploy:app`, and in the repo's Pages settings serve the `gh-pages` branch. If the Pages URL differs from `APP_URL` in `worker/wrangler.jsonc`, change it there.
 
 No secret ever goes into this repo. Personal data lives only in the private data repo.
+
+## Security hardening
+
+Two independent locks guard the API: Cloudflare Access in front of the whole Worker, and the Worker itself, which verifies the Access JWT (signature, issuer, AUD, expiry) and `OWNER_EMAIL` on every request and fails closed if any setting is missing or malformed. Every response carries `no-store`, `nosniff`, HSTS and a deny-all CSP. The settings below keep the rest of the chain as strong as those two locks.
+
+- **Your email account** receives the Access one-time PINs, so it is the real master key: turn on 2FA (a passkey or security key is best).
+- **Cloudflare account:** 2FA on, no other members. In Zero Trust keep only the **One-time PIN** login method (or one identity provider with 2FA), a policy that **includes only your email** (never "Everyone" or a domain), and a session duration of 24 hours or less. Access protects **All traffic**, not only previews. Preview URLs stay off.
+- **Deploy credentials:** `wrangler login` only on your own computer. If CI ever deploys, use an API token limited to *Workers Scripts: Edit* on this account, stored as a GitHub Actions secret.
+- **GitHub:** 2FA on; secret scanning with push protection on this repo; a rule on `main` that requires a pull request and passing CI. The data repo is private, and its fine-grained token covers only that repo with *Contents: read and write*, expiring within a year.
+- **Azure:** the F0 tier (hard free limit, no overage). The key lives only in a Worker secret; the browser gets 10-minute tokens.
+- **Anthropic:** a separate workspace with a monthly spend limit; its key lives only in a Worker secret.
+- **Rotation:** rotate every key yearly and at once if one may have leaked (`npx wrangler secret put <NAME>` overwrites it). Check after each deploy: opening the Worker URL in a private window must land on the Access login page, never on JSON.

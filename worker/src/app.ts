@@ -91,10 +91,20 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
+/** On every response: nothing is cached, sniffed, framed or leaked in a Referer. */
+const SECURITY_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+} as const;
+
 function withCors(res: Response, origin: string | null): Response {
   // Response.redirect() gives immutable headers, so copy before changing.
   const out = new Response(res.body, res);
   out.headers.append("Vary", "Origin");
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) out.headers.set(name, value);
   if (origin) {
     out.headers.set("Access-Control-Allow-Origin", origin);
     out.headers.set("Access-Control-Allow-Credentials", "true");

@@ -134,3 +134,25 @@ describe("deployed entry point", () => {
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://hendrysiak.github.io");
   });
 });
+
+describe("security headers", () => {
+  it("are on success, refusal and preflight responses", async () => {
+    const responses = [
+      await handle(get("/session", asOwner()), deps),
+      await handle(get("/session"), deps),
+      await handle(
+        new Request(`https://api.example.com/session`, {
+          method: "OPTIONS",
+          headers: { Origin: config.appUrl.origin },
+        }),
+        deps,
+      ),
+    ];
+    for (const res of responses) {
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+      expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
+    }
+  });
+});

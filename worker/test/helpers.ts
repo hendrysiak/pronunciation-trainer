@@ -3,7 +3,7 @@ import type { Config } from "../src/config";
 
 export const config: Config = {
   accessTeamDomain: "https://team.cloudflareaccess.com",
-  accessAudience: "test-audience",
+  accessAudience: "a".repeat(64),
   ownerEmail: "owner@example.com",
   appUrl: new URL("https://app.example.com/trainer/"),
   learnerId: "learner-1",
