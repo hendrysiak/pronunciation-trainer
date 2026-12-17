@@ -1,0 +1,1 @@
+Source: github.com/mattpocock/skills @ 0cf239c (2026-12-16). Copy each folder into ~/.claude/skills/ to use.

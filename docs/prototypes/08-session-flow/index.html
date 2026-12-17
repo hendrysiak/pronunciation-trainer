@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototyp sesji ćwiczeń wymowy</title>
+<meta name="claude:search" content="Klikalny prototyp codziennej sesji ćwiczeń wymowy angielskiej na telefonie, w trzech wariantach przełączanych paskiem na dole: plan dnia krok po kroku, szybkie serie kart i sesja zaczynająca się od rozmowy. Nagrywanie i ocena są symulowane, dane są przykładowe.">
+<!-- PROTOTYP, do wyrzucenia. Pytanie: jak przebiega codzienna sesja ucznia (wybór ćwiczenia, nagranie, feedback, powtórka, przykłady z nagrań)? Trzy warianty, przełączane #wariant-a / #wariant-b / #wariant-c. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5b6670,#9aa8b1);--red:light-dark(#e3120b,#ff4b3e);--slate:light-dark(#2e6f8e,#6fb3d2);--panel:light-dark(#e3ecf0,#1a2830);--line:light-dark(#c9d6dd,#2a3b45);--ok:light-dark(#1f7a4d,#4cc38a);--warn:light-dark(#b25e00,#f0a040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.sec{background:var(--panel);border-color:var(--panel)}
+a{color:var(--slate)}
+.top{border-top:6px solid var(--red);padding:18px 16px 14px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(26px,4vw,40px)}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.about{order:2}}
+.phone{border:1px solid var(--line);border-radius:28px;padding:18px 16px 20px;min-height:640px;background:var(--bg);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+@media(max-width:820px){.phone{border:0;box-shadow:none;padding:4px 0;border-radius:0;min-height:0}}
+.about h2{font-size:28px;margin:6px 0 8px}
+.about p{margin:0 0 12px;max-width:62ch}
+.about ul{padding-left:20px;margin:0 0 12px}
+.about .note{color:var(--mute);font-size:14px}
+.kicker{color:var(--red);font-weight:600;font-size:14px}
+.panel{background:var(--panel);border-radius:14px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.mute{color:var(--mute);font-size:14px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:40px;line-height:1.05;text-align:center;margin:18px 0 4px}
+.ipa{text-align:center;color:var(--mute);font-size:18px}
+.mic{width:92px;height:92px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:600;display:block;margin:18px auto 6px;font-size:15px}
+.mic.rec{animation:p 1s infinite;background:var(--slate)}
+@keyframes p{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.seg{display:flex;gap:4px;margin:8px 0 14px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--line)}.seg i.d{background:var(--slate)}.seg i.c{background:var(--red)}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar b{font-weight:500}.bar span{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}.bar span i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.score{font-family:"Source Serif 4",Georgia,serif;font-size:44px;line-height:1}
+.g{color:var(--ok)}.w{color:var(--warn)}.r{color:var(--red)}
+.tip{border-left:3px solid var(--slate);padding:4px 0 4px 12px;margin:12px 0}
+.steps{list-style:none;padding:0;margin:14px 0}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.steps li .n{width:2em;height:2em;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:600;font-size:14px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.msg.me{align-self:flex-end;background:transparent;border:1px solid var(--line)}
+.msg .who{font-size:12px;color:var(--mute);display:block}
+.wd{border-bottom:3px solid var(--ok);cursor:default}.wd.lo{border-color:var(--red);cursor:pointer;background:transparent;border-top:0;border-left:0;border-right:0;border-radius:0;padding:0;min-height:0;font:inherit;color:inherit}
+.drill{border:2px solid var(--red);border-radius:14px;padding:12px}
+.ladder{display:flex;gap:4px;font-size:12px;margin-top:6px}.ladder span{flex:1;text-align:center;padding:4px 2px;border-radius:6px;background:var(--line)}.ladder span.on{background:var(--slate);color:#fff}
+.feedrow{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.clip{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-size:14px}
+.ring{width:120px;height:120px;margin:10px auto;display:grid;place-items:center;border-radius:50%}
+.sw{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#121212;color:#fff;border-radius:999px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:9;max-width:calc(100vw - 24px)}
+.sw button{background:transparent;color:#fff;border:0;border-radius:999px;min-width:44px;font-size:20px}
+.sw span{font-size:14px;padding:0 6px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Codzienna sesja: trzy warianty</h1>
+  <p>Prototyp do wyrzucenia. Nagrywanie i ocena są symulowane, dane przykładowe.</p>
+</header>
+<div class="wrap">
+  <section class="phone" id="app" aria-live="polite"></section>
+  <aside class="about" id="about"></aside>
+</div>
+<nav class="sw" aria-label="Przełącznik wariantów">
+  <button id="prev" aria-label="Poprzedni wariant">‹</button>
+  <span id="lbl"></span>
+  <button id="next" aria-label="Następny wariant">›</button>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+
+// ---------- dane przykładowe ----------
+const T={ii:{name:'/ɪ/ – /i/',rung:0,avg:[72,78]},asp:{name:'Aspiracja /p t k/',rung:1,avg:[81,79]}};
+const RUNGS=['Pary minimalne','Czytanie','Shadowing','Swobodna'];
+const PAIRS=[['ship','sheep','/ʃɪp/ – /ʃiːp/'],['bit','beat','/bɪt/ – /biːt/'],['fill','feel','/fɪl/ – /fiːl/']];
+const SENT=['Let\'s kick off the planning at ten.','Can you push the patch to production?','The test pipeline timed out twice.'];
+const WORDS=[['deploy','/dɪˈplɔɪ/'],['comfortable','/ˈkʌmftəbəl/'],['schedule','/ˈskedʒuːl/']];
+const TIPS={
+ ii:'Twoje /ɪ/ w drugim słowie brzmi jak polskie „i”. Rozluźnij język i skróć: ship ma być krótsze i „luźniejsze” niż sheep.',
+ asp:'Na początku „kick” i „ten” brakuje wydechu po /k/ i /t/. Wyobraź sobie świeczkę przed ustami: płomień ma drgnąć.',
+ w:'Akcent w „deploy” poprawnie na drugiej sylabie. Uwaga na „comfortable”: tylko 3 sylaby, bez „for”.',
+ free:'Dobrze płynnie. W „feature” i „ticket” wróciły dwa twoje cele, dodaję je do serii na koniec.'
+};
+const yg=w=>`https://youglish.com/pronounce/${encodeURIComponent(w)}/english/us`;
+const pp=w=>`https://www.playphrase.me/#/search?q=${encodeURIComponent(w)}`;
+const rnd=(a,b)=>Math.round(a+Math.random()*(b-a));
+const cls=n=>n>=80?'g':n>=65?'w':'r';
+const bars=list=>list.map(([p,n])=>`<div class="bar"><b>${p}</b><span><i style="width:${n}%;background:var(--${n>=80?'ok':n>=65?'warn':'red'})"></i></span><b class="${cls(n)}">${n}</b></div>`).join('');
+let timer;
+const record=(btn,done)=>{btn.classList.add('rec');btn.textContent='Nagrywam…';btn.disabled=true;clearTimeout(timer);timer=setTimeout(done,1300)};
+const EX={ship:['ship it','we need to ship this','ready to ship'],bit:['a little bit','just a bit','bit by bit'],fill:['fill in the form','fill me in','fill the gap'],Let:['kick off','let\'s kick off','kick off the meeting'],Can:['push the button','push to production','can you push'],The:['the test','timed out','the pipeline'],deploy:['deploy','deploy the troops','deployed'],comfortable:['comfortable','make yourself comfortable','I\'m not comfortable'],schedule:['schedule','on schedule','behind schedule'],feature:['feature','new feature','a feature'],ticket:['ticket','a ticket','one ticket']};
+const clips=w=>{const ex=EX[w]||[w];return`<div style="margin-top:10px"><b style="font-size:14px">Posłuchaj w filmach (PlayPhrase)</b><div class="row" style="margin-top:6px">${ex.map(f=>`<a class="clip" href="${pp(f)}" target="_blank" rel="noopener">▶ „${f}”</a>`).join('')}</div><p class="mute" style="margin:6px 0 0">Otwiera PlayPhrase w nowej karcie. Więcej wymów: <a href="${yg(w)}" target="_blank" rel="noopener">YouGlish</a></p></div>`};
+
+// ---------- Wariant A: plan dnia krok po kroku ----------
+const A={name:'Plan dnia',
+ about:`<div class="kicker">Wariant A</div><h2>Plan dnia krok po kroku</h2>
+ <p>Aplikacja układa sesję za ucznia: rozgrzewka z listy słów, dwa aktywne cele na ich szczeblu drabinki, na koniec krótka rozmowa. Uczeń widzi plan i czas, potem idzie krok po kroku.</p>
+ <ul><li><b>Wybór ćwiczenia:</b> żaden, plan jest gotowy (można pominąć krok).</li><li><b>Feedback:</b> po każdym nagraniu wynik głosek z Azure i wskazówka Haiku, przycisk „Powtórz”.</li><li><b>Powtórka:</b> uczeń decyduje sam, czy powtarza.</li><li><b>Podsumowanie:</b> postęp celów względem progu 80.</li></ul>
+ <p class="note">Mocne: zero decyzji, wierny podziałowi 60/40. Słabe: sztywne, gdy masz tylko 3 minuty.</p>`,
+ init(){return{step:-1,i:0,fb:null,res:{}}},
+ plan:[{k:'w',t:'Rozgrzewka: lista słów',m:2,items:WORDS.map(w=>[w[0],w[1]])},{k:'ii',t:'Cel: /ɪ/ – /i/ · pary minimalne',m:5,items:PAIRS.map(p=>[p[0]+' · '+p[1],p[2]])},{k:'asp',t:'Cel: aspiracja · czytanie na głos',m:5,items:SENT.map(s=>[s,''])},{k:'free',t:'Swobodnie: daily stand-up',m:4,items:[['Opowiedz w 1 minutę, co robiłeś wczoraj w pracy.','Haiku dopyta, Azure oceni wymowę']]}],
+ render(s){
+  if(s.step<0)return`<div class="kicker">Środa · 16 min</div><h2 style="font-size:32px;margin:4px 0">Dzisiejszy plan</h2>
+   <ol class="steps">${this.plan.map((p,i)=>`<li><span class="n">${i+1}</span><span>${p.t}</span><span class="mute">${p.m} min</span></li>`).join('')}</ol>
+   <div class="panel"><b>Aktywne cele</b>${Object.values(T).map(t=>`<div style="margin-top:8px">${t.name}<div class="ladder">${RUNGS.map((r,i)=>`<span class="${i==t.rung?'on':''}">${r}</span>`).join('')}</div></div>`).join('')}</div>
+   <div class="row" style="margin-top:16px"><button class="pri grow" data-a="go">Zaczynamy</button><button class="sec" data-a="short">Mam 5 min</button></div>`;
+  if(s.step>=this.plan.length)return this.summary(s);
+  const p=this.plan[s.step],it=p.items[s.i];
+  return`<div class="seg">${this.plan.map((_,i)=>`<i class="${i<s.step?'d':i==s.step?'c':''}"></i>`).join('')}</div>
+   <div class="feedrow"><span>${p.t}</span><span>${s.i+1}/${p.items.length}</span></div>
+   <div class="big" style="font-size:${it[0].length>20?'26px':'40px'}">${it[0]}</div><div class="ipa">${it[1]}</div>
+   ${s.fb?this.fb(s,p):`<button class="mic" data-a="rec">Nagraj</button><p class="mute" style="text-align:center">Dotknij i powiedz na głos</p><div class="row"><button class="sec grow" data-a="model">▶ Posłuchaj wzorca</button><button data-a="skip">Pomiń krok</button></div>`}`;
+ },
+ fb(s,p){const f=s.fb;return`<div class="panel" style="margin-top:14px"><div class="row"><span class="score ${cls(f.sc)}">${f.sc}</span><span class="mute grow">wynik wymowy<br>${p.k=='ii'||p.k=='asp'?'próg celu: 80':''}</span></div>${bars(f.ph)}<div class="tip">${TIPS[p.k]}</div>${clips(p.items[s.i][0].split(' ')[0])}</div>
+   <div class="row" style="margin-top:12px"><button class="sec grow" data-a="again">Powtórz</button><button class="pri grow" data-a="next">Dalej</button></div>`},
+ summary(s){return`<div class="kicker">Gotowe · 15 min</div><h2 style="font-size:32px;margin:4px 0 12px">Dobra sesja</h2>
+   ${Object.entries(T).map(([k,t])=>{const v=s.res[k]||rnd(74,86);return`<div class="panel" style="margin-bottom:10px"><div class="row"><b class="grow">${t.name}</b><span class="score ${cls(v)}" style="font-size:30px">${v}</span></div><p class="mute" style="margin:4px 0 0">${v>=80?(t.avg[1]>=80?'Druga sesja z rzędu ≥ 80: awans na „'+RUNGS[t.rung+1]+'”.':'Pierwsza sesja ≥ 80. Jeszcze jedna i awans.'):'Poniżej progu 80. Ten sam szczebel jutro.'}</p></div>`}).join('')}
+   <p class="mute">Wyłapane w rozmowie: „feature” (/iː/), „ticket” (aspiracja). Trafią do jutrzejszej rozgrzewki.</p><button class="pri" data-a="reset">Wróć do planu</button>`},
+ act(s,a,btn){
+  if(a=='go')s.step=0;
+  if(a=='short'){s.step=1;s.i=0}
+  if(a=='skip'){s.step++;s.i=0;s.fb=null}
+  if(a=='model'){btn.textContent='▶ Odtwarzam wzorzec (GA)…';return 0}
+  if(a=='rec'){record(btn,()=>{const p=this.plan[s.step],sc=rnd(62,92);s.fb={sc,ph:p.k=='ii'?[['ʃ/b/f',rnd(85,96)],['ɪ',sc-8],['iː',rnd(80,94)]]:p.k=='asp'?[['kʰ',sc-6],['tʰ',sc-4],['pʰ',rnd(78,92)]]:[['akcent',rnd(70,90)],['samogł.',rnd(70,92)],['spółgł.',rnd(80,95)]]};if(T[p.k])s.res[p.k]=sc;draw()});return 0}
+  if(a=='again')s.fb=null;
+  if(a=='next'){s.fb=null;const p=this.plan[s.step];if(++s.i>=p.items.length){s.step++;s.i=0}}
+  if(a=='reset')Object.assign(s,this.init());
+  return 1}
+};
+
+// ---------- Wariant B: szybkie serie kart ----------
+const deckB=()=>[
+ ...PAIRS.map(p=>({k:'ii',w:p[0],ipa:p[2].split(' – ')[0],hint:'/ɪ/ krótkie, luźne'})),
+ ...SENT.slice(0,2).map(t=>({k:'asp',w:t,ipa:'',hint:'wydech po p, t, k'})),
+ ...WORDS.map(w=>({k:'w',w:w[0],ipa:w[1],hint:'lista słów'}))].sort(()=>Math.random()-.5);
+const B={name:'Szybkie serie',
+ about:`<div class="kicker">Wariant B</div><h2>Szybkie serie kart</h2>
+ <p>Bez planu i bez ekranu startowego: od razu karta. Karty mieszają aktywne cele i listę słów. Jedno dotknięcie nagrywa, wynik pojawia się na sekundę i karta sama przechodzi dalej.</p>
+ <ul><li><b>Wybór ćwiczenia:</b> żaden, kolejka adaptacyjna.</li><li><b>Feedback:</b> tylko liczba i jedna linijka, szczegóły po dotknięciu.</li><li><b>Powtórka:</b> automatyczna, słaba karta wraca za 3 karty.</li><li><b>Koniec:</b> kiedy chcesz, każda seria się liczy.</li></ul>
+ <p class="note">Mocne: działa w kolejce do kawy, w 2 minuty. Słabe: mało rozmowy, płytki feedback.</p>`,
+ init(){return{q:deckB(),done:[],cur:null,open:false,t0:Date.now()}},
+ render(s){
+  if(!s.q.length||s.end)return`<div class="kicker">Seria zakończona</div><h2 style="font-size:32px;margin:4px 0 12px">${s.done.length} kart</h2>
+   <div class="panel">${Object.entries({ii:T.ii.name,asp:T.asp.name,w:'Lista słów'}).map(([k,n])=>{const v=s.done.filter(d=>d.k==k);if(!v.length)return'';const a=Math.round(v.reduce((x,d)=>x+d.sc,0)/v.length);return`<div class="bar" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.4em"><b>${n}</b><span><i style="width:${a}%;background:var(--${a>=80?'ok':a>=65?'warn':'red'})"></i></span><b class="${cls(a)}">${a}</b></div>`}).join('')}</div>
+   <p class="mute">Liczy się do progu celu. Na rozmowę zajrzyj wieczorem.</p><button class="pri" data-a="reset">Nowa seria</button>`;
+  const c=s.q[0],f=s.cur;
+  return`<div class="feedrow"><span>${s.done.length} zrobione · ${s.q.length} w kolejce</span><button data-a="end" style="min-height:36px;padding:4px 10px">Zakończ</button></div>
+   <div style="min-height:180px;display:grid;align-content:center"><div class="big" style="font-size:${c.w.length>20?'28px':'52px'}">${c.w}</div><div class="ipa">${c.ipa}</div><p class="mute" style="text-align:center;margin:4px 0">${c.hint}</p></div>
+   ${f?`<div class="ring" style="background:conic-gradient(var(--${f.sc>=80?'ok':f.sc>=65?'warn':'red'}) ${f.sc}%,var(--line) 0)"><div style="width:96px;height:96px;border-radius:50%;background:var(--bg);display:grid;place-items:center"><span class="score ${cls(f.sc)}">${f.sc}</span></div></div>
+     <p style="text-align:center;margin:0">${f.sc>=80?'Czysto.':f.sc>=65?'Prawie. Wróci za 3 karty.':'Jeszcze raz. Wróci za 3 karty.'}</p>
+     ${s.open?`<div class="panel" style="margin-top:10px"><div class="tip" style="margin-top:0">${TIPS[c.k]}</div>${clips(c.w.split(' ')[0])}</div>`:''}
+     <div class="row" style="margin-top:12px"><button class="sec grow" data-a="why">${s.open?'Ukryj':'Dlaczego?'}</button><button class="pri grow" data-a="next">Następna</button></div>`
+   :`<button class="mic" data-a="rec" style="width:120px;height:120px">Mów</button><p class="mute" style="text-align:center">Jedno dotknięcie. Karta przejdzie sama.</p>`}`;
+ },
+ act(s,a,btn){
+  if(a=='rec'){record(btn,()=>{s.cur={sc:rnd(60,95)};draw();if(s.cur.sc>=80){clearTimeout(timer);timer=setTimeout(()=>{if(s.cur&&!s.open){this.act(s,'next');draw()}},1600)}});return 0}
+  if(a=='why')s.open=!s.open;
+  if(a=='next'){clearTimeout(timer);const c=s.q.shift();c.sc=s.cur.sc;s.done.push(c);if(c.sc<80)s.q.splice(Math.min(3,s.q.length),0,{...c});s.cur=null;s.open=false;if(s.done.length>=12)s.end=1}
+  if(a=='end')s.end=1;
+  if(a=='reset')Object.assign(s,this.init(),{end:0});
+  return 1}
+};
+
+// ---------- Wariant C: najpierw rozmowa ----------
+const SCEN=[['Daily stand-up','Co zrobiłeś wczoraj, co dziś, co cię blokuje'],['Obrona decyzji','Przekonaj zespół do zmiany biblioteki'],['Small talk przed spotkaniem','Weekend, pogoda, plany']];
+const TURNS=[
+ {bot:'Morning! Quick round before planning. What did you work on yesterday?',me:[['I',90],['finished',86],['the',92],['login',88],['feature',61],['and',90],['fixed',84],['two',88],['bugs.',87]],lo:'feature',k:'ii'},
+ {bot:'Nice. Anything blocking you today?',me:[['The',90],['ticket',63],['for',88],['the',92],['payment',85],['API',84],['is',90],['still',87],['open.',89]],lo:'ticket',k:'asp'},
+ {bot:'Got it, I\'ll ping the backend team. Thanks!',me:null}];
+const DR={feature:{pair:'fit · feet',say:'feature',ipa:'/ˈfiːtʃər/',tip:'W „feature” jest długie /iː/ jak w „feet”. U ciebie wyszło krótkie /ɪ/ jak w „fit”.'},ticket:{pair:'tick · kick',say:'ticket',ipa:'/ˈtʰɪkɪt/',tip:'„ticket” zaczyna się od /t/ z wydechem. Bez niego brzmi jak „dicket”.'}};
+const C={name:'Najpierw rozmowa',
+ about:`<div class="kicker">Wariant C</div><h2>Najpierw rozmowa</h2>
+ <p>Sesja to rozmowa z Haiku w scenariuszu z pracy. Azure ocenia każdą twoją wypowiedź, słabe słowa są podkreślone. Dotknięcie słowa otwiera mini-ćwiczenie w miejscu, na parze minimalnej z twojego celu.</p>
+ <ul><li><b>Wybór ćwiczenia:</b> wybierasz scenariusz.</li><li><b>Feedback:</b> w transkrypcji, słowo po słowie.</li><li><b>Powtórka:</b> wyłapane słowa lądują w krótkiej serii na koniec.</li><li><b>Przykłady z nagrań:</b> przy każdym mini-ćwiczeniu.</li></ul>
+ <p class="note">Mocne: najwięcej mówienia, zgodne z „jak najwięcej konwersacji”. Słabe: cele ćwiczone przy okazji, trudniej o 60% treningu celowanego.</p>`,
+ init(){return{sc:-1,t:0,log:[],drill:null,dsc:null,caught:[]}},
+ render(s){
+  if(s.sc<0)return`<div class="kicker">Rozmowa na dziś</div><h2 style="font-size:32px;margin:4px 0 12px">O czym gadamy?</h2>
+   <ol class="steps">${SCEN.map((x,i)=>`<li><span class="n">${i+1}</span><span><b>${x[0]}</b><br><span class="mute">${x[1]}</span></span><button class="sec" data-a="sc${i}">Start</button></li>`).join('')}</ol>
+   <p class="mute">Twoje cele (${T.ii.name}, aspiracja) będą podkreślane, gdy padną w rozmowie.</p>`;
+  const log=s.log.map(m=>m.bot?`<div class="msg"><span class="who">Haiku</span>${m.bot}</div>`:`<div class="msg me"><span class="who">Ty · wynik ${m.sc}</span>${m.me.map(([w,n])=>n<70?`<button class="wd lo" data-a="dr:${w.replace(/\W/g,'')}">${w}</button>`:`<span class="wd">${w}</span>`).join(' ')}</div>`).join('');
+  const d=s.drill?DR[s.drill]:null;
+  const done=s.t>=TURNS.length-1&&s.log.length>=5;
+  return`<div class="feedrow"><span>${SCEN[s.sc][0]}</span><span>${s.caught.length} wyłapane</span></div><div class="chat">${log}</div>
+   ${d?`<div class="drill"><div class="row"><b class="grow">Mini-ćwiczenie: ${s.drill}</b><button data-a="close" style="min-height:36px;padding:4px 10px">Zamknij</button></div><div class="tip">${d.tip}</div><div class="big" style="font-size:30px;margin:6px 0">${d.pair} → ${d.say}</div><div class="ipa">${d.ipa}</div>
+     ${s.dsc?`<p style="text-align:center"><span class="score ${cls(s.dsc)}">${s.dsc}</span></p>`:''}<button class="mic" data-a="drec" style="width:72px;height:72px;margin:10px auto">Nagraj</button>${clips(s.drill)}</div>`
+   :done?`<div class="panel"><b>Koniec rozmowy · wymowa 82</b><p class="mute" style="margin:6px 0">Wyłapane: ${s.caught.join(', ')||'nic'}. Przećwicz je w 3-minutowej serii (pary minimalne na twoich celach).</p><div class="row"><button class="pri grow" data-a="reset">Seria na koniec</button><button class="sec" data-a="reset">Wystarczy</button></div></div>`
+   :`<button class="mic" data-a="say">Mów</button><p class="mute" style="text-align:center">Odpowiedz na głos</p>`}`;
+ },
+ act(s,a,btn){
+  if(a.startsWith('sc')){s.sc=+a[2];s.log=[{bot:TURNS[0].bot}];return 1}
+  if(a=='say'){record(btn,()=>{const t=TURNS[s.t];s.log.push({me:t.me,sc:rnd(78,86)});s.caught.push(t.lo);s.t++;s.log.push({bot:TURNS[s.t].bot});draw()});return 0}
+  if(a.startsWith('dr:')){s.drill=a.slice(3);s.dsc=null}
+  if(a=='drec'){record(btn,()=>{s.dsc=rnd(72,93);draw()});return 0}
+  if(a=='close')s.drill=null;
+  if(a=='reset')Object.assign(s,this.init());
+  return 1}
+};
+
+// ---------- przełącznik ----------
+const V=[A,B,C],keys=['wariant-a','wariant-b','wariant-c'];
+let vi=0,st;
+const draw=()=>{app.innerHTML=V[vi].render(st);};
+const show=i=>{vi=(i+V.length)%V.length;st=V[vi].init();clearTimeout(timer);$('#about').innerHTML=V[vi].about;$('#lbl').textContent=`${'ABC'[vi]} (${V[vi].name})`;draw();if(location.hash.slice(1)!==keys[vi])history.replaceState(null,'','#'+keys[vi])};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(V[vi].act(st,b.dataset.a,b))draw()});
+$('#prev').onclick=()=>show(vi-1);$('#next').onclick=()=>show(vi+1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,[contenteditable]'))return;if(e.key=='ArrowLeft')show(vi-1);if(e.key=='ArrowRight')show(vi+1)});
+const fromHash=()=>{const i=keys.indexOf(location.hash.slice(1));return i<0?0:i};
+addEventListener('hashchange',()=>{const i=fromHash();if(i!==vi)show(i)});
+show(fromHash());
+}
+</script>
+</body>
+</html>
