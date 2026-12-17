@@ -1,0 +1,10 @@
+# Copy to .dev.vars (git-ignored) for `npm run dev:worker`.
+# In production set each one with: npx wrangler secret put <NAME>
+# Never commit real values.
+
+# Your Access team domain, e.g. https://<team>.cloudflareaccess.com
+ACCESS_TEAM_DOMAIN=
+# The AUD tag of the Access application that protects the Worker's route
+ACCESS_AUD=
+# The only email the Worker lets through
+OWNER_EMAIL=

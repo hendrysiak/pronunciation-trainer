@@ -1,0 +1,19 @@
+{
+  "name": "@pronunciation-trainer/app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pronunciation-trainer/core": "*",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

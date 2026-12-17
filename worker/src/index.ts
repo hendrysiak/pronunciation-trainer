@@ -1,0 +1,24 @@
+import { createAccessVerifier, type AccessVerifier } from "./access";
+import { handle, json } from "./app";
+import { readConfig, type Env } from "./config";
+
+// One verifier per isolate, so the Access keys are cached between requests.
+let verifier: { key: string; value: AccessVerifier } | undefined;
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const config = readConfig(env);
+    if (!config) return json({ error: "not_configured" }, 500);
+    const key = `${config.accessTeamDomain} ${config.accessAudience}`;
+    if (verifier?.key !== key) {
+      verifier = {
+        key,
+        value: createAccessVerifier({
+          teamDomain: config.accessTeamDomain,
+          audience: config.accessAudience,
+        }),
+      };
+    }
+    return handle(req, { verifier: verifier.value, config });
+  },
+} satisfies ExportedHandler<Env>;

@@ -1,0 +1,124 @@
+// Verifies the Cloudflare Access JWT on each request (RS256, signature, issuer,
+// audience, expiry). Uses WebCrypto only, no JWT library.
+// https://developers.cloudflare.com/cloudflare-one/identity/authorization-cookie/validating-json/
+
+export interface AccessIdentity {
+  email: string;
+}
+
+export interface AccessVerifier {
+  /** The identity in a valid token, or null for any token that does not verify. */
+  verify(token: string): Promise<AccessIdentity | null>;
+}
+
+export interface Jwks {
+  keys: (JsonWebKey & { kid?: string })[];
+}
+
+export interface AccessVerifierOptions {
+  /** e.g. https://<team>.cloudflareaccess.com; also the expected `iss`. */
+  teamDomain: string;
+  /** The Access application's AUD tag. */
+  audience: string;
+  fetchJwks?: (url: string) => Promise<Jwks>;
+  /** Current time in seconds. */
+  now?: () => number;
+}
+
+const KEYS_TTL_SECONDS = 3600;
+/** Leeway for `nbf` only; an expired token is never accepted. */
+const CLOCK_SKEW_SECONDS = 60;
+const ALGORITHM = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" } as const;
+
+export function createAccessVerifier(options: AccessVerifierOptions): AccessVerifier {
+  const teamDomain = options.teamDomain.replace(/\/+$/, "");
+  const certsUrl = `${teamDomain}/cdn-cgi/access/certs`;
+  const fetchJwks = options.fetchJwks ?? defaultFetchJwks;
+  const now = options.now ?? (() => Math.floor(Date.now() / 1000));
+
+  let cached: { keys: Map<string, CryptoKey>; fetchedAt: number } | undefined;
+
+  async function loadKeys(): Promise<Map<string, CryptoKey>> {
+    const jwks = await fetchJwks(certsUrl);
+    const keys = new Map<string, CryptoKey>();
+    for (const jwk of jwks.keys) {
+      if (!jwk.kid || jwk.kty !== "RSA") continue;
+      const { kid, ...material } = jwk;
+      keys.set(kid, await crypto.subtle.importKey("jwk", material, ALGORITHM, false, ["verify"]));
+    }
+    cached = { keys, fetchedAt: now() };
+    return keys;
+  }
+
+  async function keyFor(kid: string): Promise<CryptoKey | undefined> {
+    const fresh = cached && now() - cached.fetchedAt < KEYS_TTL_SECONDS;
+    const key = fresh ? cached?.keys.get(kid) : undefined;
+    // Unknown kid: Access may have rotated its keys, so refetch once.
+    return key ?? (await loadKeys()).get(kid);
+  }
+
+  return {
+    async verify(token) {
+      const parts = token.split(".");
+      if (parts.length !== 3) return null;
+      const [headerPart, payloadPart, signaturePart] = parts as [string, string, string];
+
+      const header = decodeJson(headerPart);
+      const claims = decodeJson(payloadPart);
+      const signature = decodeBase64Url(signaturePart);
+      if (!header || !claims || !signature) return null;
+      if (header.alg !== "RS256" || typeof header.kid !== "string") return null;
+
+      let key: CryptoKey | undefined;
+      try {
+        key = await keyFor(header.kid);
+      } catch {
+        return null;
+      }
+      if (!key) return null;
+
+      const signed = new TextEncoder().encode(`${headerPart}.${payloadPart}`);
+      if (!(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return null;
+
+      const t = now();
+      if (claims.iss !== teamDomain) return null;
+      const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+      if (!aud.includes(options.audience)) return null;
+      if (typeof claims.exp !== "number" || claims.exp <= t) return null;
+      if (typeof claims.nbf === "number" && claims.nbf > t + CLOCK_SKEW_SECONDS) return null;
+      if (typeof claims.email !== "string" || claims.email === "") return null;
+
+      return { email: claims.email };
+    },
+  };
+}
+
+async function defaultFetchJwks(url: string): Promise<Jwks> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Access certs: HTTP ${res.status}`);
+  return (await res.json()) as Jwks;
+}
+
+function decodeBase64Url(part: string): Uint8Array<ArrayBuffer> | null {
+  if (!/^[A-Za-z0-9_-]*$/.test(part)) return null;
+  try {
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
+function decodeJson(part: string): Record<string, unknown> | null {
+  const bytes = decodeBase64Url(part);
+  if (!bytes) return null;
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
