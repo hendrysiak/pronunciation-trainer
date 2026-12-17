@@ -14,6 +14,7 @@ A personal tool for one **Learner**, aimed at **Intelligibility**, not at a nati
 - From the Error Profile the tool picks 2–3 **Targets**. **Targeted Practice** moves each Target up the **Exercise Ladder** (minimal pairs, reading aloud, shadowing, free response). **Free Practice** (conversations with Claude as a partner, reading aloud, shadowing) feeds the Error Profile.
 - One "Start" button builds a daily session from the active Targets, due reviews and the time available, mixing three modes: a daily plan, quick card rounds and conversation first. Each mode can also be picked by hand.
 - Targets that climb the whole ladder become **Consolidating Targets** and then **Mastered Targets**, checked at growing intervals by **Target Checks**. The **Word List** and the **Vocabulary List** are reviewed with FSRS.
+- **Grammar practice** works the same way for typical Polish grammar errors: a **Grammar Catalogue**, a **Grammar Profile** built from what the Learner actually says and writes, and 1–2 **Grammar Targets** that climb the **Grammar Ladder** (recognise, correct, say, use freely). Grammar is a step of the daily plan and of "Start", next to pronunciation, which stays the main focus.
 - A **Skills Audit** about every 3 months (the first one is the **Placement Test**) gives a CEFR level for seven skills, a report, new Targets and a verdict on the **Effectiveness Criterion**.
 - A **Reading Room** for English books with audio, word translation, reading aloud and a **Comprehension Check**.
 
@@ -127,7 +128,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 82. As the Learner, I want to enter my EF SET result by hand at the start (and at most once a year or when it differs a lot from the estimate), so that our estimate is checked against an external test.
 83. As the Learner, I want a report in Polish with a CEFR level and confidence per skill, the three Phonological control subscales, the Error Profile and 2–3 new Targets, so that I know where I am and what comes next.
 84. As the Learner, I want the new Targets from the report to reach the app's queue automatically, so that practice changes without manual steps.
-85. As the Learner, I want weak skills outside pronunciation and speaking shown in the report with suggestions (Pro or external sources), so that I know how to address them even though the app does not train them.
+85. As the Learner, I want weak skills the app does not train (reading, listening, vocabulary, writing) shown in the report with suggestions (Pro or external sources), and a weak grammar result turned into Grammar Targets, so that every weakness has a next step.
 86. As the Learner, I want the report to give a verdict on the Effectiveness Criterion after 3 and 6 months, so that I know whether the tool works.
 87. As the Learner, I want to discuss the report and my learning plan in a Claude project on Pro that reads the data repo, so that I can plan in a conversation.
 88. As the Learner, I want Reading Room statistics in the report marked as indicative, so that reading is visible but not graded.
@@ -160,6 +161,25 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 109. As the owner, I want every data record to carry a learner id and a schema version, so that a move to a database or to more learners stays possible.
 110. As the owner, I want one PR per build ticket, reviewed by Claude before I merge, so that I review small changes.
 
+### Grammar practice
+
+111. As the Learner, I want a short grammar check (about 5 minutes of closed items) when grammar practice starts, so that I get a first Grammar Profile without waiting for an audit.
+112. As the Learner, I want the grammar errors in my free speech (diagnosis free response, conversations, free-response rungs) and in my written answers caught and mapped to the Grammar Catalogue, so that my Grammar Profile reflects how I really speak.
+113. As the Learner, I want to see my Grammar Profile ordered by priority × frequency, with an example sentence of mine and its corrected form, so that I know which errors matter.
+114. As the Learner, I want 1–2 active Grammar Targets picked automatically, in addition to my pronunciation Targets, so that grammar gets steady but limited time.
+115. As the Learner, I want a short explanation in Polish when a Grammar Target starts, with contrasting English examples, so that I understand the rule before drilling it.
+116. As the Learner, I want rung 1 of the Grammar Ladder to ask me to pick the correct form in short IT or everyday sentences, so that I learn to recognise it.
+117. As the Learner, I want rung 2 to ask me to correct or transform sentences in writing, so that I produce the form myself.
+118. As the Learner, I want rung 3 to ask me to say the corrected sentence aloud, checked from the transcript, so that the form moves into speech (and the pronunciation is scored as a bonus).
+119. As the Learner, I want rung 4 to be a free-response prompt or a short conversation that needs the structure, so that I use it spontaneously.
+120. As the Learner, I want a Grammar Target to move up a rung after at least 80% correct in two consecutive sessions, so that promotion works like pronunciation.
+121. As the Learner, I want a short feedback line in Polish on each wrong answer, so that I see why it was wrong.
+122. As the Learner, I want finished Grammar Targets to become consolidating and mastered with the same Target Checks as pronunciation Targets, so that grammar I learned does not fade.
+123. As the Learner, I want the daily plan and "Start" to include a grammar step of a few minutes (about 15–20% of the session), which I can skip, so that grammar fits into my routine without crowding out pronunciation.
+124. As the Learner, I want grammar errors caught in a conversation offered as a mini-exercise at the end, so that I fix them while they are fresh.
+125. As the Learner, I want the Grammar Profile trend on the progress screen, so that I see whether my grammar errors are dropping.
+126. As the Learner, I want the audit's grammar probe and the grammar score in the speaking rubric to update my Grammar Profile, so that the audit and practice use one picture of my grammar.
+
 ## Implementation Decisions
 
 ### Architecture (ADR 0001)
@@ -185,6 +205,8 @@ The core owns the domain and is the main place logic lives. Its public interface
 - **Streak and progress**: day counting (one round or 5 minutes of activity; one free day per week) and the data behind the progress screen.
 - **Effectiveness Criterion**: compute the 3-month (Target errors −30% vs Baseline) and 6-month (priority-weighted profile −20%, no Mastered Target above its baseline) conditions on Fresh Passage and free-speech data, plus the Whisper WER trend.
 
+- **Grammar**: the Grammar Catalogue model, the Grammar Profile (errors / opportunities per item from free speech and written answers in the last 4 weeks, at least about 5 opportunities, ordered by priority × frequency), Grammar Target selection (at most 2 active), the Grammar Ladder and its promotion rule (≥ 80% correct in two consecutive sessions). Grammar Targets reuse the Target lifecycle and Target Check schedule. Grammar does not count towards the Effectiveness Criterion, which stays about pronunciation.
+
 The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
 
 ### Worker API (contract)
@@ -200,6 +222,8 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).
 - `POST /feedback`: a Polish tip from Haiku for an Attempt.
 - `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far.
+- `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
+- `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
 - `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in stage 5.
 - `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in stage 6.
 
@@ -240,6 +264,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 - Error Catalogue v1: the 20 items from research note 11 (G1–G13, A1, R1–R2, M1–M2, I1–I2) with priority, area, hard or indicative, minimal pairs and examples in Azure en-US IPA, and detector parameters.
 - Word List v1: the 52 words from research note 11 (24 IT, 28 everyday) with GA IPA, typical error and catalogue codes.
 - Diagnostic Passage v1: written by Claude, every catalogue item at least 3 times, approved by Łukasz, versioned; a new version starts a new Baseline.
+- Grammar Catalogue v1: typical grammar errors of Polish speakers at B2/C1 (e.g. articles, present perfect vs past simple, continuous forms with stative verbs, question word order and auxiliaries, prepositions, countable vs uncountable nouns, conditionals, missing subjects, *since*/*for*), each with priority (impact on clarity × frequency among Poles), a Polish explanation, examples and patterns for exercise items. Written by Claude from literature on Polish learners' errors, in a research note like note 11.
 - Free-speech topics, conversation scenarios, exercise sets per item (minimal pairs, sentences, shadowing lines, free-response prompts).
 
 ### Build order (from ticket #14)
@@ -248,8 +273,9 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 2. Targeted Practice.
 3. Haiku feedback, conversation, TTS, "Start".
 4. FSRS, Target Checks, progress screen.
-5. Skills Audit with Sonnet's report and the Pro skill.
-6. Reading Room.
+5. Grammar practice (catalogue, profile, ladder, step in the daily plan).
+6. Skills Audit with Sonnet's report and the Pro skill.
+7. Reading Room.
 
 Each stage is usable on its own. Claude writes code, tests, content, prompts and the skill; Łukasz sets up accounts and secrets (with Claude's guides), creates the Pro project, approves the Diagnostic Passage and merges PRs.
 
@@ -268,6 +294,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 - **Seam 2, the Worker API**: tests send HTTP requests to the Worker running in the Workers test environment (Vitest with the Cloudflare pool), with the adapters swapped for in-memory fakes. They check auth (missing or wrong JWT is 403), limits (429), CORS, and that writes produce the expected stored records and derived state.
 - **App**: kept thin; a few component tests for the screens that hold logic beyond rendering core output (the recorder state, the diagnosis flow resume). A manual check on a real phone is part of every UI ticket's acceptance.
 - **Live checks** (not in CI): a script that scores a few sample utterances against real Azure to confirm the result shape and the open questions from research note 11 (aspiration, weak forms, Duration).
+- Grammar scoring that depends on Haiku is tested at the Worker seam with a fake Llm returning recorded outputs; the core's scoring of closed items and the Grammar Profile are tested at the core seam.
 - **Prior art**: none yet; the first ticket sets up both seams with one test each.
 - Tests run locally with `npm test`; CI runs the same command.
 
@@ -276,7 +303,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 - More than one learner, accounts, sign-up (only the cheap doors: learner id in records, adapters).
 - Monetisation and commercial use, including commercial licences for YouGlish and PlayPhrase.
 - Languages other than English; accents other than General American as the model.
-- Training reading, listening, grammar, vocabulary and writing in the app (the audit measures them; the report points elsewhere).
+- Training reading, listening, vocabulary and writing in the app (the audit measures them; the report points elsewhere).
 - Offline scoring or a local scoring engine (plan B only, behind the Scorer interface).
 - Embedding or caching clips from PlayPhrase, YouGlish or YouTube.
 - Simplified book editions.

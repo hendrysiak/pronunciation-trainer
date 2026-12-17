@@ -62,6 +62,21 @@ A **Consolidating Target** that passed all scheduled **Target Checks**; still ch
 A short in-session check of a **Consolidating Target** or **Mastered Target**; a weak score moves the **Target** back.
 _Avoid_: confusing it with a **Pronunciation Diagnosis**, which covers the whole **Error Catalogue**
 
+## Grammar
+
+**Grammar Catalogue**:
+An ordered list of typical grammar errors of Polish speakers at B2/C1, prioritised by impact on clarity × frequency.
+_Avoid_: confusing it with the **Error Catalogue**, which is about pronunciation
+
+**Grammar Profile**:
+The subset of the **Grammar Catalogue** that the **Learner** actually gets wrong in free speech and written answers, with how often.
+
+**Grammar Target**:
+One error from the **Grammar Profile** that the **Learner** is currently working on; one or two are active at once, next to the pronunciation **Targets**. It follows the same cycle (consolidating, mastered, **Target Checks**).
+
+**Grammar Ladder**:
+The sequence of exercise types a **Grammar Target** climbs: recognise (pick the form), correct or transform in writing, say the sentence aloud, use it in free response. A rung is passed at 80% correct in two consecutive sessions.
+
 ## Practice
 
 **Targeted Practice**:
