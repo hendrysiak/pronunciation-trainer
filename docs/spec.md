@@ -1,0 +1,292 @@
+# Spec: Pronunciation trainer
+
+Status: draft for review (2026-12-17). Source: the closed planning map (issue #1) and its tickets #2–#14. Vocabulary: `GLOSSARY.md`. Architecture: ADR 0001.
+
+## Problem Statement
+
+Łukasz speaks English at about B2/C1 and uses it mostly in IT meetings. His pronunciation carries typical Polish errors (missing aspiration, final devoicing, merged vowels, words learned "from spelling", stress shifted left) that make him harder to understand. General courses do not target these errors, do not measure them at the phoneme level, and give no evidence that practice is helping. Existing placement tests cannot be embedded, and Claude alone cannot hear audio. He has little time, works on a phone and a computer, wants minimal maintenance, and has a budget of about 50 PLN a month.
+
+## Solution
+
+A personal tool for one **Learner**, aimed at **Intelligibility**, not at a native accent.
+
+- A **Pronunciation Diagnosis** (the first slice to build) measures the Learner against a fixed **Error Catalogue** of typical Polish errors, using Azure Pronunciation Assessment, and produces an **Error Profile**. Two diagnoses on different days form the **Baseline**; after that a diagnosis runs every 4 weeks.
+- From the Error Profile the tool picks 2–3 **Targets**. **Targeted Practice** moves each Target up the **Exercise Ladder** (minimal pairs, reading aloud, shadowing, free response). **Free Practice** (conversations with Claude as a partner, reading aloud, shadowing) feeds the Error Profile.
+- One "Start" button builds a daily session from the active Targets, due reviews and the time available, mixing three modes: a daily plan, quick card rounds and conversation first. Each mode can also be picked by hand.
+- Targets that climb the whole ladder become **Consolidating Targets** and then **Mastered Targets**, checked at growing intervals by **Target Checks**. The **Word List** and the **Vocabulary List** are reviewed with FSRS.
+- A **Skills Audit** about every 3 months (the first one is the **Placement Test**) gives a CEFR level for seven skills, a report, new Targets and a verdict on the **Effectiveness Criterion**.
+- A **Reading Room** for English books with audio, word translation, reading aloud and a **Comprehension Check**.
+
+The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access holds every key, talks to Azure, Claude and GitHub, and writes all personal data as JSON into a private data repo. Claude works in two places: Haiku 5.5 and Sonnet 5.5 through the Worker, and a Claude project on Pro that reads the data repo for the learning plan.
+
+**Language.** The app's interface (labels, buttons, screens) is in English. Tips, explanations and reports written by Claude (Haiku feedback, Sonnet's audit report, articulation advice) are in Polish, because comparisons with Polish sounds are clearer in Polish. All practice material is in English. All UI strings live in one place, so a later switch is cheap.
+
+## User Stories
+
+### Access and devices
+
+1. As the Learner, I want to sign in once with Cloudflare Access (Google or an email code), so that only I can use the tool and its paid APIs.
+2. As the Learner, I want to use the same tool on my phone and my computer, so that I can practise wherever I am.
+3. As the Learner, I want my history to be the same on both devices, so that a session on the phone counts when I later open the computer.
+4. As the Learner, I want to install the app on my phone's home screen, so that it opens like a native app.
+5. As the Learner, I want the app to ask for the microphone once and explain why, so that recording works without surprises.
+6. As the Learner, I want to see clearly when the Worker or Azure is unreachable, so that I know a recording was not scored rather than silently lost.
+7. As the Learner, I want to see how much of the free 5 h of Azure scoring I have used this month, so that I do not hit the limit unexpectedly.
+8. As the Learner, I want the Worker to refuse requests beyond a daily limit of about 3× normal use, so that a bug or a leaked session cannot run up costs.
+
+### Pronunciation Diagnosis
+
+9. As the Learner, I want to start a Pronunciation Diagnosis from the home screen, so that I can create my first Error Profile.
+10. As the Learner, I want the diagnosis to take about 10 minutes, so that I can fit it into a normal day.
+11. As the Learner, I want to read the Diagnostic Passage aloud in short chunks, so that one stumble does not force me to repeat the whole text.
+12. As the Learner, I want to re-record a chunk before it is submitted, so that a cough or an interruption does not distort the result.
+13. As the Learner, I want to read a Fresh Passage I have never seen, so that the result is not just familiarity with the Diagnostic Passage.
+14. As the Learner, I want to say the Word List items (all of them in the first diagnosis, my Targets' words in later ones), so that words learned "from spelling" are measured too.
+15. As the Learner, I want to speak freely for 1–2 minutes on a topic the tool gives me, so that my natural speech is measured, not only my reading.
+16. As the Learner, I want to answer two short questions (how often people ask me to repeat; my confidence from 1 to 5), so that a signal from real life is tracked next to the scores.
+17. As the Learner, I want to pause a diagnosis and continue later the same day, so that an interruption does not waste the parts I already recorded.
+18. As the Learner, I want to see my Error Profile right after the diagnosis, ordered by priority × how often I make each error, so that I know what matters most.
+19. As the Learner, I want each profile item explained in Polish with an example of what I said and what was expected, so that I understand the error.
+20. As the Learner, I want items the engine cannot measure reliably (word stress, intonation, aspiration, rhythm, linking) shown separately and marked as indicative, so that I do not over-trust them.
+21. As the Learner, I want the tool to ask for a second diagnosis on a different day after the first, so that a Baseline with a noise level exists.
+22. As the Learner, I want a reminder when the 4-weekly diagnosis is due, so that the trend has regular points.
+23. As the Learner, I want to see the trend of my Error Profile across diagnoses, with changes smaller than the Baseline noise shown as "no change", so that I do not read noise as progress.
+24. As the Learner, I want an independent check of my Fresh Passage with Whisper (word error rate), so that progress is not measured only by the engine I train against.
+25. As the Learner, I want my recordings deleted after scoring, so that no voice data piles up.
+26. As the Learner, I want the Fresh Passage recordings of the Baseline diagnosis and of the 6-month diagnosis kept until a human rates them or I opt out, so that an optional blind human rating is possible.
+27. As the Learner, I want to approve the Diagnostic Passage before it is used, so that the fixed text is one I accept.
+28. As the Learner, I want a change of the Diagnostic Passage to start a new Baseline, so that results on different texts are never compared.
+
+### Targets and Targeted Practice
+
+29. As the Learner, I want the tool to pick 2–3 active Targets from my Error Profile automatically, so that I do not have to plan.
+30. As the Learner, I want at most one of the active Targets to be one with an Indicative Measure, so that most of my practice is measured hard.
+31. As the Learner, I want to see each active Target, its rung on the Exercise Ladder and my score against the threshold, so that I know how close I am to moving up.
+32. As the Learner, I want minimal-pair cards for a Target, with a model General American voice, so that I can hear and produce the contrast.
+33. As the Learner, I want reading-aloud sentences full of my Target, so that I practise it in context.
+34. As the Learner, I want shadowing: listen to a model sentence, then say it at the same time or right after, so that I practise rhythm and the sound together.
+35. As the Learner, I want a free-response prompt that invites the Target (e.g. "describe your last deploy"), so that the Target reaches spontaneous speech.
+36. As the Learner, I want a Target to move up a rung when its average phoneme score is at least 80 in two consecutive sessions, so that promotion is earned and stable.
+37. As the Learner, I want an indicative Target to move up after two sessions with "good" self-assessment, an agreeing Claude comment and a supporting indicator, so that unmeasured Targets can still progress.
+38. As the Learner, I want a Target that finishes the ladder to leave the active set and the next one to come in from my profile, so that I keep working on what matters.
+
+### Feedback
+
+39. As the Learner, I want a score per word and per phoneme right after each recording, with weak phonemes highlighted, so that I see exactly what went wrong.
+40. As the Learner, I want a short tip in Polish from Claude after an exercise, so that I know how to fix the sound.
+41. As the Learner, I want to hear the model pronunciation of a word again, also slowed down, so that I can compare.
+42. As the Learner, I want links to the word in real recordings (PlayPhrase and YouGlish, US accent) with the feedback, so that I hear it in natural speech.
+43. As the Learner, I want "Repeat" and "Next" after each card, so that I control the pace.
+44. As the Learner, I want feedback details behind a "Why?" button in quick rounds, so that the round stays fast.
+
+### Session modes
+
+45. As the Learner, I want one "Start" button that builds a session for me, mixing a warm-up card round, my Targets on their rungs, due reviews and a short conversation, so that I can practise without decisions.
+46. As the Learner, I want to tell "Start" how much time I have, including an "I have 5 min" shortcut, so that the session fits my day.
+47. As the Learner, I want to skip any step of the daily plan, so that I can drop what does not fit today.
+48. As the Learner, I want quick card rounds: one tap records, it scores and auto-advances, so that I can practise in spare minutes.
+49. As the Learner, I want a card below 80 to come back 3 cards later, so that I retry while the correction is fresh.
+50. As the Learner, I want to stop a quick round at any time and have every card count, so that short rounds are not wasted.
+51. As the Learner, I want a conversation-first mode with a work scenario (stand-up, defending a decision, small talk) and Claude as the partner, so that I practise speaking in situations I really face.
+52. As the Learner, I want every utterance in a conversation scored and weak words underlined in the transcript, so that I see my errors in free speech.
+53. As the Learner, I want to tap an underlined word to open a mini-exercise on its minimal pair, so that I can fix it on the spot.
+54. As the Learner, I want the words caught in a conversation to go into a round at the end, so that I practise them before I forget.
+55. As the Learner, I want the partner's lines spoken aloud in a General American voice, so that conversations also train listening.
+56. As the Learner, I want a listening mode where the partner's text is hidden until I reveal it, with replay and slower replay, so that I train comprehension.
+57. As the Learner, I want to pick a mode by hand, so that I can choose a conversation or a quick round when I feel like it.
+58. As the Learner, I want all modes to count towards the same Targets and Error Profile, so that the choice of mode never loses progress.
+
+### Reviews and progress
+
+59. As the Learner, I want a Consolidating Target checked after 1, 2, 4 and 8 weeks with 2 minimal-pair cards and 1 sentence, so that I know it stuck.
+60. As the Learner, I want a failed check (score below 80) to send the Target back to the active set at the reading-aloud rung, ahead of new Targets, so that forgotten errors are fixed first.
+61. As the Learner, I want a Target that passes its 8-week check to become a Mastered Target, so that I see real completion.
+62. As the Learner, I want one Mastered Target (the least recently checked) checked once a week, so that mastered errors do not creep back.
+63. As the Learner, I want a failed mastered check to move the Target back to consolidating, and two fails in a row back to active, so that the response matches how much was lost.
+64. As the Learner, I want a Consolidating Target's check brought forward when its error rises in Free Practice, so that a relapse is caught early.
+65. As the Learner, I want Word List cards scheduled with FSRS, graded by the Azure score (80+ good, 60–79 hard, below 60 again), so that I review each word when I am about to forget it.
+66. As the Learner, I want to add my own words to the Word List with a tag (IT, everyday), so that the list follows my real vocabulary.
+67. As the Learner, I want a "Start" session to hold at most 15 word cards and 2 Target Checks, with the rest moved to the next day (most overdue first), so that sessions stay short.
+68. As the Learner, I want more reviews available by hand in quick rounds, so that I can catch up when I have time.
+69. As the Learner, I want a backlog after a break spread over several days, and after more than 7 days off a short check of my active Targets at their rung, so that returning is not overwhelming.
+70. As the Learner, I want a progress screen with my active Targets, the Error Profile trend from diagnoses, my CEFR levels, reviews due today and my day streak, so that I see where I stand.
+71. As the Learner, I want a day to count for the streak after one card round or 5 minutes of any exercise (the Reading Room too), with one day off a week not breaking it, so that the streak is motivating, not punishing.
+72. As the Learner, I want no points or badges, so that the focus stays on real change.
+73. As the Learner, I want the promotion threshold of 80 recalibrated from my data (Targets stuck over 2 weeks, failed checks), possibly per catalogue item, with me deciding, so that the threshold fits my voice and the engine.
+
+### Skills Audit and Placement Test
+
+74. As the Learner, I want a full Skills Audit at the start and about every 3 months, so that I know my level in all seven skills.
+75. As the Learner, I want the audit split into three parts of at most 25–30 minutes, done within one week, so that it fits around work.
+76. As the Learner, I want Part A (Pronunciation Diagnosis + speaking) always first, so that pronunciation and speaking get my freshest attention.
+77. As the Learner, I want speaking measured only in tasks with a partner (an IT presentation with questions, an everyday role-play, a discussion defending an opinion), 3–4 minutes each, so that the audit reflects real conversation.
+78. As the Learner, I want speaking scored with a rubric built on IELTS and Cambridge criteria (fluency, vocabulary, grammar, pronunciation, interaction), so that the level is grounded in recognised scales.
+79. As the Learner, I want Part B (listening + reading) and Part C (grammar + vocabulary + writing) as short adaptive probes of 8–10 minutes that start at B2, so that the other skills are covered without a long test.
+80. As the Learner, I want vocabulary measured with the Vocabulary Size Test at my first audit, so that my vocabulary level has a recognised basis.
+81. As the Learner, I want a writing task that fits my work (an email or a meeting note), so that writing is judged on realistic text.
+82. As the Learner, I want to enter my EF SET result by hand at the start (and at most once a year or when it differs a lot from the estimate), so that our estimate is checked against an external test.
+83. As the Learner, I want a report in Polish with a CEFR level and confidence per skill, the three Phonological control subscales, the Error Profile and 2–3 new Targets, so that I know where I am and what comes next.
+84. As the Learner, I want the new Targets from the report to reach the app's queue automatically, so that practice changes without manual steps.
+85. As the Learner, I want weak skills outside pronunciation and speaking shown in the report with suggestions (Pro or external sources), so that I know how to address them even though the app does not train them.
+86. As the Learner, I want the report to give a verdict on the Effectiveness Criterion after 3 and 6 months, so that I know whether the tool works.
+87. As the Learner, I want to discuss the report and my learning plan in a Claude project on Pro that reads the data repo, so that I can plan in a conversation.
+88. As the Learner, I want Reading Room statistics in the report marked as indicative, so that reading is visible but not graded.
+
+### Reading Room
+
+89. As the Learner, I want to search open catalogues (Standard Ebooks, Gutenberg, LibriVox) and import my own EPUBs, so that I can read books I choose.
+90. As the Learner, I want a rough difficulty tag on each book, so that I can pick a fitting one.
+91. As the Learner, I want each chapter read to me in a General American voice with the current word highlighted, so that I can read and listen at once.
+92. As the Learner, I want to switch to a LibriVox narrator where one exists, so that I can hear a human reader.
+93. As the Learner, I want to tap a word for its in-context translation, IPA and playback, so that I understand it without leaving the book.
+94. As the Learner, I want "Practise meaning" and "Practise pronunciation" buttons on a tapped word, so that I choose which list it joins; nothing is added automatically.
+95. As the Learner, I want to read a paragraph aloud and have it scored, counting as Free Practice, so that reading feeds my Error Profile.
+96. As the Learner, I want the words Azure scored weakly in a paragraph offered for the Word List, so that I can practise them.
+97. As the Learner, I want to shadow sentences from the audiobook, so that I practise rhythm with real text.
+98. As the Learner, I want a Comprehension Check of 3 short questions after a chapter (or about 20 minutes), answered in writing, by choice or aloud, and skippable, so that I check understanding without pressure.
+99. As the Learner, I want Vocabulary List cards with a sentence from the book, recall then reveal, and three self-assessment buttons (plus an optional unscored "Say it"), so that I retain meanings.
+100. As the Learner, I want reading time, words read and Comprehension Check results tracked, so that I see my reading habit.
+101. As the Learner, I want the daily plan to sometimes add one paragraph aloud or a shadowing from my current book, so that reading and practice connect.
+
+### Maintenance, security and operations (Łukasz as owner)
+
+102. As the owner, I want every secret to live only in Worker secrets or a git-ignored local file, so that nothing secret is ever in the public repo.
+103. As the owner, I want least-privilege keys (a fine-grained GitHub token for the data repo only, a separate Anthropic workspace with a spend limit, Azure F0, a Cloudflare token for this Worker only), so that a leak has a small blast radius.
+104. As the owner, I want a reminder 2 weeks before the GitHub token expires and a yearly rotation of all keys, so that nothing breaks silently.
+105. As the owner, I want the Worker to verify the Access JWT and my email on every request, with `workers.dev` disabled and CORS limited to the PWA's origin, so that the API is not reachable around Access.
+106. As the owner, I want step-by-step setup guides for every account (Cloudflare, Access, Azure, Anthropic, GitHub token, Pro project), so that I can do my part without research.
+107. As the owner, I want tests and deploys to run locally with npm scripts when GitHub Actions are unavailable, so that the tool never depends on CI.
+108. As the owner, I want the catalogue, word lists, passages and prompts stored as data in the repo, so that content changes do not need code changes.
+109. As the owner, I want every data record to carry a learner id and a schema version, so that a move to a database or to more learners stays possible.
+110. As the owner, I want one PR per build ticket, reviewed by Claude before I merge, so that I review small changes.
+
+## Implementation Decisions
+
+### Architecture (ADR 0001)
+
+- **Modules**: one public monorepo with four parts: the **app** (PWA), the **worker** (Cloudflare Worker), the **skill** (methodology, rubrics and prompts, one source for the app's prompts and the Pro project), and **content** (catalogue, lists, passages, scenarios as data). A fifth part, the **core**, is a framework-free TypeScript package shared by app and worker; it holds all domain rules. Personal data lives only in the private `pronunciation-trainer-data` repo.
+- **Stack**: TypeScript everywhere; Vite + Preact for the app; Wrangler for the Worker; Vitest for tests. Minimal dependencies. Allowed libraries: the Azure Speech SDK for the browser, an open-source FSRS library (e.g. ts-fsrs), an EPUB parser for the Reading Room.
+- **Hosting**: app on GitHub Pages (`gh-pages` branch); Worker on a custom route behind Cloudflare Access, `workers.dev` disabled.
+- **The Worker is the only API boundary.** The app never holds a long-lived key. All calls to Claude, GitHub and Workers AI go through the Worker; Azure is called from the browser with a short-lived token the Worker issues.
+
+### Core (deep module, pure functions, no I/O)
+
+The core owns the domain and is the main place logic lives. Its public interface, in prose:
+
+- **Catalogue and content model**: load and validate the Error Catalogue, Word List, passages and exercise sets from content data.
+- **Result interpretation**: take a raw Azure Pronunciation Assessment result plus the reference text (if any) and produce an **Attempt**: per-word and per-phoneme scores, and a list of **error occurrences and opportunities** per catalogue item. A catalogue item's detector decides when a phoneme result counts as an opportunity (the reference contains the item's sound in the right context) and as an error (score below 60, or NBest shows the item's typical substitution, e.g. /ɪ/ heard for /i/). Indicative items produce indicative signals only (Duration ratios, Monotone flag, UnexpectedBreak, ProsodyScore).
+- **Error Profile**: from Attempts that come from natural speech (diagnoses and Free Practice) in the last 4 weeks, compute each item's frequency (errors / opportunities), with an item included only after at least about 10 opportunities. Order by catalogue priority × frequency. Targeted Practice Attempts never change the profile.
+- **Baseline and noise**: from the two Baseline diagnoses compute, per item, the noise band; classify later changes as better, worse or no change.
+- **Passage coverage**: given a passage and a pronunciation lexicon, count opportunities per catalogue item; used to check the Diagnostic Passage (every item at least 3 times) and every Fresh Passage.
+- **Target lifecycle**: a state machine per Target (active with rung → consolidating with next check date → mastered with last check date; demotions as in the stories). Promotion: average phoneme score ≥ threshold (default 80, can be overridden per catalogue item) in two consecutive sessions; indicative rule as in story 37.
+- **Target selection**: pick the next Targets from the profile by priority × frequency, at most 3 active, at most 1 indicative, demoted Targets first.
+- **Scheduling**: Target Check dates (1, 2, 4, 8 weeks; weekly mastered check), FSRS for both word lists (Azure score mapped to grades for the Word List, self-assessment for the Vocabulary List), session limits (15 word cards, 2 checks), backlog spreading, and the "> 7 days off" rule.
+- **Session builder**: given state, due items and available minutes, produce an ordered session plan for "Start"; produce queues for quick rounds (a card below 80 returns 3 cards later).
+- **Streak and progress**: day counting (one round or 5 minutes of activity; one free day per week) and the data behind the progress screen.
+- **Effectiveness Criterion**: compute the 3-month (Target errors −30% vs Baseline) and 6-month (priority-weighted profile −20%, no Mastered Target above its baseline) conditions on Fresh Passage and free-speech data, plus the Whisper WER trend.
+
+The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
+
+### Worker API (contract)
+
+All endpoints require a valid Access JWT for the owner's email; otherwise 403. All responses are JSON. Each endpoint has a daily limit (about 3× normal use) and returns 429 beyond it.
+
+- `GET /session`: who is signed in, the learner id, Azure usage this month, today's limits left.
+- `POST /azure/token`: a 10-minute Azure Speech token and region, for scoring and TTS in the browser.
+- `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
+- `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render.
+- `POST /diagnoses` and `PATCH /diagnoses/:id`: start, update (resume) and complete a Pronunciation Diagnosis.
+- `POST /passages/fresh`: generate a Fresh Passage with Haiku, check coverage with the core, retry up to 3 times, store it; never return a passage used before.
+- `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).
+- `POST /feedback`: a Polish tip from Haiku for an Attempt.
+- `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far.
+- `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in stage 5.
+- `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in stage 6.
+
+Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (GitHub contents API on the data repo), **Llm** (Anthropic API: Haiku 5.5 `claude-haiku-5-5`, Sonnet 5.5 `claude-sonnet-5-5`), **Transcriber** (Workers AI Whisper), **SpeechTokens** (Azure STS). The scoring engine in the browser also sits behind a **Scorer** interface (Azure now; a local GOP engine possible later).
+
+### Data repo (schema, in prose)
+
+- Every record has `learnerId`, `schemaVersion`, `createdAt` and a stable id.
+- Append-only records: Attempts (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
+- Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core.
+- Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
+- Kept recordings: only the two Fresh Passage recordings for the optional human rating, deleted after rating or opt-out.
+- Reading Room: imported books, generated chapter audio and word timestamps, reading statistics, Vocabulary List.
+
+### Scoring details
+
+- Scripted exercises (passages, words, minimal pairs, sentences) use Azure with a reference text, IPA phonemes, NBest phonemes, prosody enabled, en-US.
+- Free speech (free response, conversation) uses Azure's unscripted mode; the transcript Azure recognises is the reference.
+- Audio is streamed from the browser to Azure and is never sent to the Worker, except Fresh Passage audio for Whisper.
+- Azure usage is counted from recording durations and shown against the 5 h F0 limit.
+
+### Claude
+
+- Haiku 5.5 via the Worker: feedback tips, conversation partner, Fresh Passages, probe items, translations, Comprehension Checks. Tips are in Polish.
+- Sonnet 5.5 via the Worker: the audit report (in Polish), new Targets, the Effectiveness Criterion verdict, threshold proposals.
+- Prompts live in the skill module and are versioned; each stored output records which prompt version produced it.
+- The Pro project gets the skill and a read-only connector to the data repo; it is used for the learning plan and loose voice practice, not for scoring.
+
+### UI
+
+- Interface strings in English, in one strings module. Claude's outputs in Polish.
+- Mobile first; usable one-handed; works on desktop. Installable PWA; recording needs a network connection.
+- The throwaway prototype for the session flow is the reference for the three modes (docs/prototypes/08-session-flow).
+- Recording examples: PlayPhrase and YouGlish (accent=us) as links opening in a new tab; no embedding, downloading or caching of clips.
+
+### Content (as data)
+
+- Error Catalogue v1: the 20 items from research note 11 (G1–G13, A1, R1–R2, M1–M2, I1–I2) with priority, area, hard or indicative, minimal pairs and examples in Azure en-US IPA, and detector parameters.
+- Word List v1: the 52 words from research note 11 (24 IT, 28 everyday) with GA IPA, typical error and catalogue codes.
+- Diagnostic Passage v1: written by Claude, every catalogue item at least 3 times, approved by Łukasz, versioned; a new version starts a new Baseline.
+- Free-speech topics, conversation scenarios, exercise sets per item (minimal pairs, sentences, shadowing lines, free-response prompts).
+
+### Build order (from ticket #14)
+
+1. Pronunciation Diagnosis end to end (Access, recording, Azure, Fresh Passage, Whisper, data repo, profile view), then two Baseline diagnoses.
+2. Targeted Practice.
+3. Haiku feedback, conversation, TTS, "Start".
+4. FSRS, Target Checks, progress screen.
+5. Skills Audit with Sonnet's report and the Pro skill.
+6. Reading Room.
+
+Each stage is usable on its own. Claude writes code, tests, content, prompts and the skill; Łukasz sets up accounts and secrets (with Claude's guides), creates the Pro project, approves the Diagnostic Passage and merges PRs.
+
+### Security
+
+- Secrets only via `wrangler secret` and a git-ignored `.dev.vars`; GitHub secret scanning with push protection on the public repo.
+- The Worker verifies the Access JWT (signature, audience, owner's email) on every request.
+- CORS allows only the PWA's origin.
+- Daily per-endpoint limits in the Worker; Anthropic spend limit in Claude Console; Azure F0 hard limit.
+- Dependabot for security alerts only.
+
+## Testing Decisions
+
+- **What makes a good test**: it exercises external behaviour through a public interface and survives refactors. No tests of private helpers, no snapshot tests of markup.
+- **Seam 1, the core** (the main seam): tests call the core's public functions with realistic inputs. Fixtures include real Azure result JSON (recorded once from test utterances, with no audio stored) and synthetic results for edge cases. This covers result interpretation, the Error Profile, Baseline noise, coverage, the Target state machine, scheduling, the session builder, streaks and the Effectiveness Criterion.
+- **Seam 2, the Worker API**: tests send HTTP requests to the Worker running in the Workers test environment (Vitest with the Cloudflare pool), with the adapters swapped for in-memory fakes. They check auth (missing or wrong JWT is 403), limits (429), CORS, and that writes produce the expected stored records and derived state.
+- **App**: kept thin; a few component tests for the screens that hold logic beyond rendering core output (the recorder state, the diagnosis flow resume). A manual check on a real phone is part of every UI ticket's acceptance.
+- **Live checks** (not in CI): a script that scores a few sample utterances against real Azure to confirm the result shape and the open questions from research note 11 (aspiration, weak forms, Duration).
+- **Prior art**: none yet; the first ticket sets up both seams with one test each.
+- Tests run locally with `npm test`; CI runs the same command.
+
+## Out of Scope
+
+- More than one learner, accounts, sign-up (only the cheap doors: learner id in records, adapters).
+- Monetisation and commercial use, including commercial licences for YouGlish and PlayPhrase.
+- Languages other than English; accents other than General American as the model.
+- Training reading, listening, grammar, vocabulary and writing in the app (the audit measures them; the report points elsewhere).
+- Offline scoring or a local scoring engine (plan B only, behind the Scorer interface).
+- Embedding or caching clips from PlayPhrase, YouGlish or YouTube.
+- Simplified book editions.
+- Points, badges, leaderboards.
+- Native mobile apps.
+
+## Further Notes
+
+- **To confirm at build time**: the Azure F0 free TTS limit and the current pronunciation-assessment price; the Workers AI Whisper free allowance; whether missing aspiration shows up in Azure's phoneme scores or NBest; whether Azure's reference assumes weak forms of function words; whether vowel-length ratios from Duration are usable. Results go into the relevant ticket and, if they change a decision, into this spec.
+- **Calibration**: the 80 threshold and the error cut-off of 60 are starting values; they are reviewed after 2–3 weeks of data and at each diagnosis.
+- **Optional human rating** after 6 months (e.g. italki), blind, on the two kept Fresh Passage recordings.
+- **Repo visibility**: the code repo is public; it must never hold personal data or secrets.
+- If the Effectiveness Criterion is not met: check the data, then change the programme, then (after 6 months with flat independent measures) consider another engine or lessons with a human.
