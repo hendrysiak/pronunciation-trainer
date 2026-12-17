@@ -97,8 +97,8 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
       let key: CryptoKey | undefined;
       try {
         key = await keyFor(header.kid);
-      } catch {
-        return reject("keys_unavailable");
+      } catch (error) {
+        return reject("keys_unavailable", { certsUrl, error: String(error) });
       }
       if (!key) return reject("unknown_key");
 
@@ -125,7 +125,12 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
 async function defaultFetchJwks(url: string): Promise<Jwks> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Access certs: HTTP ${res.status}`);
-  return (await res.json()) as Jwks;
+  const body = await res.text();
+  try {
+    return JSON.parse(body) as Jwks;
+  } catch {
+    throw new Error(`Access certs: not JSON (${res.headers.get("Content-Type")}): ${body.slice(0, 80)}`);
+  }
 }
 
 function decodeBase64Url(part: string): Uint8Array<ArrayBuffer> | null {
