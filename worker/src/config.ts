@@ -19,20 +19,31 @@ export interface Config {
   learnerId: string;
 }
 
-/** The Worker's settings, or null if any is missing: the Worker then fails closed. */
+/** Only Cloudflare's own Access domains: the Worker fetches its signing keys from here. */
+const TEAM_DOMAIN = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** The Worker's settings, or null if any is missing or malformed: the Worker then fails closed. */
 export function readConfig(env: Env): Config | null {
   const { ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL, APP_URL, LEARNER_ID } = env;
   if (!ACCESS_TEAM_DOMAIN || !ACCESS_AUD || !OWNER_EMAIL || !APP_URL || !LEARNER_ID) return null;
+  const accessTeamDomain = ACCESS_TEAM_DOMAIN.trim().replace(/\/+$/, "").toLowerCase();
+  if (!TEAM_DOMAIN.test(accessTeamDomain)) return null;
+  const ownerEmail = OWNER_EMAIL.trim();
+  if (!EMAIL.test(ownerEmail)) return null;
+  const accessAudience = ACCESS_AUD.trim();
+  if (!/^[0-9a-f]{64}$/.test(accessAudience)) return null;
   let appUrl: URL;
   try {
     appUrl = new URL(APP_URL);
   } catch {
     return null;
   }
+  if (appUrl.protocol !== "https:") return null;
   return {
-    accessTeamDomain: ACCESS_TEAM_DOMAIN.replace(/\/+$/, ""),
-    accessAudience: ACCESS_AUD,
-    ownerEmail: OWNER_EMAIL,
+    accessTeamDomain,
+    accessAudience,
+    ownerEmail,
     appUrl,
     learnerId: LEARNER_ID,
   };

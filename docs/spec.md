@@ -154,7 +154,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 102. As the owner, I want every secret to live only in Worker secrets or a git-ignored local file, so that nothing secret is ever in the public repo.
 103. As the owner, I want least-privilege keys (a fine-grained GitHub token for the data repo only, a separate Anthropic workspace with a spend limit, Azure F0, a Cloudflare token for this Worker only), so that a leak has a small blast radius.
 104. As the owner, I want a reminder 2 weeks before the GitHub token expires and a yearly rotation of all keys, so that nothing breaks silently.
-105. As the owner, I want the Worker to verify the Access JWT and my email on every request, with `workers.dev` disabled and CORS limited to the PWA's origin, so that the API is not reachable around Access.
+105. As the owner, I want the Worker to verify the Access JWT and my email on every request, with the Worker's `workers.dev` address behind Access and preview URLs disabled, and CORS limited to the PWA's origin, so that the API is not reachable around Access.
 106. As the owner, I want step-by-step setup guides for every account (Cloudflare, Access, Azure, Anthropic, GitHub token, Pro project), so that I can do my part without research.
 107. As the owner, I want tests and deploys to run locally with npm scripts when GitHub Actions are unavailable, so that the tool never depends on CI.
 108. As the owner, I want the catalogue, word lists, passages and prompts stored as data in the repo, so that content changes do not need code changes.
@@ -186,7 +186,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 
 - **Modules**: one public monorepo with four parts: the **app** (PWA), the **worker** (Cloudflare Worker), the **skill** (methodology, rubrics and prompts, one source for the app's prompts and the Pro project), and **content** (catalogue, lists, passages, scenarios as data). A fifth part, the **core**, is a framework-free TypeScript package shared by app and worker; it holds all domain rules. Personal data lives only in the private `pronunciation-trainer-data` repo.
 - **Stack**: TypeScript everywhere; Vite + Preact for the app; Wrangler for the Worker; Vitest for tests. Minimal dependencies. Allowed libraries: the Azure Speech SDK for the browser, an open-source FSRS library (e.g. ts-fsrs), an EPUB parser for the Reading Room.
-- **Hosting**: app on GitHub Pages (`gh-pages` branch); Worker on a custom route behind Cloudflare Access, `workers.dev` disabled.
+- **Hosting**: app on GitHub Pages (`gh-pages` branch); Worker on its `workers.dev` address behind Cloudflare Access (a custom domain is optional), preview URLs disabled.
 - **The Worker is the only API boundary.** The app never holds a long-lived key. All calls to Claude, GitHub and Workers AI go through the Worker; Azure is called from the browser with a short-lived token the Worker issues.
 
 ### Core (deep module, pure functions, no I/O)
