@@ -22,8 +22,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 
 /** The Worker's HTTP API. Every route needs the owner's Access JWT; preflights are the exception. */
 export async function handle(req: Request, deps: Deps): Promise<Response> {
-  const origin = req.headers.get("Origin");
-  const allowedOrigin = origin === deps.config.appUrl.origin ? origin : null;
+  const allowedOrigin = corsOrigin(req, deps.config.appUrl.origin);
 
   if (req.method === "OPTIONS") {
     // Browsers send preflights without credentials, so they cannot carry the JWT.
@@ -56,6 +55,22 @@ async function route(req: Request, deps: Deps): Promise<Response> {
   const handler = methods[req.method];
   if (!handler) return json({ error: "method_not_allowed" }, 405);
   return handler(req, { email: identity.email, deps });
+}
+
+/** The 500 for a Worker without its settings, readable by the app so it can say so. */
+export function notConfigured(req: Request, appUrl: string | undefined): Response {
+  let appOrigin: string | null = null;
+  try {
+    appOrigin = appUrl ? new URL(appUrl).origin : null;
+  } catch {
+    // No usable APP_URL: no CORS headers.
+  }
+  return withCors(json({ error: "not_configured" }, 500), corsOrigin(req, appOrigin));
+}
+
+function corsOrigin(req: Request, appOrigin: string | null): string | null {
+  const origin = req.headers.get("Origin");
+  return origin !== null && origin === appOrigin ? origin : null;
 }
 
 function accessToken(req: Request): string | null {

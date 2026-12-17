@@ -11,7 +11,9 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
     if (!apiUrl) return;
     let live = true;
     setState("loading");
-    loadSession(apiUrl).then((s) => live && setState(s));
+    loadSession(apiUrl)
+      .catch((): SessionState => ({ kind: "unreachable" }))
+      .then((s) => live && setState(s));
     return () => {
       live = false;
     };

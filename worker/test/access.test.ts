@@ -50,16 +50,19 @@ const validClaims = () => ({
   exp: NOW + 3600,
 });
 
-function verifier(fetchCount = { n: 0 }) {
+function verifier(
+  fetchCount = { n: 0 },
+  { clock = { t: NOW }, keys = () => jwks }: { clock?: { t: number }; keys?: () => Jwks } = {},
+) {
   return createAccessVerifier({
     teamDomain: config.accessTeamDomain,
     audience: config.accessAudience,
     fetchJwks: async (url) => {
       expect(url).toBe("https://team.cloudflareaccess.com/cdn-cgi/access/certs");
       fetchCount.n++;
-      return jwks;
+      return keys();
     },
-    now: () => NOW,
+    now: () => clock.t,
   });
 }
 
@@ -113,6 +116,39 @@ describe("Access JWT verifier", () => {
     await v.verify(await sign(validClaims()));
     await v.verify(await sign(validClaims()));
     expect(count.n).toBe(1);
+  });
+
+  it("refetches the keys for an unknown key id at most once a minute", async () => {
+    const count = { n: 0 };
+    const clock = { t: NOW };
+    const v = verifier(count, { clock });
+    await v.verify(await sign(validClaims()));
+    const unknown = await sign(validClaims(), { header: { kid: "rotated" } });
+    for (let i = 0; i < 5; i++) expect(await v.verify(unknown)).toBeNull();
+    expect(count.n).toBe(1);
+    clock.t += 61;
+    await v.verify(unknown);
+    expect(count.n).toBe(2);
+  });
+
+  it("shares one fetch of the keys between concurrent requests", async () => {
+    const count = { n: 0 };
+    const v = verifier(count);
+    const token = await sign(validClaims());
+    const results = await Promise.all([v.verify(token), v.verify(token), v.verify(token)]);
+    expect(results.every((r) => r?.email === config.ownerEmail)).toBe(true);
+    expect(count.n).toBe(1);
+  });
+
+  it("skips a published key it cannot import and still uses the good one", async () => {
+    const broken = { kty: "RSA", kid: "broken", n: "AQAB", e: "" };
+    const v = verifier({ n: 0 }, { keys: () => ({ keys: [broken, ...jwks.keys] }) });
+    expect(await v.verify(await sign(validClaims()))).not.toBeNull();
+  });
+
+  it("rejects a token with an empty signature", async () => {
+    const [h, p] = (await sign(validClaims())).split(".");
+    expect(await verifier().verify(`${h}.${p}.`)).toBeNull();
   });
 
   it("drives GET /session end to end", async () => {

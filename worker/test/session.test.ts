@@ -125,4 +125,12 @@ describe("deployed entry point", () => {
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "not_configured" });
   });
+
+  it("lets the app read that 500, so it can show an error instead of 'unreachable'", async () => {
+    const res = await exports.default.fetch("https://api.example.com/session", {
+      headers: { Origin: "https://hendrysiak.github.io" },
+    });
+    expect(res.status).toBe(500);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://hendrysiak.github.io");
+  });
 });

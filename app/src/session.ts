@@ -27,7 +27,16 @@ export async function loadSession(
   }
   if (res.status === 401 || res.status === 403) return { kind: "signed-out" };
   if (!res.ok) return { kind: "error", status: res.status };
-  return { kind: "signed-in", session: (await res.json()) as SessionInfo };
+  // A proxy or captive portal can answer 200 with an HTML page.
+  const body: unknown = await res.json().catch(() => null);
+  if (!isSessionInfo(body)) return { kind: "error", status: res.status };
+  return { kind: "signed-in", session: body };
+}
+
+function isSessionInfo(value: unknown): value is SessionInfo {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.learnerId === "string" && typeof v.email === "string";
 }
 
 /** Page on the Worker that goes through the Access login and returns to the app. */

@@ -33,6 +33,13 @@ describe("loadSession", () => {
     expect(await loadSession(API, fn)).toEqual({ kind: "unreachable" });
   });
 
+  it("reports an error, not a crash, when a 200 is not the session", async () => {
+    const html = fakeFetch(() => new Response("<html>portal</html>", { status: 200 }));
+    expect(await loadSession(API, html.fn)).toEqual({ kind: "error", status: 200 });
+    const wrongShape = fakeFetch(() => Response.json({ hello: "world" }));
+    expect(await loadSession(API, wrongShape.fn)).toEqual({ kind: "error", status: 200 });
+  });
+
   it("reports other server errors with their status", async () => {
     const { fn } = fakeFetch(() => Response.json({ error: "not_configured" }, { status: 500 }));
     expect(await loadSession(API, fn)).toEqual({ kind: "error", status: 500 });

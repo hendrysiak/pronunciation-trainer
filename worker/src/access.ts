@@ -26,6 +26,8 @@ export interface AccessVerifierOptions {
 }
 
 const KEYS_TTL_SECONDS = 3600;
+/** An unknown `kid` refetches the keys at most this often, so junk tokens cannot flood the certs URL. */
+const REFETCH_COOLDOWN_SECONDS = 60;
 /** Leeway for `nbf` only; an expired token is never accepted. */
 const CLOCK_SKEW_SECONDS = 60;
 const ALGORITHM = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" } as const;
@@ -37,24 +39,39 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
 
   let cached: { keys: Map<string, CryptoKey>; fetchedAt: number } | undefined;
+  // Concurrent requests share one fetch of the keys.
+  let loading: Promise<Map<string, CryptoKey>> | undefined;
 
-  async function loadKeys(): Promise<Map<string, CryptoKey>> {
+  async function fetchKeys(): Promise<Map<string, CryptoKey>> {
     const jwks = await fetchJwks(certsUrl);
     const keys = new Map<string, CryptoKey>();
     for (const jwk of jwks.keys) {
       if (!jwk.kid || jwk.kty !== "RSA") continue;
-      const { kid, ...material } = jwk;
-      keys.set(kid, await crypto.subtle.importKey("jwk", material, ALGORITHM, false, ["verify"]));
+      const { kid, key_ops: _ops, ...material } = jwk;
+      try {
+        keys.set(kid, await crypto.subtle.importKey("jwk", material, ALGORITHM, false, ["verify"]));
+      } catch {
+        // Skip a key WebCrypto refuses rather than lose every key.
+      }
     }
     cached = { keys, fetchedAt: now() };
     return keys;
   }
 
+  function loadKeys(): Promise<Map<string, CryptoKey>> {
+    loading ??= fetchKeys().finally(() => {
+      loading = undefined;
+    });
+    return loading;
+  }
+
   async function keyFor(kid: string): Promise<CryptoKey | undefined> {
-    const fresh = cached && now() - cached.fetchedAt < KEYS_TTL_SECONDS;
-    const key = fresh ? cached?.keys.get(kid) : undefined;
-    // Unknown kid: Access may have rotated its keys, so refetch once.
-    return key ?? (await loadKeys()).get(kid);
+    const age = cached ? now() - cached.fetchedAt : Infinity;
+    if (age >= KEYS_TTL_SECONDS) return (await loadKeys()).get(kid);
+    const key = cached?.keys.get(kid);
+    if (key) return key;
+    // Unknown kid: Access may have rotated its keys, so refetch, but not too often.
+    return age >= REFETCH_COOLDOWN_SECONDS ? (await loadKeys()).get(kid) : undefined;
   }
 
   return {
@@ -78,7 +95,11 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
       if (!key) return null;
 
       const signed = new TextEncoder().encode(`${headerPart}.${payloadPart}`);
-      if (!(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return null;
+      try {
+        if (!(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return null;
+      } catch {
+        return null;
+      }
 
       const t = now();
       if (claims.iss !== teamDomain) return null;
