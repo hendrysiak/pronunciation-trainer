@@ -3,10 +3,12 @@
   "name": "pronunciation-trainer-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  // Reachable only through the custom route behind Cloudflare Access.
-  "workers_dev": false,
+  // Served on <name>.<subdomain>.workers.dev, protected by Cloudflare Access
+  // (Worker > Access > "Protect this Worker behind Access", All traffic).
+  // The Worker also verifies the Access JWT and OWNER_EMAIL on every request.
+  "workers_dev": true,
   "preview_urls": false,
-  // Add the route once the domain and Access application exist, e.g.
+  // Optional later: a custom domain instead of workers.dev, e.g.
   // "routes": [{ "pattern": "trainer-api.example.com", "custom_domain": true }],
   "vars": {
     "APP_URL": "https://hendrysiak.github.io/pronunciation-trainer/",

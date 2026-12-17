@@ -32,8 +32,8 @@ CI runs `npm run typecheck` and `npm test`; everything also runs locally without
 
 ## Owner setup for the first deploy
 
-1. **Worker route.** In `worker/wrangler.jsonc`, add the custom domain the Worker should answer on (`workers.dev` and preview URLs stay disabled).
-2. **Cloudflare Access.** Create a self-hosted Access application for that domain with a policy that allows only your email. Under the application's CORS settings, let `OPTIONS` preflights through to the Worker and allow credentials from the app's origin. Copy the application's AUD tag.
+1. **Worker URL.** The Worker answers on its free `workers.dev` address (preview URLs stay disabled). A custom domain is optional: add it as a route in `worker/wrangler.jsonc`.
+2. **Cloudflare Access.** Enable Zero Trust on the account, then in the Worker's **Access** tab choose **Protect this Worker behind Access** with **All traffic** and a policy that allows only your email. The tab appears after the first `npm run deploy:worker`; until its secrets are set the Worker answers every request with `not_configured`. Under the application's CORS settings, let `OPTIONS` preflights through to the Worker and allow credentials from the app's origin. Copy the application's AUD tag.
 3. **Worker secrets.** `npx wrangler secret put ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `OWNER_EMAIL` (run in `worker/`). Then `npm run deploy:worker`.
 4. **App.** Put the Worker's URL in `app/.env.local` as `VITE_API_URL`, run `npm run deploy:app`, and in the repo's Pages settings serve the `gh-pages` branch. If the Pages URL differs from `APP_URL` in `worker/wrangler.jsonc`, change it there.
 
