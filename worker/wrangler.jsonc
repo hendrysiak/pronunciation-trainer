@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pronunciation-trainer-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Reachable only through the custom route behind Cloudflare Access.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Add the route once the domain and Access application exist, e.g.
+  // "routes": [{ "pattern": "trainer-api.example.com", "custom_domain": true }],
+  "vars": {
+    "APP_URL": "https://hendrysiak.github.io/pronunciation-trainer/",
+    "LEARNER_ID": "learner-1"
+  }
+  // Secrets (wrangler secret put …; locally in .dev.vars):
+  // ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL. See .dev.vars.example.
+}
