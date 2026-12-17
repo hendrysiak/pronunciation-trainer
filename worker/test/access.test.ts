@@ -88,6 +88,25 @@ describe("Access JWT verifier", () => {
     expect(await verifier().verify(await sign({ ...validClaims(), ...override }))).toBeNull();
   });
 
+  it("logs why a token was rejected, never the token", async () => {
+    const logged: Record<string, unknown>[] = [];
+    const v = createAccessVerifier({
+      teamDomain: config.accessTeamDomain,
+      audience: config.accessAudience,
+      fetchJwks: async () => jwks,
+      now: () => NOW,
+      log: (_message, details) => logged.push(details),
+    });
+    const token = await sign({ ...validClaims(), aud: ["someone-else"] });
+    await v.verify(token);
+    await v.verify(await sign({ ...validClaims(), iss: "https://other.cloudflareaccess.com" }));
+    expect(logged).toEqual([
+      { reason: "wrong_audience" },
+      { reason: "wrong_issuer", iss: "https://other.cloudflareaccess.com" },
+    ]);
+    expect(JSON.stringify(logged)).not.toContain(token.split(".")[2]);
+  });
+
   it("rejects a token signed with another key", async () => {
     expect(await verifier().verify(await sign(validClaims(), { key: otherKey }))).toBeNull();
   });

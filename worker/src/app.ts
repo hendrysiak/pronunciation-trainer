@@ -46,7 +46,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 async function route(req: Request, deps: Deps): Promise<Response> {
   const token = accessToken(req);
   const identity = token ? await deps.verifier.verify(token) : null;
+  if (!token) console.warn("access: no token on the request");
   if (!identity || identity.email.toLowerCase() !== deps.config.ownerEmail.toLowerCase()) {
+    if (identity) console.warn("access: signed-in email is not OWNER_EMAIL");
     return json({ error: "forbidden" }, 403);
   }
 

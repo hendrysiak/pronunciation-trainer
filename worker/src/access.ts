@@ -23,6 +23,8 @@ export interface AccessVerifierOptions {
   fetchJwks?: (url: string) => Promise<Jwks>;
   /** Current time in seconds. */
   now?: () => number;
+  /** Where the reason for a rejected token goes (never the token itself); visible in `wrangler tail`. */
+  log?: (message: string, details: Record<string, unknown>) => void;
 }
 
 const KEYS_TTL_SECONDS = 3600;
@@ -37,6 +39,12 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
   const certsUrl = `${teamDomain}/cdn-cgi/access/certs`;
   const fetchJwks = options.fetchJwks ?? defaultFetchJwks;
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
+  const log = options.log ?? ((message, details) => console.warn(message, JSON.stringify(details)));
+
+  function reject(reason: string, details: Record<string, unknown> = {}): null {
+    log("access: token rejected", { reason, ...details });
+    return null;
+  }
 
   let cached: { keys: Map<string, CryptoKey>; fetchedAt: number } | undefined;
   // Concurrent requests share one fetch of the keys.
@@ -77,37 +85,37 @@ export function createAccessVerifier(options: AccessVerifierOptions): AccessVeri
   return {
     async verify(token) {
       const parts = token.split(".");
-      if (parts.length !== 3) return null;
+      if (parts.length !== 3) return reject("malformed");
       const [headerPart, payloadPart, signaturePart] = parts as [string, string, string];
 
       const header = decodeJson(headerPart);
       const claims = decodeJson(payloadPart);
       const signature = decodeBase64Url(signaturePart);
-      if (!header || !claims || !signature) return null;
-      if (header.alg !== "RS256" || typeof header.kid !== "string") return null;
+      if (!header || !claims || !signature) return reject("malformed");
+      if (header.alg !== "RS256" || typeof header.kid !== "string") return reject("bad_header");
 
       let key: CryptoKey | undefined;
       try {
         key = await keyFor(header.kid);
       } catch {
-        return null;
+        return reject("keys_unavailable");
       }
-      if (!key) return null;
+      if (!key) return reject("unknown_key");
 
       const signed = new TextEncoder().encode(`${headerPart}.${payloadPart}`);
       try {
-        if (!(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return null;
+        if (!(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return reject("bad_signature");
       } catch {
-        return null;
+        return reject("bad_signature");
       }
 
       const t = now();
-      if (claims.iss !== teamDomain) return null;
+      if (claims.iss !== teamDomain) return reject("wrong_issuer", { iss: claims.iss });
       const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-      if (!aud.includes(options.audience)) return null;
-      if (typeof claims.exp !== "number" || claims.exp <= t) return null;
-      if (typeof claims.nbf === "number" && claims.nbf > t + CLOCK_SKEW_SECONDS) return null;
-      if (typeof claims.email !== "string" || claims.email === "") return null;
+      if (!aud.includes(options.audience)) return reject("wrong_audience");
+      if (typeof claims.exp !== "number" || claims.exp <= t) return reject("expired");
+      if (typeof claims.nbf === "number" && claims.nbf > t + CLOCK_SKEW_SECONDS) return reject("not_yet_valid");
+      if (typeof claims.email !== "string" || claims.email === "") return reject("no_email");
 
       return { email: claims.email };
     },
