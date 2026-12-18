@@ -1,7 +1,8 @@
-import type { AzureUsage } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, usageShare, type SaveResult } from "./attempts";
+import { ErrorProfileView } from "./ErrorProfileView";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
 import { createTokenSource } from "./scoring/azure-token";
@@ -83,10 +84,11 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
+  const [screen, setScreen] = useState<"profile" | "test">("profile");
 
-  async function save(scored: Scored): Promise<SaveResult> {
+  async function save(scored: Scored, activity: Activity): Promise<SaveResult> {
     const result = await saveAttempt(apiUrl, {
-      activity: "scoring-test",
+      activity,
       audioSeconds: scored.audioSeconds,
       attempt: scored.attempt,
     });
@@ -101,7 +103,18 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
       </section>
-      {scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
+      <nav class="tabs" aria-label={strings.navLabel}>
+        {(["profile", "test"] as const).map((s) => (
+          <button key={s} type="button" aria-current={screen === s ? "page" : undefined} onClick={() => setScreen(s)}>
+            {strings.nav[s]}
+          </button>
+        ))}
+      </nav>
+      {screen === "profile" ? (
+        <ErrorProfileView apiUrl={apiUrl} signIn={signIn} />
+      ) : (
+        scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />
+      )}
     </>
   );
 }

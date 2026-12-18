@@ -8,6 +8,7 @@ import {
   parseState,
   withDay,
   type AttemptRecord,
+  type Catalogue,
   type LearnerState,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
@@ -27,6 +28,8 @@ export interface DataStore {
 }
 
 export interface DataStoreOptions {
+  /** The Error Catalogue the state's item counts are detected with. */
+  catalogue: Catalogue;
   sleep?: (ms: number) => Promise<void>;
 }
 
@@ -34,7 +37,8 @@ export function attemptsPath(day: string): string {
   return `${ATTEMPTS}/${day}.jsonl`;
 }
 
-export function createDataStore(storage: Storage, learnerId: string, options: DataStoreOptions = {}): DataStore {
+export function createDataStore(storage: Storage, learnerId: string, options: DataStoreOptions): DataStore {
+  const { catalogue } = options;
   const sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
   /**
@@ -57,7 +61,7 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   async function rebuilt(): Promise<LearnerState> {
     const files = await storage.readFolder(ATTEMPTS);
     const records = files.filter((f) => f.path.endsWith(".jsonl")).flatMap((f) => readLines(f.path, f.content));
-    return deriveState(learnerId, records);
+    return deriveState(learnerId, records, catalogue);
   }
 
   /**
@@ -98,13 +102,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         await update(
           STATE,
           async (current) => {
-            const stored = current === null ? null : parseState(safeJson(current));
+            // A state counted with another catalogue version does not parse either.
+            const stored = current === null ? null : parseState(safeJson(current), catalogue);
             // No usable state: rebuild from the archive, which may lag behind the
             // write just made, so the days written here are summarised on top.
             let next = stored ?? (await rebuilt());
             // Each day is summarised again from its whole file, so a record another
             // device wrote meanwhile is counted, and none twice.
-            for (const [day, content] of written) next = withDay(next, day, await dayRecords(day, content));
+            for (const [day, content] of written) next = withDay(next, day, await dayRecords(day, content), catalogue);
             state = next;
             return serialise(next);
           },
@@ -119,7 +124,7 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
 
     async readState() {
       const file = await storage.read(STATE);
-      const stored = file ? parseState(safeJson(file.content)) : null;
+      const stored = file ? parseState(safeJson(file.content), catalogue) : null;
       if (stored) return stored;
       const state = await rebuilt();
       // Stored so the next read does not rebuild again; another write may win, which is fine.

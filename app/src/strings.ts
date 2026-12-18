@@ -25,12 +25,53 @@ export const strings = {
   usageHigh: "Most of this month's free Azure scoring is used. When it runs out, scoring stops until next month.",
   usageUnknown: "Azure usage this month is not available.",
 
+  // Navigation
+  nav: { profile: "Error Profile", test: "Scoring test" },
+  navLabel: "Screens",
+
+  // Error Profile screen
+  profileTitle: "Error Profile",
+  profileIntro: (from: string, to: string) =>
+    `Typical Polish errors in your natural speech (diagnoses and free practice) from ${from} to ${to}, most important first: priority × how often you make the error.`,
+  profileLoading: "Loading your profile…",
+  profileEmpty: "No natural speech recorded in the last 4 weeks yet. A Pronunciation Diagnosis creates your profile.",
+  measuredTitle: "Your errors",
+  waitingTitle: "Not enough data yet",
+  waitingIntro: (min: number) => `An item enters the profile after about ${min} chances to make the error.`,
+  indicativeTitle: "Indicative only",
+  indicativeIntro:
+    "Azure does not measure these reliably (aspiration, word stress, rhythm, linking, intonation). Treat them as hints, not scores; they are left out of progress metrics.",
+  indicativeBadge: "indicative",
+  frequency: (errors: number, opportunities: number) =>
+    `${errors} of ${opportunities} (${Math.round((errors / opportunities) * 100)}%)`,
+  soFar: (opportunities: number, min: number) => `${opportunities}/${min}`,
+  priority: (p: string) => `priority: ${p}`,
+  whatItIs: "What goes wrong",
+  examplesTitle: "Latest errors",
+  exampleExpected: (expected: string) => `expected /${expected}/`,
+  exampleHeard: (heard: string) => `Azure heard /${heard}/`,
+  exampleUnclear: "no clear substitute",
+  exampleScore: (score: number) => `score ${Math.round(score)}`,
+  exampleFeature: {
+    linked: "expected linking, Azure heard a pause",
+    prosody: "prosody below 60",
+    stress: "stress pattern unclear",
+  } as Record<string, string>,
+  profileFailure: {
+    "signed-out": "Your sign-in has expired. Sign in again to see your profile.",
+    unreachable: "The trainer's server did not answer. Check your connection.",
+    notConfigured: "The server has no data repo set up yet, so there is no profile.",
+    server: (status: number) => `The server answered with an error (${status}).`,
+  },
+  reload: "Reload",
+
   // Scoring test screen
   testTitle: "Scoring test",
   testIntro: "Read one sentence aloud and see how Azure scores each word and sound.",
   sentenceLabel: "Sentence",
   customSentence: "Your own sentence…",
   customSentenceLabel: "Your sentence",
+  countAsPractice: "Count as free practice (feeds the Error Profile)",
   record: "Record",
   recordAgain: "Record again",
   cancel: "Cancel",

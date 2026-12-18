@@ -1,6 +1,8 @@
 // Stored Attempts and the state derived from them. The Worker writes these
 // records to the private data repo; the app sends only submissions.
 import type { Attempt, AttemptScores, PhonemeAlternative, PhonemeScore, WordErrorType, WordScore } from "./attempt";
+import type { Catalogue } from "./content/catalogue";
+import { addDetections, detectErrors, MAX_EXAMPLES, type Detections } from "./detection";
 import { SCHEMA_VERSION } from "./session";
 
 /** Where an Attempt was recorded. Only natural speech (diagnosis, free practice) will feed the Error Profile. */
@@ -13,6 +15,9 @@ export const ACTIVITIES = [
   "word-review",
 ] as const;
 export type Activity = (typeof ACTIVITIES)[number];
+
+/** Natural speech: the only Attempts whose errors feed the Error Profile. Targeted Practice never does. */
+export const PROFILE_ACTIVITIES: readonly Activity[] = ["diagnosis", "free-practice"];
 
 /** What the app sends for one scored recording: scores and transcript, never audio. */
 export interface AttemptSubmission {
@@ -120,17 +125,22 @@ export interface DaySummary {
   audioSeconds: number;
   /** createdAt of the day's latest record. */
   lastAt: string;
+  /** Errors and opportunities per catalogue item, from the day's natural-speech Attempts only. */
+  items: Detections;
 }
 
 /**
  * The current state derived from all stored records. Rewritten on every write
  * and always rebuildable from the records with `deriveState`. Each day is
  * summarised from its whole day file, so summarising a day again never counts
- * a record twice. Later tickets add the Error Profile, Targets and schedules.
+ * a record twice. The Error Profile is computed from the days' item counts
+ * (`errorProfile`). Later tickets add Targets and schedules.
  */
 export interface LearnerState {
   learnerId: string;
   schemaVersion: typeof SCHEMA_VERSION;
+  /** The Error Catalogue version the item counts were detected with; another version means a rebuild. */
+  catalogueVersion: number;
   /** By UTC day, `YYYY-MM-DD`. */
   days: Record<string, DaySummary>;
 }
@@ -141,42 +151,54 @@ export interface AzureUsage {
   limitSeconds: number;
 }
 
-export function emptyState(learnerId: string): LearnerState {
-  return { learnerId, schemaVersion: SCHEMA_VERSION, days: {} };
+export function emptyState(learnerId: string, catalogue: Catalogue): LearnerState {
+  return { learnerId, schemaVersion: SCHEMA_VERSION, catalogueVersion: catalogue.version, days: {} };
 }
 
 /** A day summarised from all of its records. */
-export function summarizeDay(records: readonly AttemptRecord[]): DaySummary {
+export function summarizeDay(records: readonly AttemptRecord[], catalogue: Catalogue): DaySummary {
   let audioSeconds = 0;
   let lastAt = "";
   for (const record of records) {
     audioSeconds += record.audioSeconds;
     if (record.createdAt > lastAt) lastAt = record.createdAt;
   }
-  return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt };
+  const natural = records
+    .filter((r) => PROFILE_ACTIVITIES.includes(r.activity))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const items = addDetections(natural.map((r) => detectErrors(catalogue, r.attempt)));
+  return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt, items };
 }
 
 /**
  * The state with one day replaced by the summary of all of that day's records
  * (the whole day file, not only new records). Pure: the old state is not changed.
  */
-export function withDay(state: LearnerState, day: string, records: readonly AttemptRecord[]): LearnerState {
+export function withDay(
+  state: LearnerState,
+  day: string,
+  records: readonly AttemptRecord[],
+  catalogue: Catalogue,
+): LearnerState {
+  if (state.catalogueVersion !== catalogue.version) {
+    throw new Error(`State counted with Error Catalogue v${state.catalogueVersion}, not v${catalogue.version}: rebuild it`);
+  }
   const days = { ...state.days };
   if (records.length === 0) delete days[day];
-  else days[day] = summarizeDay(records);
+  else days[day] = summarizeDay(records, catalogue);
   return { ...state, days };
 }
 
 /** The state rebuilt from every stored record, in any order. */
-export function deriveState(learnerId: string, records: readonly AttemptRecord[]): LearnerState {
+export function deriveState(learnerId: string, records: readonly AttemptRecord[], catalogue: Catalogue): LearnerState {
   const byDay = new Map<string, AttemptRecord[]>();
   for (const record of records) {
     const day = dayOf(record.createdAt);
     byDay.set(day, [...(byDay.get(day) ?? []), record]);
   }
-  let state = emptyState(learnerId);
+  let state = emptyState(learnerId, catalogue);
   for (const [day, dayRecords] of [...byDay].sort(([a], [b]) => a.localeCompare(b))) {
-    state = withDay(state, day, dayRecords);
+    state = withDay(state, day, dayRecords, catalogue);
   }
   return state;
 }
@@ -195,17 +217,44 @@ export function azureUsage(state: LearnerState, now: Date): AzureUsage {
   return { month, seconds: round(seconds), limitSeconds: AZURE_F0_MONTHLY_SECONDS };
 }
 
-/** Reads a stored state document; null if it is not one this version understands. */
-export function parseState(value: unknown): LearnerState | null {
+/**
+ * Reads a stored state document; null if it is not one this version understands,
+ * including one counted with another catalogue version, so the caller rebuilds it.
+ */
+export function parseState(value: unknown, catalogue: Catalogue): LearnerState | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Partial<LearnerState>;
   if (v.schemaVersion !== SCHEMA_VERSION || typeof v.learnerId !== "string") return null;
+  if (v.catalogueVersion !== catalogue.version) return null;
   if (typeof v.days !== "object" || v.days === null || Array.isArray(v.days)) return null;
+  const codes = new Set(catalogue.items.map((i) => i.code));
   for (const [day, d] of Object.entries(v.days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof d !== "object" || d === null) return null;
     if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
+    if (!isDetections(d.items, codes)) return null;
   }
-  return { learnerId: v.learnerId, schemaVersion: SCHEMA_VERSION, days: v.days };
+  return { learnerId: v.learnerId, schemaVersion: SCHEMA_VERSION, catalogueVersion: catalogue.version, days: v.days };
+}
+
+function isDetections(value: unknown, codes: ReadonlySet<string>): value is Detections {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return Object.entries(value).every(([code, d]: [string, unknown]) => {
+    if (!codes.has(code) || typeof d !== "object" || d === null) return false;
+    const { errors, opportunities, examples } = d as Record<string, unknown>;
+    if (!isCount(errors) || !isCount(opportunities) || (errors as number) > (opportunities as number)) return false;
+    return Array.isArray(examples) && examples.length <= MAX_EXAMPLES && examples.every(isExample);
+  });
+}
+
+function isExample(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  const e = value as Record<string, unknown>;
+  return (
+    typeof e.text === "string" &&
+    typeof e.expected === "string" &&
+    (e.heard === null || typeof e.heard === "string") &&
+    (e.score === null || typeof e.score === "number")
+  );
 }
 
 function isCount(n: unknown): boolean {

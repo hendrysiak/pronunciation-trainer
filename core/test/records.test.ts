@@ -8,6 +8,7 @@ import {
   deriveState,
   emptyState,
   InvalidSubmission,
+  loadCatalogue,
   parseRecord,
   parseState,
   parseSubmissions,
@@ -16,6 +17,9 @@ import {
   type AttemptSubmission,
 } from "../src/index";
 import realDeploy from "./fixtures/azure-real-deploy.json";
+import catalogueJson from "../../content/error-catalogue.v1.json" with { type: "json" };
+
+const catalogue = loadCatalogue(catalogueJson);
 
 const attempt = attemptFromAzure(realDeploy, "I think it takes three minutes to deploy.");
 const submission: AttemptSubmission = { activity: "scoring-test", audioSeconds: 4.2, attempt };
@@ -103,35 +107,35 @@ describe("derived state", () => {
   ];
 
   it("summarises Attempts and Azure seconds per day", () => {
-    const state = deriveState("learner-1", records);
+    const state = deriveState("learner-1", records, catalogue);
     expect(state.days).toEqual({
-      "2026-11-30": { attempts: 1, audioSeconds: 10, lastAt: "2026-11-30T23:59:00.000Z" },
-      "2026-12-01": { attempts: 2, audioSeconds: 9.75, lastAt: "2026-12-01T09:00:00.000Z" },
-      "2026-12-18": { attempts: 1, audioSeconds: 2, lastAt: "2026-12-18T09:00:00.000Z" },
+      "2026-11-30": { attempts: 1, audioSeconds: 10, lastAt: "2026-11-30T23:59:00.000Z", items: {} },
+      "2026-12-01": { attempts: 2, audioSeconds: 9.75, lastAt: "2026-12-01T09:00:00.000Z", items: {} },
+      "2026-12-18": { attempts: 1, audioSeconds: 2, lastAt: "2026-12-18T09:00:00.000Z", items: {} },
     });
     expect(attemptCount(state)).toBe(4);
   });
 
   it("built day by day from whole day files equals the state rebuilt from all records", () => {
-    let state = emptyState("learner-1");
-    state = withDay(state, "2026-12-01", records.slice(1, 2));
+    let state = emptyState("learner-1", catalogue);
+    state = withDay(state, "2026-12-01", records.slice(1, 2), catalogue);
     // The day file grew: the day is summarised again from all of it, never added twice.
-    state = withDay(state, "2026-12-01", records.slice(1, 3));
-    state = withDay(state, "2026-12-01", records.slice(1, 3));
-    state = withDay(state, "2026-11-30", records.slice(0, 1));
-    state = withDay(state, "2026-12-18", records.slice(3));
-    expect(state).toEqual(deriveState("learner-1", [...records].reverse()));
+    state = withDay(state, "2026-12-01", records.slice(1, 3), catalogue);
+    state = withDay(state, "2026-12-01", records.slice(1, 3), catalogue);
+    state = withDay(state, "2026-11-30", records.slice(0, 1), catalogue);
+    state = withDay(state, "2026-12-18", records.slice(3), catalogue);
+    expect(state).toEqual(deriveState("learner-1", [...records].reverse(), catalogue));
   });
 
   it("does not change the state it is given", () => {
-    const before = deriveState("learner-1", records.slice(0, 2));
+    const before = deriveState("learner-1", records.slice(0, 2), catalogue);
     const copy = clone(before);
-    withDay(before, "2026-12-01", records.slice(1, 3));
+    withDay(before, "2026-12-01", records.slice(1, 3), catalogue);
     expect(before).toEqual(copy);
   });
 
   it("gives this month's Azure usage against the F0 allowance", () => {
-    const state = deriveState("learner-1", records);
+    const state = deriveState("learner-1", records, catalogue);
     expect(azureUsage(state, new Date("2026-12-20T12:00:00Z"))).toEqual({
       month: "2026-12",
       seconds: 11.75,
@@ -142,10 +146,10 @@ describe("derived state", () => {
   });
 
   it("reads back a stored state and rejects one it does not understand", () => {
-    const state = deriveState("learner-1", records);
-    expect(parseState(clone(state))).toEqual(state);
-    expect(parseState({ ...state, schemaVersion: 2 })).toBeNull();
-    expect(parseState({ ...state, days: { "2026-12-01": { attempts: -1, audioSeconds: 0, lastAt: "" } } })).toBeNull();
-    expect(parseState({ hello: "world" })).toBeNull();
+    const state = deriveState("learner-1", records, catalogue);
+    expect(parseState(clone(state), catalogue)).toEqual(state);
+    expect(parseState({ ...state, schemaVersion: 2 }, catalogue)).toBeNull();
+    expect(parseState({ ...state, days: { "2026-12-01": { attempts: -1, audioSeconds: 0, lastAt: "" } } }, catalogue)).toBeNull();
+    expect(parseState({ hello: "world" }, catalogue)).toBeNull();
   });
 });

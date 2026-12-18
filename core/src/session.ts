@@ -1,4 +1,5 @@
-import type { AzureUsage } from "./records";
+import type { ErrorProfile } from "./error-profile";
+import type { AzureUsage, LearnerState } from "./records";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
 export const SCHEMA_VERSION = 1;
@@ -9,4 +10,11 @@ export interface SessionInfo {
   email: string;
   /** Null when the data repo is not set up or did not answer. */
   azureUsage: AzureUsage | null;
+}
+
+/** Body of `GET /state`: the stored state, with what is derived from it at the time of the request. */
+export interface StateResponse {
+  state: LearnerState;
+  azureUsage: AzureUsage;
+  errorProfile: ErrorProfile;
 }

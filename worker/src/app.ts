@@ -1,9 +1,13 @@
 import {
   azureUsage,
+  errorProfile,
   InvalidSubmission,
   parseSubmissions,
   toRecord,
   type AzureUsage,
+  type Catalogue,
+  type LearnerState,
+  type StateResponse,
   type SessionInfo,
 } from "@pronunciation-trainer/core";
 import type { AccessVerifier } from "./access";
@@ -15,6 +19,8 @@ import type { SpeechTokens } from "./speech-tokens";
 export interface Deps {
   verifier: AccessVerifier;
   config: Config;
+  /** The Error Catalogue the profile is computed with. */
+  catalogue: Catalogue;
   /** Null when the Azure key or region is not set. */
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
@@ -87,7 +93,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       if (!deps.data) return json({ error: "storage_not_configured" }, 503);
       try {
         const state = await deps.data.readState();
-        return json({ state, azureUsage: azureUsage(state, now(deps)) });
+        return json(stateBody(state, deps));
       } catch (error) {
         console.warn("data: state not read", String(error));
         return json({ error: "storage_unavailable" }, 502);
@@ -99,7 +105,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       if (!deps.data) return json({ error: "storage_not_configured" }, 503);
       try {
         const state = await deps.data.rebuildState();
-        return json({ state, azureUsage: azureUsage(state, now(deps)) });
+        return json(stateBody(state, deps));
       } catch (error) {
         console.warn("data: state not rebuilt", String(error));
         return json({ error: "storage_unavailable" }, 502);
@@ -111,6 +117,12 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     GET: (_req, { deps }) => Response.redirect(deps.config.appUrl.href, 302),
   },
 };
+
+/** Body of `GET /state`: the stored state and what is derived from it at this moment. */
+function stateBody(state: LearnerState, deps: Deps): StateResponse {
+  const at = now(deps);
+  return { state, azureUsage: azureUsage(state, at), errorProfile: errorProfile(deps.catalogue, state, at) };
+}
 
 function now(deps: Deps): Date {
   return deps.now?.() ?? new Date();

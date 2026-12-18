@@ -13,8 +13,26 @@ export {
   type WordErrorType,
   type WordScore,
 } from "./attempt";
-export { errorFrequency, MIN_OPPORTUNITIES, type ItemCounts } from "./error-profile";
-export { SCHEMA_VERSION, type SessionInfo } from "./session";
+export {
+  errorFrequency,
+  errorProfile,
+  MIN_OPPORTUNITIES,
+  PROFILE_WINDOW_DAYS,
+  type ErrorProfile,
+  type ItemCounts,
+  type ProfileEntry,
+} from "./error-profile";
+export {
+  addDetections,
+  detectErrors,
+  MAX_EXAMPLES,
+  segmentsOf,
+  type DetectOptions,
+  type Detections,
+  type ErrorExample,
+  type ItemDetection,
+} from "./detection";
+export { SCHEMA_VERSION, type SessionInfo, type StateResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -95,6 +113,7 @@ export {
   parseRecord,
   parseState,
   parseSubmissions,
+  PROFILE_ACTIVITIES,
   summarizeDay,
   toRecord,
   withDay,
