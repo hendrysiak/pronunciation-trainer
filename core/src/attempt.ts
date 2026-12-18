@@ -137,12 +137,16 @@ export function weakPhonemes(attempt: Attempt): { word: WordScore; phoneme: Phon
 
 /**
  * The sound Azure heard in place of the expected one: its best NBest match,
- * if that is a different phoneme. Null when the expected sound was still the
- * best match (it was only unclear) or there are no alternatives.
+ * if that is a different phoneme. Null when the expected sound was still a
+ * best match, also in a tie (Azure often scores two phonemes 100), or there
+ * are no alternatives.
  */
 export function heardInstead(phoneme: PhonemeScore): PhonemeAlternative | null {
   const top = phoneme.alternatives[0];
-  return top && top.phoneme !== phoneme.phoneme ? top : null;
+  if (!top) return null;
+  const expected = phoneme.alternatives.find((alt) => alt.phoneme === phoneme.phoneme);
+  if (expected && expected.score >= top.score) return null;
+  return top;
 }
 
 function readWord(raw: unknown): WordScore {
