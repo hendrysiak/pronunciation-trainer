@@ -12,7 +12,7 @@ Spec: `docs/spec.md` (parent issue #16). Architecture: `docs/adr/0001-pwa-worker
 | `worker/` | Cloudflare Worker behind Cloudflare Access: the only API boundary, holds every key |
 | `app/` | Vite + Preact PWA, served from GitHub Pages; UI strings in `app/src/strings.ts` |
 | `skill/` | Methodology, rubrics and prompts |
-| `content/` | Catalogue, word lists, passages, scenarios as data |
+| `content/` | Catalogue, word lists, lexicon, passages, scenarios as data (see `content/README.md`) |
 
 ## Commands
 
