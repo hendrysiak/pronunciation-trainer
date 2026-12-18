@@ -171,7 +171,7 @@ describe("Access JWT verifier", () => {
   });
 
   it("drives GET /session end to end", async () => {
-    const deps = { verifier: verifier(), config };
+    const deps = { verifier: verifier(), config, speechTokens: null };
     const ok = await handle(get("/session", { "Cf-Access-Jwt-Assertion": await sign(validClaims()) }), deps);
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ learnerId: config.learnerId, email: config.ownerEmail });

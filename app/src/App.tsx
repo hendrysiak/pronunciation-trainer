@@ -1,5 +1,9 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { ScoreTest } from "./ScoreTest";
+import { createAzureScorer } from "./scoring/azure-scorer";
+import { createTokenSource } from "./scoring/azure-token";
+import type { Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
 
@@ -20,6 +24,7 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
   }, [apiUrl, attempt]);
 
   const retry = () => setAttempt((n) => n + 1);
+  const scorer = useMemo(() => (apiUrl ? createAzureScorer(createTokenSource(apiUrl)) : null), [apiUrl]);
 
   return (
     <main>
@@ -29,20 +34,24 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
       ) : state === "loading" ? (
         <p aria-busy="true">{strings.loading}</p>
       ) : (
-        <Status state={state} signIn={loginUrl(apiUrl)} retry={retry} />
+        <Status state={state} signIn={loginUrl(apiUrl)} retry={retry} scorer={scorer} />
       )}
     </main>
   );
 }
 
-function Status({ state, signIn, retry }: { state: SessionState; signIn: string; retry: () => void }) {
+function Status(props: { state: SessionState; signIn: string; retry: () => void; scorer: Scorer | null }) {
+  const { state, signIn, retry, scorer } = props;
   switch (state.kind) {
     case "signed-in":
       return (
-        <section class="card ok">
-          <p>{strings.signedInAs(state.session.email)}</p>
-          <p class="muted">{strings.learnerId(state.session.learnerId)}</p>
-        </section>
+        <>
+          <section class="card ok">
+            <p>{strings.signedInAs(state.session.email)}</p>
+            <p class="muted">{strings.learnerId(state.session.learnerId)}</p>
+          </section>
+          {scorer && <ScoreTest scorer={scorer} signIn={signIn} />}
+        </>
       );
     case "signed-out":
       return (
