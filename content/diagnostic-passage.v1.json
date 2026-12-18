@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "catalogueVersion": 1,
+  "title": "The Thursday release",
+  "chunks": [
+    {
+      "text": "Last Thursday, our team had a long meeting about the new release.",
+      "annotations": [{ "type": "nuclear-stress", "at": "release" }]
+    },
+    {
+      "text": "Did you really think we could ship it by the weekend?",
+      "annotations": [{ "type": "yes-no-question", "at": "Did you really think we could ship it by the weekend" }]
+    },
+    {
+      "text": "Pete said the bug was bad, but Kate thought it was much worse.",
+      "annotations": [{ "type": "contrastive-stress", "at": "Pete" }, { "type": "contrastive-stress", "at": "Kate" }]
+    },
+    {
+      "text": "Where did the first error come from? We checked the logs, the database, and the cache.",
+      "annotations": [
+        { "type": "wh-question", "at": "Where did the first error come from" },
+        { "type": "list", "at": "the logs, the database, and the cache" }
+      ]
+    },
+    {
+      "text": "It turned out that an old setting had changed the cookie path for every user."
+    },
+    {
+      "text": "I didn't want to rush it. I wanted to test it properly, step by step."
+    },
+    {
+      "text": "So we rolled back the version, wrote a short note to the support team, and moved the deploy to Monday morning.",
+      "annotations": [{ "type": "nuclear-stress", "at": "Monday morning" }]
+    },
+    {
+      "text": "Would you like to review the code with me? It should only take a few minutes.",
+      "annotations": [{ "type": "yes-no-question", "at": "Would you like to review the code with me" }]
+    },
+    {
+      "text": "The thing is, nothing is ever as hard as it looks, as long as we work together.",
+      "annotations": [{ "type": "nuclear-stress", "at": "together" }]
+    }
+  ]
+}

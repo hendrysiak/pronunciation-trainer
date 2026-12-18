@@ -124,3 +124,15 @@ export {
   type DaySummary,
   type LearnerState,
 } from "./records";
+export {
+  diagnosticPassageProblems,
+  loadPassage,
+  MAX_CHUNK_SENTENCES,
+  MIN_PASSAGE_OPPORTUNITIES,
+  passageCoverage,
+  sentencesOf,
+  type Annotation,
+  type Chunk,
+  type Passage,
+  type PassageCoverage,
+} from "./content/passage";

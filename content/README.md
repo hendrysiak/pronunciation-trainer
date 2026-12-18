@@ -8,6 +8,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `word-list.v1.json` | Word List v1: the 52 starter words (24 IT, 28 everyday) |
 | `lexicon/lexicon.v1.json` | Pronunciation lexicon: the CMU Pronouncing Dictionary in Azure en-US IPA, plus reviewed additions. Generated, do not edit by hand |
 | `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
+| `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
 | `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
@@ -38,6 +39,14 @@ The core's `detectErrors` runs every detector over a stored Attempt. Phoneme ite
 Only natural speech (diagnoses and Free Practice) feeds the Error Profile: the state keeps each day's item counts from those Attempts, and `errorProfile` adds up the last 28 days. A new catalogue version makes the stored state unreadable, so it is rebuilt from the records.
 
 An item with `"measure": "indicative"` is an Indicative Measure: its errors, read from the `signals` (ProsodyScore, the Monotone flag, UnexpectedBreak, self-assessment, a Claude comment and so on), are shown but left out of hard progress metrics. Only a `phoneme` detector can be `hard`.
+
+## Diagnostic Passage
+
+The Diagnostic Passage is read chunk by chunk (one recording each, a sentence or two). Each chunk may carry `annotations` for the prosodic items, each naming the words it sits on (`at`, which must be words of the chunk): `nuclear-stress` and `contrastive-stress` (I1), `yes-no-question`, `wh-question` and `list` (I2).
+
+The core's `passageCoverage` counts opportunities per catalogue item the way the detectors find them: phonemes from the lexicon's first pronunciation of each word, words of two or more syllables, weak-form words not at the end of a sentence, word pairs within a phrase, sentences of five words or more, and annotations. `diagnosticPassageProblems` lists every item below 3 opportunities and every word the lexicon lacks; a test runs it on the shipped passage. The same check will run on every Fresh Passage.
+
+**A new passage version starts a new Baseline.** Results on different texts are never compared, so every diagnosis stores the passage version it was read with, and the first two diagnoses on a new version form the new Baseline. Change the text only by adding `diagnostic-passage.v2.json`, never by editing a released version.
 
 ## Grammar Catalogue
 
