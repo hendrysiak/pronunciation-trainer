@@ -1,6 +1,15 @@
-import type { SessionInfo } from "@pronunciation-trainer/core";
+import {
+  azureUsage,
+  InvalidSubmission,
+  parseSubmissions,
+  toRecord,
+  type AzureUsage,
+  type SessionInfo,
+} from "@pronunciation-trainer/core";
 import type { AccessVerifier } from "./access";
 import type { Config } from "./config";
+import type { DataStore } from "./data-store";
+import type { Limiter } from "./limits";
 import type { SpeechTokens } from "./speech-tokens";
 
 export interface Deps {
@@ -8,14 +17,26 @@ export interface Deps {
   config: Config;
   /** Null when the Azure key or region is not set. */
   speechTokens: SpeechTokens | null;
+  /** Null when the GitHub token or the data repo is not set. */
+  data: DataStore | null;
+  limiter: Limiter;
+  now?: () => Date;
+  newId?: () => string;
 }
 
 type Handler = (req: Request, ctx: { email: string; deps: Deps }) => Response | Promise<Response>;
 
+/** Far above any real submission (a few kB per Attempt), far below what could hold minutes of audio. */
+const MAX_BODY_BYTES = 512 * 1024;
+
 const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/session": {
-    GET: (_req, { email, deps }) =>
-      json({ learnerId: deps.config.learnerId, email } satisfies SessionInfo),
+    GET: async (_req, { email, deps }) =>
+      json({
+        learnerId: deps.config.learnerId,
+        email,
+        azureUsage: await currentUsage(deps),
+      } satisfies SessionInfo),
   },
   "/azure/token": {
     POST: async (_req, { deps }) => {
@@ -28,11 +49,99 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       }
     },
   },
+  "/attempts": {
+    POST: async (req, { deps }) => {
+      if (!deps.data) return json({ error: "storage_not_configured" }, 503);
+      const body = await readJson(req);
+      if ("error" in body) return json({ error: body.error }, body.status);
+      let submissions;
+      try {
+        submissions = parseSubmissions(body.value);
+      } catch (error) {
+        if (error instanceof InvalidSubmission) return json({ error: "invalid_attempts", details: error.message }, 400);
+        throw error;
+      }
+      const createdAt = now(deps);
+      const records = submissions.map((s) =>
+        toRecord(s, { id: (deps.newId ?? (() => crypto.randomUUID()))(), learnerId: deps.config.learnerId, createdAt }),
+      );
+      let state;
+      try {
+        ({ state } = await deps.data.appendAttempts(records));
+      } catch (error) {
+        console.warn("data: attempts not stored", String(error));
+        return json({ error: "storage_unavailable" }, 502);
+      }
+      return json(
+        {
+          ids: records.map((r) => r.id),
+          // Null if the Attempts are stored but the state could not be updated; POST /state/rebuild fixes it.
+          azureUsage: state ? azureUsage(state, createdAt) : null,
+        },
+        201,
+      );
+    },
+  },
+  "/state": {
+    GET: async (_req, { deps }) => {
+      if (!deps.data) return json({ error: "storage_not_configured" }, 503);
+      try {
+        const state = await deps.data.readState();
+        return json({ state, azureUsage: azureUsage(state, now(deps)) });
+      } catch (error) {
+        console.warn("data: state not read", String(error));
+        return json({ error: "storage_unavailable" }, 502);
+      }
+    },
+  },
+  "/state/rebuild": {
+    POST: async (_req, { deps }) => {
+      if (!deps.data) return json({ error: "storage_not_configured" }, 503);
+      try {
+        const state = await deps.data.rebuildState();
+        return json({ state, azureUsage: azureUsage(state, now(deps)) });
+      } catch (error) {
+        console.warn("data: state not rebuilt", String(error));
+        return json({ error: "storage_unavailable" }, 502);
+      }
+    },
+  },
   // Opened as a page: Access signs the owner in on the way, then we go back to the app.
   "/login": {
     GET: (_req, { deps }) => Response.redirect(deps.config.appUrl.href, 302),
   },
 };
+
+function now(deps: Deps): Date {
+  return deps.now?.() ?? new Date();
+}
+
+/** This month's Azure usage, or null when the data repo is not set up or not reachable. */
+async function currentUsage(deps: Deps): Promise<AzureUsage | null> {
+  if (!deps.data) return null;
+  try {
+    return azureUsage(await deps.data.readState(), now(deps));
+  } catch (error) {
+    console.warn("data: usage not read", String(error));
+    return null;
+  }
+}
+
+async function readJson(
+  req: Request,
+): Promise<{ value: unknown } | { error: string; status: number }> {
+  const type = req.headers.get("Content-Type") ?? "";
+  if (!/^application\/json\s*(;|$)/i.test(type)) return { error: "unsupported_media_type", status: 415 };
+  const declared = Number(req.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return { error: "too_large", status: 413 };
+  const text = await req.text();
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return { error: "too_large", status: 413 };
+  try {
+    return { value: JSON.parse(text) as unknown };
+  } catch {
+    return { error: "invalid_json", status: 400 };
+  }
+}
 
 /** The Worker's HTTP API. Every route needs the owner's Access JWT; preflights are the exception. */
 export async function handle(req: Request, deps: Deps): Promise<Response> {
@@ -54,7 +163,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     );
   }
 
-  return withCors(await route(req, deps), allowedOrigin);
+  let res: Response;
+  try {
+    res = await route(req, deps);
+  } catch (error) {
+    // Still JSON with CORS headers, so the app can tell a server error from being offline.
+    console.error("worker: unhandled error", String(error));
+    res = json({ error: "internal_error" }, 500);
+  }
+  return withCors(res, allowedOrigin);
 }
 
 async function route(req: Request, deps: Deps): Promise<Response> {
@@ -66,10 +183,24 @@ async function route(req: Request, deps: Deps): Promise<Response> {
     return json({ error: "forbidden" }, 403);
   }
 
-  const methods = routes[new URL(req.url).pathname];
+  const pathname = new URL(req.url).pathname;
+  const methods = routes[pathname];
   if (!methods) return json({ error: "not_found" }, 404);
   const handler = methods[req.method];
   if (!handler) return json({ error: "method_not_allowed" }, 405);
+  const endpoint = `${req.method} ${pathname}`;
+  let limit;
+  try {
+    limit = await deps.limiter.take(endpoint);
+  } catch (error) {
+    // Fail closed: without the counter there is no cost guard.
+    console.error("limits: counter unavailable", String(error));
+    return json({ error: "limits_unavailable" }, 503);
+  }
+  if (!limit.allowed) {
+    console.warn("limits: daily limit reached", endpoint, limit.limit);
+    return json({ error: "daily_limit", limit: limit.limit }, 429);
+  }
   return handler(req, { email: identity.email, deps });
 }
 

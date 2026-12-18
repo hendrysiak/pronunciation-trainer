@@ -17,7 +17,12 @@
     "AZURE_SPEECH_REGION": "swedencentral",
     // Private repo that holds all personal data.
     "DATA_REPO": "hendrysiak/pronunciation-trainer-data"
-  }
+  },
+  // Daily per-endpoint request limits (src/limits.ts). SQLite-backed, so it runs on Workers Free.
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITS", "class_name": "DailyLimits" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyLimits"] }]
   // Secrets (wrangler secret put …; locally in .dev.vars):
   // ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL, AZURE_SPEECH_KEY,
   // ANTHROPIC_API_KEY, GITHUB_TOKEN. See .dev.vars.example and docs/setup.md.

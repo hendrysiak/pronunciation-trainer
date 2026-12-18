@@ -8,6 +8,7 @@ import {
   type WordScore,
 } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
+import type { SaveResult } from "./attempts";
 import { micPermission, openMicrophone, stopStream, type MicPermission } from "./scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "./scoring/scorer";
 import { strings } from "./strings";
@@ -25,10 +26,16 @@ type Phase =
   | { kind: "idle" }
   | { kind: "explain-mic" }
   | { kind: "recording"; controller: AbortController }
-  | { kind: "scored"; scored: Scored }
+  | { kind: "scored"; scored: Scored; saved: SaveResult | "saving" }
   | { kind: "failed"; failure: ScoreFailure };
 
-export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }) {
+export function ScoreTest(props: {
+  scorer: Scorer;
+  signIn: string;
+  /** Stores the scored Attempt; the result is shown under the score. */
+  save: (scored: Scored) => Promise<SaveResult>;
+}) {
+  const { scorer, signIn, save } = props;
   const [choice, setChoice] = useState(SENTENCES[0]!);
   const [custom, setCustom] = useState("");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -59,8 +66,9 @@ export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }
     setPhase({ kind: "recording", controller });
     try {
       const scored = await scorer.score(sentence, controller.signal);
-      if (live.current) setPhase({ kind: "scored", scored });
       setMic("granted");
+      if (!live.current) return;
+      await store(scored);
     } catch (error) {
       if (!live.current || controller.signal.aborted) {
         if (live.current) setPhase({ kind: "idle" });
@@ -71,6 +79,14 @@ export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }
       if (failure.kind === "mic-denied") setMic("denied");
       setPhase({ kind: "failed", failure });
     }
+  }
+
+  /** Saves the scored recording; a failed save can be tried again from its message. */
+  async function store(scored: Scored) {
+    setPhase({ kind: "scored", scored, saved: "saving" });
+    const saved = await save(scored).catch((): SaveResult => ({ kind: "unreachable" }));
+    // Only if this is still the recording on screen.
+    if (live.current) setPhase((p) => (p.kind === "scored" && p.scored === scored ? { ...p, saved } : p));
   }
 
   async function allowMic() {
@@ -143,6 +159,9 @@ export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }
       )}
 
       {phase.kind === "failed" && <Failure failure={phase.failure} signIn={signIn} />}
+      {phase.kind === "scored" && (
+        <SaveStatus saved={phase.saved} signIn={signIn} retry={() => void store(phase.scored)} />
+      )}
       {phase.kind === "scored" && <Result scored={phase.scored} />}
     </section>
   );
@@ -162,6 +181,37 @@ function Failure({ failure, signIn }: { failure: ScoreFailure; signIn: string })
       )}
     </div>
   );
+}
+
+function SaveStatus(props: { saved: SaveResult | "saving"; signIn: string; retry: () => void }) {
+  const { saved, signIn, retry } = props;
+  const s = strings.save;
+  if (saved === "saving") return <p class="muted small" aria-live="polite">{s.saving}</p>;
+  if (saved.kind === "saved") return <p class="muted small" aria-live="polite">{s.saved}</p>;
+  return (
+    <div class="problem notice" role="alert">
+      <p>{saveFailureText(saved)}</p>
+      <div class="actions">
+        {saved.kind === "signed-out" && <a class="button" href={signIn}>{strings.signIn}</a>}
+        {/* An error answer means nothing was stored. After a lost answer (unreachable) it may have been: saving again can then store it twice. */}
+        <button type="button" onClick={retry}>{s.retry}</button>
+      </div>
+    </div>
+  );
+}
+
+function saveFailureText(saved: Exclude<SaveResult, { kind: "saved" }>): string {
+  const s = strings.save;
+  switch (saved.kind) {
+    case "signed-out":
+      return s.signedOut;
+    case "unreachable":
+      return s.unreachable;
+    case "error":
+      if (saved.error === "daily_limit") return s.dailyLimit;
+      if (saved.error === "storage_not_configured") return s.notConfigured;
+      return s.server(saved.status);
+  }
 }
 
 function failureText(failure: ScoreFailure): string {

@@ -26,6 +26,8 @@ export class ScoreError extends Error {
 
 export interface Scored {
   attempt: Attempt;
+  /** How long audio streamed to Azure, for the monthly usage counter. */
+  audioSeconds: number;
   /** Azure's JSON as received, for recording test fixtures. Holds no audio. */
   raw: string;
 }

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { exports } from "cloudflare:workers";
 import { handle } from "../src/app";
-import { asOwner, config, fakeVerifier, get } from "./helpers";
+import { asOwner, baseDeps, config, get } from "./helpers";
 
-const deps = { verifier: fakeVerifier, config, speechTokens: null };
+const deps = baseDeps;
 
 describe("GET /session", () => {
   it("answers with the learner id for the owner", async () => {
     const res = await handle(get("/session", asOwner()), deps);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("application/json");
-    expect(await res.json()).toEqual({ learnerId: "learner-1", email: "owner@example.com" });
+    expect(await res.json()).toEqual({ learnerId: "learner-1", email: "owner@example.com", azureUsage: null });
   });
 
   it("accepts the Access cookie when the header is missing", async () => {
