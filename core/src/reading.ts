@@ -231,38 +231,68 @@ export function chapterCharacters(chapter: Chapter): number {
 
 // ---- Audio segments and word timing ----
 
-/** A run of whole paragraphs read in one TTS request. */
+/** Part of one paragraph: characters `from` to `to`. */
+export interface Piece {
+  paragraph: number;
+  from: number;
+  to: number;
+}
+
+/** Text read in one TTS request: whole paragraphs, or parts of a long one cut between sentences. */
 export interface AudioSegment {
-  /** Index of the first paragraph. */
-  first: number;
-  /** Index after the last paragraph. */
-  end: number;
-  /** The text sent to TTS: the paragraphs joined by a blank line. */
+  pieces: Piece[];
+  /** The text sent to TTS: the pieces joined by a blank line. */
   text: string;
 }
 
 /**
- * Splits a chapter into segments of whole paragraphs, each up to
- * `maxCharacters` unless one paragraph alone is longer.
+ * Splits a chapter into segments of up to `maxCharacters`: whole paragraphs
+ * where they fit, and a longer paragraph cut between sentences (or, for one
+ * huge sentence, between words), so stored audio stays small.
  */
 export function audioSegments(chapter: Chapter, maxCharacters: number = SEGMENT_CHARACTERS): AudioSegment[] {
+  const pieces = chapter.paragraphs.flatMap((p, i) => cut(p, i, maxCharacters));
   const segments: AudioSegment[] = [];
-  let first = 0;
+  let current: Piece[] = [];
   let length = 0;
-  chapter.paragraphs.forEach((p, i) => {
-    if (i > first && length + 2 + p.length > maxCharacters) {
-      segments.push(segment(chapter, first, i));
-      first = i;
+  for (const piece of pieces) {
+    const size = piece.to - piece.from;
+    if (current.length > 0 && length + 2 + size > maxCharacters) {
+      segments.push(segmentOf(chapter, current));
+      current = [];
       length = 0;
     }
-    length += (i > first ? 2 : 0) + p.length;
-  });
-  if (chapter.paragraphs.length > first) segments.push(segment(chapter, first, chapter.paragraphs.length));
+    length += (current.length > 0 ? 2 : 0) + size;
+    current.push(piece);
+  }
+  if (current.length > 0) segments.push(segmentOf(chapter, current));
   return segments;
 }
 
-function segment(chapter: Chapter, first: number, end: number): AudioSegment {
-  return { first, end, text: chapter.paragraphs.slice(first, end).join("\n\n") };
+function cut(paragraph: string, index: number, max: number): Piece[] {
+  const pieces: Piece[] = [];
+  let from = 0;
+  while (paragraph.length - from > max) {
+    const window = paragraph.slice(from, from + max);
+    // The last sentence end in the window, else the last space, else a hard cut.
+    const sentence = Math.max(...[...window.matchAll(/[.?!;:]["”’)]*\s/g)].map((m) => m.index + m[0].length - 1), -1);
+    const space = window.lastIndexOf(" ");
+    const at = sentence > 0 ? sentence : space > 0 ? space : max;
+    pieces.push({ paragraph: index, from, to: from + at });
+    from += at;
+    while (paragraph[from] === " ") from++;
+  }
+  if (from < paragraph.length) pieces.push({ paragraph: index, from, to: paragraph.length });
+  return pieces;
+}
+
+function segmentOf(chapter: Chapter, pieces: Piece[]): AudioSegment {
+  return { pieces, text: pieces.map((p) => chapter.paragraphs[p.paragraph]!.slice(p.from, p.to)).join("\n\n") };
+}
+
+/** The index of the segment that reads a paragraph's start; 0 if none does. */
+export function segmentForParagraph(segments: readonly AudioSegment[], paragraph: number): number {
+  return Math.max(0, segments.findIndex((seg) => seg.pieces.some((p) => p.paragraph === paragraph)));
 }
 
 /** One spoken word: where it is in the segment's text and when it is said, in ms from the segment's start. */
@@ -318,12 +348,12 @@ export function wordAt(words: readonly WordTiming[], ms: number): WordTiming | n
 }
 
 /** Where a position in a segment's text falls: which paragraph of the chapter, and where in it. */
-export function locate(seg: AudioSegment, chapter: Chapter, offset: number): { paragraph: number; offset: number } {
+export function locate(seg: AudioSegment, offset: number): { paragraph: number; offset: number } {
   let at = offset;
-  for (let i = seg.first; i < seg.end; i++) {
-    const length = chapter.paragraphs[i]!.length;
-    if (at < length || i === seg.end - 1) return { paragraph: i, offset: Math.min(at, length) };
+  for (const [i, piece] of seg.pieces.entries()) {
+    const length = piece.to - piece.from;
+    if (at < length || i === seg.pieces.length - 1) return { paragraph: piece.paragraph, offset: piece.from + Math.min(at, length) };
     at -= length + 2;
   }
-  return { paragraph: seg.first, offset: 0 };
+  return { paragraph: 0, offset: 0 };
 }

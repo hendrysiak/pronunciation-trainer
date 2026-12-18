@@ -3,6 +3,7 @@ import {
   AZURE_F0_TTS_MONTHLY_CHARACTERS,
   chapterCharacters,
   locate,
+  segmentForParagraph,
   wordAt,
   type AudioSegment,
   type Book,
@@ -201,11 +202,16 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
   const chapter = book?.chapters[chapterIndex];
   const segments = useMemo(() => (chapter ? audioSegments(chapter) : []), [chapter]);
 
-  /** Stored audio for a segment, or generated now with Azure and stored for next time. */
-  async function segmentAudio(index: number): Promise<SegmentAudio> {
+  /**
+   * Stored audio for a segment, or generated now with Azure and stored for next
+   * time. Nothing is generated once playback `mine` has stopped, so pausing
+   * never spends the free TTS allowance on audio nobody hears.
+   */
+  async function segmentAudio(index: number, mine: number): Promise<SegmentAudio> {
     const stored = await api.audio(id, chapterIndex, index);
     if (stored.kind === "ok") return stored.value;
     if (stored.kind !== "not-found") throw new Error(problem(stored));
+    if (run.current !== mine) throw new Error("stopped");
     setStatus(s.generating);
     const audio = await synthesize(segments[index]!.text, tokens);
     // Played even if storing fails; it is generated again next time.
@@ -223,10 +229,10 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
     try {
       for (let i = from; i < segments.length; i++) {
         setStatus(s.loadingAudio);
-        const audio = await (next ?? segmentAudio(i));
+        const audio = await (next ?? segmentAudio(i, mine));
         if (run.current !== mine) return;
         // Fetch or generate the next segment while this one plays.
-        next = i + 1 < segments.length ? segmentAudio(i + 1) : null;
+        next = i + 1 < segments.length ? segmentAudio(i + 1, mine) : null;
         next?.catch(() => {});
         setStatus(null);
         await playSegment(audio, segments[i]!, mine);
@@ -256,7 +262,7 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
         if (run.current !== mine || !chapter) return;
         const word = wordAt(audio.words, el.currentTime * 1000);
         if (!word) return;
-        const at = locate(segment, chapter, word.offset);
+        const at = locate(segment, word.offset);
         setHighlight({ paragraph: at.paragraph, offset: at.offset, length: word.length });
       };
       el.onended = () => {
@@ -289,8 +295,7 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
   /** Starts reading at the segment that holds a paragraph. */
   function playFrom(paragraph: number) {
     stop();
-    const index = segments.findIndex((seg) => paragraph >= seg.first && paragraph < seg.end);
-    void play(Math.max(0, index));
+    void play(segmentForParagraph(segments, paragraph));
   }
 
   // Keep the word being read in view.
@@ -335,7 +340,7 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
         {playing ? (
           <button type="button" class="primary" onClick={stop}>{s.pause}</button>
         ) : (
-          <button type="button" class="primary" onClick={() => void play(highlight ? segmentOf(segments, highlight.paragraph) : 0)}>
+          <button type="button" class="primary" onClick={() => void play(highlight ? segmentForParagraph(segments, highlight.paragraph) : 0)}>
             {highlight ? s.resume : s.listen}
           </button>
         )}
@@ -362,8 +367,4 @@ function Reader(props: { api: ReadingApi; id: string; tokens: TokenSource; close
       </article>
     </section>
   );
-}
-
-function segmentOf(segments: AudioSegment[], paragraph: number): number {
-  return Math.max(0, segments.findIndex((seg) => paragraph >= seg.first && paragraph < seg.end));
 }

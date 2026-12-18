@@ -125,6 +125,15 @@ describe("detectErrors on indicative items", () => {
     });
   });
 
+  it("a word that names an Object property is not a weak-form word", () => {
+    const attempt = azure([
+      { word: "constructor", phonemes: ok("k", "ə", "n", "s", "t", "ɹ", "ʌ", "k", "t", "ɚ") },
+      { word: "toString", phonemes: ok("t", "u") },
+      { word: "now", phonemes: ok("n", "aʊ") },
+    ]);
+    expect(detectErrors(catalogue, attempt).R2).toBeUndefined();
+  });
+
   it("an unexpected pause between a final consonant and a vowel is an M1 error", () => {
     const attempt = azure([
       { word: "find", phonemes: ok("f", "aɪ", "n", "d") },
@@ -208,6 +217,18 @@ describe("errorProfile", () => {
     ];
     const g3 = errorProfile(catalogue, deriveState("learner-1", records, catalogue), NOW).hard.find((e) => e.code === "G3");
     expect(g3).toMatchObject({ errors: 0, opportunities: 10 });
+  });
+
+  it("counts a read chunk's annotations for the utterance items", () => {
+    const question = azure([{ word: "ready", phonemes: ok("ɹ", "ɛ", "d", "i") }], { prosody: 40 });
+    const records = Array.from({ length: 10 }, (_, i) =>
+      toRecord(
+        { activity: "diagnosis", audioSeconds: 2, attempt: question, annotations: ["yes-no-question"] },
+        { id: `q${i}`, learnerId: "learner-1", createdAt: new Date("2026-12-18T08:00:00Z") },
+      ),
+    );
+    const i2 = errorProfile(catalogue, deriveState("learner-1", records, catalogue), NOW).indicative.find((e) => e.code === "I2");
+    expect(i2).toMatchObject({ errors: 10, opportunities: 10, frequency: 1 });
   });
 
   it("keeps indicative items apart", () => {

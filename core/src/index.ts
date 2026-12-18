@@ -153,6 +153,7 @@ export {
   locate,
   parseBook,
   parseSegmentAudio,
+  segmentForParagraph,
   summarizeBook,
   wordAt,
   type AudioSegment,
@@ -161,6 +162,7 @@ export {
   type BookSummary,
   type Chapter,
   type Difficulty,
+  type Piece,
   type SegmentAudio,
   type WordTiming,
 } from "./reading";

@@ -116,7 +116,7 @@ export function passageCoverage(passage: Pick<Passage, "chunks">, catalogue: Cat
           break;
         case "function-word":
           words.forEach((w, i) => {
-            if (w in d.opportunities.weakForms && !(d.opportunities.notUtteranceFinal && i === words.length - 1)) n++;
+            if (Object.hasOwn(d.opportunities.weakForms, w) && !(d.opportunities.notUtteranceFinal && i === words.length - 1)) n++;
           });
           break;
         case "word-pair":

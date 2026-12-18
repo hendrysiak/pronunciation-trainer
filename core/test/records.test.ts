@@ -45,6 +45,16 @@ describe("parseSubmissions", () => {
     expect(parsed).toEqual([submission]);
   });
 
+  it("accepts a read chunk's passage annotations and refuses unknown ones", () => {
+    const withAnnotations = { ...submission, annotations: ["wh-question", "list"] };
+    expect(parseSubmissions(clone({ attempts: [withAnnotations] }))).toEqual([withAnnotations]);
+    expect(problem(() => parseSubmissions({ attempts: [{ ...submission, annotations: ["shout"] }] }))).toBe(
+      "attempts[0].annotations[0]",
+    );
+    const stored = toRecord(withAnnotations as AttemptSubmission, { id: "a", learnerId: "learner-1", createdAt: new Date() });
+    expect(parseRecord(clone(stored))).toEqual(stored);
+  });
+
   it("rejects audio, wherever it is put", () => {
     const withAudio = (place: (body: { attempts: Record<string, unknown>[] }) => void) => {
       const body = clone({ attempts: [submission] }) as unknown as { attempts: Record<string, unknown>[] };

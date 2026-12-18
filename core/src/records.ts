@@ -1,7 +1,7 @@
 // Stored Attempts and the state derived from them. The Worker writes these
 // records to the private data repo; the app sends only submissions.
 import type { Attempt, AttemptScores, PhonemeAlternative, PhonemeScore, WordErrorType, WordScore } from "./attempt";
-import type { Catalogue } from "./content/catalogue";
+import { PASSAGE_ANNOTATIONS, type Catalogue, type PassageAnnotation } from "./content/catalogue";
 import { addDetections, detectErrors, MAX_EXAMPLES, type Detections } from "./detection";
 import { SCHEMA_VERSION } from "./session";
 
@@ -25,6 +25,11 @@ export interface AttemptSubmission {
   /** How long the microphone streamed to Azure, for the monthly usage counter. */
   audioSeconds: number;
   attempt: Attempt;
+  /**
+   * Prosodic annotations of the passage chunk that was read (e.g. a yes/no
+   * question), so the utterance items can count it. Absent for free speech.
+   */
+  annotations?: PassageAnnotation[];
 }
 
 /** One stored Attempt: append-only, never changed after it is written. */
@@ -49,6 +54,7 @@ export const SUBMISSION_LIMITS = {
   phonemesPerWord: 40,
   alternativesPerPhoneme: 10,
   tokenLength: 64,
+  annotations: 20,
 } as const;
 
 /** A submission the schema refuses: unknown fields (such as audio), wrong types or sizes. */
@@ -73,12 +79,22 @@ export function parseSubmissions(body: unknown): AttemptSubmission[] {
 
 /** Reads one stored record back, e.g. when rebuilding the state; same strictness as a submission. */
 export function parseRecord(value: unknown, path = "record"): AttemptRecord {
-  const raw = object(value, path, ["id", "learnerId", "schemaVersion", "createdAt", "activity", "audioSeconds", "attempt"]);
+  const raw = object(
+    value,
+    path,
+    ["id", "learnerId", "schemaVersion", "createdAt", "activity", "audioSeconds", "attempt"],
+    ["annotations"],
+  );
   if (raw.schemaVersion !== SCHEMA_VERSION) throw new InvalidSubmission(`${path}.schemaVersion`, "is not supported");
   const createdAt = text(raw.createdAt, `${path}.createdAt`, SUBMISSION_LIMITS.tokenLength);
   if (Number.isNaN(Date.parse(createdAt))) throw new InvalidSubmission(`${path}.createdAt`, "is not a date");
-  const { activity, audioSeconds, attempt } = parseSubmission(
-    { activity: raw.activity, audioSeconds: raw.audioSeconds, attempt: raw.attempt },
+  const { activity, audioSeconds, attempt, annotations } = parseSubmission(
+    {
+      activity: raw.activity,
+      audioSeconds: raw.audioSeconds,
+      attempt: raw.attempt,
+      ...(raw.annotations === undefined ? {} : { annotations: raw.annotations }),
+    },
     path,
   );
   return {
@@ -89,6 +105,7 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     activity,
     audioSeconds,
     attempt,
+    ...(annotations === undefined ? {} : { annotations }),
   };
 }
 
@@ -166,7 +183,9 @@ export function summarizeDay(records: readonly AttemptRecord[], catalogue: Catal
   const natural = records
     .filter((r) => PROFILE_ACTIVITIES.includes(r.activity))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const items = addDetections(natural.map((r) => detectErrors(catalogue, r.attempt)));
+  const items = addDetections(
+    natural.map((r) => detectErrors(catalogue, r.attempt, r.annotations ? { annotations: r.annotations } : {})),
+  );
   return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt, items };
 }
 
@@ -284,10 +303,15 @@ const ERROR_TYPES: readonly WordErrorType[] = [
 const SCORE_KEYS = ["pronunciation", "accuracy", "fluency", "completeness", "prosody"] as const;
 
 function parseSubmission(value: unknown, path: string): AttemptSubmission {
-  const raw = object(value, path, ["activity", "audioSeconds", "attempt"]);
+  const raw = object(value, path, ["activity", "audioSeconds", "attempt"], ["annotations"]);
   const activity = oneOf(raw.activity, `${path}.activity`, ACTIVITIES);
   const audioSeconds = number(raw.audioSeconds, `${path}.audioSeconds`, 0, SUBMISSION_LIMITS.audioSeconds);
-  return { activity, audioSeconds, attempt: parseAttempt(raw.attempt, `${path}.attempt`) };
+  const attempt = parseAttempt(raw.attempt, `${path}.attempt`);
+  if (raw.annotations === undefined) return { activity, audioSeconds, attempt };
+  const annotations = array(raw.annotations, `${path}.annotations`, SUBMISSION_LIMITS.annotations).map((a, i) =>
+    oneOf(a, `${path}.annotations[${i}]`, PASSAGE_ANNOTATIONS),
+  );
+  return { activity, audioSeconds, attempt, annotations };
 }
 
 function parseAttempt(value: unknown, path: string): Attempt {
@@ -340,11 +364,16 @@ function parseAlternative(value: unknown, path: string): PhonemeAlternative {
   return { phoneme: text(raw.phoneme, `${path}.phoneme`, 8), score: number(raw.score, `${path}.score`, 0, 100) };
 }
 
-function object(value: unknown, path: string, keys: readonly string[]): Record<string, unknown> {
+function object(
+  value: unknown,
+  path: string,
+  keys: readonly string[],
+  optional: readonly string[] = [],
+): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new InvalidSubmission(path, "is not an object");
   }
-  const allowed = new Set(keys);
+  const allowed = new Set([...keys, ...optional]);
   for (const key of Object.keys(value)) {
     if (!allowed.has(key)) throw new InvalidSubmission(`${path}.${key}`, "is not allowed");
   }

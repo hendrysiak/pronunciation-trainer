@@ -8,6 +8,7 @@ import {
   locate,
   parseBook,
   parseSegmentAudio,
+  segmentForParagraph,
   summarizeBook,
   wordAt,
   type Chapter,
@@ -100,10 +101,26 @@ describe("euPublicDomain", () => {
 describe("audio segments and word timing", () => {
   const chapter: Chapter = { title: "1", paragraphs: ["a".repeat(600), "b".repeat(600), "c".repeat(600), "d".repeat(2000)] };
 
-  it("groups whole paragraphs up to the size, a long paragraph alone", () => {
+  it("groups whole paragraphs up to the size", () => {
     const segments = audioSegments(chapter, 1500);
-    expect(segments.map((s) => [s.first, s.end])).toEqual([[0, 2], [2, 3], [3, 4]]);
+    expect(segments.slice(0, 2).map((s) => s.pieces.map((p) => p.paragraph))).toEqual([[0, 1], [2]]);
     expect(segments[0]!.text).toBe(`${"a".repeat(600)}\n\n${"b".repeat(600)}`);
+    expect(segments.every((s) => s.text.length <= 1500)).toBe(true);
+  });
+
+  it("cuts a long paragraph between sentences, so no segment is over the size", () => {
+    const sentence = "This sentence has exactly fifty characters in it. ";
+    const long: Chapter = { title: "1", paragraphs: [sentence.repeat(70).trim()] };
+    const segments = audioSegments(long, 1500);
+    expect(segments.length).toBe(3);
+    for (const seg of segments) {
+      expect(seg.text.length).toBeLessThanOrEqual(1500);
+      expect(seg.text.endsWith(".")).toBe(true);
+    }
+    // The pieces cover the paragraph without gaps.
+    expect(segments.map((s) => s.text).join(" ")).toBe(long.paragraphs[0]);
+    const second = segments[1]!;
+    expect(locate(second, 0)).toEqual({ paragraph: 0, offset: second.pieces[0]!.from });
   });
 
   it("finds the word being said and where it is in the chapter", () => {
@@ -115,8 +132,9 @@ describe("audio segments and word timing", () => {
     expect(wordAt(words, 500)).toBe(words[0]);
     expect(wordAt(words, 950)).toBe(words[1]);
     const segment = audioSegments(chapter, 1500)[0]!;
-    expect(locate(segment, chapter, 602)).toEqual({ paragraph: 1, offset: 0 });
-    expect(locate(segment, chapter, 10)).toEqual({ paragraph: 0, offset: 10 });
+    expect(locate(segment, 602)).toEqual({ paragraph: 1, offset: 0 });
+    expect(locate(segment, 10)).toEqual({ paragraph: 0, offset: 10 });
+    expect(segmentForParagraph(audioSegments(chapter, 1500), 2)).toBe(1);
   });
 
   it("reads stored segment audio strictly", () => {

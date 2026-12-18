@@ -174,8 +174,10 @@ function functionWordItem(d: FunctionWordDetector, words: SpokenWord[], attempt:
   const own = d.signals.some((s) => s.type === "nbest-substitution");
   const wide = attemptSignal(d.signals, attempt);
   words.forEach(({ score }, i) => {
-    const weak = d.opportunities.weakForms[score.word.toLowerCase()];
-    if (weak === undefined) return;
+    const word = score.word.toLowerCase();
+    // Own keys only: "constructor" must not find Object.prototype's.
+    if (!Object.hasOwn(d.opportunities.weakForms, word)) return;
+    const weak = d.opportunities.weakForms[word]!;
     if (d.opportunities.notUtteranceFinal && i === words.length - 1) return;
     const vowels = score.phonemes.filter((p) => isVowel(p.phoneme));
     // Without NBest there is no telling which vowel was said.
