@@ -13,6 +13,12 @@ export interface Env {
   AZURE_SPEECH_KEY?: string;
   /** Var. Region of that resource, e.g. swedencentral. */
   AZURE_SPEECH_REGION?: string;
+  /** Secret. Claude API key of the pronunciation-trainer workspace (not read yet). */
+  ANTHROPIC_API_KEY?: string;
+  /** Secret. Fine-grained token for the data repo only (not read yet). */
+  GITHUB_TOKEN?: string;
+  /** Var. owner/name of the private data repo. */
+  DATA_REPO?: string;
 }
 
 export interface Config {

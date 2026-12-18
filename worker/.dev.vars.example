@@ -10,3 +10,7 @@ ACCESS_AUD=
 OWNER_EMAIL=
 # Key 1 of the Azure Speech F0 resource (Keys and Endpoint)
 AZURE_SPEECH_KEY=
+# Key of the pronunciation-trainer workspace in the Claude Console
+ANTHROPIC_API_KEY=
+# Fine-grained token: data repo only, Contents read and write
+GITHUB_TOKEN=

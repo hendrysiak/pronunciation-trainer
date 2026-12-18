@@ -1,0 +1,72 @@
+# Owner setup: accounts and secrets
+
+Step-by-step guides for every account the trainer needs. Do them in this order. Every secret goes in with `npx wrangler secret put <NAME>` run in `worker/` (or, for local development only, in the git-ignored `worker/.dev.vars`). Never paste a secret into a chat, an issue or a commit.
+
+Prerequisites: Node 22 or later, npm 11 (`npm install -g npm@11`), then `npm install` in the repo root. Use Chrome or Firefox for the Cloudflare dashboard (sign-in can fail in Safari).
+
+| Secret / var | Where it comes from | Kind |
+| --- | --- | --- |
+| `ACCESS_TEAM_DOMAIN` | Zero Trust team domain, `https://<team>.cloudflareaccess.com` | secret |
+| `ACCESS_AUD` | AUD tag of the Worker's Access application | secret |
+| `OWNER_EMAIL` | The email you sign in to Cloudflare with | secret |
+| `AZURE_SPEECH_KEY` | Azure Speech resource, Keys and Endpoint, KEY 1 | secret |
+| `AZURE_SPEECH_REGION` | Region of that resource (`swedencentral`) | var in `wrangler.jsonc` |
+| `ANTHROPIC_API_KEY` | Claude Console key in the `pronunciation-trainer` workspace | secret |
+| `GITHUB_TOKEN` | Fine-grained token for the data repo only | secret |
+| `DATA_REPO` | `owner/pronunciation-trainer-data` | var in `wrangler.jsonc` |
+
+## 1. Cloudflare account and Worker
+
+1. Sign up at dash.cloudflare.com (free plan) and turn on 2FA. Add no other members.
+2. **Workers & Pages**: pick your free `workers.dev` subdomain. The Worker will answer on `https://pronunciation-trainer-api.<subdomain>.workers.dev`. No custom domain is needed.
+3. In `worker/`: `npx wrangler login`, then `npm run deploy`. Until its secrets are set the Worker answers every request with `not_configured`.
+
+## 2. Zero Trust and Access
+
+1. Open **Zero Trust**, choose a team name and the **Free** plan.
+2. **Integrations → Identity providers**: keep only **Cloudflare** (the default for new organizations since mid-2026; you sign in with your Cloudflare account and its 2FA). Remove One-time PIN and anything else.
+3. Find the team domain under **Zero Trust → Settings** (team name). Check it: `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs` must show JSON with `keys`. The domain on the login page can differ; trust the settings and this check.
+4. **Workers & Pages → pronunciation-trainer-api → Access → Protect this Worker behind Access**: scope **All traffic**, policy **Cloudflare account** (Allow) or **Emails** = your address, session duration **24 hours**. Apply.
+5. Check in a private window: the Worker URL must show the Cloudflare Access login, never JSON.
+6. **Zero Trust → Access → Applications →** the Worker's application: in its CORS settings turn on **Bypass OPTIONS requests to origin** (the Worker answers preflights and allows only the app's origin). Copy the **Application Audience (AUD) Tag** (64 hex characters).
+7. In `worker/`: `npx wrangler secret put ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `OWNER_EMAIL`. Secrets apply without a redeploy.
+8. Open `<worker URL>/session` and sign in: it answers with your learner id and email. On `forbidden`, run `npx wrangler tail` and reload: the log line `access: token rejected {"reason": …}` says why (`keys_unavailable` usually means a wrong team domain, `wrong_audience` a wrong AUD).
+
+## 3. Azure Speech (F0, free)
+
+1. Create an account at portal.azure.com and turn on 2FA. Azure asks for a card; F0 never charges and never upgrades itself.
+2. **Create a resource → Speech (Microsoft)**: new resource group `pronunciation-trainer`, region **Sweden Central** (West Europe takes no new customers; North Europe or Germany West Central also work), pricing tier **Free F0**.
+3. **Keys and Endpoint → KEY 1** → `npx wrangler secret put AZURE_SPEECH_KEY`. If the region differs, change `AZURE_SPEECH_REGION` in `worker/wrangler.jsonc`.
+4. **Cost Management → Budgets → Add**: monthly, amount 1 (USD or local), alerts at 50% actual and 100% forecasted to your email.
+
+## 4. Anthropic (Claude API)
+
+1. Sign in at platform.claude.com and turn on 2FA.
+2. **Billing**: buy prepaid credits (e.g. 5 USD) and leave auto-reload off.
+3. **Workspaces → Create workspace** `pronunciation-trainer`, with a monthly spend limit (e.g. 5 USD).
+4. **API keys → Create key** in that workspace. When asked where the code runs, choose **Somewhere else** (API key): Cloudflare Workers is not one of the keyless clouds. Note its expiry date.
+5. `npx wrangler secret put ANTHROPIC_API_KEY`.
+
+## 5. GitHub: data repo and token
+
+1. Create the **private** repo `pronunciation-trainer-data` with a README.
+2. **Settings → Developer settings → Fine-grained tokens → Generate**: name `pronunciation-trainer-worker`, expiry one year, resource owner you, **Only select repositories** → the data repo, **Repository permissions → Contents: Read and write**. Nothing else.
+3. `npx wrangler secret put GITHUB_TOKEN`. Note the expiry date.
+
+## 6. GitHub: protect this repo
+
+1. **Settings → Advanced Security**: turn on **Secret Protection** and **Push protection** (free for public repos).
+2. **Settings → Rules → Rulesets → New branch ruleset** `main`, active, target the default branch: restrict deletions, block force pushes, require a pull request (0 approvals), require the `test` status check.
+
+## 7. Reminders
+
+Calendar reminders 2 weeks before each key expires (Anthropic key, GitHub token) and a yearly rotation of all keys (`npx wrangler secret put <NAME>` overwrites a secret; then revoke the old key).
+
+## 8. App
+
+1. `app/.env.local`: `VITE_API_URL=<worker URL>`.
+2. `npm run deploy:app` (works on Windows too).
+3. Repo **Settings → Pages**: deploy from branch `gh-pages`, folder `/`.
+4. Open the Pages URL, press **Sign in**, then **Try again**: it shows "Signed in as …". If the Pages URL differs from `APP_URL` in `worker/wrangler.jsonc`, change it there and redeploy the Worker.
+
+Known limit: the Access cookie belongs to `workers.dev`, a different site from `github.io`. Browsers that block third-party cookies (Safari, Brave, Firefox strict mode) do not send it, so the app cannot reach the Worker there.
