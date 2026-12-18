@@ -63,9 +63,9 @@ export class MemoryStorage implements Storage {
     return this.put(path, content);
   }
 
-  async list(folder: string): Promise<string[]> {
+  async readFolder(folder: string): Promise<{ path: string; content: string }[]> {
     const prefix = `${folder}/`;
-    return [...this.files.keys()].filter((p) => p.startsWith(prefix) && !p.slice(prefix.length).includes("/"));
+    return [...this.files].flatMap(([path, file]) => (path.startsWith(prefix) ? [{ path, content: file.content }] : []));
   }
 
   /** Writes as another device would, without a SHA check. */

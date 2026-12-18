@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { deriveState, parseRecord, type AttemptSubmission } from "@pronunciation-trainer/core";
+import {
+  attemptCount,
+  deriveState,
+  parseRecord,
+  type AttemptSubmission,
+  type LearnerState,
+} from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
 import { attemptsPath, createDataStore } from "../src/data-store";
 import type { Limiter } from "../src/limits";
@@ -37,7 +43,7 @@ function setup(overrides: Partial<Deps> = {}) {
   let n = 0;
   const deps: Deps = {
     ...baseDeps,
-    data: createDataStore(storage, config.learnerId),
+    data: createDataStore(storage, config.learnerId, { sleep: async () => {} }),
     now: () => NOW,
     newId: () => `id-${++n}`,
     ...overrides,
@@ -168,11 +174,10 @@ describe("GET /state", () => {
     const res = await handle(get("/state", asOwner()), deps);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { state: unknown; azureUsage: unknown };
-    expect(body.state).toMatchObject({
+    expect(body.state).toEqual({
       learnerId: "learner-1",
       schemaVersion: 1,
-      attempts: { total: 2, perDay: { "2026-12-18": 2 }, lastAt: NOW.toISOString() },
-      azureSeconds: { "2026-12": 9 },
+      days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString() } },
     });
     expect(body.azureUsage).toEqual({ month: "2026-12", seconds: 9, limitSeconds: 18_000 });
   });
@@ -188,12 +193,32 @@ describe("GET /state", () => {
     expect(stored).toEqual(deriveState("learner-1", records));
   });
 
-  it("rebuilds the state from the records when there is no state document", async () => {
+  it("rebuilds the state from the records when there is no state document, and stores it", async () => {
     const { storage, deps } = setup();
     await handle(postAttempts({ attempts: [submission, submission] }), deps);
     storage.files.delete("state.json");
     const res = await handle(get("/state", asOwner()), deps);
-    expect(((await res.json()) as { state: { attempts: { total: number } } }).state.attempts.total).toBe(2);
+    const { state } = (await res.json()) as { state: LearnerState };
+    expect(attemptCount(state)).toBe(2);
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(state);
+  });
+
+  it("counts a record another device wrote meanwhile once, even when the state write conflicts", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    let raced = false;
+    storage.beforeWrite = (path) => {
+      if (path !== "state.json" || raced) return;
+      raced = true;
+      // Another device appends to the day file and writes its own state first.
+      const line = storage.files.get(DAY_FILE)!.content.split("\n")[0]!.replace('"id-1"', '"other"');
+      storage.put(DAY_FILE, `${storage.files.get(DAY_FILE)!.content}${line}\n`);
+      storage.put("state.json", JSON.stringify(deriveState("learner-1", storedRecords(storage))));
+    };
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    const stored = JSON.parse(storage.files.get("state.json")!.content) as LearnerState;
+    expect(attemptCount(stored)).toBe(3);
+    expect(stored).toEqual(deriveState("learner-1", storedRecords(storage)));
   });
 
   it("rebuilds the state on the next write if it was lost, counting each record once", async () => {
@@ -201,17 +226,16 @@ describe("GET /state", () => {
     await handle(postAttempts({ attempts: [submission] }), deps);
     storage.files.delete("state.json");
     await handle(postAttempts({ attempts: [submission] }), deps);
-    const stored = JSON.parse(storage.files.get("state.json")!.content);
-    expect(stored.attempts.total).toBe(2);
+    expect(attemptCount(JSON.parse(storage.files.get("state.json")!.content))).toBe(2);
   });
 
   it("POST /state/rebuild rewrites the state from the records", async () => {
     const { storage, deps } = setup();
     await handle(postAttempts({ attempts: [submission] }), deps);
-    storage.put("state.json", JSON.stringify({ ...JSON.parse(storage.files.get("state.json")!.content), azureSeconds: {} }));
+    storage.put("state.json", JSON.stringify({ ...JSON.parse(storage.files.get("state.json")!.content), days: {} }));
     const res = await handle(post("/state/rebuild", asOwner()), deps);
     expect(res.status).toBe(200);
-    expect(JSON.parse(storage.files.get("state.json")!.content).azureSeconds).toEqual({ "2026-12": 4.5 });
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage)));
   });
 });
 
@@ -275,5 +299,36 @@ describe("daily limits", () => {
       ["POST /attempts", 1],
       ["GET /state", 1],
     ]);
+  });
+
+  it("fails closed with a readable 503 when the counter is unavailable", async () => {
+    const { storage, deps } = setup({
+      limiter: {
+        async take() {
+          throw new Error("Durable Object reset");
+        },
+      },
+    });
+    const res = await handle(postAttempts({ attempts: [submission] }, { Origin: config.appUrl.origin }), deps);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "limits_unavailable" });
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(config.appUrl.origin);
+    expect(storage.files.size).toBe(0);
+  });
+});
+
+describe("unexpected errors", () => {
+  it("are a JSON 500 with CORS headers, so the app can read them", async () => {
+    const { deps } = setup({
+      verifier: {
+        async verify() {
+          throw new Error("unexpected");
+        },
+      },
+    });
+    const res = await handle(get("/state", asOwner({ Origin: config.appUrl.origin })), deps);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "internal_error" });
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe(config.appUrl.origin);
   });
 });

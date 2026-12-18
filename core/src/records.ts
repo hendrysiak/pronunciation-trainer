@@ -113,22 +113,26 @@ export function monthOf(iso: string | Date): string {
 
 // ---- Derived state ----
 
+/** What one day file adds up to. */
+export interface DaySummary {
+  attempts: number;
+  /** Seconds of audio scored by Azure. */
+  audioSeconds: number;
+  /** createdAt of the day's latest record. */
+  lastAt: string;
+}
+
 /**
  * The current state derived from all stored records. Rewritten on every write
- * and always rebuildable from the records with `deriveState`. Later tickets add
- * the Error Profile, Targets and schedules.
+ * and always rebuildable from the records with `deriveState`. Each day is
+ * summarised from its whole day file, so summarising a day again never counts
+ * a record twice. Later tickets add the Error Profile, Targets and schedules.
  */
 export interface LearnerState {
   learnerId: string;
   schemaVersion: typeof SCHEMA_VERSION;
-  attempts: {
-    total: number;
-    /** Attempts per UTC day. */
-    perDay: Record<string, number>;
-    lastAt: string | null;
-  };
-  /** Seconds of audio scored by Azure per UTC month. */
-  azureSeconds: Record<string, number>;
+  /** By UTC day, `YYYY-MM-DD`. */
+  days: Record<string, DaySummary>;
 }
 
 export interface AzureUsage {
@@ -138,42 +142,57 @@ export interface AzureUsage {
 }
 
 export function emptyState(learnerId: string): LearnerState {
-  return {
-    learnerId,
-    schemaVersion: SCHEMA_VERSION,
-    attempts: { total: 0, perDay: {}, lastAt: null },
-    azureSeconds: {},
-  };
+  return { learnerId, schemaVersion: SCHEMA_VERSION, days: {} };
 }
 
-/** The state with new records added. Pure: the old state is not changed. */
-export function applyAttempts(state: LearnerState, records: readonly AttemptRecord[]): LearnerState {
-  const perDay = { ...state.attempts.perDay };
-  const azureSeconds = { ...state.azureSeconds };
-  let lastAt = state.attempts.lastAt;
+/** A day summarised from all of its records. */
+export function summarizeDay(records: readonly AttemptRecord[]): DaySummary {
+  let audioSeconds = 0;
+  let lastAt = "";
   for (const record of records) {
-    const day = dayOf(record.createdAt);
-    const month = monthOf(record.createdAt);
-    perDay[day] = (perDay[day] ?? 0) + 1;
-    azureSeconds[month] = round((azureSeconds[month] ?? 0) + record.audioSeconds);
-    if (lastAt === null || record.createdAt > lastAt) lastAt = record.createdAt;
+    audioSeconds += record.audioSeconds;
+    if (record.createdAt > lastAt) lastAt = record.createdAt;
   }
-  return {
-    ...state,
-    attempts: { total: state.attempts.total + records.length, perDay, lastAt },
-    azureSeconds,
-  };
+  return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt };
+}
+
+/**
+ * The state with one day replaced by the summary of all of that day's records
+ * (the whole day file, not only new records). Pure: the old state is not changed.
+ */
+export function withDay(state: LearnerState, day: string, records: readonly AttemptRecord[]): LearnerState {
+  const days = { ...state.days };
+  if (records.length === 0) delete days[day];
+  else days[day] = summarizeDay(records);
+  return { ...state, days };
 }
 
 /** The state rebuilt from every stored record, in any order. */
 export function deriveState(learnerId: string, records: readonly AttemptRecord[]): LearnerState {
-  return applyAttempts(emptyState(learnerId), records);
+  const byDay = new Map<string, AttemptRecord[]>();
+  for (const record of records) {
+    const day = dayOf(record.createdAt);
+    byDay.set(day, [...(byDay.get(day) ?? []), record]);
+  }
+  let state = emptyState(learnerId);
+  for (const [day, dayRecords] of [...byDay].sort(([a], [b]) => a.localeCompare(b))) {
+    state = withDay(state, day, dayRecords);
+  }
+  return state;
+}
+
+/** All stored Attempts. */
+export function attemptCount(state: LearnerState): number {
+  return Object.values(state.days).reduce((sum, d) => sum + d.attempts, 0);
 }
 
 /** Azure audio used in the month of `now`, against the F0 allowance. */
 export function azureUsage(state: LearnerState, now: Date): AzureUsage {
   const month = monthOf(now);
-  return { month, seconds: state.azureSeconds[month] ?? 0, limitSeconds: AZURE_F0_MONTHLY_SECONDS };
+  const seconds = Object.entries(state.days)
+    .filter(([day]) => day.startsWith(month))
+    .reduce((sum, [, d]) => sum + d.audioSeconds, 0);
+  return { month, seconds: round(seconds), limitSeconds: AZURE_F0_MONTHLY_SECONDS };
 }
 
 /** Reads a stored state document; null if it is not one this version understands. */
@@ -181,21 +200,20 @@ export function parseState(value: unknown): LearnerState | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Partial<LearnerState>;
   if (v.schemaVersion !== SCHEMA_VERSION || typeof v.learnerId !== "string") return null;
-  const a = v.attempts;
-  if (!a || typeof a.total !== "number" || !isCounts(a.perDay) || !(a.lastAt === null || typeof a.lastAt === "string")) {
-    return null;
+  if (typeof v.days !== "object" || v.days === null || Array.isArray(v.days)) return null;
+  for (const [day, d] of Object.entries(v.days)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof d !== "object" || d === null) return null;
+    if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
   }
-  if (!isCounts(v.azureSeconds)) return null;
-  return v as LearnerState;
+  return { learnerId: v.learnerId, schemaVersion: SCHEMA_VERSION, days: v.days };
 }
 
-function isCounts(value: unknown): value is Record<string, number> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.values(value).every((n) => typeof n === "number" && Number.isFinite(n))
-  );
+function isCount(n: unknown): boolean {
+  return typeof n === "number" && Number.isInteger(n) && n >= 0;
+}
+
+function isSeconds(n: unknown): boolean {
+  return typeof n === "number" && Number.isFinite(n) && n >= 0;
 }
 
 /** Two decimals, so adding seconds does not pile up float noise in the stored file. */

@@ -163,7 +163,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     );
   }
 
-  return withCors(await route(req, deps), allowedOrigin);
+  let res: Response;
+  try {
+    res = await route(req, deps);
+  } catch (error) {
+    // Still JSON with CORS headers, so the app can tell a server error from being offline.
+    console.error("worker: unhandled error", String(error));
+    res = json({ error: "internal_error" }, 500);
+  }
+  return withCors(res, allowedOrigin);
 }
 
 async function route(req: Request, deps: Deps): Promise<Response> {
@@ -181,7 +189,14 @@ async function route(req: Request, deps: Deps): Promise<Response> {
   const handler = methods[req.method];
   if (!handler) return json({ error: "method_not_allowed" }, 405);
   const endpoint = `${req.method} ${pathname}`;
-  const limit = await deps.limiter.take(endpoint);
+  let limit;
+  try {
+    limit = await deps.limiter.take(endpoint);
+  } catch (error) {
+    // Fail closed: without the counter there is no cost guard.
+    console.error("limits: counter unavailable", String(error));
+    return json({ error: "limits_unavailable" }, 503);
+  }
   if (!limit.allowed) {
     console.warn("limits: daily limit reached", endpoint, limit.limit);
     return json({ error: "daily_limit", limit: limit.limit }, 429);

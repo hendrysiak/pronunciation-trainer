@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyAttempts,
+  attemptCount,
   attemptFromAzure,
   AZURE_F0_MONTHLY_SECONDS,
   azureUsage,
@@ -12,6 +12,7 @@ import {
   parseState,
   parseSubmissions,
   toRecord,
+  withDay,
   type AttemptSubmission,
 } from "../src/index";
 import realDeploy from "./fixtures/azure-real-deploy.json";
@@ -101,26 +102,31 @@ describe("derived state", () => {
     record("2026-12-18T09:00:00Z", 2),
   ];
 
-  it("counts Attempts per day and Azure seconds per month", () => {
+  it("summarises Attempts and Azure seconds per day", () => {
     const state = deriveState("learner-1", records);
-    expect(state.attempts).toEqual({
-      total: 4,
-      perDay: { "2026-11-30": 1, "2026-12-01": 2, "2026-12-18": 1 },
-      lastAt: "2026-12-18T09:00:00.000Z",
+    expect(state.days).toEqual({
+      "2026-11-30": { attempts: 1, audioSeconds: 10, lastAt: "2026-11-30T23:59:00.000Z" },
+      "2026-12-01": { attempts: 2, audioSeconds: 9.75, lastAt: "2026-12-01T09:00:00.000Z" },
+      "2026-12-18": { attempts: 1, audioSeconds: 2, lastAt: "2026-12-18T09:00:00.000Z" },
     });
-    expect(state.azureSeconds).toEqual({ "2026-11": 10, "2026-12": 11.75 });
+    expect(attemptCount(state)).toBe(4);
   });
 
-  it("built step by step equals the state rebuilt from all records", () => {
+  it("built day by day from whole day files equals the state rebuilt from all records", () => {
     let state = emptyState("learner-1");
-    for (const r of records) state = applyAttempts(state, [r]);
+    state = withDay(state, "2026-12-01", records.slice(1, 2));
+    // The day file grew: the day is summarised again from all of it, never added twice.
+    state = withDay(state, "2026-12-01", records.slice(1, 3));
+    state = withDay(state, "2026-12-01", records.slice(1, 3));
+    state = withDay(state, "2026-11-30", records.slice(0, 1));
+    state = withDay(state, "2026-12-18", records.slice(3));
     expect(state).toEqual(deriveState("learner-1", [...records].reverse()));
   });
 
   it("does not change the state it is given", () => {
     const before = deriveState("learner-1", records.slice(0, 2));
     const copy = clone(before);
-    applyAttempts(before, records.slice(2));
+    withDay(before, "2026-12-01", records.slice(1, 3));
     expect(before).toEqual(copy);
   });
 
@@ -139,6 +145,7 @@ describe("derived state", () => {
     const state = deriveState("learner-1", records);
     expect(parseState(clone(state))).toEqual(state);
     expect(parseState({ ...state, schemaVersion: 2 })).toBeNull();
+    expect(parseState({ ...state, days: { "2026-12-01": { attempts: -1, audioSeconds: 0, lastAt: "" } } })).toBeNull();
     expect(parseState({ hello: "world" })).toBeNull();
   });
 });

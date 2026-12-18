@@ -2,6 +2,7 @@
 // GitHub contents API. Every write names the SHA it replaces, so two devices
 // writing at once cannot lose each other's data.
 // https://docs.github.com/en/rest/repos/contents
+import { untar } from "./tar";
 
 export interface StoredFile {
   content: string;
@@ -16,8 +17,11 @@ export interface Storage {
    * Throws WriteConflict if the file changed since; returns the new SHA.
    */
   write(path: string, content: string, sha: string | null, message: string): Promise<string>;
-  /** Paths of the files directly in a folder; empty if it does not exist. */
-  list(folder: string): Promise<string[]>;
+  /**
+   * Every file under a folder (at any depth), with its text; empty if there is
+   * none. Costs a fixed number of requests however many files there are.
+   */
+  readFolder(folder: string): Promise<{ path: string; content: string }[]>;
 }
 
 /** The file changed since it was read: read it again and redo the change. */
@@ -92,15 +96,22 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
       return newSha;
     },
 
-    async list(folder) {
-      const res = await call(contentsUrl(folder));
-      if (res.status === 404) return [];
-      if (!res.ok) throw await failure("list", folder, res);
-      const body: unknown = await res.json();
-      if (!Array.isArray(body)) throw new Error(`GitHub list ${folder}: not a folder`);
-      return body.flatMap((entry: { type?: string; path?: string }) =>
-        entry.type === "file" && typeof entry.path === "string" ? [entry.path] : [],
+    async readFolder(folder) {
+      // One archive of the default branch instead of a request per file: a
+      // Worker on the free plan may make only 50 requests per call.
+      const res = await call(`${base}/tarball`);
+      if (res.status === 404) return []; // an empty repo has no archive
+      if (!res.ok || !res.body) throw await failure("archive", folder, res);
+      const archive = new Uint8Array(
+        await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),
       );
+      const prefix = `${folder.replace(/\/+$/, "")}/`;
+      const decoder = new TextDecoder();
+      return untar(archive).flatMap(({ path, data }) => {
+        // Paths start with a "<owner>-<repo>-<sha>/" folder.
+        const inRepo = path.slice(path.indexOf("/") + 1);
+        return inRepo.startsWith(prefix) ? [{ path: inRepo, content: decoder.decode(data) }] : [];
+      });
     },
   };
 }

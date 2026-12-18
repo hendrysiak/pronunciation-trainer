@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createGitHubStorage, toBase64, WriteConflict } from "../src/storage";
+import { untar } from "../src/tar";
 
 interface Call {
   url: string;
@@ -49,7 +50,7 @@ describe("GitHub storage", () => {
   it("gives null for a missing file and an empty list for a missing folder", async () => {
     const { storage } = fakeGitHub(() => Response.json({ message: "Not Found" }, { status: 404 }));
     expect(await storage.read("state.json")).toBeNull();
-    expect(await storage.list("attempts")).toEqual([]);
+    expect(await storage.readFolder("attempts")).toEqual([]);
   });
 
   it("writes base64 UTF-8 over the SHA it read, and returns the new SHA", async () => {
@@ -79,14 +80,76 @@ describe("GitHub storage", () => {
     expect(String(error)).not.toContain("secret-token");
   });
 
-  it("lists only the files of a folder", async () => {
-    const { storage } = fakeGitHub(() =>
-      Response.json([
-        { type: "file", path: "attempts/2026-12-17.jsonl" },
-        { type: "dir", path: "attempts/old" },
-        { type: "file", path: "attempts/2026-12-18.jsonl" },
+  it("reads every file of a folder from one archive of the repo", async () => {
+    const archive = await gzip(
+      tar([
+        { path: "owner-data-abc1234/README.md", content: "# data" },
+        { path: "owner-data-abc1234/attempts/2026-12-17.jsonl", content: TEXT },
+        { path: "owner-data-abc1234/attempts/2026-12-18.jsonl", content: "{}\n" },
+        { path: "owner-data-abc1234/state.json", content: "{}" },
       ]),
     );
-    expect(await storage.list("attempts")).toEqual(["attempts/2026-12-17.jsonl", "attempts/2026-12-18.jsonl"]);
+    const { storage, calls } = fakeGitHub(() => new Response(archive));
+    expect(await storage.readFolder("attempts")).toEqual([
+      { path: "attempts/2026-12-17.jsonl", content: TEXT },
+      { path: "attempts/2026-12-18.jsonl", content: "{}\n" },
+    ]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toBe("https://api.github.com/repos/owner/data/tarball");
   });
 });
+
+describe("untar", () => {
+  it("reads regular files, long paths from pax headers, and skips folders", () => {
+    const long = `owner-data-abc1234/${"x".repeat(120)}.jsonl`;
+    const entries = untar(
+      tar([
+        { path: "owner-data-abc1234/", content: "", type: "5" },
+        { path: "pax", content: paxRecord("path", long), type: "x" },
+        { path: "owner-data-abc1234/cut-name", content: "long" },
+        { path: "owner-data-abc1234/a.txt", content: "a" },
+      ]),
+    );
+    expect(entries.map((e) => [e.path, new TextDecoder().decode(e.data)])).toEqual([
+      [long, "long"],
+      ["owner-data-abc1234/a.txt", "a"],
+    ]);
+  });
+});
+
+/** "<length> key=value\n", where the length counts the whole record, itself included. */
+function paxRecord(key: string, value: string): string {
+  const rest = ` ${key}=${value}\n`.length;
+  let length = rest + 1;
+  while (String(length).length + rest !== length) length++;
+  return `${length}${` ${key}=${value}\n`}`;
+}
+
+/** A tar archive good enough for the reader (no checksums). */
+function tar(entries: { path: string; content: string; type?: string }[]): Uint8Array {
+  const encoder = new TextEncoder();
+  const blocks: Uint8Array[] = [];
+  for (const { path, content, type = "0" } of entries) {
+    const data = encoder.encode(content);
+    const header = new Uint8Array(512);
+    header.set(encoder.encode(path.slice(0, 100)), 0);
+    header.set(encoder.encode(data.length.toString(8).padStart(11, "0")), 124);
+    header[156] = type.charCodeAt(0);
+    blocks.push(header);
+    const body = new Uint8Array(Math.ceil(data.length / 512) * 512);
+    body.set(data);
+    blocks.push(body);
+  }
+  blocks.push(new Uint8Array(1024));
+  const out = new Uint8Array(blocks.reduce((n, b) => n + b.length, 0));
+  let offset = 0;
+  for (const block of blocks) {
+    out.set(block, offset);
+    offset += block.length;
+  }
+  return out;
+}
+
+async function gzip(bytes: Uint8Array): Promise<ArrayBuffer> {
+  return new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+}

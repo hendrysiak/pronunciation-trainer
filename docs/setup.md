@@ -58,7 +58,7 @@ Prerequisites: Node 22 or later, npm 11 (`npm install -g npm@11`), then `npm ins
 What the Worker writes to the data repo (scores and transcripts, never audio):
 
 - `attempts/YYYY-MM-DD.jsonl`: append-only, one Attempt per line, grouped by UTC day. Each line has `id`, `learnerId`, `schemaVersion`, `createdAt`.
-- `state.json`: the derived state (totals and Azure seconds per month), rewritten on every write. If it is lost or wrong, `POST /state/rebuild` rebuilds it from the day files.
+- `state.json`: the derived state (Attempts and Azure seconds per day), rewritten on every write. If it is lost or wrong, `POST /state/rebuild` rebuilds it from the day files (one download of the repo archive).
 
 ## 6. GitHub: protect this repo
 
