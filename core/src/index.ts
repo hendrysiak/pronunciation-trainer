@@ -60,3 +60,24 @@ export { loadWordList, type WordList, type WordListEntry, type WordTag } from ".
 export { loadLexicon, missingWords, pronunciations, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
 export { phonemeOpportunities } from "./detector";
+export {
+  GAP,
+  GRAMMAR_AREAS,
+  GRAMMAR_RUNGS,
+  KIND_RUNGS,
+  LEVELS,
+  PATTERN_KINDS,
+  exerciseItemProblems,
+  grammarItem,
+  grammarPriority,
+  loadGrammarCatalogue,
+  type ExerciseItem,
+  type GrammarArea,
+  type GrammarCatalogue,
+  type GrammarExample,
+  type GrammarItem,
+  type GrammarRung,
+  type ItemPattern,
+  type Level,
+  type PatternKind,
+} from "./content/grammar";

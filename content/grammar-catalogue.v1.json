@@ -1,0 +1,1675 @@
+{
+  "version": 1,
+  "title": "Grammar Catalogue v1: typical grammar errors of Polish speakers of English at B2/C1",
+  "source": {
+    "note": "docs/research/39-grammar-catalogue.md",
+    "asOf": "2026-12-18"
+  },
+  "references": {
+    "1": {
+      "citation": "Matzak, adapted by EAL Nexus, Polish: language information (British Council 2014)",
+      "url": "https://www.bell-foundation.org.uk/app/uploads/2020/09/LI-Polish.pdf"
+    },
+    "2": {
+      "citation": "Ekiert 2004, Acquisition of the English article system by speakers of Polish in ESL and EFL settings, TC Working Papers in TESOL & Applied Linguistics 4(1)",
+      "url": "https://core.ac.uk/download/161452112.pdf"
+    },
+    "3": {
+      "citation": "Świątek 2011, Acquisition of English article system by Polish learners in different proficiency groups, Linguistica Silesiana 32",
+      "url": "https://czasopisma.pan.pl/Content/89082"
+    },
+    "4": {
+      "citation": "Derkach and Alexopoulou 2024, Definite and indefinite article accuracy in learner English, Studies in Second Language Acquisition 46 (not Polish; article-less L1s)",
+      "url": "https://cambridge.org/core/services/aop-cambridge-core/content/view/FF80FBB18B93015F568E374921498E9E/S0272263123000463a.pdf/definite-and-indefinite-article-accuracy-in-learner-english-a-multifactorial-analysis.pdf"
+    },
+    "5": {
+      "citation": "Świątek and Pluszczyk 2023, The analysis of second language learners' difficulties: the case of Polish learners of English, Językoznawstwo 2(19)",
+      "url": "https://ojs.academicon.pl/jezykoznawstwo/article/download/6864/8102/22493"
+    },
+    "6": {
+      "citation": "Jaskulska and Łockiewicz 2017, Polish as L1, English as L2: the linguistic transfer impact, Problemy Wczesnej Edukacji 2(37)",
+      "url": "https://czasopisma.bg.ug.edu.pl/index.php/pwe/article/download/643/443"
+    },
+    "7": {
+      "citation": "Chłopek 2017, 'TAM' in English constructions vs. Polish renditions: selected transference pitfalls, Linguistics Beyond and Within 3",
+      "url": "https://czasopisma.kul.pl/index.php/LingBaW/article/download/5648/5380/17641"
+    },
+    "8": {
+      "citation": "Chłopek 2018, English sentences with stative verbs in the present tense vs. Polish versions, in Współczesny świat słowiański III",
+      "url": "https://open.icm.edu.pl/items/d3b655e7-8744-4940-a8da-627d535b8dda"
+    },
+    "9": {
+      "citation": "Rosario 2022, Perception of the English universal present perfect in Polish learners of English and British native speakers, Tertium 7(1)",
+      "url": "https://doaj.org/article/e2865ba141254e019b8a32c22bbc294b"
+    },
+    "10": {
+      "citation": "Skałba, PhD dissertation summary: processing of the present perfect by Polish-English and French-English bilinguals (AMU)",
+      "url": "https://bip.amu.edu.pl/__data/assets/pdf_file/0026/582443/Skalba-Anna_streszczenie-rozprawy-doktorskiej_EN.pdf"
+    },
+    "11": {
+      "citation": "Krzeszowski, English tense expressing verb phrases in the process of teaching Polish students, Glottodidactica",
+      "url": "https://pressto.amu.edu.pl/index.php/gl/article/viewFile/18257/18795"
+    },
+    "12": {
+      "citation": "Wargoś 2026, Contrastive teaching of prepositions in English and Polish, Neofilolog 66/1",
+      "url": "https://pressto.amu.edu.pl/index.php/n/article/download/49142/43217/133315"
+    },
+    "13": {
+      "citation": "Hendrickson 1976, Error analysis and selective correction in the adult ESL classroom (global vs local errors, after Burt and Kiparsky), ERIC ED135260",
+      "url": "https://files.eric.ed.gov/fulltext/ED135260.pdf"
+    },
+    "14": {
+      "citation": "Śpiewak and Gołębiowska 2001, Polish speakers, in Swan and Smith (eds), Learner English, 2nd ed. (chapter not read; abstract only)",
+      "url": "https://www.cambridge.org/core/books/learner-english/polish-speakers/BC3018A79FB351362F570FE55A0CA555"
+    },
+    "15": {
+      "citation": "The TEFL Academy, Common problems for Polish learners of English (teacher blog; secondary)",
+      "url": "https://www.theteflacademy.com/blog/common-problems-for-polish-learners-of-english/"
+    },
+    "16": {
+      "citation": "Learn English Feel Good, Grammar topics in English that can cause problems for Polish speakers (teacher site; secondary)",
+      "url": "https://www.learnenglishfeelgood.com/english-for-polish-speakers.html"
+    }
+  },
+  "items": [
+    {
+      "code": "GR1",
+      "title": "Present perfect vs past simple",
+      "area": "tense-aspect",
+      "clarity": "high",
+      "frequency": "high",
+      "priority": "high",
+      "error": "Uses the past simple for experience, recent results and unfinished time (\"Did you ever use Rust?\", \"I lost my badge\" meaning it is still lost), and the present perfect with a finished time (\"I have seen it last week\").",
+      "explanation": "Polski ma jeden czas przeszły, a angielski dwa. Present perfect (have + III forma) łączy przeszłość z teraźniejszością: doświadczenie bez podanego czasu (\"I've worked with Kafka\"), skutek widoczny teraz (\"I've lost my badge\" – nadal go nie mam) i okres, który jeszcze trwa (\"this week\", \"so far\", \"yet\"). Past simple mówi o zamkniętym momencie w przeszłości, zwykle z określeniem czasu: yesterday, last week, in 2019, ago, when… Z takim określeniem nigdy nie używaj present perfect: \"I saw it last week\", a nie \"I have seen it last week\". Pytanie kontrolne: czy podaję (albo mam na myśli) konkretny, zakończony czas? Tak → past simple. Nie, liczy się efekt albo doświadczenie do teraz → present perfect.",
+      "opportunity": "Every clause about a past event or state: one with a finished time expression (yesterday, last…, ago, in 2019, when…) needs the past simple; one about experience, a present result, or a period that includes now (ever, never, yet, already, so far, this week, recently) needs the present perfect.",
+      "rationale": "Clarity high: the choice tells the listener whether something is over or still true (\"I lost my keys\" vs \"I've lost my keys\"), and a perfect with a finished time sounds contradictory. Frequency high: Polish has no grammatical perfect, so every description of Polish learners lists it [1][5][6][7][11][15]; it stays non-native even at very high proficiency in processing studies [10]. Hendrickson's global errors include tense choices that lead to misinterpretation [13].",
+      "examples": [
+        {
+          "wrong": "I have seen this bug last week.",
+          "right": "I saw this bug last week.",
+          "note": "A finished time (last week) needs the past simple."
+        },
+        {
+          "wrong": "Did you ever work with Kubernetes?",
+          "right": "Have you ever worked with Kubernetes?",
+          "note": "Experience up to now, no time given."
+        },
+        {
+          "wrong": "I didn't finish the report yet.",
+          "right": "I haven't finished the report yet."
+        },
+        {
+          "wrong": "We have released version 2 in March.",
+          "right": "We released version 2 in March."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "tense-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "has crashed",
+            "crashed"
+          ],
+          "sample": {
+            "prompt": "The build server ___ twice yesterday.",
+            "answer": "crashed"
+          },
+          "guidance": "Two options: the present perfect and the past simple of the same verb. Mix sentences with a finished time (yesterday, ago, last…) and with ever, yet, already, so far or a present result. Vary the verb and the options for each item."
+        },
+        {
+          "id": "tense-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Put the verb in brackets in the right form.",
+          "sample": {
+            "prompt": "I ___ (not / finish) the review yet, sorry.",
+            "answer": "haven't finished",
+            "accept": [
+              "have not finished"
+            ]
+          },
+          "guidance": "Give the verb in brackets; accept contracted and full forms."
+        },
+        {
+          "id": "tense-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I have met him at the conference in 2023.",
+            "answer": "I met him at the conference in 2023."
+          },
+          "guidance": "One wrong tense per sentence, either a perfect with a finished time or a past simple with ever, yet, already or a present result."
+        },
+        {
+          "id": "tense-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What have you done at work this week, and what did you do last Friday?"
+          },
+          "guidance": "The question must push both tenses: one period that includes now, one finished time."
+        }
+      ],
+      "sources": [
+        1,
+        5,
+        6,
+        7,
+        10,
+        11,
+        15
+      ]
+    },
+    {
+      "code": "GR2",
+      "title": "Present perfect for a period up to now (not the present simple)",
+      "area": "tense-aspect",
+      "clarity": "high",
+      "frequency": "high",
+      "priority": "high",
+      "error": "Uses the present simple or continuous for something that started in the past and still goes on, as Polish does (\"I work here for five years\", \"I am waiting since nine\", \"How long do you know him?\").",
+      "explanation": "Po polsku mówimy w czasie teraźniejszym: \"Pracuję tu od pięciu lat\". Po angielsku sytuacja, która zaczęła się w przeszłości i trwa do teraz, wymaga present perfect: \"I've worked here for five years\", a przy czynności trwającej – present perfect continuous: \"I've been waiting since nine\". Uwaga: \"I work here for five years\" Anglik zrozumie raczej jako plan (\"będę tu pracować przez pięć lat\"), a \"I'm here for two weeks\" jako \"przyjechałem na dwa tygodnie\". Sygnały: for, since, How long…?, all day, lately.",
+      "opportunity": "Every clause about a state or activity that began in the past and continues now, usually with for, since, How long, all day/week or lately.",
+      "rationale": "Clarity high: the present simple with for reads as a plan or a total for the future (\"I'm here for two weeks\" = my visit lasts two weeks), so the listener gets the wrong time frame. Frequency high: Polish uses the present tense here [7][11]; teacher descriptions give it as a typical error [15][16]; perception of the universal perfect is weaker at lower proficiency [9].",
+      "examples": [
+        {
+          "wrong": "I work here for five years.",
+          "right": "I've worked here for five years.",
+          "note": "Or: I've been working here for five years."
+        },
+        {
+          "wrong": "How long do you know Marta?",
+          "right": "How long have you known Marta?"
+        },
+        {
+          "wrong": "I'm waiting for the deploy since nine.",
+          "right": "I've been waiting for the deploy since nine."
+        },
+        {
+          "wrong": "We use this framework since 2020.",
+          "right": "We've used this framework since 2020."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "duration-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "know",
+            "have known"
+          ],
+          "sample": {
+            "prompt": "We ___ each other since university.",
+            "answer": "have known"
+          },
+          "guidance": "Options: the present simple and the present perfect of a state verb, or the present continuous and the present perfect continuous of an activity verb. Every sentence has for, since or How long."
+        },
+        {
+          "id": "duration-transform",
+          "kind": "transform",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Rewrite the sentence using the word given.",
+          "sample": {
+            "prompt": "I started using Linux ten years ago.",
+            "cue": "for",
+            "answer": "I've used Linux for ten years.",
+            "accept": [
+              "I have used Linux for ten years.",
+              "I've been using Linux for ten years.",
+              "I have been using Linux for ten years."
+            ]
+          },
+          "guidance": "A past start (… ago, in …) rewritten with for or since."
+        },
+        {
+          "id": "duration-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I live in Gdańsk since 2015.",
+            "answer": "I've lived in Gdańsk since 2015.",
+            "accept": [
+              "I have lived in Gdańsk since 2015.",
+              "I've been living in Gdańsk since 2015.",
+              "I have been living in Gdańsk since 2015."
+            ]
+          }
+        },
+        {
+          "id": "duration-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "How long have you been in your current job, and how has it changed since you started?"
+          }
+        }
+      ],
+      "sources": [
+        7,
+        9,
+        11,
+        15,
+        16
+      ]
+    },
+    {
+      "code": "GR3",
+      "title": "-ed and -ing adjectives (bored vs boring)",
+      "area": "verb-patterns",
+      "clarity": "high",
+      "frequency": "medium",
+      "priority": "medium-high",
+      "error": "Mixes participle adjectives: \"I'm interesting in\", \"I was very boring at the meeting\", \"The results are surprised\".",
+      "explanation": "Przymiotnik na -ed opisuje, jak ktoś się czuje: \"I'm bored\" – nudzę się. Przymiotnik na -ing opisuje, jaka jest rzecz lub osoba, która wywołuje to uczucie: \"The meeting was boring\" – spotkanie było nudne. \"I'm boring\" znaczy \"jestem nudny\", czyli zupełnie co innego, niż chcesz powiedzieć. Tak samo: interested/interesting, tired/tiring, confused/confusing, excited/exciting, surprised/surprising, annoyed/annoying. Po polsku różnicę robią różne słowa (nudzę się / nudny), dlatego po angielsku łatwo pomylić końcówki.",
+      "opportunity": "Every adjective formed from a feeling verb (bore, interest, tire, confuse, excite, surprise, annoy, disappoint, frustrate, worry, embarrass) after be, feel, get, seem, or before a noun.",
+      "rationale": "Clarity high: the wrong ending says the opposite about who feels what (\"I'm boring\" = I am a dull person). Frequency medium: listed for Polish speakers in the British Council profile (\"I'm interesting in music\") and among -ed/-ing problems in the PELCRA-based study [1][5]; no frequency data for B2/C1.",
+      "examples": [
+        {
+          "wrong": "I'm very interesting in machine learning.",
+          "right": "I'm very interested in machine learning."
+        },
+        {
+          "wrong": "The sprint review was so bored.",
+          "right": "The sprint review was so boring."
+        },
+        {
+          "wrong": "I was confusing by the new API docs.",
+          "right": "I was confused by the new API docs."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "ed-ing-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the word that fits.",
+          "options": [
+            "frustrated",
+            "frustrating"
+          ],
+          "sample": {
+            "prompt": "Flaky tests are really ___.",
+            "answer": "frustrating"
+          },
+          "guidance": "Options: the -ed and -ing forms of one feeling verb; vary the verb for each item and mix people and things as subjects."
+        },
+        {
+          "id": "ed-ing-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Complete the word with -ed or -ing.",
+          "sample": {
+            "prompt": "After the release I was completely exhaust___.",
+            "answer": "ed"
+          }
+        },
+        {
+          "id": "ed-ing-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I'm really exciting about the new project.",
+            "answer": "I'm really excited about the new project."
+          }
+        },
+        {
+          "id": "ed-ing-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Describe something at work that annoys you and something you find really interesting."
+          }
+        }
+      ],
+      "sources": [
+        1,
+        5
+      ]
+    },
+    {
+      "code": "GR4",
+      "title": "Question word order and auxiliaries",
+      "area": "sentence-structure",
+      "clarity": "medium",
+      "frequency": "high",
+      "priority": "medium-high",
+      "error": "Makes questions with statement word order or without do/does/did (\"Where you work?\", \"You can check it?\", \"What means this error?\"), and adds do to subject questions (\"Who did break the build?\").",
+      "explanation": "Po polsku pytanie robi intonacja albo \"czy\": \"Możesz to sprawdzić?\". Po angielsku potrzebny jest czasownik posiłkowy przed podmiotem: \"Can you check it?\", \"Where do you work?\", \"Why didn't you call?\". Jeśli w zdaniu nie ma be, can, have itp., dodaj do/does/did, a główny czasownik zostaw w formie podstawowej: \"What does this error mean?\" (nie \"What means\"). Wyjątek: gdy pytasz o podmiot (who, what jako wykonawca), nie ma do i szyku przestawnego: \"Who broke the build?\" – \"Who did break the build?\" brzmi jak emfaza albo pytanie o coś innego.",
+      "opportunity": "Every direct question: yes/no questions and wh-questions, including those with a modal, be or have, and subject questions with who/what/which.",
+      "rationale": "Clarity medium: intonation usually shows it is a question, but a missing auxiliary hides tense (\"Where you go?\" = go, went or are going?) and do in a subject question changes the meaning. Frequency high: Polish forms questions with intonation or czy, so the problem is named in every profile [1][6][15][16] and persists in fast speech.",
+      "examples": [
+        {
+          "wrong": "Where you work now?",
+          "right": "Where do you work now?"
+        },
+        {
+          "wrong": "What means this error message?",
+          "right": "What does this error message mean?"
+        },
+        {
+          "wrong": "Why you didn't tell me?",
+          "right": "Why didn't you tell me?"
+        },
+        {
+          "wrong": "Who did approve this PR?",
+          "right": "Who approved this PR?",
+          "note": "A subject question: no do."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "question-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the correct question.",
+          "options": [
+            "How long does the build take?",
+            "How long the build takes?",
+            "How long takes the build?"
+          ],
+          "sample": {
+            "prompt": "You want to know the build time. ___",
+            "answer": "How long does the build take?"
+          },
+          "guidance": "Options: one correct question and two with typical Polish errors (no auxiliary, statement word order, inverted main verb). The gap stands for the whole question; vary the options for each item."
+        },
+        {
+          "id": "question-transform",
+          "kind": "transform",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Write the question that the underlined part answers, starting with the word given.",
+          "sample": {
+            "prompt": "She moved to Berlin in 2021.",
+            "cue": "When",
+            "answer": "When did she move to Berlin?"
+          },
+          "guidance": "Mix object questions (need do/does/did) and subject questions with Who/What (no do)."
+        },
+        {
+          "id": "question-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "What time the meeting starts?",
+            "answer": "What time does the meeting start?"
+          }
+        },
+        {
+          "id": "question-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Ask five questions.",
+          "sample": {
+            "prompt": "You are meeting a new colleague who has just joined from another company. Ask them five questions about their previous job."
+          },
+          "guidance": "The answer is the Learner's questions; check each for an auxiliary and word order."
+        }
+      ],
+      "sources": [
+        1,
+        6,
+        15,
+        16
+      ]
+    },
+    {
+      "code": "GR5",
+      "title": "Missing a/an with singular countable nouns (articles)",
+      "area": "noun-phrase",
+      "clarity": "medium",
+      "frequency": "high",
+      "priority": "medium-high",
+      "error": "Leaves out the indefinite article before a singular countable noun (\"She is developer\", \"I have question\", \"It's good idea\").",
+      "explanation": "Polski nie ma przedimków, więc najczęstszy błąd to ich brak. Rzeczownik policzalny w liczbie pojedynczej prawie nigdy nie stoi sam: potrzebuje a/an, the albo innego określnika (my, this, every…). A/an używasz, gdy coś pojawia się po raz pierwszy albo mówisz o jednym z wielu: \"I have a question\", \"She's a developer\" (zawód!), \"It's a good idea\". An przed samogłoską w wymowie: an hour, an API, ale a user. Sprawdź się: rzeczownik pojedynczy i policzalny bez niczego przed nim → prawie na pewno brakuje a/an albo the.",
+      "opportunity": "Every singular countable noun phrase that needs an indefinite article: first mention, one of many, jobs and descriptions after be (\"she's a tester\"), and a/an vs an before vowel sounds.",
+      "rationale": "Clarity medium: meaning usually survives (a local error in Hendrickson's sense [13]), but a and the carry new vs known information, and missing articles are the most noticeable sign of a Polish speaker. Frequency high: zero article where one is needed was the most common error at every level among Polish learners [2]; idiomatic uses stay hard for advanced learners (68% correct) [3]; for article-less L1s a is harder than the and omission is the main error, still visible at B2 [4]; named in every profile [1][5][16].",
+      "examples": [
+        {
+          "wrong": "My sister is project manager.",
+          "right": "My sister is a project manager."
+        },
+        {
+          "wrong": "Can I ask you question?",
+          "right": "Can I ask you a question?"
+        },
+        {
+          "wrong": "That's good point.",
+          "right": "That's a good point."
+        },
+        {
+          "wrong": "It takes a hour to deploy.",
+          "right": "It takes an hour to deploy.",
+          "note": "an before a vowel sound"
+        }
+      ],
+      "patterns": [
+        {
+          "id": "a-an-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the article that fits (— means no article).",
+          "options": [
+            "a",
+            "an",
+            "the",
+            "—"
+          ],
+          "sample": {
+            "prompt": "We need ___ new laptop for the intern.",
+            "answer": "a"
+          },
+          "guidance": "Most items need a or an (first mention, jobs, one of many); include some where the or — is right so the answer is not always a."
+        },
+        {
+          "id": "a-an-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write a, an or the, or — for no article.",
+          "options": [
+            "a",
+            "an",
+            "the",
+            "—"
+          ],
+          "sample": {
+            "prompt": "She's ___ engineer at a fintech startup.",
+            "answer": "an"
+          }
+        },
+        {
+          "id": "a-an-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I have idea how to fix it.",
+            "answer": "I have an idea how to fix it."
+          }
+        },
+        {
+          "id": "a-an-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Describe your workplace: what is in the room, and who do you work with?"
+          },
+          "guidance": "Describing things and people's jobs forces many first mentions."
+        }
+      ],
+      "sources": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        13,
+        16
+      ]
+    },
+    {
+      "code": "GR6",
+      "title": "The vs no article (specific vs general)",
+      "area": "noun-phrase",
+      "clarity": "medium",
+      "frequency": "high",
+      "priority": "medium-high",
+      "error": "Adds the to general statements with plurals and uncountables (\"The life is hard\", \"I like the music\" meaning music in general), drops it for something specific or unique (\"I went to office\", \"Sun is shining\", \"Can you close door?\"), and uses it with cities and countries (\"I went to the Gdańsk\").",
+      "explanation": "The znaczy \"ten konkretny, wiadomo który\": \"Can you close the door?\" (te drzwi tutaj), \"the sun\", \"the office\" (moje biuro). O rzeczach ogólnie – w liczbie mnogiej albo niepoliczalnych – mówisz bez przedimka: \"Life is hard\", \"I like music\", \"Developers drink coffee\". \"I like the music\" znaczy \"podoba mi się ta muzyka (tu i teraz)\". Nazwy miast, większości krajów i firm nie mają the (Gdańsk, Poland, Google), wyjątki to m.in. the USA, the UK, the Netherlands. Pytanie kontrolne: czy słuchacz wie, o który konkretnie egzemplarz chodzi? Tak → the. Mówię ogólnie → nic.",
+      "opportunity": "Every noun phrase where the choice is between the and no article: generic plurals and uncountables, things both speakers know (the office, the meeting), unique things (the sun, the internet), and proper names of places and companies.",
+      "rationale": "Clarity medium: the vs no article changes general vs specific meaning (\"I like music\" vs \"I like the music\"), though context usually rescues it. Frequency high: generic and idiomatic uses had the lowest accuracy and did not improve past low proficiency among Polish learners [2]; overuse of the (\"I went to the Gdańsk\") is noted in the PELCRA-based study [5]; overuse is part of the profile [1]; idiomatic uses stay hard for advanced learners [3].",
+      "examples": [
+        {
+          "wrong": "The life of a contractor is stressful.",
+          "right": "Life as a contractor is stressful.",
+          "note": "General: no the."
+        },
+        {
+          "wrong": "I'll be in office tomorrow.",
+          "right": "I'll be in the office tomorrow."
+        },
+        {
+          "wrong": "The developers usually hate the meetings.",
+          "right": "Developers usually hate meetings.",
+          "note": "General statement about all developers and meetings."
+        },
+        {
+          "wrong": "I spent a year in the Kraków.",
+          "right": "I spent a year in Kraków."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "the-zero-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the article that fits (— means no article).",
+          "options": [
+            "the",
+            "—"
+          ],
+          "sample": {
+            "prompt": "___ coffee in our office is terrible.",
+            "answer": "the"
+          },
+          "guidance": "Contrast general statements (no article) with specific or unique things (the). Use pairs such as \"Coffee is…\" / \"The coffee in our office is…\"."
+        },
+        {
+          "id": "the-zero-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write the, or — for no article.",
+          "options": [
+            "the",
+            "—"
+          ],
+          "sample": {
+            "prompt": "I think ___ remote work is here to stay.",
+            "answer": "—"
+          }
+        },
+        {
+          "id": "the-zero-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "The people say that the AI will replace programmers.",
+            "answer": "People say that AI will replace programmers."
+          }
+        },
+        {
+          "id": "the-zero-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What do you think about open-plan offices in general, and what is the office you work in like?"
+          },
+          "guidance": "One general topic (no article) and one specific place (the)."
+        }
+      ],
+      "sources": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "code": "GR7",
+      "title": "Prepositions after verbs, adjectives and in time and place phrases",
+      "area": "prepositions",
+      "clarity": "medium",
+      "frequency": "high",
+      "priority": "medium-high",
+      "error": "Translates Polish prepositions or drops and adds them: \"depend from\", \"interested about\", \"good in English\", \"in Monday\", \"on the photo\", \"listen music\", \"discuss about\", \"go to home\".",
+      "explanation": "Przyimki rzadko tłumaczą się jeden do jednego: zależeć OD to \"depend on\", dobry Z angielskiego to \"good at English\", W poniedziałek to \"on Monday\", NA zdjęciu to \"in the photo\", W autobusie to \"on the bus\". Niektóre polskie czasowniki mają przyimek, a angielskie nie (\"discuss something\", nie \"discuss about\"; \"go home\"), a inne odwrotnie (\"listen TO music\", \"wait FOR someone\"). Ucz się całych połączeń: depend on, interested in, responsible for, good at, on Monday, at 5 p.m., in 2019, at work, on the website.",
+      "opportunity": "Every verb, adjective or noun that takes a fixed preposition, every time phrase (at/on/in) and place phrase (at/on/in, to/no preposition), and verbs that take no preposition in English but do in Polish (discuss, enter, contact, go home).",
+      "rationale": "Clarity medium: most slips are local, but some change the meaning (\"in time\" vs \"on time\", \"arrive to\"), and Hendrickson lists misused or missing prepositions among errors that can block understanding [13]. Frequency high: calques and direct interference made up over half of preposition errors in a Polish classroom study (three learners) [12]; listed in the profile and the PELCRA-based study [1][5][16].",
+      "examples": [
+        {
+          "wrong": "It depends from the budget.",
+          "right": "It depends on the budget."
+        },
+        {
+          "wrong": "We discussed about the roadmap.",
+          "right": "We discussed the roadmap."
+        },
+        {
+          "wrong": "The release is in Friday at 3 p.m.",
+          "right": "The release is on Friday at 3 p.m."
+        },
+        {
+          "wrong": "You can see it on this screenshot.",
+          "right": "You can see it in this screenshot."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "preposition-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the preposition that fits (— means none).",
+          "options": [
+            "on",
+            "from",
+            "of",
+            "—"
+          ],
+          "sample": {
+            "prompt": "The result depends ___ the input data.",
+            "answer": "on"
+          },
+          "guidance": "Include the Polish calque among the options (depend from, interested about, in Monday). Vary the options for each item."
+        },
+        {
+          "id": "preposition-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write the missing preposition, or — if none is needed.",
+          "sample": {
+            "prompt": "Who is responsible ___ the CI pipeline?",
+            "answer": "for"
+          }
+        },
+        {
+          "id": "preposition-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I'm not very good in writing documentation.",
+            "answer": "I'm not very good at writing documentation."
+          }
+        },
+        {
+          "id": "preposition-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Describe your typical working week: when things happen, where you work and what your work depends on."
+          }
+        }
+      ],
+      "sources": [
+        1,
+        5,
+        12,
+        13,
+        16
+      ]
+    },
+    {
+      "code": "GR8",
+      "title": "Since, for and ago",
+      "area": "tense-aspect",
+      "clarity": "medium",
+      "frequency": "high",
+      "priority": "medium-high",
+      "error": "Translates Polish od and temu literally: \"since two years\", \"for 2019\", \"two years before\" or \"before two years\" for \"two years ago\".",
+      "explanation": "Polskie \"od\" ma dwa angielskie odpowiedniki. Since + punkt w czasie (since 2019, since Monday, since I joined), for + długość okresu (for two years, for a week). \"Since two years\" to typowy błąd z \"od dwóch lat\". \"Temu\" to ago i stoi po okresie: \"two years ago\", nie \"before two years\". Ago łączy się z past simple (\"I joined two years ago\"), a since i for zwykle z present perfect (\"I've been here for two years\").",
+      "opportunity": "Every time expression of duration or starting point: for + a period, since + a point in time, and … ago.",
+      "rationale": "Clarity medium: \"since two years\" is understood, but \"before two years\" can be misread and the wrong word often comes with the wrong tense (GR2). Frequency high: given as a typical Polish error in teacher descriptions [16][15]; the Polish od covers both since and for. No study counts it separately; see the open question.",
+      "examples": [
+        {
+          "wrong": "I've worked here since three years.",
+          "right": "I've worked here for three years."
+        },
+        {
+          "wrong": "I changed jobs before two years.",
+          "right": "I changed jobs two years ago."
+        },
+        {
+          "wrong": "We've had this problem for last Monday.",
+          "right": "We've had this problem since last Monday."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "since-for-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the word that fits.",
+          "options": [
+            "since",
+            "for",
+            "ago"
+          ],
+          "sample": {
+            "prompt": "I've been on this team ___ March.",
+            "answer": "since"
+          }
+        },
+        {
+          "id": "since-for-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write since, for or ago.",
+          "options": [
+            "since",
+            "for",
+            "ago"
+          ],
+          "sample": {
+            "prompt": "The server went down twenty minutes ___.",
+            "answer": "ago"
+          }
+        },
+        {
+          "id": "since-for-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I know her since ten years.",
+            "answer": "I've known her for ten years.",
+            "accept": [
+              "I have known her for ten years."
+            ]
+          },
+          "guidance": "Combine the since/for error with the tense from GR2 so the answer fixes both."
+        },
+        {
+          "id": "since-for-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Tell me about three things in your life: when they started and how long they have lasted."
+          }
+        }
+      ],
+      "sources": [
+        15,
+        16
+      ],
+      "openQuestion": "No study counting since/for/ago errors among Polish learners was found; frequency is from teacher descriptions and the Polish od/temu mapping. The Grammar Profile will show whether it is real for the Learner."
+    },
+    {
+      "code": "GR9",
+      "title": "Missing subject and dummy it/there",
+      "area": "sentence-structure",
+      "clarity": "medium",
+      "frequency": "medium",
+      "priority": "medium",
+      "error": "Leaves out the subject, as Polish allows: \"Is raining\", \"Is important to test it\", \"Is a problem with the server\", \"In my team work six people\", and drops the pronoun in a second clause (\"I called him but didn't answer\").",
+      "explanation": "Po polsku podmiot często znika, bo końcówka czasownika mówi, kto działa (\"Pracuję\", \"Pada\"). Po angielsku każde zdanie potrzebuje podmiotu. Gdy nie ma prawdziwego wykonawcy, wstawiasz \"puste\" it albo there: \"It's raining\", \"It's important to test it\", \"There's a problem with the server\", \"There are six people on my team\" (nie \"In my team work six people\"). It – gdy mówisz o pogodzie, czasie, ocenie (\"It's hard to…\"); there is/are – gdy mówisz, że coś istnieje albo gdzieś jest.",
+      "opportunity": "Every finite clause, especially those about weather, time, distance, evaluations (\"it's important/hard to…\"), existence (\"there is/are\") and second clauses joined by and/but where the subject changes.",
+      "rationale": "Clarity medium: a missing subject can leave it unclear who did something (\"I called him but didn't answer\"), and \"Is a problem\" sounds like a question. Frequency medium: Polish is a null-subject language; omission of the personal pronoun is predicted for Polish students [11] and listed by teacher descriptions (\"Is raining\") [16]; at B2/C1 it shows mostly with dummy it/there rather than ordinary subjects (own judgment, no count found).",
+      "examples": [
+        {
+          "wrong": "Is very important to write tests.",
+          "right": "It's very important to write tests."
+        },
+        {
+          "wrong": "Is a bug in the payment module.",
+          "right": "There's a bug in the payment module."
+        },
+        {
+          "wrong": "In our company work two hundred people.",
+          "right": "There are two hundred people in our company.",
+          "note": "Or: Two hundred people work in our company."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "subject-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the words that fit (— means nothing).",
+          "options": [
+            "It's",
+            "There's",
+            "Is",
+            "—"
+          ],
+          "sample": {
+            "prompt": "___ a typo in the config file.",
+            "answer": "There's"
+          },
+          "guidance": "Mix existence (there is/are), evaluations and weather (it), and include the bare Polish-style form as a wrong option."
+        },
+        {
+          "id": "subject-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write it or there.",
+          "options": [
+            "it",
+            "there"
+          ],
+          "sample": {
+            "prompt": "Is ___ any coffee left in the kitchen?",
+            "answer": "there"
+          }
+        },
+        {
+          "id": "subject-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "Is not easy to estimate this task.",
+            "answer": "It's not easy to estimate this task.",
+            "accept": [
+              "It isn't easy to estimate this task.",
+              "It is not easy to estimate this task."
+            ]
+          }
+        },
+        {
+          "id": "subject-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What is your office or home workspace like, and what is hard about working there?"
+          },
+          "guidance": "Descriptions push there is/are and evaluations push it's … to."
+        }
+      ],
+      "sources": [
+        11,
+        16
+      ]
+    },
+    {
+      "code": "GR10",
+      "title": "Present simple vs continuous: habit vs now",
+      "area": "tense-aspect",
+      "clarity": "medium",
+      "frequency": "medium",
+      "priority": "medium",
+      "error": "Uses the present simple for what is happening now or around now (\"What do you do?\" meaning right now, \"I work on a new feature this week\"), or the continuous for habits (\"I'm usually starting at eight\").",
+      "explanation": "Polski czas teraźniejszy nie odróżnia \"teraz\" od \"zwykle\": \"Co robisz?\" może znaczyć oba. Po angielsku to dwa różne pytania. \"What do you do?\" znaczy \"Czym się zajmujesz zawodowo?\", a \"What are you doing?\" – \"Co teraz robisz?\". Present simple – zwyczaje, fakty, plany z rozkładu (\"I start at eight\", \"The train leaves at 6\"). Present continuous – coś trwa teraz albo w tym okresie (\"I'm working on a new feature this week\") oraz ustalone plany (\"I'm meeting the client tomorrow\").",
+      "opportunity": "Every present-tense clause about an activity: now or around now (now, at the moment, this week, currently), habits (usually, every day, often), and arranged future plans.",
+      "rationale": "Clarity medium: the two forms ask different questions (\"What do you do?\" = your job), so the listener may answer the wrong one. Frequency medium: Polish present tense does not mark the progressive, so learners say \"What do you do?\" for an ongoing activity [7][8]; no frequency data for B2/C1.",
+      "examples": [
+        {
+          "wrong": "Sorry, I can't talk, I drive.",
+          "right": "Sorry, I can't talk, I'm driving."
+        },
+        {
+          "wrong": "This sprint I work on the login page.",
+          "right": "This sprint I'm working on the login page."
+        },
+        {
+          "wrong": "I'm usually starting work at eight.",
+          "right": "I usually start work at eight."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "simple-continuous-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "review",
+            "am reviewing"
+          ],
+          "sample": {
+            "prompt": "Can I call you back? I ___ a pull request right now.",
+            "answer": "am reviewing"
+          },
+          "guidance": "Two options: the present simple and present continuous of one verb; mix now/this week with usually/every day."
+        },
+        {
+          "id": "simple-continuous-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Put the verb in brackets in the right form.",
+          "sample": {
+            "prompt": "Our team usually ___ (deploy) on Thursdays.",
+            "answer": "deploys"
+          }
+        },
+        {
+          "id": "simple-continuous-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "At the moment I learn Go for a new project.",
+            "answer": "At the moment I'm learning Go for a new project.",
+            "accept": [
+              "At the moment I am learning Go for a new project."
+            ]
+          }
+        },
+        {
+          "id": "simple-continuous-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What do you usually do at work, and what are you working on this week?"
+          }
+        }
+      ],
+      "sources": [
+        7,
+        8
+      ]
+    },
+    {
+      "code": "GR11",
+      "title": "Verb patterns: to-infinitive, -ing or bare infinitive",
+      "area": "verb-patterns",
+      "clarity": "medium",
+      "frequency": "medium",
+      "priority": "medium",
+      "error": "Picks the wrong form after a verb: \"I'm looking forward to see you\", \"She suggested to postpone it\", \"Let me to check\", \"It made me to laugh\", \"I stopped to smoke\" meaning quit, \"explain me\".",
+      "explanation": "Po angielsku czasownik decyduje o formie następnego: enjoy, avoid, suggest, finish, mind + -ing (\"suggested postponing\"); want, decide, plan, agree + to (\"decided to refactor\"); let, make + bezokolicznik bez to (\"let me check\", \"made me laugh\"). Po przyimku zawsze -ing: \"looking forward to seeing you\", \"thank you for helping\". Uwaga na zmianę znaczenia: \"stop smoking\" – rzucić palenie, \"stop to smoke\" – zatrzymać się, żeby zapalić; podobnie remember, try, forget. \"Explain me\" to kalka z \"wyjaśnij mi\" – poprawnie \"explain to me\" albo \"explain it to me\".",
+      "opportunity": "Every verb followed by another verb (enjoy, suggest, avoid, want, decide, let, make, stop, remember, try, look forward to) and every verb after a preposition.",
+      "rationale": "Clarity medium: with stop, remember, try and forget the form changes the meaning; elsewhere it sounds wrong but is understood. Frequency medium: confusion of to-infinitive, bare infinitive and -ing is listed for Polish speakers [1], and wrong verb forms after want/would like in school data [6]; no frequency data for B2/C1.",
+      "examples": [
+        {
+          "wrong": "I'm looking forward to hear from you.",
+          "right": "I'm looking forward to hearing from you."
+        },
+        {
+          "wrong": "Let me to share my screen.",
+          "right": "Let me share my screen."
+        },
+        {
+          "wrong": "She suggested to move the meeting.",
+          "right": "She suggested moving the meeting."
+        },
+        {
+          "wrong": "Can you explain me how it works?",
+          "right": "Can you explain to me how it works?"
+        }
+      ],
+      "patterns": [
+        {
+          "id": "verb-pattern-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "to fix",
+            "fixing",
+            "fix"
+          ],
+          "sample": {
+            "prompt": "We finally finished ___ all the failing tests.",
+            "answer": "fixing"
+          },
+          "guidance": "Options: to-infinitive, -ing and bare infinitive of one verb; vary the governing verb (enjoy, decide, let, make, suggest, look forward to)."
+        },
+        {
+          "id": "verb-pattern-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Put the verb in brackets in the right form.",
+          "sample": {
+            "prompt": "They decided ___ (migrate) to the cloud next year.",
+            "answer": "to migrate"
+          }
+        },
+        {
+          "id": "verb-pattern-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "My manager made me to rewrite the whole module.",
+            "answer": "My manager made me rewrite the whole module."
+          }
+        },
+        {
+          "id": "verb-pattern-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What do you enjoy doing at work, what do you avoid doing, and what have you decided to change?"
+          }
+        }
+      ],
+      "sources": [
+        1,
+        6
+      ]
+    },
+    {
+      "code": "GR12",
+      "title": "Indirect questions keep question word order",
+      "area": "sentence-structure",
+      "clarity": "low",
+      "frequency": "high",
+      "priority": "low-medium",
+      "error": "Keeps direct-question order inside an indirect question: \"Do you know where is the station?\", \"Can you tell me what time does it start?\", \"I don't know what does it mean\".",
+      "explanation": "W pytaniu pośrednim (po \"Do you know…\", \"Can you tell me…\", \"I wonder…\", \"I don't know…\") szyk wraca do zdania oznajmującego i znika do/does/did: \"Do you know where the station is?\", \"Can you tell me what time it starts?\", \"I don't know what it means\". To pułapka dla zaawansowanych: kto dobrze opanował szyk pytający (GR4), często stosuje go wszędzie. Pytania tak/nie łączysz przez if/whether: \"Do you know if the build passed?\"",
+      "opportunity": "Every indirect question and reported question: after Do you know, Can you tell me, I wonder, I don't know, I'm not sure, I asked, and wh-clauses as objects.",
+      "rationale": "Clarity low: the meaning is always clear. Frequency high: keeping inversion in embedded questions is listed for Polish learners [6] and is a typical advanced-level slip once direct questions are automatic (own judgment; no count found).",
+      "examples": [
+        {
+          "wrong": "Do you know where is the meeting room?",
+          "right": "Do you know where the meeting room is?"
+        },
+        {
+          "wrong": "I'm not sure what does this flag do.",
+          "right": "I'm not sure what this flag does."
+        },
+        {
+          "wrong": "Can you check did the build pass?",
+          "right": "Can you check if the build passed?"
+        }
+      ],
+      "patterns": [
+        {
+          "id": "indirect-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the correct ending.",
+          "options": [
+            "when the release is",
+            "when is the release"
+          ],
+          "sample": {
+            "prompt": "Could you tell me ___?",
+            "answer": "when the release is"
+          }
+        },
+        {
+          "id": "indirect-transform",
+          "kind": "transform",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Make the question more polite, starting with the words given.",
+          "sample": {
+            "prompt": "Where is the documentation?",
+            "cue": "Do you know",
+            "answer": "Do you know where the documentation is?"
+          }
+        },
+        {
+          "id": "indirect-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "I wonder why did the test fail.",
+            "answer": "I wonder why the test failed."
+          }
+        },
+        {
+          "id": "indirect-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Write three polite questions.",
+          "sample": {
+            "prompt": "You are new on a project and need information from a colleague. Write three polite questions starting with \"Could you tell me…\", \"Do you know…\" or \"I was wondering…\"."
+          }
+        }
+      ],
+      "sources": [
+        6
+      ]
+    },
+    {
+      "code": "GR13",
+      "title": "Countable vs uncountable nouns",
+      "area": "noun-phrase",
+      "clarity": "low",
+      "frequency": "high",
+      "priority": "low-medium",
+      "error": "Treats uncountable nouns as countable, as their Polish equivalents are: \"informations\", \"advices\", \"an equipment\", \"softwares\", \"feedbacks\", \"many money\", \"a good news\".",
+      "explanation": "Część rzeczowników policzalnych po polsku jest po angielsku niepoliczalna: information, advice, feedback, software, equipment, furniture, news, research, progress, knowledge, evidence, homework. Nie mają liczby mnogiej ani a/an: \"some information\", \"a piece of advice\", \"much feedback\", \"the news is good\" (czasownik w liczbie pojedynczej!). Mówisz \"many\" i \"a few\" przy policzalnych, \"much\" i \"a little\" przy niepoliczalnych.",
+      "opportunity": "Every use of a noun that is uncountable in English but countable in Polish (information, advice, feedback, software, equipment, news, research, progress, knowledge, hardware, furniture), with its determiner (a/an, many/much) and verb agreement.",
+      "rationale": "Clarity low: meaning survives. Frequency high: listed in every profile (\"her advices\", plural information) [1][6][15][16], and the IT words (software, feedback, hardware) come up daily in the Learner's work.",
+      "examples": [
+        {
+          "wrong": "Thanks for all the feedbacks.",
+          "right": "Thanks for all the feedback."
+        },
+        {
+          "wrong": "Can you give me an advice?",
+          "right": "Can you give me some advice?",
+          "note": "Or: a piece of advice."
+        },
+        {
+          "wrong": "We need more informations about the bug.",
+          "right": "We need more information about the bug."
+        },
+        {
+          "wrong": "The news are good.",
+          "right": "The news is good."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "countable-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the word that fits.",
+          "options": [
+            "much",
+            "many"
+          ],
+          "sample": {
+            "prompt": "We didn't get ___ feedback from the users.",
+            "answer": "much"
+          },
+          "guidance": "Vary the options: much/many, a/some, is/are, singular/plural noun. Use IT and everyday uncountable nouns."
+        },
+        {
+          "id": "countable-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write is or are.",
+          "options": [
+            "is",
+            "are"
+          ],
+          "sample": {
+            "prompt": "The new equipment ___ arriving on Monday.",
+            "answer": "is"
+          }
+        },
+        {
+          "id": "countable-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "We installed two new softwares on the build server.",
+            "answer": "We installed two new pieces of software on the build server.",
+            "accept": [
+              "We installed two new programs on the build server.",
+              "We installed two new tools on the build server."
+            ]
+          }
+        },
+        {
+          "id": "countable-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What advice would you give to a junior developer, and where do you look for information when you are stuck?"
+          }
+        }
+      ],
+      "sources": [
+        1,
+        6,
+        15,
+        16
+      ]
+    },
+    {
+      "code": "GR14",
+      "title": "Will and would in if-clauses and time clauses (conditionals)",
+      "area": "tense-aspect",
+      "clarity": "low",
+      "frequency": "high",
+      "priority": "low-medium",
+      "error": "Uses will or would after if, when, as soon as, before, after, as Polish uses the future and the conditional there: \"If I will have time, I'll check it\", \"When I will finish, I'll call you\", \"If I would know, I would tell you\".",
+      "explanation": "Po polsku mówimy \"Jeśli będę miał czas…\", \"Gdybym wiedział…\". Po angielsku w zdaniu z if oraz po when, as soon as, before, after, until o przyszłości używasz czasu teraźniejszego: \"If I have time, I'll check it\", \"When I finish, I'll call you\". W zdaniu nierealnym po if stoi forma przeszła, a would tylko w drugiej części: \"If I knew, I would tell you\", \"If I had more time, I would learn Rust\". Will/would idzie do części bez if.",
+      "opportunity": "Every conditional and every future time clause: clauses introduced by if, unless, when, as soon as, before, after, until, once, in case.",
+      "rationale": "Clarity low: the meaning is clear. Frequency high: Polish uses the future and the conditional mood in these clauses; \"If I will see him\" is given as a typical Polish error [15]. No study counts it among B2/C1 learners.",
+      "examples": [
+        {
+          "wrong": "If the tests will pass, we'll deploy.",
+          "right": "If the tests pass, we'll deploy."
+        },
+        {
+          "wrong": "I'll let you know when I will get the results.",
+          "right": "I'll let you know when I get the results."
+        },
+        {
+          "wrong": "If I would have more time, I would write more tests.",
+          "right": "If I had more time, I would write more tests."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "conditional-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "get",
+            "will get"
+          ],
+          "sample": {
+            "prompt": "I'll send you the link as soon as I ___ access.",
+            "answer": "get"
+          },
+          "guidance": "Mix real conditionals, time clauses (when, as soon as, before, until) and unreal conditionals (options: past form vs would)."
+        },
+        {
+          "id": "conditional-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Put the verb in brackets in the right form.",
+          "sample": {
+            "prompt": "If I ___ (be) you, I would ask for a raise.",
+            "answer": "were",
+            "accept": [
+              "was"
+            ]
+          }
+        },
+        {
+          "id": "conditional-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "If you will need any help, just let me know.",
+            "answer": "If you need any help, just let me know."
+          }
+        },
+        {
+          "id": "conditional-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What will you do if your next project gets cancelled, and what would you do if you didn't have to work?"
+          }
+        }
+      ],
+      "sources": [
+        15
+      ],
+      "openQuestion": "Only a teacher blog names this error for Polish speakers; the Learner English chapter may cover it but was not read."
+    },
+    {
+      "code": "GR15",
+      "title": "Stative verbs in the continuous",
+      "area": "tense-aspect",
+      "clarity": "low",
+      "frequency": "medium",
+      "priority": "low",
+      "error": "Puts state verbs in the continuous: \"I'm knowing\", \"I'm understanding now\", \"This laptop is belonging to IT\", \"I'm needing a break\", or uses \"I'm thinking\" for an opinion.",
+      "explanation": "Czasowniki stanu – know, understand, believe, need, want, like, prefer, belong, own, mean, seem, cost – zwykle nie mają formy -ing, nawet gdy mówisz o \"teraz\": \"I understand now\", \"I need a break\", \"This laptop belongs to IT\". Niektóre zmieniają znaczenie: \"I think it's a good idea\" (opinia) vs \"I'm thinking about changing jobs\" (rozważam); \"I have a car\" vs \"I'm having lunch\"; \"I see\" (rozumiem) vs \"I'm seeing a client\" (spotykam się). Polski ma jedną formę teraźniejszą dla obu znaczeń, dlatego trudno wyczuć tę granicę.",
+      "opportunity": "Every present-tense use of a state verb (know, understand, believe, need, want, like, love, prefer, belong, own, mean, seem, cost, think in the opinion sense, have for possession, see for understanding).",
+      "rationale": "Clarity low: understood, though think/have/see change meaning. Frequency medium: Polish has one imperfective present for progressive and stative meanings, so the boundary is hard to feel [8]; no frequency data for Polish B2/C1.",
+      "examples": [
+        {
+          "wrong": "I'm not understanding this error.",
+          "right": "I don't understand this error."
+        },
+        {
+          "wrong": "I'm thinking we should roll back.",
+          "right": "I think we should roll back.",
+          "note": "An opinion; \"I'm thinking about\" means considering."
+        },
+        {
+          "wrong": "This repo is belonging to the platform team.",
+          "right": "This repo belongs to the platform team."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "stative-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the form that fits.",
+          "options": [
+            "need",
+            "am needing"
+          ],
+          "sample": {
+            "prompt": "I ___ admin rights to install this.",
+            "answer": "need"
+          },
+          "guidance": "Two options: simple and continuous of a state verb; include think, have and see in both senses."
+        },
+        {
+          "id": "stative-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Put the verb in brackets in the present simple or continuous.",
+          "sample": {
+            "prompt": "Sorry, I ___ (not / know) the password.",
+            "answer": "don't know",
+            "accept": [
+              "do not know"
+            ]
+          }
+        },
+        {
+          "id": "stative-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "Now I'm seeing what you mean.",
+            "answer": "Now I see what you mean."
+          }
+        },
+        {
+          "id": "stative-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "What do you think about your current tech stack, and what are you thinking of changing?"
+          }
+        }
+      ],
+      "sources": [
+        8
+      ]
+    },
+    {
+      "code": "GR16",
+      "title": "Double negatives",
+      "area": "sentence-structure",
+      "clarity": "medium",
+      "frequency": "low",
+      "priority": "low",
+      "error": "Carries Polish negative concord into English: \"I didn't see nobody\", \"Nobody didn't answer\", \"I don't have no idea\".",
+      "explanation": "Po polsku przeczenia się sumują: \"Nikt nic nie powiedział\". Po angielsku w zdaniu jest tylko jedno przeczenie: \"Nobody said anything\" albo \"I didn't see anybody\". Po not używasz any- (anybody, anything, anywhere), a bez not – no- (nobody, nothing): \"I didn't find anything\" = \"I found nothing\". \"I didn't see nobody\" brzmi jak gwara, a w ścisłym czytaniu znaczy \"widziałem kogoś\".",
+      "opportunity": "Every negative clause with nobody, nothing, nowhere, never, none or no + noun, and every clause with not plus an any-word.",
+      "rationale": "Clarity medium: in careful reading two negatives cancel, and the form sounds dialectal. Frequency low at B2/C1: named by a teacher site for Polish speakers [16]; advanced learners mostly avoid it (own judgment).",
+      "examples": [
+        {
+          "wrong": "Nobody didn't reply to my email.",
+          "right": "Nobody replied to my email."
+        },
+        {
+          "wrong": "I didn't change nothing in the config.",
+          "right": "I didn't change anything in the config."
+        },
+        {
+          "wrong": "We never had no problems with it.",
+          "right": "We never had any problems with it."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "negative-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the word that fits.",
+          "options": [
+            "anything",
+            "nothing"
+          ],
+          "sample": {
+            "prompt": "I checked the logs but didn't find ___.",
+            "answer": "anything"
+          }
+        },
+        {
+          "id": "negative-transform",
+          "kind": "transform",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Rewrite the sentence using the word given.",
+          "sample": {
+            "prompt": "I didn't talk to anybody about it.",
+            "cue": "nobody",
+            "answer": "I talked to nobody about it."
+          }
+        },
+        {
+          "id": "negative-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "Don't tell nobody about the release date.",
+            "answer": "Don't tell anybody about the release date.",
+            "accept": [
+              "Don't tell anyone about the release date."
+            ]
+          }
+        },
+        {
+          "id": "negative-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Describe a day when nothing went as planned at work."
+          }
+        }
+      ],
+      "sources": [
+        16
+      ]
+    },
+    {
+      "code": "GR17",
+      "title": "He or she for things (instead of it)",
+      "area": "noun-phrase",
+      "clarity": "medium",
+      "frequency": "low",
+      "priority": "low",
+      "error": "Refers to things with he or she after the Polish grammatical gender: \"The server is down, she doesn't respond\", \"I like this framework, he is fast\".",
+      "explanation": "Po polsku rzeczowniki mają rodzaj (ten serwer – on, ta aplikacja – ona), a po angielsku rzeczy, pojęcia i zwierzęta bez imienia to it, w liczbie mnogiej they. \"The app is slow, it needs caching\". He i she oznaczają ludzi, więc słuchacz zacznie szukać osoby, o której mówisz.",
+      "opportunity": "Every pronoun that refers back to a thing, a system, an idea or an animal.",
+      "rationale": "Clarity medium: he or she makes the listener look for a person. Frequency low at B2/C1: listed in the British Council profile [1]; mostly a lower-level slip that returns under pressure (own judgment).",
+      "examples": [
+        {
+          "wrong": "I restarted the database and now she works.",
+          "right": "I restarted the database and now it works."
+        },
+        {
+          "wrong": "This library is great, he has good docs.",
+          "right": "This library is great, it has good docs."
+        }
+      ],
+      "patterns": [
+        {
+          "id": "pronoun-choice",
+          "kind": "choice",
+          "rungs": [
+            "recognise"
+          ],
+          "instruction": "Pick the pronoun that fits.",
+          "options": [
+            "it",
+            "he",
+            "she"
+          ],
+          "sample": {
+            "prompt": "Our new CI pipeline is fast, but ___ fails a lot.",
+            "answer": "it"
+          },
+          "guidance": "Use nouns that are masculine or feminine in Polish (serwer, baza, aplikacja, przeglądarka); include some items about people so the answer is not always it."
+        },
+        {
+          "id": "pronoun-gap",
+          "kind": "gap",
+          "rungs": [
+            "recognise",
+            "correct"
+          ],
+          "instruction": "Write the missing pronoun.",
+          "sample": {
+            "prompt": "I tried the new browser, but ___ crashed twice.",
+            "answer": "it"
+          }
+        },
+        {
+          "id": "pronoun-correct",
+          "kind": "correct",
+          "rungs": [
+            "correct",
+            "say"
+          ],
+          "instruction": "Correct the sentence.",
+          "sample": {
+            "prompt": "The app is slow because he loads all the data at once.",
+            "answer": "The app is slow because it loads all the data at once."
+          }
+        },
+        {
+          "id": "pronoun-prompt",
+          "kind": "prompt",
+          "rungs": [
+            "use"
+          ],
+          "instruction": "Answer in 3–4 sentences.",
+          "sample": {
+            "prompt": "Describe a tool, app or device you use every day: what it does well and what it does badly."
+          }
+        }
+      ],
+      "sources": [
+        1
+      ]
+    }
+  ]
+}
