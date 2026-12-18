@@ -1,0 +1,421 @@
+{
+  "Id": "synthetic-think-three",
+  "RecognitionStatus": "Success",
+  "Offset": 5000000,
+  "Duration": 26000000,
+  "DisplayText": "I think takes three minutes.",
+  "NBest": [
+    {
+      "Confidence": 0.91,
+      "Lexical": "i think takes three minutes",
+      "ITN": "i think takes three minutes",
+      "MaskedITN": "i think takes three minutes",
+      "Display": "I think takes three minutes.",
+      "PronunciationAssessment": {
+        "AccuracyScore": 74,
+        "FluencyScore": 88,
+        "ProsodyScore": 71.4,
+        "CompletenessScore": 83,
+        "PronScore": 76.2
+      },
+      "Words": [
+        {
+          "Word": "i",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 98,
+            "ErrorType": "None"
+          },
+          "Phonemes": [
+            {
+              "Phoneme": "aɪ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "aɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            }
+          ]
+        },
+        {
+          "Word": "think",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 58,
+            "ErrorType": "Mispronunciation"
+          },
+          "Phonemes": [
+            {
+              "Phoneme": "θ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 31,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "f",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "θ",
+                    "Score": 31
+                  },
+                  {
+                    "Phoneme": "s",
+                    "Score": 12
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "ɪ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "ɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "ŋ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "ŋ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "k",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "k",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            }
+          ]
+        },
+        {
+          "Word": "it",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 0,
+            "ErrorType": "Omission"
+          }
+        },
+        {
+          "Word": "takes",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 93,
+            "ErrorType": "None"
+          },
+          "Phonemes": [
+            {
+              "Phoneme": "t",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "t",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "eɪ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "eɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "k",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "k",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "s",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "s",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            }
+          ]
+        },
+        {
+          "Word": "three",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 64,
+            "ErrorType": "None"
+          },
+          "Phonemes": [
+            {
+              "Phoneme": "θ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 44,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "t",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "θ",
+                    "Score": 44
+                  },
+                  {
+                    "Phoneme": "f",
+                    "Score": 30
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "r",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "r",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "i",
+              "PronunciationAssessment": {
+                "AccuracyScore": 57,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "ɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "i",
+                    "Score": 57
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            }
+          ]
+        },
+        {
+          "Word": "minutes",
+          "Offset": 0,
+          "Duration": 3000000,
+          "PronunciationAssessment": {
+            "AccuracyScore": 95,
+            "ErrorType": "None"
+          },
+          "Phonemes": [
+            {
+              "Phoneme": "m",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "m",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "ɪ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "ɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "n",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "n",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "ɪ",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "ɪ",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "t",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "t",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            },
+            {
+              "Phoneme": "s",
+              "PronunciationAssessment": {
+                "AccuracyScore": 96,
+                "NBestPhonemes": [
+                  {
+                    "Phoneme": "s",
+                    "Score": 100
+                  },
+                  {
+                    "Phoneme": "ə",
+                    "Score": 20
+                  }
+                ]
+              },
+              "Offset": 0,
+              "Duration": 500000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

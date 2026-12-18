@@ -1,10 +1,13 @@
 import type { SessionInfo } from "@pronunciation-trainer/core";
 import type { AccessVerifier } from "./access";
 import type { Config } from "./config";
+import type { SpeechTokens } from "./speech-tokens";
 
 export interface Deps {
   verifier: AccessVerifier;
   config: Config;
+  /** Null when the Azure key or region is not set. */
+  speechTokens: SpeechTokens | null;
 }
 
 type Handler = (req: Request, ctx: { email: string; deps: Deps }) => Response | Promise<Response>;
@@ -13,6 +16,17 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/session": {
     GET: (_req, { email, deps }) =>
       json({ learnerId: deps.config.learnerId, email } satisfies SessionInfo),
+  },
+  "/azure/token": {
+    POST: async (_req, { deps }) => {
+      if (!deps.speechTokens) return json({ error: "azure_not_configured" }, 503);
+      try {
+        return json(await deps.speechTokens.issue());
+      } catch (error) {
+        console.warn("azure: token request failed", String(error));
+        return json({ error: "azure_unavailable" }, 502);
+      }
+    },
   },
   // Opened as a page: Access signs the owner in on the way, then we go back to the app.
   "/login": {

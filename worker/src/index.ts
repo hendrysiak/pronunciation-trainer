@@ -1,6 +1,7 @@
 import { createAccessVerifier, type AccessVerifier } from "./access";
 import { handle, notConfigured } from "./app";
 import { readConfig, type Env } from "./config";
+import { createAzureSpeechTokens } from "./speech-tokens";
 
 // One verifier per isolate, so the Access keys are cached between requests.
 let verifier: { key: string; value: AccessVerifier } | undefined;
@@ -19,6 +20,7 @@ export default {
         }),
       };
     }
-    return handle(req, { verifier: verifier.value, config });
+    const speechTokens = config.azureSpeech && createAzureSpeechTokens(config.azureSpeech);
+    return handle(req, { verifier: verifier.value, config, speechTokens });
   },
 } satisfies ExportedHandler<Env>;
