@@ -181,6 +181,10 @@ describe("GET /state", () => {
       catalogueVersion: 1,
       // Scoring-test Attempts are not natural speech: no item counts.
       days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString(), items: {} } },
+      // No diagnosis yet, so no Targets.
+      diagnoses: [],
+      targets: { active: [], demoted: [], consolidating: [], mastered: [] },
+      settings: { thresholds: {} },
     });
     expect(body.azureUsage).toEqual({ month: "2026-12", seconds: 9, limitSeconds: 18_000 });
   });

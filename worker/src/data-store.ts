@@ -1,19 +1,26 @@
 // Layout of the private data repo:
 //   attempts/YYYY-MM-DD.jsonl  append-only, one AttemptRecord per line, grouped by UTC day
+//   diagnoses/<id>.json        one Pronunciation Diagnosis, updated until it is completed
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
+  carriedFrom,
   dayOf,
   deriveState,
+  diagnosisSummary,
+  parseDiagnosis,
   parseRecord,
   parseState,
+  refreshTargets,
   withDay,
   type AttemptRecord,
   type Catalogue,
+  type DiagnosisRecord,
   type LearnerState,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
 
 const ATTEMPTS = "attempts";
+const DIAGNOSES = "diagnoses";
 const STATE = "state.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
@@ -25,20 +32,36 @@ export interface DataStore {
   readState(): Promise<LearnerState>;
   /** Rebuilds the state from every stored record and stores it. */
   rebuildState(): Promise<LearnerState>;
+  /**
+   * Changes the stored state (read, change, write with the SHA, one retry on a
+   * conflict); free Target places are filled afterwards. Returns the new state.
+   */
+  updateState(change: (state: LearnerState) => LearnerState): Promise<LearnerState>;
+  /** A diagnosis record with the SHA to write it back with; null if there is none. */
+  readDiagnosis(id: string): Promise<{ record: DiagnosisRecord; sha: string } | null>;
+  /** Writes a diagnosis over `sha` (null: a new one). Throws WriteConflict if it changed since. */
+  writeDiagnosis(record: DiagnosisRecord, sha: string | null): Promise<string>;
 }
 
 export interface DataStoreOptions {
   /** The Error Catalogue the state's item counts are detected with. */
   catalogue: Catalogue;
   sleep?: (ms: number) => Promise<void>;
+  /** The time Targets are picked at. */
+  now?: () => Date;
 }
 
 export function attemptsPath(day: string): string {
   return `${ATTEMPTS}/${day}.jsonl`;
 }
 
+export function diagnosisPath(id: string): string {
+  return `${DIAGNOSES}/${id}.json`;
+}
+
 export function createDataStore(storage: Storage, learnerId: string, options: DataStoreOptions): DataStore {
   const { catalogue } = options;
+  const now = options.now ?? (() => new Date());
   const sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
   /**
@@ -58,10 +81,27 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     }
   }
 
-  async function rebuilt(): Promise<LearnerState> {
-    const files = await storage.readFolder(ATTEMPTS);
+  /**
+   * The state rebuilt from the Attempts and the diagnosis records. Targets and
+   * settings are decisions made over time, not computed from records: they are
+   * carried over from the stored state document `previous`, if it has them.
+   */
+  async function rebuilt(previous: string | null): Promise<LearnerState> {
+    const [files, diagnosisFiles] = await Promise.all([storage.readFolder(ATTEMPTS), storage.readFolder(DIAGNOSES)]);
     const records = files.filter((f) => f.path.endsWith(".jsonl")).flatMap((f) => readLines(f.path, f.content));
-    return deriveState(learnerId, records, catalogue);
+    const diagnoses = diagnosisFiles.flatMap((f) => {
+      const record = f.path.endsWith(".json") ? parseDiagnosis(safeJson(f.content)) : null;
+      if (!record) console.warn("data: skipped unreadable diagnosis", f.path);
+      return record ? [diagnosisSummary(record)] : [];
+    });
+    const carried = carriedFrom(previous === null ? null : safeJson(previous), catalogue);
+    return refreshTargets(deriveState(learnerId, records, catalogue, { ...carried, diagnoses }), catalogue, now());
+  }
+
+  /** The stored state, or one rebuilt from the records if it does not read. */
+  async function currentState(content: string | null): Promise<LearnerState> {
+    const stored = content === null ? null : parseState(safeJson(content), catalogue);
+    return stored ?? (await rebuilt(content));
   }
 
   /**
@@ -102,14 +142,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         await update(
           STATE,
           async (current) => {
-            // A state counted with another catalogue version does not parse either.
-            const stored = current === null ? null : parseState(safeJson(current), catalogue);
-            // No usable state: rebuild from the archive, which may lag behind the
-            // write just made, so the days written here are summarised on top.
-            let next = stored ?? (await rebuilt());
+            // No usable state (also one counted with another catalogue version):
+            // rebuild from the archive, which may lag behind the write just made,
+            // so the days written here are summarised on top.
+            let next = await currentState(current);
             // Each day is summarised again from its whole file, so a record another
             // device wrote meanwhile is counted, and none twice.
             for (const [day, content] of written) next = withDay(next, day, await dayRecords(day, content), catalogue);
+            next = refreshTargets(next, catalogue, now());
             state = next;
             return serialise(next);
           },
@@ -126,7 +166,7 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       const file = await storage.read(STATE);
       const stored = file ? parseState(safeJson(file.content), catalogue) : null;
       if (stored) return stored;
-      const state = await rebuilt();
+      const state = await rebuilt(file?.content ?? null);
       // Stored so the next read does not rebuild again; another write may win, which is fine.
       await storage.write(STATE, serialise(state), file?.sha ?? null, "Rebuild state from attempts").catch((error) =>
         console.warn("data: rebuilt state not stored", String(error)),
@@ -138,13 +178,37 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       let state: LearnerState | null = null;
       await update(
         STATE,
-        async () => {
-          state = await rebuilt();
+        async (previous) => {
+          state = await rebuilt(previous);
           return serialise(state);
         },
         "Rebuild state from attempts",
       );
       return state!;
+    },
+
+    async updateState(change) {
+      let state: LearnerState | null = null;
+      await update(
+        STATE,
+        async (content) => {
+          state = refreshTargets(change(await currentState(content)), catalogue, now());
+          return serialise(state);
+        },
+        "Update state",
+      );
+      return state!;
+    },
+
+    async readDiagnosis(id) {
+      const file = await storage.read(diagnosisPath(id));
+      const record = file ? parseDiagnosis(safeJson(file.content)) : null;
+      return file && record ? { record, sha: file.sha } : null;
+    },
+
+    writeDiagnosis(record, sha) {
+      const message = record.completedAt ? `Complete diagnosis ${record.id}` : `Update diagnosis ${record.id}`;
+      return storage.write(diagnosisPath(record.id), `${JSON.stringify(record, null, 2)}\n`, sha, message);
     },
   };
 }

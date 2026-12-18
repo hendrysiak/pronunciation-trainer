@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "topics": [
+    { "id": "last-deploy", "prompt": "Describe the last release or deploy you worked on. What went well, and what would you change?" },
+    { "id": "hard-bug", "prompt": "Tell the story of the hardest bug you have fixed. How did you find the cause?" },
+    { "id": "team-day", "prompt": "Describe a normal working day in your team, from the first meeting to the end of the day." },
+    { "id": "tool-choice", "prompt": "Pick a tool or technology you use at work. Explain why your team chose it and what you think of it." },
+    { "id": "weekend", "prompt": "Talk about what you did last weekend and what you would like to do next weekend." },
+    { "id": "learning", "prompt": "Describe something you learned recently, at work or outside it. How did you learn it?" },
+    { "id": "trip", "prompt": "Tell me about a trip you remember well. Where did you go, and what happened?" },
+    { "id": "code-review", "prompt": "How do code reviews work in your team? What makes a review helpful for you?" },
+    { "id": "home-town", "prompt": "Describe the town or city where you live. What would you show a visitor?" },
+    { "id": "meeting", "prompt": "Describe a meeting that went badly, or very well. What made the difference?" }
+  ]
+}
