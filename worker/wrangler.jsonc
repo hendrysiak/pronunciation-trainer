@@ -12,8 +12,10 @@
   // "routes": [{ "pattern": "trainer-api.example.com", "custom_domain": true }],
   "vars": {
     "APP_URL": "https://hendrysiak.github.io/pronunciation-trainer/",
-    "LEARNER_ID": "learner-1"
+    "LEARNER_ID": "learner-1",
+    // Region of the Azure Speech F0 resource (West Europe takes no new customers).
+    "AZURE_SPEECH_REGION": "swedencentral"
   }
   // Secrets (wrangler secret put …; locally in .dev.vars):
-  // ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL. See .dev.vars.example.
+  // ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL, AZURE_SPEECH_KEY. See .dev.vars.example.
 }
