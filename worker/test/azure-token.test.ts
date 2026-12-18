@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { handle } from "../src/app";
 import { readConfig } from "../src/config";
 import { AZURE_TOKEN_SECONDS, createAzureSpeechTokens, type SpeechTokens } from "../src/speech-tokens";
-import { asOwner, config, fakeVerifier, get, post } from "./helpers";
+import { asOwner, baseDeps, get, post } from "./helpers";
 
 /** Hands out numbered tokens and counts how often it was asked. */
 function fakeSpeechTokens(): SpeechTokens & { issued: number } {
@@ -18,7 +18,7 @@ function fakeSpeechTokens(): SpeechTokens & { issued: number } {
 describe("POST /azure/token", () => {
   it("gives the owner a short-lived token and the region", async () => {
     const speechTokens = fakeSpeechTokens();
-    const res = await handle(post("/azure/token", asOwner()), { verifier: fakeVerifier, config, speechTokens });
+    const res = await handle(post("/azure/token", asOwner()), { ...baseDeps, speechTokens });
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({ token: "token-1", region: "swedencentral", expiresInSeconds: 600 });
@@ -30,19 +30,19 @@ describe("POST /azure/token", () => {
     ["someone else's JWT", { "Cf-Access-Jwt-Assertion": "valid:intruder@example.com" }],
   ])("is 403 with %s, and never asks Azure", async (_name, headers) => {
     const speechTokens = fakeSpeechTokens();
-    const res = await handle(post("/azure/token", headers), { verifier: fakeVerifier, config, speechTokens });
+    const res = await handle(post("/azure/token", headers), { ...baseDeps, speechTokens });
     expect(res.status).toBe(403);
     expect(speechTokens.issued).toBe(0);
   });
 
   it("is POST only", async () => {
     const speechTokens = fakeSpeechTokens();
-    const res = await handle(get("/azure/token", asOwner()), { verifier: fakeVerifier, config, speechTokens });
+    const res = await handle(get("/azure/token", asOwner()), { ...baseDeps, speechTokens });
     expect(res.status).toBe(405);
   });
 
   it("says so when the Azure key or region is not set", async () => {
-    const res = await handle(post("/azure/token", asOwner()), { verifier: fakeVerifier, config, speechTokens: null });
+    const res = await handle(post("/azure/token", asOwner()), baseDeps);
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "azure_not_configured" });
   });
@@ -53,7 +53,7 @@ describe("POST /azure/token", () => {
         throw new Error("Azure STS: HTTP 401");
       },
     };
-    const res = await handle(post("/azure/token", asOwner()), { verifier: fakeVerifier, config, speechTokens });
+    const res = await handle(post("/azure/token", asOwner()), { ...baseDeps, speechTokens });
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "azure_unavailable" });
   });

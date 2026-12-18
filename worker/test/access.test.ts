@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createAccessVerifier, type Jwks } from "../src/access";
 import { handle } from "../src/app";
-import { config, get } from "./helpers";
+import { baseDeps, config, get } from "./helpers";
 
 // A real RS256 verifier, checked against tokens signed with a key made for the test.
 
@@ -171,10 +171,10 @@ describe("Access JWT verifier", () => {
   });
 
   it("drives GET /session end to end", async () => {
-    const deps = { verifier: verifier(), config, speechTokens: null };
+    const deps = { ...baseDeps, verifier: verifier() };
     const ok = await handle(get("/session", { "Cf-Access-Jwt-Assertion": await sign(validClaims()) }), deps);
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ learnerId: config.learnerId, email: config.ownerEmail });
+    expect(await ok.json()).toEqual({ learnerId: config.learnerId, email: config.ownerEmail, azureUsage: null });
 
     const expired = await sign({ ...validClaims(), exp: NOW - 1 });
     const no = await handle(get("/session", { "Cf-Access-Jwt-Assertion": expired }), deps);

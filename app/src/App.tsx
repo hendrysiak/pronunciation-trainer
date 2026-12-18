@@ -1,9 +1,11 @@
+import type { AzureUsage } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { saveAttempt, usageShare, type SaveResult } from "./attempts";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
 import { createTokenSource } from "./scoring/azure-token";
-import type { Scorer } from "./scoring/scorer";
+import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
 
@@ -34,25 +36,18 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
       ) : state === "loading" ? (
         <p aria-busy="true">{strings.loading}</p>
       ) : (
-        <Status state={state} signIn={loginUrl(apiUrl)} retry={retry} scorer={scorer} />
+        <Status state={state} apiUrl={apiUrl} retry={retry} scorer={scorer} />
       )}
     </main>
   );
 }
 
-function Status(props: { state: SessionState; signIn: string; retry: () => void; scorer: Scorer | null }) {
-  const { state, signIn, retry, scorer } = props;
+function Status(props: { state: SessionState; apiUrl: string; retry: () => void; scorer: Scorer | null }) {
+  const { state, apiUrl, retry, scorer } = props;
+  const signIn = loginUrl(apiUrl);
   switch (state.kind) {
     case "signed-in":
-      return (
-        <>
-          <section class="card ok">
-            <p>{strings.signedInAs(state.session.email)}</p>
-            <p class="muted">{strings.learnerId(state.session.learnerId)}</p>
-          </section>
-          {scorer && <ScoreTest scorer={scorer} signIn={signIn} />}
-        </>
-      );
+      return <SignedIn session={state.session} apiUrl={apiUrl} signIn={signIn} scorer={scorer} />;
     case "signed-out":
       return (
         <Problem title={strings.signedOutTitle} body={strings.signedOutBody}>
@@ -78,6 +73,50 @@ function Status(props: { state: SessionState; signIn: string; retry: () => void;
         </Problem>
       );
   }
+}
+
+function SignedIn(props: {
+  session: Extract<SessionState, { kind: "signed-in" }>["session"];
+  apiUrl: string;
+  signIn: string;
+  scorer: Scorer | null;
+}) {
+  const { session, apiUrl, signIn, scorer } = props;
+  const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
+
+  async function save(scored: Scored): Promise<SaveResult> {
+    const result = await saveAttempt(apiUrl, {
+      activity: "scoring-test",
+      audioSeconds: scored.audioSeconds,
+      attempt: scored.attempt,
+    });
+    if (result.kind === "saved" && result.azureUsage) setUsage(result.azureUsage);
+    return result;
+  }
+
+  return (
+    <>
+      <section class="card ok">
+        <p>{strings.signedInAs(session.email)}</p>
+        <p class="muted">{strings.learnerId(session.learnerId)}</p>
+        <Usage usage={usage} />
+      </section>
+      {scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
+    </>
+  );
+}
+
+/** Azure minutes used this month against the free 5 h. */
+function Usage({ usage }: { usage: AzureUsage | null }) {
+  if (!usage) return <p class="muted small">{strings.usageUnknown}</p>;
+  const share = usageShare(usage);
+  return (
+    <div class={`usage ${share >= 0.8 ? "warn" : ""}`}>
+      <p>{strings.usage(usage.seconds, usage.limitSeconds)}</p>
+      <progress max={1} value={share} aria-label={strings.usageLabel} />
+      {share >= 0.8 && <p class="small">{strings.usageHigh}</p>}
+    </div>
+  );
 }
 
 function Problem(props: { title: string; body: string; children: ComponentChildren }) {

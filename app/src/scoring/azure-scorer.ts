@@ -1,4 +1,4 @@
-import { attemptFromAzure, ScoringError } from "@pronunciation-trainer/core";
+import { attemptFromAzure, ScoringError, SUBMISSION_LIMITS } from "@pronunciation-trainer/core";
 import type { TokenSource } from "./azure-token";
 import { openMicrophone, stopStream } from "./microphone";
 import { ScoreError, type Scored, type Scorer } from "./scorer";
@@ -43,6 +43,8 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
       const recognizer = new sdk.SpeechRecognizer(speechConfig, sdk.AudioConfig.fromStreamInput(mic.stream));
       assessment.applyTo(recognizer);
 
+      // Azure bills the audio it receives: from now until the result.
+      const started = Date.now();
       const done = () => {
         recognizer.close();
         stopStream(mic.stream);
@@ -72,7 +74,8 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
         }
 
         const raw = result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult) ?? "";
-        return { attempt: interpret(raw, referenceText), raw } satisfies Scored;
+        const audioSeconds = Math.min(SUBMISSION_LIMITS.audioSeconds, Math.round((Date.now() - started) / 100) / 10);
+        return { attempt: interpret(raw, referenceText), audioSeconds, raw } satisfies Scored;
       } finally {
         done();
       }

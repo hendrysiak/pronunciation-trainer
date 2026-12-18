@@ -1,5 +1,8 @@
 import type { AccessVerifier } from "../src/access";
+import type { Deps } from "../src/app";
 import type { Config } from "../src/config";
+import type { Limiter } from "../src/limits";
+import { WriteConflict, type Storage, type StoredFile } from "../src/storage";
 
 export const config: Config = {
   accessTeamDomain: "https://team.cloudflareaccess.com",
@@ -8,6 +11,7 @@ export const config: Config = {
   appUrl: new URL("https://app.example.com/trainer/"),
   learnerId: "learner-1",
   azureSpeech: { key: "test-azure-key", region: "swedencentral" },
+  dataRepo: { token: "test-github-token", repo: "owner/data" },
 };
 
 export const API = "https://api.example.com";
@@ -29,4 +33,52 @@ export function asOwner(extra: Record<string, string> = {}): Record<string, stri
 
 export function post(path: string, headers: Record<string, string> = {}): Request {
   return new Request(`${API}${path}`, { method: "POST", headers });
+}
+
+/** A limiter that never refuses. */
+export const noLimits: Limiter = {
+  async take() {
+    return { allowed: true, used: 1, limit: Infinity };
+  },
+};
+
+/** Deps with no Azure and no data repo; tests add what they need. */
+export const baseDeps: Deps = { verifier: fakeVerifier, config, speechTokens: null, data: null, limiter: noLimits };
+
+/** The in-memory Storage fake: files with SHAs, conflicts like GitHub's. */
+export class MemoryStorage implements Storage {
+  readonly files = new Map<string, StoredFile>();
+  private version = 0;
+  /** Runs before each write, e.g. to make another device write first. */
+  beforeWrite: ((path: string) => void) | undefined;
+  /** Files served as they were before the last write, like a lagging GitHub replica. */
+  stale = new Map<string, StoredFile | null>();
+  /** Files the archive leaves out, like an archive built before the last commit. */
+  missingFromArchive = new Set<string>();
+
+  async read(path: string): Promise<StoredFile | null> {
+    if (this.stale.has(path)) return this.stale.get(path)!;
+    return this.files.get(path) ?? null;
+  }
+
+  async write(path: string, content: string, sha: string | null): Promise<string> {
+    this.beforeWrite?.(path);
+    const current = this.files.get(path);
+    if ((current?.sha ?? null) !== sha) throw new WriteConflict(path);
+    return this.put(path, content);
+  }
+
+  async readFolder(folder: string): Promise<{ path: string; content: string }[]> {
+    const prefix = `${folder}/`;
+    return [...this.files].flatMap(([path, file]) =>
+      path.startsWith(prefix) && !this.missingFromArchive.has(path) ? [{ path, content: file.content }] : [],
+    );
+  }
+
+  /** Writes as another device would, without a SHA check. */
+  put(path: string, content: string): string {
+    const sha = `sha-${++this.version}`;
+    this.files.set(path, { content, sha });
+    return sha;
+  }
 }

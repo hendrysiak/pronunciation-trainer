@@ -60,3 +60,27 @@ export { loadWordList, type WordList, type WordListEntry, type WordTag } from ".
 export { loadLexicon, missingWords, pronunciations, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
 export { phonemeOpportunities } from "./detector";
+export {
+  ACTIVITIES,
+  AZURE_F0_MONTHLY_SECONDS,
+  InvalidSubmission,
+  SUBMISSION_LIMITS,
+  attemptCount,
+  azureUsage,
+  dayOf,
+  deriveState,
+  emptyState,
+  monthOf,
+  parseRecord,
+  parseState,
+  parseSubmissions,
+  summarizeDay,
+  toRecord,
+  withDay,
+  type Activity,
+  type AttemptRecord,
+  type AttemptSubmission,
+  type AzureUsage,
+  type DaySummary,
+  type LearnerState,
+} from "./records";

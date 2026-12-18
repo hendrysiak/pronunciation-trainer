@@ -14,11 +14,20 @@ function fakeFetch(respond: () => Response | Promise<Response>) {
 
 describe("loadSession", () => {
   it("is signed in with the Worker's session, sending the Access cookie", async () => {
-    const session = { learnerId: "learner-1", email: "owner@example.com" };
+    const azureUsage = { month: "2026-12", seconds: 600, limitSeconds: 18_000 };
+    const session = { learnerId: "learner-1", email: "owner@example.com", azureUsage };
     const { fn, calls } = fakeFetch(() => Response.json(session));
     expect(await loadSession(API, fn)).toEqual({ kind: "signed-in", session });
     expect(calls[0]?.url).toBe("https://api.example.com/session");
     expect(calls[0]?.init?.credentials).toBe("include");
+  });
+
+  it("has no Azure usage when the Worker gives none", async () => {
+    const { fn } = fakeFetch(() => Response.json({ learnerId: "learner-1", email: "owner@example.com" }));
+    expect(await loadSession(API, fn)).toEqual({
+      kind: "signed-in",
+      session: { learnerId: "learner-1", email: "owner@example.com", azureUsage: null },
+    });
   });
 
   it("is signed out when the Worker refuses the identity", async () => {
