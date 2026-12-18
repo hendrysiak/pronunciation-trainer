@@ -152,9 +152,13 @@ function readWord(raw: unknown): WordScore {
   if (!word || !assessment || text === null) throw new ScoringError("malformed", "Unreadable word");
   const errorType = str(assessment.ErrorType) ?? "None";
   if (!ERROR_TYPES.has(errorType)) throw new ScoringError("malformed", `Unknown error type ${errorType}`);
+  // A skipped or extra word can come without a score of its own.
+  const miscue = errorType === "Omission" || errorType === "Insertion";
   return {
     word: text,
-    accuracy: score(assessment.AccuracyScore, "word AccuracyScore"),
+    accuracy: miscue
+      ? (optionalScore(assessment.AccuracyScore) ?? 0)
+      : score(assessment.AccuracyScore, "word AccuracyScore"),
     errorType: errorType as WordErrorType,
     phonemes: Array.isArray(word.Phonemes) ? word.Phonemes.map(readPhoneme) : [],
   };

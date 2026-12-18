@@ -28,7 +28,9 @@ export function createAzureSpeechTokens({ key, region, fetchFn = fetch }: AzureS
     async issue() {
       const res = await fetchFn(url, {
         method: "POST",
-        headers: { "Ocp-Apim-Subscription-Key": key, "Content-Length": "0" },
+        headers: { "Ocp-Apim-Subscription-Key": key },
+        // An empty body, so the runtime sends Content-Length: 0 (STS answers 411 without it).
+        body: "",
       });
       // Never the key: only the status, visible in `wrangler tail`.
       if (!res.ok) throw new Error(`Azure STS: HTTP ${res.status}`);

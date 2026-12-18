@@ -12,7 +12,7 @@ export async function micPermission(): Promise<MicPermission> {
     if (status.state === "granted" || status.state === "denied") return status.state;
     return "prompt";
   } catch {
-    return localStorage.getItem(ASKED_KEY) === "yes" ? "granted" : "prompt";
+    return remembered() ? "granted" : "prompt";
   }
 }
 
@@ -21,20 +21,39 @@ export type MicResult = { ok: true; stream: MediaStream } | { ok: false; reason:
 /** Opens the microphone (the browser asks the first time). Stop the stream's tracks when done. */
 export async function openMicrophone(): Promise<MicResult> {
   if (!navigator.mediaDevices?.getUserMedia) return { ok: false, reason: "mic-unavailable" };
+  let stream: MediaStream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
     });
-    localStorage.setItem(ASKED_KEY, "yes");
-    return { ok: true, stream };
   } catch (error) {
     const name = error instanceof DOMException ? error.name : "";
     // NotAllowedError: the user or a policy said no. SecurityError: not allowed on this page.
     if (name === "NotAllowedError" || name === "SecurityError") {
-      localStorage.removeItem(ASKED_KEY);
+      remember(false);
       return { ok: false, reason: "mic-denied" };
     }
     return { ok: false, reason: "mic-unavailable" };
+  }
+  remember(true);
+  return { ok: true, stream };
+}
+
+// Storage can be blocked; the explanation then shows again, nothing else breaks.
+function remembered(): boolean {
+  try {
+    return localStorage.getItem(ASKED_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+function remember(granted: boolean): void {
+  try {
+    if (granted) localStorage.setItem(ASKED_KEY, "yes");
+    else localStorage.removeItem(ASKED_KEY);
+  } catch {
+    // Not remembered.
   }
 }
 

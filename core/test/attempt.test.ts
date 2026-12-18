@@ -90,6 +90,13 @@ describe("attemptFromAzure", () => {
     expect(reasonOf(() => attemptFromAzure(raw, "Hello"))).toBe("malformed");
   });
 
+  it("keeps a skipped or extra word that has no score of its own", () => {
+    const raw = clone(thinkThree);
+    raw.NBest[0]!.Words.push({ Word: "uh", Offset: 0, Duration: 0, PronunciationAssessment: { ErrorType: "Insertion" } } as never);
+    const attempt = attemptFromAzure(raw, "I think it takes three minutes");
+    expect(attempt.words.at(-1)).toEqual({ word: "uh", accuracy: 0, errorType: "Insertion", phonemes: [] });
+  });
+
   it("refuses a phoneme without a score", () => {
     const raw = clone(hello);
     delete (raw.NBest[0]!.Words[0]!.Phonemes[1]!.PronunciationAssessment as { AccuracyScore?: number })

@@ -34,11 +34,14 @@ export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [mic, setMic] = useState<MicPermission | null>(null);
   const live = useRef(true);
+  const running = useRef<AbortController | null>(null);
 
   useEffect(() => {
     void micPermission().then(setMic);
     return () => {
       live.current = false;
+      // Leaving the screen stops the microphone.
+      running.current?.abort();
     };
   }, []);
 
@@ -52,6 +55,7 @@ export function ScoreTest({ scorer, signIn }: { scorer: Scorer; signIn: string }
       return;
     }
     const controller = new AbortController();
+    running.current = controller;
     setPhase({ kind: "recording", controller });
     try {
       const scored = await scorer.score(sentence, controller.signal);
