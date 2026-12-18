@@ -9,6 +9,10 @@ export interface Env {
   APP_URL?: string;
   /** Var. Learner id written on every record. */
   LEARNER_ID?: string;
+  /** Secret. Key of the Azure Speech F0 resource; used to issue 10-minute tokens (not read yet). */
+  AZURE_SPEECH_KEY?: string;
+  /** Var. Region of that resource, e.g. swedencentral. */
+  AZURE_SPEECH_REGION?: string;
 }
 
 export interface Config {

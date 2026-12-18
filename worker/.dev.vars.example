@@ -8,3 +8,5 @@ ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
 # The only email the Worker lets through
 OWNER_EMAIL=
+# Key 1 of the Azure Speech F0 resource (Keys and Endpoint)
+AZURE_SPEECH_KEY=
