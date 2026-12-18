@@ -1,0 +1,129 @@
+// The Storage adapter: text files in the private data repo, written with the
+// GitHub contents API. Every write names the SHA it replaces, so two devices
+// writing at once cannot lose each other's data.
+// https://docs.github.com/en/rest/repos/contents
+
+export interface StoredFile {
+  content: string;
+  sha: string;
+}
+
+export interface Storage {
+  /** The file, or null if it does not exist. */
+  read(path: string): Promise<StoredFile | null>;
+  /**
+   * Writes the file over the version `sha` names (null: the file must not exist yet).
+   * Throws WriteConflict if the file changed since; returns the new SHA.
+   */
+  write(path: string, content: string, sha: string | null, message: string): Promise<string>;
+  /** Paths of the files directly in a folder; empty if it does not exist. */
+  list(folder: string): Promise<string[]>;
+}
+
+/** The file changed since it was read: read it again and redo the change. */
+export class WriteConflict extends Error {
+  constructor(readonly path: string) {
+    super(`Write conflict on ${path}`);
+    this.name = "WriteConflict";
+  }
+}
+
+export interface GitHubStorageOptions {
+  /** Fine-grained token with Contents read and write on this repo only. */
+  token: string;
+  /** owner/name */
+  repo: string;
+  fetchFn?: typeof fetch;
+}
+
+const API = "https://api.github.com";
+
+export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStorageOptions): Storage {
+  const base = `${API}/repos/${repo}`;
+
+  async function call(url: string, init: RequestInit = {}): Promise<Response> {
+    return fetchFn(url, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "pronunciation-trainer-worker",
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+      },
+    });
+  }
+
+  function contentsUrl(path: string): string {
+    return `${base}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+  }
+
+  return {
+    async read(path) {
+      const res = await call(contentsUrl(path));
+      if (res.status === 404) return null;
+      if (!res.ok) throw await failure("read", path, res);
+      const body = (await res.json()) as { type?: string; sha?: string; content?: string; encoding?: string };
+      if (body.type !== "file" || typeof body.sha !== "string") throw new Error(`GitHub read ${path}: not a file`);
+      if (body.encoding === "base64" && typeof body.content === "string") {
+        return { content: fromBase64(body.content), sha: body.sha };
+      }
+      // Files over 1 MB come without content: fetch the blob, which goes up to 100 MB.
+      const blob = await call(`${base}/git/blobs/${body.sha}`);
+      if (!blob.ok) throw await failure("read blob", path, blob);
+      const data = (await blob.json()) as { content?: string; encoding?: string };
+      if (data.encoding !== "base64" || typeof data.content !== "string") {
+        throw new Error(`GitHub read ${path}: unexpected blob encoding`);
+      }
+      return { content: fromBase64(data.content), sha: body.sha };
+    },
+
+    async write(path, content, sha, message) {
+      const res = await call(contentsUrl(path), {
+        method: "PUT",
+        body: JSON.stringify({ message, content: toBase64(content), ...(sha ? { sha } : {}) }),
+      });
+      // 409: the SHA is not the current one. 422 without a SHA: the file was created meanwhile.
+      if (res.status === 409 || (res.status === 422 && sha === null)) throw new WriteConflict(path);
+      if (!res.ok) throw await failure("write", path, res);
+      const body = (await res.json()) as { content?: { sha?: string } };
+      const newSha = body.content?.sha;
+      if (typeof newSha !== "string") throw new Error(`GitHub write ${path}: no SHA in the answer`);
+      return newSha;
+    },
+
+    async list(folder) {
+      const res = await call(contentsUrl(folder));
+      if (res.status === 404) return [];
+      if (!res.ok) throw await failure("list", folder, res);
+      const body: unknown = await res.json();
+      if (!Array.isArray(body)) throw new Error(`GitHub list ${folder}: not a folder`);
+      return body.flatMap((entry: { type?: string; path?: string }) =>
+        entry.type === "file" && typeof entry.path === "string" ? [entry.path] : [],
+      );
+    },
+  };
+}
+
+/** Only the status and GitHub's message, never the token; visible in `wrangler tail`. */
+async function failure(action: string, path: string, res: Response): Promise<Error> {
+  const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
+  const message = typeof body?.message === "string" ? `: ${body.message.slice(0, 200)}` : "";
+  return new Error(`GitHub ${action} ${path}: HTTP ${res.status}${message}`);
+}
+
+/** UTF-8 text to base64 (btoa alone only takes Latin-1). */
+export function toBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/** GitHub's base64 (wrapped in newlines) to UTF-8 text. */
+export function fromBase64(b64: string): string {
+  const binary = atob(b64.replace(/\s/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+}

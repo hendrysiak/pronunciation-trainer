@@ -18,6 +18,13 @@ export const strings = {
   retry: "Try again",
   notConfigured: "The app was built without VITE_API_URL, so it does not know its server.",
 
+  // Azure usage this month
+  usage: (seconds: number, limitSeconds: number) =>
+    `Azure scoring this month: ${Math.round(seconds / 60)} min of ${Math.round(limitSeconds / 3600)} h free`,
+  usageLabel: "Azure scoring used this month",
+  usageHigh: "Most of this month's free Azure scoring is used. When it runs out, scoring stops until next month.",
+  usageUnknown: "Azure usage this month is not available.",
+
   // Scoring test screen
   testTitle: "Scoring test",
   testIntro: "Read one sentence aloud and see how Azure scores each word and sound.",
@@ -58,6 +65,15 @@ export const strings = {
   rawTitle: "Raw Azure result",
   copyRaw: "Copy raw result",
   copied: "Copied",
+  save: {
+    saving: "Saving…",
+    saved: "Saved to your history.",
+    signedOut: "Scored, but not saved: your sign-in has expired. Sign in again.",
+    unreachable: "Scored, but not saved: the server did not answer.",
+    dailyLimit: "Scored, but not saved: today's limit for saving attempts is reached.",
+    notConfigured: "Scored, but not saved: the server has no data repo set up yet.",
+    server: (status: number) => `Scored, but not saved: the server answered with an error (${status}).`,
+  },
   failedTitle: "Not scored",
   failure: {
     "signed-out": "Your sign-in has expired. Sign in again, then record again.",

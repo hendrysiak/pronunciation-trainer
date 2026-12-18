@@ -1,4 +1,5 @@
 import type { SessionInfo } from "@pronunciation-trainer/core";
+import { isAzureUsage } from "./attempts";
 
 export type SessionState =
   | { kind: "signed-in"; session: SessionInfo }
@@ -29,14 +30,16 @@ export async function loadSession(
   if (!res.ok) return { kind: "error", status: res.status };
   // A proxy or captive portal can answer 200 with an HTML page.
   const body: unknown = await res.json().catch(() => null);
-  if (!isSessionInfo(body)) return { kind: "error", status: res.status };
-  return { kind: "signed-in", session: body };
+  const session = readSessionInfo(body);
+  if (!session) return { kind: "error", status: res.status };
+  return { kind: "signed-in", session };
 }
 
-function isSessionInfo(value: unknown): value is SessionInfo {
-  if (typeof value !== "object" || value === null) return false;
+function readSessionInfo(value: unknown): SessionInfo | null {
+  if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  return typeof v.learnerId === "string" && typeof v.email === "string";
+  if (typeof v.learnerId !== "string" || typeof v.email !== "string") return null;
+  return { learnerId: v.learnerId, email: v.email, azureUsage: isAzureUsage(v.azureUsage) ? v.azureUsage : null };
 }
 
 /** Page on the Worker that goes through the Access login and returns to the app. */

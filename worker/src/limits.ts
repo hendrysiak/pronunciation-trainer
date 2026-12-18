@@ -1,0 +1,62 @@
+// Daily per-endpoint request limits, about 3× normal use, so a bug or a leaked
+// session cannot run up costs. Counted in one Durable Object, which is strongly
+// consistent: two requests at once cannot both take the last unit.
+import { DurableObject } from "cloudflare:workers";
+
+/** Requests allowed per UTC day, by "METHOD /path". Routes not listed get DEFAULT_DAILY_LIMIT. */
+export const DAILY_LIMITS: Record<string, number> = {
+  // A token lasts 10 minutes and the app caches it: about 10 a day in heavy use.
+  "POST /azure/token": 100,
+  // One request per scored recording: a diagnosis is ~60, a long practice day ~100.
+  "POST /attempts": 300,
+  "POST /state/rebuild": 10,
+};
+export const DEFAULT_DAILY_LIMIT = 300;
+
+export function dailyLimit(endpoint: string): number {
+  return DAILY_LIMITS[endpoint] ?? DEFAULT_DAILY_LIMIT;
+}
+
+export interface LimitResult {
+  allowed: boolean;
+  /** Requests counted today, this one included when allowed. */
+  used: number;
+  limit: number;
+}
+
+export interface Limiter {
+  /** Counts one request to the endpoint today, unless the limit is reached. */
+  take(endpoint: string): Promise<LimitResult>;
+}
+
+/** The UTC day of `now`, `YYYY-MM-DD`. */
+export function today(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/** The Durable Object that holds today's counts. Only one instance is used. */
+export class DailyLimits extends DurableObject {
+  /** Counts one request; a new day starts from zero and drops the old counts. */
+  async take(day: string, endpoint: string, limit: number): Promise<LimitResult> {
+    const storage = this.ctx.storage;
+    if ((await storage.get<string>("day")) !== day) {
+      await storage.deleteAll();
+      await storage.put("day", day);
+    }
+    const key = `count:${endpoint}`;
+    const used = (await storage.get<number>(key)) ?? 0;
+    if (used >= limit) return { allowed: false, used, limit };
+    await storage.put(key, used + 1);
+    return { allowed: true, used: used + 1, limit };
+  }
+}
+
+export function createDurableLimiter(
+  namespace: DurableObjectNamespace<DailyLimits>,
+  now: () => Date = () => new Date(),
+): Limiter {
+  const stub = namespace.get(namespace.idFromName("owner"));
+  return {
+    take: (endpoint) => stub.take(today(now()), endpoint, dailyLimit(endpoint)),
+  };
+}
