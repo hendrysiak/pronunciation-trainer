@@ -582,9 +582,9 @@
       "rationale": "Clarity medium: the vs no article changes general vs specific meaning (\"I like music\" vs \"I like the music\"), though context usually rescues it. Frequency high: generic and idiomatic uses had the lowest accuracy and did not improve past low proficiency among Polish learners [2]; overuse of the (\"I went to the Gdańsk\") is noted in the PELCRA-based study [5]; overuse is part of the profile [1]; idiomatic uses stay hard for advanced learners [3].",
       "examples": [
         {
-          "wrong": "The life of a contractor is stressful.",
-          "right": "Life as a contractor is stressful.",
-          "note": "General: no the."
+          "wrong": "The life is hard for contractors.",
+          "right": "Life is hard for contractors.",
+          "note": "Life in general: no the. But: the life of a contractor (a specific life, with of)."
         },
         {
           "wrong": "I'll be in office tomorrow.",

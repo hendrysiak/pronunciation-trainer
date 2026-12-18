@@ -100,6 +100,14 @@ describe("exerciseItemProblems", () => {
     ]);
   });
 
+  it("reports a malformed generated item instead of throwing", () => {
+    expect(exerciseItemProblems(choice, { answer: "since" })).toEqual(["item.prompt: must be a non-empty string"]);
+    expect(exerciseItemProblems(choice, { prompt: "I've worked here ___ 2019.", answer: "since", accept: "for" })).toEqual([
+      "item.accept: must be an array",
+    ]);
+    expect(exerciseItemProblems(choice, "since")).toContain("item: must be an object");
+  });
+
   it("refuses a correction item that is already correct", () => {
     const correct: ItemPattern = {
       id: "fix",

@@ -118,13 +118,34 @@ const gapCount = (s: string) => s.split(GAP).length - 1;
 
 /**
  * Problems with one exercise item against its pattern, as plain messages (empty
- * when it fits). Used for each pattern's sample when the catalogue loads, and
- * for items a model generates from the pattern.
+ * when it fits). Takes untrusted input: used for each pattern's sample when the
+ * catalogue loads, and for items a model generates from the pattern, so a
+ * malformed item (no prompt, `accept` not a list) is reported, not thrown.
  */
-export function exerciseItemProblems(pattern: ItemPattern, item: ExerciseItem): string[] {
+export function exerciseItemProblems(pattern: ItemPattern, value: unknown): string[] {
+  const r = new Reader();
+  const item = readExerciseItem(r, value, "item");
+  return r.problems.length > 0 ? r.problems : fitProblems(pattern, item);
+}
+
+function readExerciseItem(r: Reader, value: unknown, path: string): ExerciseItem {
+  const o = r.object(value, path);
+  r.noExtraKeys(o, ["prompt", "cue", "answer", "accept"], path);
+  const cue = r.optionalString(o.cue, `${path}.cue`);
+  const answer = r.optionalString(o.answer, `${path}.answer`);
+  const accept = r.optionalArray(o.accept, `${path}.accept`, (v, p) => r.string(v, p));
+  return {
+    prompt: r.string(o.prompt, `${path}.prompt`),
+    ...(cue === undefined ? {} : { cue }),
+    ...(answer === undefined ? {} : { answer }),
+    ...(accept === undefined ? {} : { accept }),
+  };
+}
+
+/** Whether a well-formed item fits its pattern's kind and options. */
+function fitProblems(pattern: ItemPattern, item: ExerciseItem): string[] {
   const problems: string[] = [];
   const { kind, options } = pattern;
-  if (item.prompt.trim() === "") problems.push("prompt must not be empty");
   if (kind === "choice" || kind === "gap") {
     if (gapCount(item.prompt) !== 1) problems.push(`prompt must have exactly one gap ${GAP}`);
   } else if (gapCount(item.prompt) > 0) {
@@ -133,10 +154,10 @@ export function exerciseItemProblems(pattern: ItemPattern, item: ExerciseItem): 
   if (kind === "prompt") {
     if (item.answer !== undefined) problems.push("a prompt item has no answer");
     if (item.accept !== undefined) problems.push("a prompt item has no accepted answers");
-  } else if (item.answer === undefined || item.answer.trim() === "") {
+  } else if (item.answer === undefined) {
     problems.push(`a ${kind} item needs an answer`);
   }
-  if (kind === "transform" && (item.cue === undefined || item.cue.trim() === "")) problems.push("a transform item needs a cue");
+  if (kind === "transform" && item.cue === undefined) problems.push("a transform item needs a cue");
   if (kind !== "transform" && item.cue !== undefined) problems.push(`a ${kind} item has no cue`);
   if (kind === "correct" && item.answer !== undefined && item.answer.trim() === item.prompt.trim()) {
     problems.push("answer must differ from the prompt");
@@ -277,17 +298,7 @@ function readPattern(r: Reader, value: unknown, path: string): ItemPattern {
   if (options !== undefined && kind !== "choice" && kind !== "gap") r.fail(`${path}.options`, `a ${kind} pattern has no options`);
   if (options !== undefined && new Set(options).size !== options.length) r.fail(`${path}.options`, "must not repeat an option");
 
-  const s = r.object(o.sample, `${path}.sample`);
-  r.noExtraKeys(s, ["prompt", "cue", "answer", "accept"], `${path}.sample`);
-  const cue = r.optionalString(s.cue, `${path}.sample.cue`);
-  const answer = r.optionalString(s.answer, `${path}.sample.answer`);
-  const accept = r.optionalArray(s.accept, `${path}.sample.accept`, (v, p) => r.string(v, p));
-  const sample: ExerciseItem = {
-    prompt: r.string(s.prompt, `${path}.sample.prompt`),
-    ...(cue === undefined ? {} : { cue }),
-    ...(answer === undefined ? {} : { answer }),
-    ...(accept === undefined ? {} : { accept }),
-  };
+  const sample = readExerciseItem(r, o.sample, `${path}.sample`);
   const guidance = r.optionalString(o.guidance, `${path}.guidance`);
   const pattern: ItemPattern = {
     id,
@@ -298,6 +309,6 @@ function readPattern(r: Reader, value: unknown, path: string): ItemPattern {
     sample,
     ...(guidance === undefined ? {} : { guidance }),
   };
-  for (const problem of exerciseItemProblems(pattern, sample)) r.fail(`${path}.sample`, problem);
+  for (const problem of fitProblems(pattern, sample)) r.fail(`${path}.sample`, problem);
   return pattern;
 }
