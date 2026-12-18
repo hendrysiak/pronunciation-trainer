@@ -77,6 +77,9 @@ One error from the **Grammar Profile** that the **Learner** is currently working
 **Grammar Ladder**:
 The sequence of exercise types a **Grammar Target** climbs: recognise (pick the form), correct or transform in writing, say the sentence aloud, use it in free response. A rung is passed at 80% correct in two consecutive sessions.
 
+**Item Pattern**:
+A description, stored with a **Grammar Catalogue** item, of how exercise items for one or more rungs of the **Grammar Ladder** are made (pick a form, fill a gap, correct, transform, answer freely), with a sample; generated items are checked against it.
+
 ## Practice
 
 **Targeted Practice**:

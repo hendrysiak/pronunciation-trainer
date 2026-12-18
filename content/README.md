@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -8,6 +8,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `word-list.v1.json` | Word List v1: the 52 starter words (24 IT, 28 everyday) |
 | `lexicon/lexicon.v1.json` | Pronunciation lexicon: the CMU Pronouncing Dictionary in Azure en-US IPA, plus reviewed additions. Generated, do not edit by hand |
 | `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
+| `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
 ## Versions and sources
@@ -33,6 +34,22 @@ Each catalogue item has a `detector`: which places in speech are opportunities f
 - `word-stress` (A1), `function-word` (R2, with the expected weak forms), `word-pair` (M1, M2: the end of one word and the start of the next) and `utterance` (R1 by length; I1, I2 by passage annotations such as `contrastive-stress` or `yes-no-question`).
 
 An item with `"measure": "indicative"` is an Indicative Measure: its errors, read from the `signals` (ProsodyScore, the Monotone flag, UnexpectedBreak, self-assessment, a Claude comment and so on), are shown but left out of hard progress metrics. Only a `phoneme` detector can be `hard`.
+
+## Grammar Catalogue
+
+Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` must follow from the two (`grammarPriority`: 3/2/1 multiplied; 9 high, 6 medium-high, 4 medium, 3 low-medium, less low), and items must be in priority order. The `explanation` is in Polish, shown when a Grammar Target starts; everything else, including examples and exercise text, is in English. `opportunity` says where the item applies, for the model that analyses transcripts. Codes are `GR` plus a number and never change meaning. Sources are numbers into the file's `references`, which repeat the source list of `docs/research/39-grammar-catalogue.md`; a reference no item cites (such as an unread background source) is allowed.
+
+`patterns` say how exercise items are made for each rung of the Grammar Ladder (recognise, correct, say, use); every item covers all four.
+
+| Kind | Rungs | Sample |
+| --- | --- | --- |
+| `choice` | recognise | `prompt` with one gap `___`, an `answer` from the pattern's `options` (`—` means no word) |
+| `gap` | recognise, correct | `prompt` with one gap, an `answer` (from `options` if the pattern has them) |
+| `correct` | correct, say | a wrong `prompt` and its corrected `answer` |
+| `transform` | correct, say | a `prompt`, a `cue` to use and the `answer` |
+| `prompt` | use | a free-response `prompt`, no answer |
+
+`accept` lists other correct answers; `guidance` tells the generating model what to vary. Answers are matched exactly as written, with straight apostrophes (`haven't`); the scorer should normalise case, spaces and curly quotes from phone keyboards before comparing. The core's `exerciseItemProblems` checks an item against its pattern: it runs on every sample when the catalogue loads, and on generated items before they are shown.
 
 ## Rebuilding the lexicon
 

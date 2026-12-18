@@ -61,6 +61,27 @@ export { loadLexicon, missingWords, pronunciations, wordsOf, type Lexicon } from
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
 export { phonemeOpportunities } from "./detector";
 export {
+  GAP,
+  GRAMMAR_AREAS,
+  GRAMMAR_RUNGS,
+  KIND_RUNGS,
+  LEVELS,
+  PATTERN_KINDS,
+  exerciseItemProblems,
+  grammarItem,
+  grammarPriority,
+  loadGrammarCatalogue,
+  type ExerciseItem,
+  type GrammarArea,
+  type GrammarCatalogue,
+  type GrammarExample,
+  type GrammarItem,
+  type GrammarRung,
+  type ItemPattern,
+  type Level,
+  type PatternKind,
+} from "./content/grammar";
+export {
   ACTIVITIES,
   AZURE_F0_MONTHLY_SECONDS,
   InvalidSubmission,
