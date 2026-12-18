@@ -44,9 +44,9 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   async function update(path: string, change: (current: string | null) => Promise<string>, message: string) {
     for (let tries = 1; ; tries++) {
       const file = await storage.read(path);
-      const next = await change(file?.content ?? null);
+      const content = await change(file?.content ?? null);
       try {
-        return await storage.write(path, next, file?.sha ?? null, message);
+        return { sha: await storage.write(path, content, file?.sha ?? null, message), content };
       } catch (error) {
         if (!(error instanceof WriteConflict) || tries >= 2) throw error;
         await sleep(RETRY_DELAY_MS);
@@ -60,10 +60,18 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     return deriveState(learnerId, records);
   }
 
-  async function dayRecords(day: string): Promise<AttemptRecord[]> {
+  /**
+   * The day's records: what this request wrote, or a fresh read if that already
+   * holds more (another device appended since). Day files only grow, so the
+   * longer one that starts with our write is the newer one. GitHub can serve
+   * the old file for a moment after a write, so a fresh read alone could miss
+   * the records just written.
+   */
+  async function dayRecords(day: string, written: string): Promise<AttemptRecord[]> {
     const path = attemptsPath(day);
-    const file = await storage.read(path);
-    return file ? readLines(path, file.content) : [];
+    const fresh = (await storage.read(path))?.content;
+    const latest = fresh !== undefined && fresh.length > written.length && fresh.startsWith(written) ? fresh : written;
+    return readLines(path, latest);
   }
 
   return {
@@ -73,9 +81,15 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         const day = dayOf(record.createdAt);
         byDay.set(day, [...(byDay.get(day) ?? []), record]);
       }
+      const written = new Map<string, string>();
       for (const [day, list] of byDay) {
         const lines = list.map((r) => `${JSON.stringify(r)}\n`).join("");
-        await update(attemptsPath(day), async (current) => endLine(current) + lines, `Add ${list.length} attempt(s) on ${day}`);
+        const { content } = await update(
+          attemptsPath(day),
+          async (current) => endLine(current) + lines,
+          `Add ${list.length} attempt(s) on ${day}`,
+        );
+        written.set(day, content);
       }
 
       // The Attempts are stored now. A state that fails to update can be rebuilt from them.
@@ -85,15 +99,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           STATE,
           async (current) => {
             const stored = current === null ? null : parseState(safeJson(current));
-            if (!stored) {
-              state = await rebuilt();
-            } else {
-              // Each day is summarised again from its whole file, as it is now, so a
-              // record another device wrote meanwhile is counted, and none twice.
-              state = stored;
-              for (const day of byDay.keys()) state = withDay(state, day, await dayRecords(day));
-            }
-            return serialise(state);
+            // No usable state: rebuild from the archive, which may lag behind the
+            // write just made, so the days written here are summarised on top.
+            let next = stored ?? (await rebuilt());
+            // Each day is summarised again from its whole file, so a record another
+            // device wrote meanwhile is counted, and none twice.
+            for (const [day, content] of written) next = withDay(next, day, await dayRecords(day, content));
+            state = next;
+            return serialise(next);
           },
           `Update state after ${records.length} attempt(s)`,
         );

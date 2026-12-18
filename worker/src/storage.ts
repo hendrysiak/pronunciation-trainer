@@ -58,6 +58,14 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
     });
   }
 
+  /** GitHub answers the root's contents of an empty repo with 404 "This repository is empty." */
+  async function isEmptyRepo(): Promise<boolean> {
+    const res = await call(`${base}/contents/`);
+    if (res.status !== 404) return false;
+    const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
+    return typeof body?.message === "string" && /empty/i.test(body.message);
+  }
+
   function contentsUrl(path: string): string {
     return `${base}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
   }
@@ -100,7 +108,9 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
       // One archive of the default branch instead of a request per file: a
       // Worker on the free plan may make only 50 requests per call.
       const res = await call(`${base}/tarball`);
-      if (res.status === 404) return []; // an empty repo has no archive
+      // An empty repo has no archive; any other 404 (wrong repo, no access) is an error,
+      // so a rebuild never replaces a good state with an empty one.
+      if (res.status === 404 && (await isEmptyRepo())) return [];
       if (!res.ok || !res.body) throw await failure("archive", folder, res);
       const archive = new Uint8Array(
         await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),

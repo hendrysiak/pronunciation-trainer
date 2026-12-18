@@ -47,10 +47,23 @@ describe("GitHub storage", () => {
     expect(calls[1]!.url).toBe("https://api.github.com/repos/owner/data/git/blobs/big");
   });
 
-  it("gives null for a missing file and an empty list for a missing folder", async () => {
+  it("gives null for a missing file", async () => {
     const { storage } = fakeGitHub(() => Response.json({ message: "Not Found" }, { status: 404 }));
     expect(await storage.read("state.json")).toBeNull();
+  });
+
+  it("reads no files from an empty repo", async () => {
+    const { storage } = fakeGitHub(({ url }) =>
+      url.endsWith("/contents/")
+        ? Response.json({ message: "This repository is empty." }, { status: 404 })
+        : Response.json({ message: "Not Found" }, { status: 404 }),
+    );
     expect(await storage.readFolder("attempts")).toEqual([]);
+  });
+
+  it("fails, rather than reading nothing, when the archive is missing for another reason", async () => {
+    const { storage } = fakeGitHub(() => Response.json({ message: "Not Found" }, { status: 404 }));
+    await expect(storage.readFolder("attempts")).rejects.toThrow("HTTP 404");
   });
 
   it("writes base64 UTF-8 over the SHA it read, and returns the new SHA", async () => {

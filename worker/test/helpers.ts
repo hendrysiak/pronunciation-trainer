@@ -51,8 +51,13 @@ export class MemoryStorage implements Storage {
   private version = 0;
   /** Runs before each write, e.g. to make another device write first. */
   beforeWrite: ((path: string) => void) | undefined;
+  /** Files served as they were before the last write, like a lagging GitHub replica. */
+  stale = new Map<string, StoredFile | null>();
+  /** Files the archive leaves out, like an archive built before the last commit. */
+  missingFromArchive = new Set<string>();
 
   async read(path: string): Promise<StoredFile | null> {
+    if (this.stale.has(path)) return this.stale.get(path)!;
     return this.files.get(path) ?? null;
   }
 
@@ -65,7 +70,9 @@ export class MemoryStorage implements Storage {
 
   async readFolder(folder: string): Promise<{ path: string; content: string }[]> {
     const prefix = `${folder}/`;
-    return [...this.files].flatMap(([path, file]) => (path.startsWith(prefix) ? [{ path, content: file.content }] : []));
+    return [...this.files].flatMap(([path, file]) =>
+      path.startsWith(prefix) && !this.missingFromArchive.has(path) ? [{ path, content: file.content }] : [],
+    );
   }
 
   /** Writes as another device would, without a SHA check. */

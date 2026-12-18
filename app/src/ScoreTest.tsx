@@ -68,10 +68,7 @@ export function ScoreTest(props: {
       const scored = await scorer.score(sentence, controller.signal);
       setMic("granted");
       if (!live.current) return;
-      setPhase({ kind: "scored", scored, saved: "saving" });
-      const saved = await save(scored).catch((): SaveResult => ({ kind: "unreachable" }));
-      // Only if this is still the recording on screen.
-      if (live.current) setPhase((p) => (p.kind === "scored" && p.scored === scored ? { ...p, saved } : p));
+      await store(scored);
     } catch (error) {
       if (!live.current || controller.signal.aborted) {
         if (live.current) setPhase({ kind: "idle" });
@@ -82,6 +79,14 @@ export function ScoreTest(props: {
       if (failure.kind === "mic-denied") setMic("denied");
       setPhase({ kind: "failed", failure });
     }
+  }
+
+  /** Saves the scored recording; a failed save can be tried again from its message. */
+  async function store(scored: Scored) {
+    setPhase({ kind: "scored", scored, saved: "saving" });
+    const saved = await save(scored).catch((): SaveResult => ({ kind: "unreachable" }));
+    // Only if this is still the recording on screen.
+    if (live.current) setPhase((p) => (p.kind === "scored" && p.scored === scored ? { ...p, saved } : p));
   }
 
   async function allowMic() {
@@ -154,7 +159,9 @@ export function ScoreTest(props: {
       )}
 
       {phase.kind === "failed" && <Failure failure={phase.failure} signIn={signIn} />}
-      {phase.kind === "scored" && <SaveStatus saved={phase.saved} signIn={signIn} />}
+      {phase.kind === "scored" && (
+        <SaveStatus saved={phase.saved} signIn={signIn} retry={() => void store(phase.scored)} />
+      )}
       {phase.kind === "scored" && <Result scored={phase.scored} />}
     </section>
   );
@@ -176,18 +183,19 @@ function Failure({ failure, signIn }: { failure: ScoreFailure; signIn: string })
   );
 }
 
-function SaveStatus({ saved, signIn }: { saved: SaveResult | "saving"; signIn: string }) {
+function SaveStatus(props: { saved: SaveResult | "saving"; signIn: string; retry: () => void }) {
+  const { saved, signIn, retry } = props;
   const s = strings.save;
   if (saved === "saving") return <p class="muted small" aria-live="polite">{s.saving}</p>;
   if (saved.kind === "saved") return <p class="muted small" aria-live="polite">{s.saved}</p>;
   return (
     <div class="problem notice" role="alert">
       <p>{saveFailureText(saved)}</p>
-      {saved.kind === "signed-out" && (
-        <div class="actions">
-          <a class="button" href={signIn}>{strings.signIn}</a>
-        </div>
-      )}
+      <div class="actions">
+        {saved.kind === "signed-out" && <a class="button" href={signIn}>{strings.signIn}</a>}
+        {/* An error answer means nothing was stored. After a lost answer (unreachable) it may have been: saving again can then store it twice. */}
+        <button type="button" onClick={retry}>{s.retry}</button>
+      </div>
     </div>
   );
 }

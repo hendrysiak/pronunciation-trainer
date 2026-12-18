@@ -203,6 +203,27 @@ describe("GET /state", () => {
     expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(state);
   });
 
+  it("counts the records just written even when GitHub still serves the old day file", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    storage.beforeWrite = (path) => {
+      // From the day file's next write on, reads return the version before it.
+      if (path === DAY_FILE && !storage.stale.has(path)) storage.stale.set(path, storage.files.get(path)!);
+    };
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    storage.stale.clear();
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage)));
+  });
+
+  it("counts the records just written when the state is rebuilt from an archive that lags behind", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    storage.files.delete("state.json");
+    storage.missingFromArchive.add(DAY_FILE);
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    expect(attemptCount(JSON.parse(storage.files.get("state.json")!.content))).toBe(2);
+  });
+
   it("counts a record another device wrote meanwhile once, even when the state write conflicts", async () => {
     const { storage, deps } = setup();
     await handle(postAttempts({ attempts: [submission] }), deps);

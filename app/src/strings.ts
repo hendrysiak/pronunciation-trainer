@@ -67,6 +67,7 @@ export const strings = {
   copied: "Copied",
   save: {
     saving: "Saving…",
+    retry: "Save again",
     saved: "Saved to your history.",
     signedOut: "Scored, but not saved: your sign-in has expired. Sign in again.",
     unreachable: "Scored, but not saved: the server did not answer.",
