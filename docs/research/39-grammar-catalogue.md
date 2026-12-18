@@ -37,7 +37,7 @@ Each item in the content has an English description of the error, a **Polish exp
 
 | Code | Item | Clarity | Frequency | Priority | Sources |
 |---|---|---|---|---|---|
-| GR1 | Present perfect vs past simple | high | high | high | [1][5][6][7][10][11][15] |
+| GR1 | Present perfect vs past simple | high | high | high | [1][5][6][7][10][11][13][15] |
 | GR2 | Present perfect for a period up to now | high | high | high | [7][9][11][15][16] |
 | GR3 | *-ed* vs *-ing* adjectives | high | medium | medium–high | [1][5] |
 | GR4 | Question word order and auxiliaries | medium | high | medium–high | [1][6][15][16] |
@@ -60,7 +60,8 @@ Notes on the less obvious ratings:
 - **GR2 is separate from GR1.** *I work here for five years* is a different mistake from *I have seen it last week*: Polish uses the present tense for a period up to now, and in English the present simple with *for* reads as a plan (*I'm here for two weeks* = my stay lasts two weeks). That makes it a clarity problem, not just a form problem.
 - **GR3 rates clarity high** because *I'm boring* says the opposite of *I'm bored*. Its frequency is medium: two sources name it [1][5], with no count.
 - **Articles are medium clarity, not low.** Most article errors are local [13], but *a* and *the* carry new vs known information and *I like music* vs *I like the music* differ in meaning. Article errors are also the most persistent and most noticed sign of a Polish speaker [2][3][4], so they sit just below the tense items.
-- **GR8 and GR14 have high frequency on weak evidence** (teacher descriptions and the Polish mapping only); both have an open question in the content.
+- **GR8, GR12 and GR14 have high frequency on weak evidence** (one school-level study for GR12, teacher descriptions and the Polish mapping for GR8 and GR14); each has an open question in the content.
+- **GR1 and American English.** With *yet*, *already* and *ever*, American English also accepts the past simple (*Did you eat yet?*), so GR1's examples and exercises use only cases wrong in both varieties: a perfect with a finished time or in a *When* question. The Polish explanation says so.
 - **GR9** is rated medium frequency: Polish is a null-subject language, but at B2/C1 the omission shows mostly with dummy *it/there* (*Is important to…*, *Is a problem with…*), which is my judgment, not a count.
 - **Left out:** subject–verb agreement (*he don't*), because Polish has rich agreement and the transfer story does not predict it; word order beyond questions (named in [6][16], but mostly at school level); lexical pairs such as *lend/borrow* and *make/do*, which belong to vocabulary.
 
@@ -81,7 +82,7 @@ On the *say* rung the Learner reads the answer of a `correct` or `transform` ite
 ## Open questions
 
 1. **Frequency at B2/C1.** No error-tagged count of Polish learners' grammar errors at B2/C1 was found. The PELCRA and PICLE corpora could give one; the Grammar Profile will give the Learner's own.
-2. **Since/for/ago (GR8) and will after if (GR14).** Named only by teacher descriptions; to confirm from the Learner's free speech.
+2. **Since/for/ago (GR8), indirect questions (GR12) and will after if (GR14).** Named only by teacher descriptions or one school-level study; to confirm from the Learner's free speech.
 3. **Learner English.** The Polish chapter [14] was not available; worth reading if a copy turns up, to check the list and the examples.
 4. **Opportunities from Haiku.** Each item's `opportunity` text is written for the model that marks where the item applies; how well it does this is to check on real transcripts when `POST /grammar/analyse` is built.
 

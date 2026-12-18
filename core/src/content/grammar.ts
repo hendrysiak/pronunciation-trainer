@@ -159,8 +159,12 @@ function fitProblems(pattern: ItemPattern, item: ExerciseItem): string[] {
   }
   if (kind === "transform" && item.cue === undefined) problems.push("a transform item needs a cue");
   if (kind !== "transform" && item.cue !== undefined) problems.push(`a ${kind} item has no cue`);
-  if (kind === "correct" && item.answer !== undefined && item.answer.trim() === item.prompt.trim()) {
-    problems.push("answer must differ from the prompt");
+  if (kind === "correct") {
+    for (const answer of [item.answer, ...(item.accept ?? [])]) {
+      if (answer !== undefined && answer.trim() === item.prompt.trim()) {
+        problems.push(`answer ${JSON.stringify(answer)} must differ from the prompt`);
+      }
+    }
   }
   if (options !== undefined) {
     for (const answer of [item.answer, ...(item.accept ?? [])]) {
@@ -231,12 +235,14 @@ function readItem(r: Reader, value: unknown, path: string): GrammarItem {
   const clarity = r.oneOf(o.clarity, LEVELS, `${path}.clarity`);
   const frequency = r.oneOf(o.frequency, LEVELS, `${path}.frequency`);
   const expected = grammarPriority(clarity, frequency);
-  if (o.priority !== expected) {
+  // With a bad rating already reported, a priority message would name its fallback value, so skip it.
+  const ratingsValid = (LEVELS as readonly unknown[]).includes(o.clarity) && (LEVELS as readonly unknown[]).includes(o.frequency);
+  if (ratingsValid && o.priority !== expected) {
     r.fail(`${path}.priority`, `must be ${expected} for clarity ${clarity} × frequency ${frequency} (got ${JSON.stringify(o.priority)})`);
   }
 
   const explanation = r.string(o.explanation, `${path}.explanation`);
-  if (explanation && !/[ąćęłńóśźż]/i.test(explanation)) r.fail(`${path}.explanation`, "must be in Polish (no Polish letters found)");
+  if (explanation && !/[ąćęłńóśźż]/i.test(explanation)) r.fail(`${path}.explanation`, "must be in Polish (no Polish diacritics found)");
 
   const examples = r.array(o.examples, `${path}.examples`, (v, p): GrammarExample => {
     const e = r.object(v, p);

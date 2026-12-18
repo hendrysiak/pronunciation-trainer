@@ -79,8 +79,8 @@
       "clarity": "high",
       "frequency": "high",
       "priority": "high",
-      "error": "Uses the past simple for experience, recent results and unfinished time (\"Did you ever use Rust?\", \"I lost my badge\" meaning it is still lost), and the present perfect with a finished time (\"I have seen it last week\").",
-      "explanation": "Polski ma jeden czas przeszły, a angielski dwa. Present perfect (have + III forma) łączy przeszłość z teraźniejszością: doświadczenie bez podanego czasu (\"I've worked with Kafka\"), skutek widoczny teraz (\"I've lost my badge\" – nadal go nie mam) i okres, który jeszcze trwa (\"this week\", \"so far\", \"yet\"). Past simple mówi o zamkniętym momencie w przeszłości, zwykle z określeniem czasu: yesterday, last week, in 2019, ago, when… Z takim określeniem nigdy nie używaj present perfect: \"I saw it last week\", a nie \"I have seen it last week\". Pytanie kontrolne: czy podaję (albo mam na myśli) konkretny, zakończony czas? Tak → past simple. Nie, liczy się efekt albo doświadczenie do teraz → present perfect.",
+      "error": "Uses the present perfect with a finished time or in when-questions (\"I have seen it last week\", \"When have you joined?\"), and the past simple for experience and periods that include now (\"I never was in London\", \"How many bugs did you fix this week?\" with the week not over).",
+      "explanation": "Polski ma jeden czas przeszły, a angielski dwa. Present perfect (have + III forma) łączy przeszłość z teraźniejszością: doświadczenie bez podanego czasu (\"I've worked with Kafka\"), skutek widoczny teraz (\"I've lost my badge\" – nadal go nie mam) i okres, który jeszcze trwa (\"this week\", \"so far\", \"yet\"). Past simple mówi o zamkniętym momencie w przeszłości, zwykle z określeniem czasu: yesterday, last week, in 2019, ago, when… Z takim określeniem, a także w pytaniu \"When…?\", nigdy nie używaj present perfect: \"I saw it last week\", a nie \"I have seen it last week\". W amerykańskim angielskim z yet, already i ever past simple też uchodzi (\"Did you eat yet?\"), ale present perfect jest tam zawsze bezpieczny, a present perfect z zakończonym czasem jest błędem w każdej odmianie. Pytanie kontrolne: czy podaję (albo mam na myśli) konkretny, zakończony czas? Tak → past simple. Nie, liczy się efekt albo doświadczenie do teraz → present perfect.",
       "opportunity": "Every clause about a past event or state: one with a finished time expression (yesterday, last…, ago, in 2019, when…) needs the past simple; one about experience, a present result, or a period that includes now (ever, never, yet, already, so far, this week, recently) needs the present perfect.",
       "rationale": "Clarity high: the choice tells the listener whether something is over or still true (\"I lost my keys\" vs \"I've lost my keys\"), and a perfect with a finished time sounds contradictory. Frequency high: Polish has no grammatical perfect, so every description of Polish learners lists it [1][5][6][7][11][15]; it stays non-native even at very high proficiency in processing studies [10]. Hendrickson's global errors include tense choices that lead to misinterpretation [13].",
       "examples": [
@@ -90,13 +90,13 @@
           "note": "A finished time (last week) needs the past simple."
         },
         {
-          "wrong": "Did you ever work with Kubernetes?",
-          "right": "Have you ever worked with Kubernetes?",
-          "note": "Experience up to now, no time given."
+          "wrong": "When have you joined the team?",
+          "right": "When did you join the team?",
+          "note": "A question about a finished time."
         },
         {
-          "wrong": "I didn't finish the report yet.",
-          "right": "I haven't finished the report yet."
+          "wrong": "I have finished the report two hours ago.",
+          "right": "I finished the report two hours ago."
         },
         {
           "wrong": "We have released version 2 in March.",
@@ -130,10 +130,10 @@
           ],
           "instruction": "Put the verb in brackets in the right form.",
           "sample": {
-            "prompt": "I ___ (not / finish) the review yet, sorry.",
-            "answer": "haven't finished",
+            "prompt": "I ___ (not / see) your message until this morning, sorry.",
+            "answer": "didn't see",
             "accept": [
-              "have not finished"
+              "did not see"
             ]
           },
           "guidance": "Give the verb in brackets; accept contracted and full forms."
@@ -172,6 +172,7 @@
         7,
         10,
         11,
+        13,
         15
       ]
     },
@@ -423,7 +424,7 @@
             "correct",
             "say"
           ],
-          "instruction": "Write the question that the underlined part answers, starting with the word given.",
+          "instruction": "Write a question that asks for the information the word given points to, starting with that word.",
           "sample": {
             "prompt": "She moved to Berlin in 2021.",
             "cue": "When",
@@ -472,7 +473,7 @@
       "frequency": "high",
       "priority": "medium-high",
       "error": "Leaves out the indefinite article before a singular countable noun (\"She is developer\", \"I have question\", \"It's good idea\").",
-      "explanation": "Polski nie ma przedimków, więc najczęstszy błąd to ich brak. Rzeczownik policzalny w liczbie pojedynczej prawie nigdy nie stoi sam: potrzebuje a/an, the albo innego określnika (my, this, every…). A/an używasz, gdy coś pojawia się po raz pierwszy albo mówisz o jednym z wielu: \"I have a question\", \"She's a developer\" (zawód!), \"It's a good idea\". An przed samogłoską w wymowie: an hour, an API, ale a user. Sprawdź się: rzeczownik pojedynczy i policzalny bez niczego przed nim → prawie na pewno brakuje a/an albo the.",
+      "explanation": "Polski nie ma przedimków, więc najczęstszy błąd to ich brak. Rzeczownik policzalny w liczbie pojedynczej prawie nigdy nie stoi sam: potrzebuje a/an, the albo innego określnika (my, this, every…). A/an używasz, gdy coś pojawia się po raz pierwszy albo mówisz o jednym z wielu: \"I have a question\", \"She's a developer\" (zawód!), \"It's a good idea\". An stoi przed dźwiękiem samogłoskowym: an hour, an API, ale a user. Sprawdzian: rzeczownik pojedynczy i policzalny bez niczego przed nim → prawie na pewno brakuje a/an albo the.",
       "opportunity": "Every singular countable noun phrase that needs an indefinite article: first mention, one of many, jobs and descriptions after be (\"she's a tester\"), and a/an vs an before vowel sounds.",
       "rationale": "Clarity medium: meaning usually survives (a local error in Hendrickson's sense [13]), but a and the carry new vs known information, and missing articles are the most noticeable sign of a Polish speaker. Frequency high: zero article where one is needed was the most common error at every level among Polish learners [2]; idiomatic uses stay hard for advanced learners (68% correct) [3]; for article-less L1s a is harder than the and omission is the main error, still visible at B2 [4]; named in every profile [1][5][16].",
       "examples": [
@@ -509,10 +510,10 @@
             "—"
           ],
           "sample": {
-            "prompt": "We need ___ new laptop for the intern.",
+            "prompt": "Our intern starts on Monday, so we need to order ___ new laptop.",
             "answer": "a"
           },
-          "guidance": "Most items need a or an (first mention, jobs, one of many); include some where the or — is right so the answer is not always a."
+          "guidance": "Most items need a or an (first mention, jobs, one of many); include some where the or — is right so the answer is not always a. Give enough context that only one option fits."
         },
         {
           "id": "a-an-gap",
@@ -613,10 +614,10 @@
             "—"
           ],
           "sample": {
-            "prompt": "___ coffee in our office is terrible.",
+            "prompt": "___ coffee you made this morning is cold.",
             "answer": "the"
           },
-          "guidance": "Contrast general statements (no article) with specific or unique things (the). Use pairs such as \"Coffee is…\" / \"The coffee in our office is…\"."
+          "guidance": "Contrast general statements (no article) with specific or unique things (the). Use pairs such as \"Coffee is…\" / \"The coffee you made is…\". Only one option may fit: avoid nouns with a place phrase (\"coffee in our office\"), where both are possible."
         },
         {
           "id": "the-zero-gap",
@@ -693,8 +694,8 @@
           "right": "The release is on Friday at 3 p.m."
         },
         {
-          "wrong": "You can see it on this screenshot.",
-          "right": "You can see it in this screenshot."
+          "wrong": "There are three people on this photo.",
+          "right": "There are three people in this photo."
         }
       ],
       "patterns": [
@@ -724,7 +725,7 @@
             "recognise",
             "correct"
           ],
-          "instruction": "Write the missing preposition, or — if none is needed.",
+          "instruction": "Write the missing preposition.",
           "sample": {
             "prompt": "Who is responsible ___ the CI pipeline?",
             "answer": "for"
@@ -867,7 +868,7 @@
       "frequency": "medium",
       "priority": "medium",
       "error": "Leaves out the subject, as Polish allows: \"Is raining\", \"Is important to test it\", \"Is a problem with the server\", \"In my team work six people\", and drops the pronoun in a second clause (\"I called him but didn't answer\").",
-      "explanation": "Po polsku podmiot często znika, bo końcówka czasownika mówi, kto działa (\"Pracuję\", \"Pada\"). Po angielsku każde zdanie potrzebuje podmiotu. Gdy nie ma prawdziwego wykonawcy, wstawiasz \"puste\" it albo there: \"It's raining\", \"It's important to test it\", \"There's a problem with the server\", \"There are six people on my team\" (nie \"In my team work six people\"). It – gdy mówisz o pogodzie, czasie, ocenie (\"It's hard to…\"); there is/are – gdy mówisz, że coś istnieje albo gdzieś jest.",
+      "explanation": "Po polsku podmiot często znika, bo końcówka czasownika mówi, kto działa (\"Pracuję\", \"Pada\"). Po angielsku każde zdanie potrzebuje podmiotu. Gdy nie ma prawdziwego wykonawcy, wstawiasz \"puste\" it albo there: \"It's raining\", \"It's important to test it\", \"There's a problem with the server\", \"There are six people on my team\" (nie \"In my team work six people\"). Podmiot powtarzasz też w drugiej części zdania, gdy się zmienia: \"I called him but he didn't answer\". It – gdy mówisz o pogodzie, czasie, ocenie (\"It's hard to…\"); there is/are – gdy mówisz, że coś istnieje albo gdzieś jest.",
       "opportunity": "Every finite clause, especially those about weather, time, distance, evaluations (\"it's important/hard to…\"), existence (\"there is/are\") and second clauses joined by and/but where the subject changes.",
       "rationale": "Clarity medium: a missing subject can leave it unclear who did something (\"I called him but didn't answer\"), and \"Is a problem\" sounds like a question. Frequency medium: Polish is a null-subject language; omission of the personal pronoun is predicted for Polish students [11] and listed by teacher descriptions (\"Is raining\") [16]; at B2/C1 it shows mostly with dummy it/there rather than ordinary subjects (own judgment, no count found).",
       "examples": [
@@ -895,15 +896,15 @@
           "instruction": "Pick the words that fit (— means nothing).",
           "options": [
             "It's",
-            "There's",
-            "Is",
+            "There are",
+            "Are",
             "—"
           ],
           "sample": {
-            "prompt": "___ a typo in the config file.",
-            "answer": "There's"
+            "prompt": "___ two typos in the config file.",
+            "answer": "There are"
           },
-          "guidance": "Mix existence (there is/are), evaluations and weather (it), and include the bare Polish-style form as a wrong option."
+          "guidance": "Mix existence (there is/are), evaluations and weather (it), and include the bare Polish-style form as a wrong option. Only one option may fit: \"___ a typo\" allows both It's and There's."
         },
         {
           "id": "subject-gap",
@@ -1139,7 +1140,7 @@
     },
     {
       "code": "GR12",
-      "title": "Indirect questions keep question word order",
+      "title": "Indirect questions",
       "area": "sentence-structure",
       "clarity": "low",
       "frequency": "high",
@@ -1220,7 +1221,8 @@
       ],
       "sources": [
         6
-      ]
+      ],
+      "openQuestion": "Only one source (school learners, no counts) names this for Polish speakers; the high frequency is my judgment for advanced learners. To confirm from the Learner's speech."
     },
     {
       "code": "GR13",
@@ -1230,7 +1232,7 @@
       "frequency": "high",
       "priority": "low-medium",
       "error": "Treats uncountable nouns as countable, as their Polish equivalents are: \"informations\", \"advices\", \"an equipment\", \"softwares\", \"feedbacks\", \"many money\", \"a good news\".",
-      "explanation": "Część rzeczowników policzalnych po polsku jest po angielsku niepoliczalna: information, advice, feedback, software, equipment, furniture, news, research, progress, knowledge, evidence, homework. Nie mają liczby mnogiej ani a/an: \"some information\", \"a piece of advice\", \"much feedback\", \"the news is good\" (czasownik w liczbie pojedynczej!). Mówisz \"many\" i \"a few\" przy policzalnych, \"much\" i \"a little\" przy niepoliczalnych.",
+      "explanation": "Część rzeczowników policzalnych po polsku jest po angielsku niepoliczalna: information, advice, feedback, software, equipment, furniture, news, research, progress, knowledge, evidence, homework. Nie mają liczby mnogiej ani a/an: \"some information\", \"a piece of advice\", \"not much feedback\", \"the news is good\" (czasownik w liczbie pojedynczej!). Mówisz \"many\" i \"a few\" przy policzalnych, \"much\" i \"a little\" przy niepoliczalnych.",
       "opportunity": "Every use of a noun that is uncountable in English but countable in Polish (information, advice, feedback, software, equipment, news, research, progress, knowledge, hardware, furniture), with its determiner (a/an, many/much) and verb agreement.",
       "rationale": "Clarity low: meaning survives. Frequency high: listed in every profile (\"her advices\", plural information) [1][6][15][16], and the IT words (software, feedback, hardware) come up daily in the Learner's work.",
       "examples": [
@@ -1340,8 +1342,8 @@
           "right": "If the tests pass, we'll deploy."
         },
         {
-          "wrong": "I'll let you know when I will get the results.",
-          "right": "I'll let you know when I get the results."
+          "wrong": "I'll call you as soon as I will finish.",
+          "right": "I'll call you as soon as I finish."
         },
         {
           "wrong": "If I would have more time, I would write more tests.",

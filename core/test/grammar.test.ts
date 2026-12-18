@@ -117,8 +117,11 @@ describe("exerciseItemProblems", () => {
       sample: { prompt: "I have seen him yesterday.", answer: "I saw him yesterday." },
     };
     expect(exerciseItemProblems(correct, { prompt: "I saw him yesterday.", answer: "I saw him yesterday." })).toEqual([
-      "answer must differ from the prompt",
+      'answer "I saw him yesterday." must differ from the prompt',
     ]);
+    expect(
+      exerciseItemProblems(correct, { prompt: "I have seen him yesterday.", answer: "I saw him yesterday.", accept: ["I have seen him yesterday."] }),
+    ).toEqual(['answer "I have seen him yesterday." must differ from the prompt']);
   });
 
   it("asks a transformation for a cue and a free-response prompt for no answer", () => {
@@ -160,6 +163,14 @@ describe("Grammar Catalogue validation", () => {
     );
   });
 
+  it("reports a bad rating once, without a priority message naming a value nobody wrote", () => {
+    const bad = clone(grammarJson);
+    items(bad)[0]!.clarity = "hgih";
+    const problems = problemsOf(() => loadGrammarCatalogue(bad));
+    expect(problems).toContainEqual(expect.stringMatching(/^grammarCatalogue\.items\[0\]\.clarity: must be one of high, medium, low/));
+    expect(problems.filter((p) => p.startsWith("grammarCatalogue.items[0].priority"))).toEqual([]);
+  });
+
   it("refuses items out of priority order", () => {
     const bad = clone(grammarJson) as { items: unknown[] };
     bad.items.push(bad.items.shift());
@@ -170,7 +181,7 @@ describe("Grammar Catalogue validation", () => {
     const bad = clone(grammarJson);
     items(bad)[0]!.explanation = "Use the present perfect for unfinished time.";
     expect(problemsOf(() => loadGrammarCatalogue(bad))).toContainEqual(
-      "grammarCatalogue.items[0].explanation: must be in Polish (no Polish letters found)",
+      "grammarCatalogue.items[0].explanation: must be in Polish (no Polish diacritics found)",
     );
   });
 

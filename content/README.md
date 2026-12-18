@@ -37,7 +37,7 @@ An item with `"measure": "indicative"` is an Indicative Measure: its errors, rea
 
 ## Grammar Catalogue
 
-Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` must follow from the two (`grammarPriority`: 3/2/1 multiplied; 9 high, 6 medium-high, 4 medium, 3 low-medium, less low), and items must be in priority order. The `explanation` is in Polish, shown when a Grammar Target starts; everything else, including examples and exercise text, is in English. `opportunity` says where the item applies, for the model that analyses transcripts. Codes are `GR` plus a number and never change meaning. Sources are numbers into the file's `references`, which repeat the source list of `docs/research/39-grammar-catalogue.md`.
+Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` must follow from the two (`grammarPriority`: 3/2/1 multiplied; 9 high, 6 medium-high, 4 medium, 3 low-medium, less low), and items must be in priority order. The `explanation` is in Polish, shown when a Grammar Target starts; everything else, including examples and exercise text, is in English. `opportunity` says where the item applies, for the model that analyses transcripts. Codes are `GR` plus a number and never change meaning. Sources are numbers into the file's `references`, which repeat the source list of `docs/research/39-grammar-catalogue.md`; a reference no item cites (such as an unread background source) is allowed.
 
 `patterns` say how exercise items are made for each rung of the Grammar Ladder (recognise, correct, say, use); every item covers all four.
 
@@ -49,7 +49,7 @@ Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` 
 | `transform` | correct, say | a `prompt`, a `cue` to use and the `answer` |
 | `prompt` | use | a free-response `prompt`, no answer |
 
-`accept` lists other correct answers; `guidance` tells the generating model what to vary. The core's `exerciseItemProblems` checks an item against its pattern: it runs on every sample when the catalogue loads, and on generated items before they are shown.
+`accept` lists other correct answers; `guidance` tells the generating model what to vary. Answers are matched exactly as written, with straight apostrophes (`haven't`); the scorer should normalise case, spaces and curly quotes from phone keyboards before comparing. The core's `exerciseItemProblems` checks an item against its pattern: it runs on every sample when the catalogue loads, and on generated items before they are shown.
 
 ## Rebuilding the lexicon
 
