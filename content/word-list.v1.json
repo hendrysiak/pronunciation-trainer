@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "title": "Word List v1: words Polish speakers often mispronounce",
+  "catalogueVersion": 1,
+  "source": {
+    "note": "docs/research/11-error-catalogue-and-word-list.md",
+    "asOf": "2026-12-17"
+  },
+  "phonemeSet": "azure-en-us-ipa",
+  "references": {
+    "17": {
+      "citation": "Porzuczek and Rojczyk 2017, word stress in Poles",
+      "url": "https://czasopisma.uni.lodz.pl/research/article/download/2985/2596/10163"
+    },
+    "23": {
+      "citation": "Szpyra-Kozłowska 2012, mispronounced words in advanced learners",
+      "url": "https://czasopisma.uni.lodz.pl/research/article/download/7918/7806/20165"
+    },
+    "24": {
+      "citation": "Szpyra-Kozłowska and Stasiak 2010, From focus on sounds to focus on words",
+      "url": "https://czasopisma.uni.lodz.pl/research/article/download/8288/8195/21374"
+    }
+  },
+  "words": [
+    {"word": "data", "ipa": "ˈdeɪtə", "tag": "it", "typicalError": "[ˈdata] from Polish", "codes": ["G4"], "spelling": true, "basis": "own-selection", "sources": [], "remark": "GA often flaps the /t/: [ˈdeɪɾə]; Azure's en-US set has no flap."},
+    {"word": "database", "ipa": "ˈdeɪtəbeɪs", "tag": "it", "typicalError": "[ˈdatabejs]", "codes": [], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "cache", "ipa": "kæʃ", "tag": "it", "typicalError": "[keʃ], [kaʃ], [ˈkaʃe]", "codes": ["G4"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "Linux", "ipa": "ˈlɪnəks", "tag": "it", "typicalError": "[ˈlinuks]", "codes": ["G3", "G10"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "Azure", "ipa": "ˈæʒɚ", "tag": "it", "typicalError": "[aˈzur], [ˈejdʒur]", "codes": ["G4", "G5"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "width", "ipa": "wɪdθ", "tag": "it", "typicalError": "[vit], [wit]", "codes": ["G9", "G2", "G11"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "height", "ipa": "haɪt", "tag": "it", "typicalError": "[xejt]", "codes": [], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "suite", "ipa": "swit", "tag": "it", "typicalError": "[sjut], [sujt]", "codes": [], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "queue", "ipa": "kju", "tag": "it", "typicalError": "[kweu], [kwi]", "codes": [], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "router", "ipa": "ˈɹaʊtɚ", "alternatives": ["ˈɹutɚ"], "tag": "it", "typicalError": "[ˈruter] with a trilled \"r\"", "codes": ["G5"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "server", "ipa": "ˈsɝvɚ", "tag": "it", "typicalError": "[ˈserver]", "codes": ["G5"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "framework", "ipa": "ˈfɹeɪmwɝk", "tag": "it", "typicalError": "[ˈfrejmwork]", "codes": ["G5"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "developer", "ipa": "dɪˈvɛləpɚ", "tag": "it", "typicalError": "[ˈdevɛloper] (stress shifted left)", "codes": ["A1", "G10"], "spelling": false, "basis": "research", "sources": [17]},
+    {"word": "deploy", "ipa": "dɪˈplɔɪ", "tag": "it", "typicalError": "[ˈdiplɔj]", "codes": ["A1"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "parameter", "ipa": "pəˈɹæmətɚ", "tag": "it", "typicalError": "[paraˈmetr]", "codes": ["A1", "G10"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "analysis", "ipa": "əˈnælɪsɪs", "tag": "it", "typicalError": "[anaˈlizis]", "codes": ["A1", "G4"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "repository", "ipa": "ɹɪˈpɑzətɔɹi", "tag": "it", "typicalError": "[repoˈzitori]", "codes": ["A1"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "method", "ipa": "ˈmɛθəd", "tag": "it", "typicalError": "[ˈmetot]", "codes": ["G11", "G2", "G10"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "thread", "ipa": "θɹɛd", "tag": "it", "typicalError": "[fret], [tret]", "codes": ["G11", "G2"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "authentication", "ipa": "ɔˌθɛntəˈkeɪʃən", "tag": "it", "typicalError": "[awtentiˈkejʃn]", "codes": ["G11"], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "Windows", "ipa": "ˈwɪndoʊz", "tag": "it", "typicalError": "[ˈvindows]", "codes": ["G9", "G6", "G2"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "debug", "ipa": "diˈbʌg", "tag": "it", "typicalError": "[ˈdebak]", "codes": ["A1", "G7", "G2"], "spelling": false, "basis": "own-selection", "sources": []},
+    {"word": "integer", "ipa": "ˈɪntədʒɚ", "tag": "it", "typicalError": "[ˈinteger] with [g]", "codes": [], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "variable", "ipa": "ˈvɛɹiəbəl", "tag": "it", "typicalError": "[variˈejbl]", "codes": ["A1"], "spelling": true, "basis": "own-selection", "sources": []},
+    {"word": "said", "ipa": "sɛd", "tag": "everyday", "typicalError": "[sejt]", "codes": ["G2"], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "says", "ipa": "sɛz", "tag": "everyday", "typicalError": "[sejs]", "codes": [], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "foreign", "ipa": "ˈfɔɹən", "tag": "everyday", "typicalError": "[foˈrejn]", "codes": ["A1"], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "comfortable", "ipa": "ˈkʌmftɚbəl", "tag": "everyday", "typicalError": "[komforˈtejbl]", "codes": ["A1"], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "vegetables", "ipa": "ˈvɛdʒtəbəlz", "tag": "everyday", "typicalError": "[vedʒeˈtejbls]", "codes": ["A1"], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "colonel", "ipa": "ˈkɝnəl", "tag": "everyday", "typicalError": "[koˈlonel]", "codes": [], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "work", "ipa": "wɝk", "tag": "everyday", "typicalError": "[work]", "codes": ["G5"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "walk", "ipa": "wɔk", "tag": "everyday", "typicalError": "[wolk]", "codes": ["G6"], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "nurse", "ipa": "nɝs", "tag": "everyday", "typicalError": "[nars]", "codes": ["G5"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "country", "ipa": "ˈkʌntɹi", "tag": "everyday", "typicalError": "[ˈkawntri]", "codes": ["G7"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "climate", "ipa": "ˈklaɪmət", "tag": "everyday", "typicalError": "[ˈklajmejt]", "codes": ["G10"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "captain", "ipa": "ˈkæptən", "tag": "everyday", "typicalError": "[ˈkeptejn]", "codes": ["G4", "G10"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "ancient", "ipa": "ˈeɪnʃənt", "tag": "everyday", "typicalError": "[ˈenʃent]", "codes": [], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "lettuce", "ipa": "ˈlɛtəs", "tag": "everyday", "typicalError": "[ˈletjus]", "codes": ["G10"], "spelling": false, "basis": "research", "sources": [24], "remark": "GA often flaps the /t/: [ˈlɛɾəs]; Azure's en-US set has no flap."},
+    {"word": "steak", "ipa": "steɪk", "tag": "everyday", "typicalError": "[stik]", "codes": [], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "sweat", "ipa": "swɛt", "tag": "everyday", "typicalError": "[swit]", "codes": [], "spelling": true, "basis": "research", "sources": [24]},
+    {"word": "don't", "ipa": "doʊnt", "tag": "everyday", "typicalError": "[dont]", "codes": ["G6"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "saw", "ipa": "sɔ", "tag": "everyday", "typicalError": "[sow]", "codes": ["G6"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "certificate", "ipa": "sɚˈtɪfɪkət", "tag": "everyday", "typicalError": "[serˈtifikejt]", "codes": ["G5", "G10"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "surface", "ipa": "ˈsɝfəs", "tag": "everyday", "typicalError": "[ˈserfejs]", "codes": ["G5", "G10"], "spelling": false, "basis": "research", "sources": [24]},
+    {"word": "ceiling", "ipa": "ˈsilɪŋ", "tag": "everyday", "typicalError": "vowels [i]–[i] levelled, [g] at the end", "codes": ["G3", "G8"], "spelling": false, "basis": "research", "sources": [23]},
+    {"word": "strengths", "ipa": "stɹɛŋkθs", "tag": "everyday", "typicalError": "simplified cluster", "codes": ["G11"], "spelling": false, "basis": "research", "sources": [23]},
+    {"word": "event", "ipa": "ɪˈvɛnt", "tag": "everyday", "typicalError": "[ˈivent]", "codes": ["A1"], "spelling": false, "basis": "research", "sources": [17]},
+    {"word": "success", "ipa": "səkˈsɛs", "tag": "everyday", "typicalError": "[ˈsukses]", "codes": ["A1", "G10"], "spelling": false, "basis": "research", "sources": [17]},
+    {"word": "area", "ipa": "ˈɛɹiə", "tag": "everyday", "typicalError": "[aˈrea]", "codes": ["A1"], "spelling": true, "basis": "research", "sources": [17]},
+    {"word": "determine", "ipa": "dɪˈtɝmən", "tag": "everyday", "typicalError": "[ˈdetermajn]", "codes": ["A1", "G5"], "spelling": false, "basis": "research", "sources": [17]},
+    {"word": "receipt", "ipa": "ɹɪˈsit", "tag": "everyday", "typicalError": "[reˈsipt]", "codes": [], "spelling": true, "basis": "own-selection", "sources": [], "remark": "silent letter"},
+    {"word": "Wednesday", "ipa": "ˈwɛnzdeɪ", "tag": "everyday", "typicalError": "[ˈwednezdej]", "codes": ["G9"], "spelling": true, "basis": "own-selection", "sources": []}
+  ]
+}

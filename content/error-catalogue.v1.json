@@ -1,0 +1,653 @@
+{
+  "version": 1,
+  "title": "Error Catalogue v1: typical pronunciation errors of Polish speakers of English",
+  "source": { "note": "docs/research/11-error-catalogue-and-word-list.md", "asOf": "2026-12-17" },
+  "referenceAccent": "General American",
+  "phonemeSet": "azure-en-us-ipa",
+  "references": {
+    "1": { "citation": "Microsoft, Pronunciation Assessment docs", "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment" },
+    "2": { "citation": "Microsoft, Pronunciation Assessment Transparency Note", "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/pronunciation-assessment/transparency-note-pronunciation-assessment" },
+    "3": { "citation": "Microsoft, SSML phonetic sets (en-US)", "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets" },
+    "4": { "citation": "Microsoft Q&A, moderator answer on word and phoneme scores", "url": "https://learn.microsoft.com/en-us/answers/questions/5707709/azure-speech-pronunciation-assessment-word-and-pho" },
+    "5": { "citation": "Jenkins 2002, Applied Linguistics 23(1)", "url": "https://eprints.soton.ac.uk/46170/" },
+    "6": { "citation": "Jenkins, Global English and the teaching of pronunciation", "url": "https://pedagogie-archive.ac-orleans-tours.fr/fileadmin/user_upload/anglaisLP/dossier_ressources/global_english_teaching_pronunciation.pdf" },
+    "7": { "citation": "Wikipedia, Lingua Franca Core (secondary; summarises Jenkins 2002 and its critique)", "url": "https://en.wikipedia.org/wiki/Lingua_Franca_Core" },
+    "8": { "citation": "Sewell 2021, Frontiers in Communication (secondary; Catford, Brown, Munro and Derwing 2006)", "url": "https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378" },
+    "9": { "citation": "Sewell 2018, Key concepts: functional load (secondary; Brown's ranks)", "url": "http://www.pronunciationforteachers.com/uploads/6/0/5/9/60596853/key_concepts_functional_load_asewell.pdf" },
+    "10": { "citation": "Tergujeff 2022 (secondary regarding Brown)", "url": "https://jyx.jyu.fi/bitstreams/d793bd16-25bd-445a-82dc-67047df25cd7/download" },
+    "11": { "citation": "Suzukida and Saito, Language Teaching Research", "url": "https://discovery.ucl.ac.uk/id/eprint/10079887/1/LTR2019.pdf" },
+    "12": { "citation": "Gilner and Morales, functional load for the 10,000 most frequent words", "url": "https://core.ac.uk/download/235243802.pdf" },
+    "13": { "citation": "Rojczyk and Porzuczek 2019, teaching pronunciation to Polish English-studies students", "url": "https://core.ac.uk/download/477999735.pdf" },
+    "14": { "citation": "Gralińska-Brawata 2022 (secondary regarding the error catalogue; after Sobkowiak 2004 and Śpiewak and Gołębiowska 2001)", "url": "https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.ojs-doi-10_25312_2391-5137_17_2022_17agb/c/articles-2191876.pdf.pdf" },
+    "15": { "citation": "Schwartz 2012, glottal stop and devoicing in Polish English", "url": "https://dspace.uni.lodz.pl/handle/11089/9643" },
+    "16": { "citation": "Porzuczek 2012, timing", "url": "https://core.ac.uk/download/197748921.pdf" },
+    "17": { "citation": "Porzuczek and Rojczyk 2017, word stress in Poles", "url": "https://czasopisma.uni.lodz.pl/research/article/download/2985/2596/10163" },
+    "18": { "citation": "Domahs et al. 2012, stress deafness in Poles", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3485581/" },
+    "19": { "citation": "Ghosh and Levis 2021 (secondary regarding Field 2005)", "url": "https://www.frontiersin.org/articles/10.3389/fcomm.2021.628780" },
+    "20": { "citation": "Barańska and Zając 2014, weak forms", "url": "https://czasopisma.uni.lodz.pl/research/article/download/6408/6024/17834" },
+    "21": { "citation": "Kul 2016, teaching connected speech in a Polish classroom", "url": "https://doi.org/10.1515/rela-2016-0024" },
+    "22": { "citation": "Klimczak-Pawlak and Waniek-Klimczak 2023, pitch accent", "url": "https://czasopisma.uni.lodz.pl/research/article/download/21535/21368/50486" },
+    "23": { "citation": "Szpyra-Kozłowska 2012, mispronounced words in advanced learners", "url": "https://czasopisma.uni.lodz.pl/research/article/download/7918/7806/20165" },
+    "24": { "citation": "Szpyra-Kozłowska and Stasiak 2010, From focus on sounds to focus on words", "url": "https://czasopisma.uni.lodz.pl/research/article/download/8288/8195/21374" },
+    "25": { "citation": "Josipović Smojver, review of Szpyra-Kozłowska, Pronunciation in EFL Instruction (secondary)", "url": "https://hrcak.srce.hr/file/244993" },
+    "26": { "citation": "Porzuczek 2015, global and local errors (abstract only)", "url": "https://rd.springer.com/chapter/10.1007/978-3-319-11092-9_10" }
+  },
+  "items": [
+    {
+      "code": "G1",
+      "title": "Missing aspiration of /p t k/",
+      "area": "sound",
+      "priority": "high",
+      "measure": "indicative",
+      "lfc": "core",
+      "functionalLoad": "high",
+      "error": "Polish /p t k/ are unaspirated, so a native listener may hear /b d g/ (town as down). Aspiration is hard to carry into free speech.",
+      "rationale": "Lingua Franca Core; /p/–/b/, /t/–/d/ and /k/–/g/ are high functional load contrasts.",
+      "azure": "No symbol for aspiration in the en-US set. Missing aspiration may lower the /p t k/ score or put /b d g/ in NBest; not confirmed.",
+      "minimalPairs": [
+        { "a": { "word": "pin", "ipa": "pɪn" }, "b": { "word": "bin", "ipa": "bɪn" } },
+        { "a": { "word": "town", "ipa": "taʊn" }, "b": { "word": "down", "ipa": "daʊn" } },
+        { "a": { "word": "coat", "ipa": "koʊt" }, "b": { "word": "goat", "ipa": "goʊt" } },
+        { "a": { "word": "pair", "ipa": "pɛɹ" }, "b": { "word": "bear", "ipa": "bɛɹ" } }
+      ],
+      "examples": [
+        { "text": "spin", "ipa": "spɪn", "counterExample": true, "note": "no aspiration after /s/" },
+        { "text": "stack", "ipa": "stæk", "counterExample": true, "note": "no aspiration after /s/" },
+        { "text": "skill", "ipa": "skɪl", "counterExample": true, "note": "no aspiration after /s/" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [
+          { "phonemes": ["p", "t", "k"], "after": ["#"], "before": ["vowel", "ɹ", "l", "w", "j"] },
+          { "phonemes": ["p", "t", "k"], "before": ["stressed-vowel"], "notAfter": ["s"] }
+        ],
+        "errors": { "scoreBelow": 60, "substitutions": { "p": ["b"], "t": ["d"], "k": ["g"] } }
+      },
+      "sources": [6, 7, 9, 10, 12, 13],
+      "openQuestion": "Does missing aspiration lower the /p t k/ score or give /b d g/ in NBest? Test with 10 recordings of pin/bin and town/down with and without aspiration."
+    },
+    {
+      "code": "G2",
+      "title": "Final devoicing and vowel length",
+      "area": "sound",
+      "priority": "high",
+      "measure": "hard",
+      "lfc": "core",
+      "functionalLoad": "high",
+      "error": "Polish final devoicing (bad as bat), often with a shorter vowel, so pairs like pat/pad merge. In English the main cue to final voicing is the longer vowel before it.",
+      "rationale": "Lingua Franca Core (consonants and vowel shortening before voiceless ones); /t/–/d/ and /s/–/z/ are high functional load.",
+      "azure": "The final consonant is measured hard (/d/ vs /t/ in NBest); vowel length only indicatively, from phoneme Duration.",
+      "minimalPairs": [
+        { "a": { "word": "bad", "ipa": "bæd" }, "b": { "word": "bat", "ipa": "bæt" } },
+        { "a": { "word": "leave", "ipa": "liv" }, "b": { "word": "leaf", "ipa": "lif" } },
+        { "a": { "word": "eyes", "ipa": "aɪz" }, "b": { "word": "ice", "ipa": "aɪs" } },
+        { "a": { "word": "dog", "ipa": "dɔg" }, "b": { "word": "dock", "ipa": "dɑk" } },
+        { "a": { "word": "code", "ipa": "koʊd" }, "b": { "word": "coat", "ipa": "koʊt" } }
+      ],
+      "examples": [
+        { "text": "said", "ipa": "sɛd" },
+        { "text": "Windows", "ipa": "ˈwɪndoʊz" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [
+          { "phonemes": ["b", "d", "g", "v", "z", "ʒ", "dʒ", "ð"], "before": ["#"] }
+        ],
+        "errors": {
+          "scoreBelow": 60,
+          "substitutions": { "b": ["p"], "d": ["t"], "g": ["k"], "v": ["f"], "z": ["s"], "ʒ": ["ʃ"], "dʒ": ["tʃ"], "ð": ["θ"] }
+        },
+        "signals": [
+          { "type": "vowel-duration-ratio", "note": "Duration of the vowel before a final voiced consonant against the same vowel before a voiceless one; no Microsoft norm, so indicative only." }
+        ]
+      },
+      "sources": [6, 7, 10, 12, 14, 15, 16],
+      "openQuestion": "Can the Duration ratio of a vowel before /d/ and /t/ serve as a measure?"
+    },
+    {
+      "code": "G3",
+      "title": "/ɪ/–/i/",
+      "area": "sound",
+      "priority": "high",
+      "measure": "hard",
+      "lfc": "core",
+      "functionalLoad": "high",
+      "error": "One Polish [i] for both (ship/sheep), with no length contrast. Words with several high front vowels (cheating, receiving) are very hard even for advanced learners.",
+      "rationale": "Lingua Franca Core (length); high functional load in Catford and Brown.",
+      "azure": "Hard: /ɪ/ and /i/ are separate symbols.",
+      "minimalPairs": [
+        { "a": { "word": "ship", "ipa": "ʃɪp" }, "b": { "word": "sheep", "ipa": "ʃip" } },
+        { "a": { "word": "live", "ipa": "lɪv" }, "b": { "word": "leave", "ipa": "liv" } },
+        { "a": { "word": "fill", "ipa": "fɪl" }, "b": { "word": "feel", "ipa": "fil" } },
+        { "a": { "word": "bit", "ipa": "bɪt" }, "b": { "word": "beat", "ipa": "bit" } },
+        { "a": { "word": "fit", "ipa": "fɪt" }, "b": { "word": "feat", "ipa": "fit" } }
+      ],
+      "examples": [
+        { "text": "cheating", "ipa": "ˈtʃitɪŋ" },
+        { "text": "receiving", "ipa": "ɹɪˈsivɪŋ" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ɪ", "i"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ɪ": ["i"], "i": ["ɪ"] } }
+      },
+      "sources": [6, 7, 8, 14, 23]
+    },
+    {
+      "code": "G4",
+      "title": "/æ/–/ɛ/ (and /æ/ as [a])",
+      "area": "sound",
+      "priority": "high",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "high",
+      "error": "/æ/ replaced by Polish [ɛ] or, more often, [a] (man/men).",
+      "rationale": "/æ/–/ɛ/ is a high functional load contrast. The Lingua Franca Core does not require vowel quality, but this contrast rests mainly on quality, so functional load prevails.",
+      "azure": "Hard: /æ/ and /ɛ/ are separate; [a] shows up as /ɑ/ or /ʌ/ in NBest.",
+      "minimalPairs": [
+        { "a": { "word": "bad", "ipa": "bæd" }, "b": { "word": "bed", "ipa": "bɛd" } },
+        { "a": { "word": "man", "ipa": "mæn" }, "b": { "word": "men", "ipa": "mɛn" } },
+        { "a": { "word": "sad", "ipa": "sæd" }, "b": { "word": "said", "ipa": "sɛd" } },
+        { "a": { "word": "pan", "ipa": "pæn" }, "b": { "word": "pen", "ipa": "pɛn" } }
+      ],
+      "examples": [
+        { "text": "cache", "ipa": "kæʃ" },
+        { "text": "stack", "ipa": "stæk" },
+        { "text": "back-end", "ipa": "ˈbækˌɛnd" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["æ"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "æ": ["ɛ", "ɑ", "ʌ"] } }
+      },
+      "sources": [9, 12, 13, 14]
+    },
+    {
+      "code": "G5",
+      "title": "NURSE /ɝ/ and /ɚ/",
+      "area": "sound",
+      "priority": "high",
+      "measure": "hard",
+      "lfc": "core",
+      "functionalLoad": "not-applicable",
+      "error": "/ɝ/ as Polish [o] or [ɛ], often with a spelling pronunciation: work as [work], nurse as [nars].",
+      "rationale": "The only vowel whose quality the Lingua Franca Core considers necessary. Confusing work and walk directly risks misunderstanding.",
+      "azure": "Hard: /ɝ/ and /ɚ/ are separate symbols.",
+      "minimalPairs": [
+        { "a": { "word": "work", "ipa": "wɝk" }, "b": { "word": "walk", "ipa": "wɔk" } },
+        { "a": { "word": "word", "ipa": "wɝd" }, "b": { "word": "ward", "ipa": "wɔɹd" } },
+        { "a": { "word": "firm", "ipa": "fɝm" }, "b": { "word": "farm", "ipa": "fɑɹm" } },
+        { "a": { "word": "burn", "ipa": "bɝn" }, "b": { "word": "barn", "ipa": "bɑɹn" } }
+      ],
+      "examples": [
+        { "text": "server", "ipa": "ˈsɝvɚ" },
+        { "text": "framework", "ipa": "ˈfɹeɪmwɝk" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ɝ", "ɚ"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ɝ": ["ɔ", "oʊ", "ɛ", "ɑ", "ʌ"], "ɚ": ["ɛ", "ɔ", "ɑ"] } }
+      },
+      "sources": [7, 14, 24]
+    },
+    {
+      "code": "G6",
+      "title": "/oʊ/, /ɔ/, /ɑ/ merged into Polish [o]",
+      "area": "sound",
+      "priority": "medium-high",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "high",
+      "error": "Diphthongs said as monophthongs (don't as [dont]) and a diphthong where there is none (saw as [sow]); /ɔ/ as [o] or [ow]; GA /ɑ/ spelled \"o\" (hot, lock) read as [o].",
+      "rationale": "/ɔ/–/oʊ/ has high functional load in Catford, Brown and Gilner. Many GA speakers merge /ɑ/ and /ɔ/ (cot–caught), so the contrast with /oʊ/ matters more; /ɑ/ heard for /ɔ/ is not an error.",
+      "azure": "Hard.",
+      "minimalPairs": [
+        { "a": { "word": "coat", "ipa": "koʊt" }, "b": { "word": "caught", "ipa": "kɔt" } },
+        { "a": { "word": "low", "ipa": "loʊ" }, "b": { "word": "law", "ipa": "lɔ" } },
+        { "a": { "word": "won't", "ipa": "woʊnt" }, "b": { "word": "want", "ipa": "wɑnt" } },
+        { "a": { "word": "boat", "ipa": "boʊt" }, "b": { "word": "bought", "ipa": "bɔt" } },
+        { "a": { "word": "hole", "ipa": "hoʊl" }, "b": { "word": "hall", "ipa": "hɔl" } }
+      ],
+      "examples": [
+        { "text": "don't", "ipa": "doʊnt" },
+        { "text": "saw", "ipa": "sɔ" },
+        { "text": "hot", "ipa": "hɑt" },
+        { "text": "lock", "ipa": "lɑk" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [
+          { "phonemes": ["oʊ"] },
+          { "phonemes": ["ɔ", "ɑ"], "notBefore": ["ɹ"] }
+        ],
+        "errors": { "scoreBelow": 60, "substitutions": { "oʊ": ["ɔ", "ɑ"], "ɔ": ["oʊ"], "ɑ": ["oʊ"] } }
+      },
+      "sources": [8, 12, 14, 24]
+    },
+    {
+      "code": "I1",
+      "title": "Sentence stress (nuclear stress) in the wrong place",
+      "area": "intonation",
+      "priority": "medium-high",
+      "measure": "indicative",
+      "lfc": "core",
+      "functionalLoad": "not-applicable",
+      "error": "Sentence stress on the last word by habit or on information already known; no contrastive stress.",
+      "rationale": "Sentence and contrastive stress are in the Lingua Franca Core. No primary research on Poles was found; prosodic errors are described as the main source of misunderstanding and hard to teach.",
+      "azure": "Indicative: no per-word measurement, only the utterance ProsodyScore. Feedback is qualitative.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "I said the TEST server, not PROD." },
+        { "text": "It's not a BUG, it's a FEATURE." },
+        { "text": "I don't KNOW.", "note": "compare with the next example" },
+        { "text": "I don't know HIM." },
+        { "text": "Did you deploy it? I DID deploy it." }
+      ],
+      "detector": {
+        "kind": "utterance",
+        "opportunities": { "annotations": ["nuclear-stress", "contrastive-stress"] },
+        "signals": [
+          { "type": "prosody-score", "below": 60 },
+          { "type": "self-assessment" },
+          { "type": "claude-comment" }
+        ]
+      },
+      "sources": [6, 7, 13]
+    },
+    {
+      "code": "G7",
+      "title": "/ʌ/ and spelling errors around it",
+      "area": "sound",
+      "priority": "medium",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "medium",
+      "error": "/ʌ/ heard as Polish [a], or [u]/[o]. The bigger problem is spelling: country as [ˈkawntri], come, month.",
+      "rationale": "/ɛ/–/ʌ/ is in Gilner's ranking; Polish [a] is fairly close to GA /ʌ/, so quality alone weighs less than spelling pronunciation.",
+      "azure": "Hard.",
+      "minimalPairs": [
+        { "a": { "word": "cup", "ipa": "kʌp" }, "b": { "word": "cop", "ipa": "kɑp" } },
+        { "a": { "word": "luck", "ipa": "lʌk" }, "b": { "word": "lock", "ipa": "lɑk" } },
+        { "a": { "word": "bug", "ipa": "bʌg" }, "b": { "word": "bag", "ipa": "bæg" } }
+      ],
+      "examples": [
+        { "text": "color", "ipa": "ˈkʌlɚ" },
+        { "text": "debug", "ipa": "diˈbʌg" },
+        { "text": "country", "ipa": "ˈkʌntɹi" },
+        { "text": "month", "ipa": "mʌnθ" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ʌ"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ʌ": ["ɑ", "æ", "ɔ", "oʊ", "ʊ", "u"] } }
+      },
+      "sources": [12, 13, 14, 24]
+    },
+    {
+      "code": "G8",
+      "title": "/ŋ/ with an added [k] or [g]",
+      "area": "sound",
+      "priority": "medium",
+      "measure": "hard",
+      "lfc": "core",
+      "functionalLoad": "unknown",
+      "error": "/ŋ/ followed by an extra [k] or [g] (singing, strong).",
+      "rationale": "Lingua Franca Core (consonants); the functional load of /n/–/ŋ/ is not verified. An added [g] rarely confuses words, but it is very audible and common.",
+      "azure": "Hard: /ŋ/ has its own symbol; an added /g/ should lower the score or show as an insertion.",
+      "minimalPairs": [
+        { "a": { "word": "sin", "ipa": "sɪn" }, "b": { "word": "sing", "ipa": "sɪŋ" } },
+        { "a": { "word": "thin", "ipa": "θɪn" }, "b": { "word": "thing", "ipa": "θɪŋ" } },
+        { "a": { "word": "ban", "ipa": "bæn" }, "b": { "word": "bang", "ipa": "bæŋ" } }
+      ],
+      "examples": [
+        { "text": "singer", "ipa": "ˈsɪŋɚ", "note": "no [g]" },
+        { "text": "string", "ipa": "stɹɪŋ" },
+        { "text": "logging", "ipa": "ˈlɔgɪŋ" },
+        { "text": "finger", "ipa": "ˈfɪŋgɚ", "counterExample": true, "note": "here /g/ belongs to the word" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ŋ"], "notBefore": ["k", "g"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ŋ": ["n"] }, "insertionsAfter": ["g", "k"] }
+      },
+      "sources": [6, 14]
+    },
+    {
+      "code": "G9",
+      "title": "/w/–/v/",
+      "area": "sound",
+      "priority": "medium",
+      "measure": "hard",
+      "lfc": "core",
+      "functionalLoad": "high",
+      "error": "The Polish letter \"w\" is [v], so words known from spelling (Windows, web, wiki) come out with [v]. Less often the reverse, [w] for /v/, by hypercorrection.",
+      "rationale": "Mechanism from the author's observation, no primary source. Tergujeff lists /w/–/v/ among high functional load contrasts. Matters mainly for IT vocabulary.",
+      "azure": "Hard.",
+      "minimalPairs": [
+        { "a": { "word": "wet", "ipa": "wɛt" }, "b": { "word": "vet", "ipa": "vɛt" } },
+        { "a": { "word": "west", "ipa": "wɛst" }, "b": { "word": "vest", "ipa": "vɛst" } },
+        { "a": { "word": "wine", "ipa": "waɪn" }, "b": { "word": "vine", "ipa": "vaɪn" } }
+      ],
+      "examples": [
+        { "text": "Windows", "ipa": "ˈwɪndoʊz" },
+        { "text": "web", "ipa": "wɛb" },
+        { "text": "wiki", "ipa": "ˈwɪki" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["w", "v"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "w": ["v"], "v": ["w"] } }
+      },
+      "sources": [10]
+    },
+    {
+      "code": "G10",
+      "title": "Schwa and reduction in unstressed syllables",
+      "area": "sound",
+      "priority": "medium",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "Full vowels in place of /ə/: Polish has no qualitative reduction.",
+      "rationale": "Loss of intelligibility from wrong word stress comes mainly from a change in vowel quality. The Lingua Franca Core does not require weak forms.",
+      "azure": "Hard for schwa within a word: /ə/ has its own symbol and shows in NBest. Weak forms of function words are R2.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "about", "ipa": "əˈbaʊt" },
+        { "text": "computer", "ipa": "kəmˈpjutɚ" },
+        { "text": "problem", "ipa": "ˈpɹɑbləm" },
+        { "text": "parameter", "ipa": "pəˈɹæmətɚ" },
+        { "text": "method", "ipa": "ˈmɛθəd" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ə"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ə": ["ɛ", "æ", "ɑ", "ɔ", "oʊ", "ʌ", "u", "ʊ", "eɪ", "aɪ"] } }
+      },
+      "sources": [6, 13, 14, 19]
+    },
+    {
+      "code": "A1",
+      "title": "Word stress in the wrong place",
+      "area": "word-stress",
+      "priority": "medium",
+      "measure": "indicative",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "Stress shifted left, onto the first syllable; words stressed on the second syllable fare worst (computer, professor, develop, determine). Poles are poor at hearing wrong stress (\"stress deafness\").",
+      "rationale": "The Lingua Franca Core considers word stress unnecessary, but wrong stress harms intelligibility when it changes vowel quality, so stress is practised together with schwa (G10), especially in long IT words.",
+      "azure": "Indicative: the syllable result has no stress marker; stress only feeds ProsodyScore. Wrong stress usually turns /ə/ into a full vowel, which G10 catches hard.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "develop", "ipa": "dɪˈvɛləp", "note": "not DEvelop" },
+        { "text": "computer", "ipa": "kəmˈpjutɚ" },
+        { "text": "parameter", "ipa": "pəˈɹæmətɚ" },
+        { "text": "record", "ipa": "ɹɪˈkɔɹd", "note": "verb" },
+        { "text": "record", "ipa": "ˈɹɛkɚd", "note": "noun" },
+        { "text": "analysis", "ipa": "əˈnælɪsɪs" }
+      ],
+      "detector": {
+        "kind": "word-stress",
+        "opportunities": { "minSyllables": 2 },
+        "signals": [
+          { "type": "reduced-vowel-quality", "note": "an unstressed /ə/ heard as a full vowel, as in G10" },
+          { "type": "syllable-score", "below": 60 },
+          { "type": "prosody-score", "below": 60 },
+          { "type": "self-assessment" },
+          { "type": "claude-comment" }
+        ]
+      },
+      "sources": [1, 2, 6, 7, 17, 18, 19, 23]
+    },
+    {
+      "code": "M1",
+      "title": "Glottal stop instead of linking",
+      "area": "connected-speech",
+      "priority": "medium",
+      "measure": "indicative",
+      "lfc": "supports-core",
+      "functionalLoad": "not-applicable",
+      "error": "A glottal stop before a vowel-initial word (George [ʔ]often). Linked to final devoicing; linking the final consonant to the next vowel is the teaching goal.",
+      "rationale": "Assimilation itself is outside the Lingua Franca Core, but linking supports G2, which is in it. Global errors are best taught through rules.",
+      "azure": "Indicative: no glottal stop symbol; indirectly UnexpectedBreak and FluencyScore. With linking, kept voicing of /d g/ is measured hard by G2.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "check it out", "ipa": "tʃɛk ɪt aʊt" },
+        { "text": "log in", "ipa": "lɔg ɪn" },
+        { "text": "an issue", "ipa": "ən ˈɪʃu" },
+        { "text": "find out", "ipa": "faɪnd aʊt" },
+        { "text": "pick it up", "ipa": "pɪk ɪt ʌp" }
+      ],
+      "detector": {
+        "kind": "word-pair",
+        "opportunities": [{ "firstEndsWith": ["consonant"], "secondStartsWith": ["vowel"] }],
+        "signals": [
+          { "type": "unexpected-break", "minConfidence": 0.75 },
+          { "type": "fluency-score", "below": 60 }
+        ]
+      },
+      "sources": [6, 15, 26]
+    },
+    {
+      "code": "G11",
+      "title": "/θ ð/",
+      "area": "sound",
+      "priority": "low-medium",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "low",
+      "error": "Replaced by [f s t v z d]. /θ/ with /s/ in clusters (strengths, months) is among the hardest spots even for advanced learners.",
+      "rationale": "Outside the Lingua Franca Core; /f/–/θ/ has the lowest functional load in Brown; /θ/→/s/ and /ð/→/z/ did not lower intelligibility. Very common and audible, so not zero.",
+      "azure": "Hard, but Microsoft confirmed an unstable /θ/ score in some sequences (thigh).",
+      "minimalPairs": [
+        { "a": { "word": "think", "ipa": "θɪŋk" }, "b": { "word": "sink", "ipa": "sɪŋk" } },
+        { "a": { "word": "three", "ipa": "θɹi" }, "b": { "word": "tree", "ipa": "tɹi" } },
+        { "a": { "word": "thin", "ipa": "θɪn" }, "b": { "word": "fin", "ipa": "fɪn" } },
+        { "a": { "word": "they", "ipa": "ðeɪ" }, "b": { "word": "day", "ipa": "deɪ" } }
+      ],
+      "examples": [
+        { "text": "thread", "ipa": "θɹɛd" },
+        { "text": "method", "ipa": "ˈmɛθəd" },
+        { "text": "strengths", "ipa": "stɹɛŋkθs" },
+        { "text": "months", "ipa": "mʌnθs" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["θ", "ð"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "θ": ["f", "s", "t"], "ð": ["d", "z", "v"] } }
+      },
+      "sources": [4, 6, 7, 10, 11, 14, 23]
+    },
+    {
+      "code": "R2",
+      "title": "Full forms of function words",
+      "area": "rhythm",
+      "priority": "low-medium",
+      "measure": "indicative",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "Advanced Poles leave function words unstressed, but reduce their vowels (/tə/, /ən/, /əv/) inconsistently.",
+      "rationale": "Outside the Lingua Franca Core; overusing weak forms may even harm intelligibility. Matters mainly for fluency and listening comprehension.",
+      "azure": "Indicative. The docs do not say whether the reference for to, of assumes the weak or the strong form.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "a cup of coffee", "ipa": "ə ˈkʌp əv ˈkɔfi" },
+        { "text": "I can do it", "ipa": "aɪ kən du ɪt", "note": "weak can" }
+      ],
+      "detector": {
+        "kind": "function-word",
+        "opportunities": {
+          "weakForms": {
+            "to": "tə",
+            "for": "fɚ",
+            "and": "ən",
+            "of": "əv",
+            "can": "kən",
+            "a": "ə",
+            "an": "ən",
+            "the": "ðə",
+            "at": "ət",
+            "from": "fɹəm",
+            "was": "wəz",
+            "have": "həv",
+            "some": "səm",
+            "them": "ðəm",
+            "but": "bət",
+            "than": "ðən",
+            "as": "əz"
+          },
+          "notUtteranceFinal": true
+        },
+        "signals": [
+          { "type": "nbest-substitution", "note": "a full vowel heard where the weak form has /ə/" },
+          { "type": "prosody-score", "below": 60 }
+        ]
+      },
+      "sources": [6, 7, 20],
+      "openQuestion": "Does Azure's reference for to, of, can assume the weak form?"
+    },
+    {
+      "code": "I2",
+      "title": "Narrow pitch range, monotony",
+      "area": "intonation",
+      "priority": "low-medium",
+      "measure": "indicative",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "Polish speech in formal settings varies less in pitch; the weakest student in one study used a pitch accent in about every third intonation phrase.",
+      "rationale": "Tone movement is outside the Lingua Franca Core, but it matters for sounding engaged in presentations and meetings.",
+      "azure": "Indicative: only the Monotone flag for the whole utterance.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "Is it ready?", "note": "yes/no question, rising" },
+        { "text": "When is the release?", "note": "wh-question, falling" },
+        { "text": "dev, staging and prod", "note": "list: rise, rise, fall" }
+      ],
+      "detector": {
+        "kind": "utterance",
+        "opportunities": { "annotations": ["yes-no-question", "wh-question", "list"] },
+        "signals": [
+          { "type": "monotone" },
+          { "type": "prosody-score", "below": 60 }
+        ]
+      },
+      "sources": [1, 6, 7, 22]
+    },
+    {
+      "code": "G12",
+      "title": "/ʊ/–/u/",
+      "area": "sound",
+      "priority": "low",
+      "measure": "hard",
+      "lfc": "outside",
+      "functionalLoad": "low",
+      "error": "One Polish [u] for both.",
+      "rationale": "Low functional load (below rank 4 in Brown).",
+      "azure": "Hard.",
+      "minimalPairs": [
+        { "a": { "word": "full", "ipa": "fʊl" }, "b": { "word": "fool", "ipa": "ful" } },
+        { "a": { "word": "pull", "ipa": "pʊl" }, "b": { "word": "pool", "ipa": "pul" } },
+        { "a": { "word": "look", "ipa": "lʊk" }, "b": { "word": "Luke", "ipa": "luk" } }
+      ],
+      "examples": [
+        { "text": "push", "ipa": "pʊʃ" },
+        { "text": "input", "ipa": "ˈɪnpʊt" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [{ "phonemes": ["ʊ", "u"] }],
+        "errors": { "scoreBelow": 60, "substitutions": { "ʊ": ["u"], "u": ["ʊ"] } }
+      },
+      "sources": [9]
+    },
+    {
+      "code": "R1",
+      "title": "Syllable-timed instead of stress-timed rhythm",
+      "area": "rhythm",
+      "priority": "low",
+      "measure": "indicative",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "All syllables of similar length and weight, with no reduction.",
+      "rationale": "Stress-timed rhythm is outside the Lingua Franca Core and not considered a mandatory element of teaching.",
+      "azure": "Indicative: ProsodyScore, partly FluencyScore.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "I WANT to GO to the OFfice", "note": "function words short" },
+        { "text": "WHAT do you THINK" },
+        { "text": "SEND it to me" }
+      ],
+      "detector": {
+        "kind": "utterance",
+        "opportunities": { "minWords": 5 },
+        "signals": [
+          { "type": "prosody-score", "below": 60 },
+          { "type": "fluency-score", "below": 60 }
+        ]
+      },
+      "sources": [1, 6, 7, 13, 14]
+    },
+    {
+      "code": "M2",
+      "title": "Assimilation and elision",
+      "area": "connected-speech",
+      "priority": "low",
+      "measure": "indicative",
+      "lfc": "outside",
+      "functionalLoad": "not-applicable",
+      "error": "No assimilation, elision or weak forms in production.",
+      "rationale": "Outside the Lingua Franca Core; matters more for listening than for the Learner's intelligibility. Negotiation of Form worked better than lecturing.",
+      "azure": "Indicative; the dictionary reference may penalise assimilated forms (to check).",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "did you", "ipa": "dɪd ju", "realisation": "ˈdɪdʒu" },
+        { "text": "want to", "ipa": "wɑnt tu", "realisation": "ˈwɑnə" },
+        { "text": "next day", "ipa": "nɛkst deɪ", "realisation": "nɛks deɪ" },
+        { "text": "handbag", "ipa": "ˈhændˌbæg", "realisation": "ˈhæmbæg" }
+      ],
+      "detector": {
+        "kind": "word-pair",
+        "opportunities": [
+          { "firstEndsWith": ["t", "d"], "secondStartsWith": ["j"] },
+          { "firstEndsWith": ["t", "d"], "secondStartsWith": ["consonant"] },
+          { "firstEndsWith": ["n"], "secondStartsWith": ["p", "b", "m"] }
+        ],
+        "signals": [
+          { "type": "prosody-score", "below": 60 },
+          { "type": "fluency-score", "below": 60 },
+          { "type": "self-assessment" }
+        ]
+      },
+      "sources": [6, 7, 21]
+    },
+    {
+      "code": "G13",
+      "title": "Other features of a Polish accent: /r/, dark /l/, \"hard\" /ʃ tʃ/, /h/",
+      "area": "sound",
+      "priority": "low",
+      "measure": "indicative",
+      "lfc": "partly",
+      "functionalLoad": "low",
+      "error": "Trilled or tapped [r] instead of GA [ɹ]; clear [l] where GA has dark [ɫ]; \"hard\" /ʃ ʒ tʃ dʒ/ and dental /t d/; /h/ as [x].",
+      "rationale": "The Lingua Franca Core requires post-vocalic /r/ to be present, not its quality, and GA is rhotic, so Polish post-vocalic /r/ is an advantage. Dark /l/ is outside the core; /tʃ/–/dʒ/ has low functional load; /h/ as [x] is the author's observation with low impact.",
+      "azure": "Hard only for the presence of /ɹ/; its quality, /ʃ tʃ/ and /h/ indicative (same symbols); dark /l/ has no symbol and is not measured.",
+      "minimalPairs": [],
+      "examples": [
+        { "text": "red", "ipa": "ɹɛd", "note": "/ɹ/ quality" },
+        { "text": "full", "ipa": "fʊl", "note": "dark /l/ at the end" },
+        { "text": "change", "ipa": "tʃeɪndʒ", "note": "/tʃ dʒ/" },
+        { "text": "house", "ipa": "haʊs", "note": "/h/, not [x]" }
+      ],
+      "detector": {
+        "kind": "phoneme",
+        "opportunities": [
+          { "phonemes": ["ɹ"] },
+          { "phonemes": ["l"], "before": ["consonant", "#"] },
+          { "phonemes": ["ʃ", "ʒ", "tʃ", "dʒ", "h"] }
+        ],
+        "errors": { "scoreBelow": 60, "substitutions": {} }
+      },
+      "sources": [3, 7, 9, 14]
+    }
+  ]
+}

@@ -1,5 +1,47 @@
 # content
 
-Learning content as data, so changing it needs no code change: the Error Catalogue, the Word List, passages, conversation scenarios and exercise sets. The core loads and validates it.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
-Empty in the walking skeleton; filled by later tickets. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+| File | What it is |
+| --- | --- |
+| `error-catalogue.v1.json` | Error Catalogue v1: the 20 items of research note 11 in priority order, each with a detector |
+| `word-list.v1.json` | Word List v1: the 52 starter words (24 IT, 28 everyday) |
+| `lexicon/lexicon.v1.json` | Pronunciation lexicon: the CMU Pronouncing Dictionary in Azure en-US IPA, plus reviewed additions. Generated, do not edit by hand |
+| `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
+| `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
+
+## Versions and sources
+
+Every file carries a `version`; the filename carries it too. A change that alters what is measured (an item's detector, a word's IPA) is a new version, because it changes what results mean. The Word List names the `catalogueVersion` it was written for, and loading fails if the two do not match.
+
+Catalogue items and Word List words name their sources as numbers into the file's `references`, which repeat the source list of `docs/research/11-error-catalogue-and-word-list.md`. A Word List word with `"basis": "own-selection"` has no study behind it: it is a hypothesis for the diagnosis to confirm.
+
+## Notation
+
+All IPA uses the phonemes Azure Pronunciation Assessment reports for en-US, so the content compares directly with Azure's `Phoneme` field: /i/ not /iː/, /ɹ/ not /r/, ASCII /g/, no length mark and no flap. (Research note 11 writes /r/ for readability; the content uses /ɹ/.) The core's `AZURE_EN_US_PHONEMES` is the list.
+
+- In the catalogue and the Word List, IPA is written the usual way, without slashes: `dɪˈvɛləp`, one transcription per word of a phrase. A word of more than one syllable needs a primary stress mark.
+- In the lexicon, a pronunciation is space-separated phonemes with the stress mark on the vowel: `d ɪ v ˈɛ l ə p`.
+
+A test checks that the lexicon covers every Word List word and every word of every catalogue example, minimal pair and weak form, and that the IPA given there equals one of the lexicon's pronunciations, with primary stress on the same vowel.
+
+## Detectors
+
+Each catalogue item has a `detector`: which places in speech are opportunities for the item, and what counts as an error there. The Error Profile divides errors by opportunities.
+
+- `phoneme` (every sound item): `opportunities` are rules naming target phonemes and their context in the word (`before`, `notBefore`, `after`, `notAfter`, `stress`), using phonemes or classes such as `stressed-vowel`, `voiced-consonant` and `#` for a word boundary. An opportunity is an `error` when its phoneme score is below `scoreBelow`, when Azure's NBest puts one of the listed `substitutions` first, or when one of `insertionsAfter` follows it. The core's `phonemeOpportunities` applies the rules to a word.
+- `word-stress` (A1), `function-word` (R2, with the expected weak forms), `word-pair` (M1, M2: the end of one word and the start of the next) and `utterance` (R1 by length; I1, I2 by passage annotations such as `contrastive-stress` or `yes-no-question`).
+
+An item with `"measure": "indicative"` is an Indicative Measure: its errors, read from the `signals` (ProsodyScore, the Monotone flag, UnexpectedBreak, self-assessment, a Claude comment and so on), are shown but left out of hard progress metrics. Only a `phoneme` detector can be `hard`.
+
+## Rebuilding the lexicon
+
+After a change to `lexicon/supplement.json`, or to move to a newer CMU commit (update the pinned commit and SHA-256 in the script first):
+
+```sh
+curl -sSfLo /tmp/cmudict.dict \
+  https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict
+node scripts/build-lexicon.mjs /tmp/cmudict.dict
+```
+
+The script refuses a dictionary whose SHA-256 differs from the pinned one. A test fails if the lexicon lacks any addition from the supplement, so a forgotten rebuild shows up in `npm test`.

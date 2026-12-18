@@ -1,0 +1,17 @@
+{
+  "about": "Reviewed additions to the CMU Pronouncing Dictionary, in the lexicon's notation (Azure en-US IPA, stress prefixed to the vowel). Each entry is either a word CMU lacks or a standard General American variant CMU lacks (mostly weak forms). Rebuild the lexicon with scripts/build-lexicon.mjs after a change.",
+  "entries": [
+    { "word": "back-end", "pronunciations": ["b ˈæ k ˌɛ n d"], "reason": "Hyphenated spelling missing from CMU (it has backend); catalogue G4 example." },
+    { "word": "parameter", "pronunciations": ["p ə ɹ ˈæ m ə t ɚ"], "reason": "CMU writes the second phoneme as /ɚ/; the usual dictionary form has /ə/ + /ɹ/ (research note 11, G10, A1)." },
+    { "word": "repository", "pronunciations": ["ɹ ɪ p ˈɑ z ə t ˌɔ ɹ i"], "reason": "CMU has only /ɹi/- in the first syllable; /ɹɪ/- is the usual GA form (research note 11, Word List)." },
+    { "word": "comfortable", "pronunciations": ["k ˈʌ m f t ɚ b ə l"], "reason": "The usual three-syllable GA form taught against [komforˈtejbl] (research note 11, Word List, after Szpyra-Kozłowska and Stasiak 2010)." },
+    { "word": "and", "pronunciations": ["ə n"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "of", "pronunciations": ["ə v"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "at", "pronunciations": ["ə t"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "from", "pronunciations": ["f ɹ ə m"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "have", "pronunciations": ["h ə v"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "some", "pronunciations": ["s ə m"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "but", "pronunciations": ["b ə t"], "reason": "Weak form (research note 11, R2)." },
+    { "word": "as", "pronunciations": ["ə z"], "reason": "Weak form (research note 11, R2)." }
+  ]
+}
