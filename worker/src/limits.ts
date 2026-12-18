@@ -10,6 +10,10 @@ export const DAILY_LIMITS: Record<string, number> = {
   // One request per scored recording: a diagnosis is ~60, a long practice day ~100.
   "POST /attempts": 300,
   "POST /state/rebuild": 10,
+  // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
+  "GET /reading/search": 100,
+  "GET /reading/gutenberg/:n/epub": 20,
+  "POST /reading/books": 20,
 };
 export const DEFAULT_DAILY_LIMIT = 300;
 

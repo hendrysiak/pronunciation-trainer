@@ -28,7 +28,7 @@ npm run deploy:worker
 npm run deploy:app   # builds app/ and force-pushes the build to the gh-pages branch
 ```
 
-After sign-in the app shows a **scoring test**: read one sentence and see Azure's word and phoneme scores. Its "Raw Azure result" can be copied into `core/test/fixtures/` as a real fixture.
+After sign-in the app opens on the **Error Profile** (from diagnoses and Free Practice in the last 4 weeks), with a **Reading Room** (books from Project Gutenberg or your own EPUBs, read aloud by an Azure voice with the current word highlighted) and a **scoring test**: read one sentence and see Azure's word and phoneme scores. Its "Raw Azure result" can be copied into `core/test/fixtures/` as a real fixture.
 
 CI runs `npm run typecheck` and `npm test`; everything also runs locally without CI.
 

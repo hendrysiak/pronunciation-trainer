@@ -1,0 +1,56 @@
+import type { ErrorProfile, ProfileEntry } from "@pronunciation-trainer/core";
+
+export type ProfileState =
+  | { kind: "loaded"; profile: ErrorProfile }
+  | { kind: "signed-out" }
+  | { kind: "unreachable" }
+  /** e.g. storage_not_configured (503), storage_unavailable (502). */
+  | { kind: "error"; status: number; error: string | null };
+
+/** Reads the current Error Profile from `GET /state`. */
+export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...args) => fetch(...args)): Promise<ProfileState> {
+  let res: Response;
+  try {
+    res = await fetchFn(new URL("state", apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`), {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    return { kind: "unreachable" };
+  }
+  if (res.status === 401 || res.status === 403) return { kind: "signed-out" };
+  const body: unknown = await res.json().catch(() => null);
+  const fields = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  if (!res.ok) return { kind: "error", status: res.status, error: typeof fields.error === "string" ? fields.error : null };
+  const profile = fields.errorProfile;
+  if (!isProfile(profile)) return { kind: "error", status: res.status, error: "unreadable" };
+  return { kind: "loaded", profile };
+}
+
+function isProfile(value: unknown): value is ErrorProfile {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.from === "string" && typeof v.to === "string" && isEntries(v.hard) && isEntries(v.indicative);
+}
+
+function isEntries(value: unknown): value is ProfileEntry[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (e) =>
+        typeof e === "object" &&
+        e !== null &&
+        typeof (e as ProfileEntry).code === "string" &&
+        typeof (e as ProfileEntry).opportunities === "number" &&
+        Array.isArray((e as ProfileEntry).examples),
+    )
+  );
+}
+
+/** Measured entries (enough opportunities) and the ones still waiting for data, each in profile order. */
+export function splitByData(entries: readonly ProfileEntry[]): { measured: ProfileEntry[]; waiting: ProfileEntry[] } {
+  return {
+    measured: entries.filter((e) => e.frequency !== null),
+    waiting: entries.filter((e) => e.frequency === null),
+  };
+}

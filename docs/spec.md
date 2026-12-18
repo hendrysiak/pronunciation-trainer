@@ -312,6 +312,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 
 ## Further Notes
 
+- **Azure TTS on F0 (checked 2026-12-18, Azure pricing page)**: 0.5 million characters of neural voice a month free, a hard limit like the scoring hours. The Reading Room generates each chapter's audio once (in segments of about 1,500 characters, well under Azure's 10 minutes per request), stores it in the data repo and reuses it, so a typical novel chapter (15–30k characters) costs 3–6% of the month; the reader shows the share before generating.
 - **To confirm at build time**: the Azure F0 free TTS limit and the current pronunciation-assessment price; the Workers AI Whisper free allowance; whether missing aspiration shows up in Azure's phoneme scores or NBest; whether Azure's reference assumes weak forms of function words; whether vowel-length ratios from Duration are usable. Results go into the relevant ticket and, if they change a decision, into this spec.
 - **Calibration**: the 80 threshold and the error cut-off of 60 are starting values; they are reviewed after 2–3 weeks of data and at each diagnosis.
 - **Optional human rating** after 6 months (e.g. italki), blind, on the two kept Fresh Passage recordings.

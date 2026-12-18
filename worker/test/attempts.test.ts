@@ -5,11 +5,12 @@ import {
   parseRecord,
   type AttemptSubmission,
   type LearnerState,
+  type StateResponse,
 } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
 import { attemptsPath, createDataStore } from "../src/data-store";
 import type { Limiter } from "../src/limits";
-import { API, asOwner, baseDeps, config, get, MemoryStorage, post } from "./helpers";
+import { API, asOwner, baseDeps, catalogue, config, get, MemoryStorage, post } from "./helpers";
 
 const NOW = new Date("2026-12-18T09:30:00.000Z");
 const DAY_FILE = attemptsPath("2026-12-18");
@@ -43,7 +44,7 @@ function setup(overrides: Partial<Deps> = {}) {
   let n = 0;
   const deps: Deps = {
     ...baseDeps,
-    data: createDataStore(storage, config.learnerId, { sleep: async () => {} }),
+    data: createDataStore(storage, config.learnerId, { catalogue, sleep: async () => {} }),
     now: () => NOW,
     newId: () => `id-${++n}`,
     ...overrides,
@@ -177,9 +178,39 @@ describe("GET /state", () => {
     expect(body.state).toEqual({
       learnerId: "learner-1",
       schemaVersion: 1,
-      days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString() } },
+      catalogueVersion: 1,
+      // Scoring-test Attempts are not natural speech: no item counts.
+      days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString(), items: {} } },
     });
     expect(body.azureUsage).toEqual({ month: "2026-12", seconds: 9, limitSeconds: 18_000 });
+  });
+
+  it("returns the Error Profile from natural-speech Attempts, apart from Targeted Practice", async () => {
+    const { deps } = setup();
+    const freeSpeech = { ...submission, activity: "free-practice" };
+    const drill = { ...submission, activity: "targeted-practice" };
+    await handle(postAttempts({ attempts: [freeSpeech, drill, drill] }), deps);
+    const res = await handle(get("/state", asOwner()), deps);
+    const body = (await res.json()) as StateResponse;
+    expect(body.errorProfile.to).toBe("2026-12-18");
+    // "think": /θ/ heard as /t/ is a G11 error; only the free-practice Attempt counts.
+    expect(body.errorProfile.hard.find((e) => e.code === "G11")).toMatchObject({
+      errors: 1,
+      opportunities: 1,
+      frequency: null,
+      examples: [{ text: "think", expected: "θ", heard: "t", score: 40 }],
+    });
+    expect(body.errorProfile.indicative.length).toBeGreaterThan(0);
+  });
+
+  it("rebuilds a state counted with another catalogue version", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [{ ...submission, activity: "diagnosis" }] }), deps);
+    const current = JSON.parse(storage.files.get("state.json")!.content);
+    storage.put("state.json", JSON.stringify({ ...current, catalogueVersion: 0, days: {} }));
+    const res = await handle(get("/state", asOwner()), deps);
+    const body = (await res.json()) as StateResponse;
+    expect(body.state).toEqual(current);
   });
 
   it("equals the state rebuilt from the append-only records", async () => {
@@ -190,7 +221,7 @@ describe("GET /state", () => {
     await handle(postAttempts({ attempts: [submission, submission] }), deps);
     const stored = JSON.parse(storage.files.get("state.json")!.content);
     const records = [...storedRecords(storage), ...storedRecords(storage, attemptsPath("2026-12-19"))];
-    expect(stored).toEqual(deriveState("learner-1", records));
+    expect(stored).toEqual(deriveState("learner-1", records, catalogue));
   });
 
   it("rebuilds the state from the records when there is no state document, and stores it", async () => {
@@ -212,7 +243,7 @@ describe("GET /state", () => {
     };
     await handle(postAttempts({ attempts: [submission] }), deps);
     storage.stale.clear();
-    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage)));
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage), catalogue));
   });
 
   it("counts the records just written when the state is rebuilt from an archive that lags behind", async () => {
@@ -234,12 +265,12 @@ describe("GET /state", () => {
       // Another device appends to the day file and writes its own state first.
       const line = storage.files.get(DAY_FILE)!.content.split("\n")[0]!.replace('"id-1"', '"other"');
       storage.put(DAY_FILE, `${storage.files.get(DAY_FILE)!.content}${line}\n`);
-      storage.put("state.json", JSON.stringify(deriveState("learner-1", storedRecords(storage))));
+      storage.put("state.json", JSON.stringify(deriveState("learner-1", storedRecords(storage), catalogue)));
     };
     await handle(postAttempts({ attempts: [submission] }), deps);
     const stored = JSON.parse(storage.files.get("state.json")!.content) as LearnerState;
     expect(attemptCount(stored)).toBe(3);
-    expect(stored).toEqual(deriveState("learner-1", storedRecords(storage)));
+    expect(stored).toEqual(deriveState("learner-1", storedRecords(storage), catalogue));
   });
 
   it("rebuilds the state on the next write if it was lost, counting each record once", async () => {
@@ -256,7 +287,7 @@ describe("GET /state", () => {
     storage.put("state.json", JSON.stringify({ ...JSON.parse(storage.files.get("state.json")!.content), days: {} }));
     const res = await handle(post("/state/rebuild", asOwner()), deps);
     expect(res.status).toBe(200);
-    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage)));
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(deriveState("learner-1", storedRecords(storage), catalogue));
   });
 });
 

@@ -13,8 +13,26 @@ export {
   type WordErrorType,
   type WordScore,
 } from "./attempt";
-export { errorFrequency, MIN_OPPORTUNITIES, type ItemCounts } from "./error-profile";
-export { SCHEMA_VERSION, type SessionInfo } from "./session";
+export {
+  errorFrequency,
+  errorProfile,
+  MIN_OPPORTUNITIES,
+  PROFILE_WINDOW_DAYS,
+  type ErrorProfile,
+  type ItemCounts,
+  type ProfileEntry,
+} from "./error-profile";
+export {
+  addDetections,
+  detectErrors,
+  MAX_EXAMPLES,
+  segmentsOf,
+  type DetectOptions,
+  type Detections,
+  type ErrorExample,
+  type ItemDetection,
+} from "./detection";
+export { SCHEMA_VERSION, type SessionInfo, type StateResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -95,6 +113,7 @@ export {
   parseRecord,
   parseState,
   parseSubmissions,
+  PROFILE_ACTIVITIES,
   summarizeDay,
   toRecord,
   withDay,
@@ -105,3 +124,45 @@ export {
   type DaySummary,
   type LearnerState,
 } from "./records";
+export {
+  diagnosticPassageProblems,
+  loadPassage,
+  MAX_CHUNK_SENTENCES,
+  MIN_PASSAGE_OPPORTUNITIES,
+  passageCoverage,
+  sentencesOf,
+  type Annotation,
+  type Chunk,
+  type Passage,
+  type PassageCoverage,
+} from "./content/passage";
+export {
+  AZURE_F0_TTS_MONTHLY_CHARACTERS,
+  BOOK_SOURCES,
+  DIFFICULTIES,
+  EpubError,
+  MAX_BOOK_BYTES,
+  MAX_SEGMENT_AUDIO_BYTES,
+  SEGMENT_CHARACTERS,
+  audioSegments,
+  bookFromEpub,
+  chapterCharacters,
+  difficultyOf,
+  euPublicDomain,
+  fleschKincaidGrade,
+  locate,
+  parseBook,
+  parseSegmentAudio,
+  segmentForParagraph,
+  summarizeBook,
+  wordAt,
+  type AudioSegment,
+  type Book,
+  type BookSource,
+  type BookSummary,
+  type Chapter,
+  type Difficulty,
+  type Piece,
+  type SegmentAudio,
+  type WordTiming,
+} from "./reading";

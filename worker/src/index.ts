@@ -1,7 +1,11 @@
+import { loadCatalogue } from "@pronunciation-trainer/core";
+import catalogueJson from "../../content/error-catalogue.v1.json";
 import { createAccessVerifier, type AccessVerifier } from "./access";
 import { handle, notConfigured } from "./app";
 import { readConfig, type Env } from "./config";
+import { createGutenbergCatalogue } from "./book-catalogue";
 import { createDataStore } from "./data-store";
+import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
 import { createAzureSpeechTokens } from "./speech-tokens";
 import { createGitHubStorage } from "./storage";
@@ -11,6 +15,9 @@ export { DailyLimits } from "./limits";
 interface Bindings extends Env {
   LIMITS: DurableObjectNamespace<DailyLimits>;
 }
+
+// Validated once per isolate; a broken catalogue fails loudly at the first request.
+let catalogue: ReturnType<typeof loadCatalogue> | undefined;
 
 // One verifier per isolate, so the Access keys are cached between requests.
 let verifier: { key: string; value: AccessVerifier } | undefined;
@@ -30,8 +37,12 @@ export default {
       };
     }
     const speechTokens = config.azureSpeech && createAzureSpeechTokens(config.azureSpeech);
-    const data = config.dataRepo && createDataStore(createGitHubStorage(config.dataRepo), config.learnerId);
+    catalogue ??= loadCatalogue(catalogueJson);
+    const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
+    const data = storage && createDataStore(storage, config.learnerId, { catalogue });
+    const reading = storage && createReadingStore(storage);
+    const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
-    return handle(req, { verifier: verifier.value, config, speechTokens, data, limiter });
+    return handle(req, { verifier: verifier.value, config, catalogue, speechTokens, data, reading, books, limiter });
   },
 } satisfies ExportedHandler<Bindings>;

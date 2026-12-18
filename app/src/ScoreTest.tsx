@@ -2,6 +2,7 @@ import {
   heardInstead,
   isWeak,
   weakPhonemes,
+  type Activity,
   type Attempt,
   type AttemptScores,
   type PhonemeScore,
@@ -33,13 +34,15 @@ export function ScoreTest(props: {
   scorer: Scorer;
   signIn: string;
   /** Stores the scored Attempt; the result is shown under the score. */
-  save: (scored: Scored) => Promise<SaveResult>;
+  save: (scored: Scored, activity: Activity) => Promise<SaveResult>;
 }) {
   const { scorer, signIn, save } = props;
   const [choice, setChoice] = useState(SENTENCES[0]!);
   const [custom, setCustom] = useState("");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [mic, setMic] = useState<MicPermission | null>(null);
+  // Off by default: a test recording is not natural speech unless the Learner says so.
+  const [practice, setPractice] = useState(false);
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
 
@@ -84,7 +87,7 @@ export function ScoreTest(props: {
   /** Saves the scored recording; a failed save can be tried again from its message. */
   async function store(scored: Scored) {
     setPhase({ kind: "scored", scored, saved: "saving" });
-    const saved = await save(scored).catch((): SaveResult => ({ kind: "unreachable" }));
+    const saved = await save(scored, practice ? "free-practice" : "scoring-test").catch((): SaveResult => ({ kind: "unreachable" }));
     // Only if this is still the recording on screen.
     if (live.current) setPhase((p) => (p.kind === "scored" && p.scored === scored ? { ...p, saved } : p));
   }
@@ -131,6 +134,16 @@ export function ScoreTest(props: {
           />
         </label>
       )}
+
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={practice}
+          disabled={recording}
+          onChange={(e) => setPractice((e.target as HTMLInputElement).checked)}
+        />
+        <span>{strings.countAsPractice}</span>
+      </label>
 
       <p class="sentence" lang="en">{sentence}</p>
 
