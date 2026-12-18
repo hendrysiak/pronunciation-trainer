@@ -9,7 +9,7 @@ export interface Env {
   APP_URL?: string;
   /** Var. Learner id written on every record. */
   LEARNER_ID?: string;
-  /** Secret. Key of the Azure Speech F0 resource; used to issue 10-minute tokens (not read yet). */
+  /** Secret. Key of the Azure Speech F0 resource; used to issue 10-minute tokens. */
   AZURE_SPEECH_KEY?: string;
   /** Var. Region of that resource, e.g. swedencentral. */
   AZURE_SPEECH_REGION?: string;
@@ -27,10 +27,14 @@ export interface Config {
   ownerEmail: string;
   appUrl: URL;
   learnerId: string;
+  /** Null until both the Azure key and region are set; only POST /azure/token needs it. */
+  azureSpeech: { key: string; region: string } | null;
 }
 
 /** Only Cloudflare's own Access domains: the Worker fetches its signing keys from here. */
 const TEAM_DOMAIN = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
+/** An Azure region name such as swedencentral: nothing that could turn the STS URL into another host. */
+const AZURE_REGION = /^[a-z0-9]+$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The Worker's settings, or null if any is missing or malformed: the Worker then fails closed. */
@@ -56,5 +60,13 @@ export function readConfig(env: Env): Config | null {
     ownerEmail,
     appUrl,
     learnerId: LEARNER_ID,
+    azureSpeech: readAzureSpeech(env),
   };
+}
+
+function readAzureSpeech({ AZURE_SPEECH_KEY, AZURE_SPEECH_REGION }: Env): Config["azureSpeech"] {
+  const key = AZURE_SPEECH_KEY?.trim();
+  const region = AZURE_SPEECH_REGION?.trim().toLowerCase();
+  if (!key || !region || !AZURE_REGION.test(region)) return null;
+  return { key, region };
 }

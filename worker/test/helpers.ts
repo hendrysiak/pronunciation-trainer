@@ -7,6 +7,7 @@ export const config: Config = {
   ownerEmail: "owner@example.com",
   appUrl: new URL("https://app.example.com/trainer/"),
   learnerId: "learner-1",
+  azureSpeech: { key: "test-azure-key", region: "swedencentral" },
 };
 
 export const API = "https://api.example.com";
@@ -24,4 +25,8 @@ export function get(path: string, headers: Record<string, string> = {}): Request
 
 export function asOwner(extra: Record<string, string> = {}): Record<string, string> {
   return { "Cf-Access-Jwt-Assertion": `valid:${config.ownerEmail}`, ...extra };
+}
+
+export function post(path: string, headers: Record<string, string> = {}): Request {
+  return new Request(`${API}${path}`, { method: "POST", headers });
 }

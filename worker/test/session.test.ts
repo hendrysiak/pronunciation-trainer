@@ -3,7 +3,7 @@ import { exports } from "cloudflare:workers";
 import { handle } from "../src/app";
 import { asOwner, config, fakeVerifier, get } from "./helpers";
 
-const deps = { verifier: fakeVerifier, config };
+const deps = { verifier: fakeVerifier, config, speechTokens: null };
 
 describe("GET /session", () => {
   it("answers with the learner id for the owner", async () => {

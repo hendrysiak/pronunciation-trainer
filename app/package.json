@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@pronunciation-trainer/core": "*",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "preact": "^11.3.0"
   },
   "devDependencies": {
