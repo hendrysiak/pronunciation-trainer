@@ -86,7 +86,7 @@ export function parseIpa(word: string): Segment[] {
 
 /**
  * Reads one lexicon pronunciation: space-separated phonemes with ˈ or ˌ
- * prefixed to a stressed vowel (`d ɪ v ˈɛ l ə p`).
+ * prefixed to a stressed vowel (`d ɪ v ˈɛ l ə p`). Unmarked vowels are unstressed.
  */
 export function parsePronunciation(pronunciation: string): Segment[] {
   const segments = pronunciation.split(" ").map((token): Segment => {
@@ -99,7 +99,9 @@ export function parsePronunciation(pronunciation: string): Segment[] {
     if (mark !== undefined) throw new Error(`A stress mark on consonant "${symbol}" in "${pronunciation}"`);
     return { phoneme: symbol, stress: null };
   });
-  return withImpliedStress(segments, pronunciation.includes("ˈ"));
+  // No implied stress here: the lexicon marks stress explicitly, so an
+  // unmarked vowel is unstressed even in a one-vowel weak form (`ð ə`).
+  return segments;
 }
 
 function withImpliedStress(segments: Segment[], hasPrimary: boolean): Segment[] {

@@ -52,6 +52,10 @@ describe("parsePronunciation", () => {
     expect(parsePronunciation("d ɪ v ˈɛ l ə p")).toEqual(parseIpa("dɪˈvɛləp"));
   });
 
+  it("keeps an unmarked vowel unstressed, even as the only vowel of a weak form", () => {
+    expect(parsePronunciation("ð ə")[1]).toEqual({ phoneme: "ə", stress: 0 });
+  });
+
   it("refuses a stress mark on a consonant", () => {
     expect(() => parsePronunciation("ˈd ɪ")).toThrow(/stress/);
   });
