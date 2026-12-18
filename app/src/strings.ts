@@ -26,7 +26,7 @@ export const strings = {
   usageUnknown: "Azure usage this month is not available.",
 
   // Navigation
-  nav: { profile: "Error Profile", test: "Scoring test" },
+  nav: { profile: "Error Profile", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Error Profile screen
@@ -64,6 +64,46 @@ export const strings = {
     server: (status: number) => `The server answered with an error (${status}).`,
   },
   reload: "Reload",
+
+  // Reading Room
+  reading: {
+    title: "Reading Room",
+    intro: "Read English books while a General American voice reads them to you, word by word.",
+    libraryTitle: "Your books",
+    loading: "Loading…",
+    empty: "No books yet. Find one on Project Gutenberg or import an EPUB.",
+    chapters: (n: number) => `${n} ${n === 1 ? "chapter" : "chapters"}`,
+    words: (n: number) => `${Math.round(n / 1000)}k words`,
+    difficulty: { easier: "easier", standard: "standard", harder: "harder" } as Record<string, string>,
+    findTitle: "Find a book",
+    searchLabel: "Search Project Gutenberg",
+    searchPlaceholder: "Title or author",
+    search: "Search",
+    noResults: "No English books with an EPUB found.",
+    import: "Import",
+    notFreeInEu: "Not free in the EU yet",
+    importFile: "Import an EPUB file",
+    standardEbooks: "Standard Ebooks: download the EPUB on their site, then import the file here.",
+    working: "Importing…",
+    imported: (title: string) => `“${title}” is in your library.`,
+    tooLarge: "The book is too large to store.",
+    back: "Library",
+    chapter: "Chapter",
+    listen: "Listen",
+    resume: "Continue",
+    pause: "Pause",
+    loadingAudio: "Loading audio…",
+    generating: "Generating audio with Azure (once per chapter part)…",
+    ttsShare: (share: number) => `Generating this chapter uses about ${Math.max(1, Math.round(share * 100))}% of the monthly free Azure voice.`,
+    startHint: "Double-tap a paragraph to start reading there.",
+    cannotPlay: "This browser cannot play the audio.",
+    audioFailed: (why: string) => `Audio stopped: ${why}`,
+    signedOut: "Your sign-in has expired. Sign in again.",
+    unreachable: "The trainer's server did not answer. Check your connection.",
+    notFound: "Not found.",
+    notConfigured: "The server has no data repo set up yet, so books cannot be stored.",
+    server: (status: number) => `The server answered with an error (${status}).`,
+  },
 
   // Scoring test screen
   testTitle: "Scoring test",

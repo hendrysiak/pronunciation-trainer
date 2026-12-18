@@ -3,6 +3,10 @@ import {
   errorProfile,
   InvalidSubmission,
   parseSubmissions,
+  MAX_BOOK_BYTES,
+  MAX_SEGMENT_AUDIO_BYTES,
+  parseBook,
+  parseSegmentAudio,
   toRecord,
   type AzureUsage,
   type Catalogue,
@@ -11,9 +15,11 @@ import {
   type SessionInfo,
 } from "@pronunciation-trainer/core";
 import type { AccessVerifier } from "./access";
+import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import type { Limiter } from "./limits";
+import type { ReadingStore } from "./reading-store";
 import type { SpeechTokens } from "./speech-tokens";
 
 export interface Deps {
@@ -25,12 +31,19 @@ export interface Deps {
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
   data: DataStore | null;
+  /** Reading Room storage; null when the data repo is not set. */
+  reading?: ReadingStore | null;
+  /** Gutenberg search and downloads. */
+  books?: BookCatalogue | null;
   limiter: Limiter;
   now?: () => Date;
   newId?: () => string;
 }
 
-type Handler = (req: Request, ctx: { email: string; deps: Deps }) => Response | Promise<Response>;
+type Handler = (
+  req: Request,
+  ctx: { email: string; deps: Deps; params: Record<string, string> },
+) => Response | Promise<Response>;
 
 /** Far above any real submission (a few kB per Attempt), far below what could hold minutes of audio. */
 const MAX_BODY_BYTES = 512 * 1024;
@@ -112,6 +125,76 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       }
     },
   },
+  "/reading/search": {
+    GET: async (req, { deps }) => {
+      if (!deps.books) return json({ error: "catalogue_not_configured" }, 503);
+      const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
+      if (q.length < 2 || q.length > 200) return json({ error: "invalid_query" }, 400);
+      try {
+        return json({ results: await deps.books.search(q) });
+      } catch (error) {
+        console.warn("reading: search failed", String(error));
+        return json({ error: "catalogue_unavailable" }, 502);
+      }
+    },
+  },
+  "/reading/gutenberg/:n/epub": {
+    GET: async (_req, { deps, params }) => {
+      if (!deps.books) return json({ error: "catalogue_not_configured" }, 503);
+      const id = Number(params.n);
+      if (!Number.isSafeInteger(id) || id < 1) return json({ error: "not_found" }, 404);
+      try {
+        const data = await deps.books.epub(id);
+        if (!data) return json({ error: "not_found" }, 404);
+        return new Response(data, { headers: { "Content-Type": "application/epub+zip" } });
+      } catch (error) {
+        console.warn("reading: EPUB download failed", String(error));
+        return json({ error: "catalogue_unavailable" }, 502);
+      }
+    },
+  },
+  "/reading/books": {
+    GET: (_req, { deps }) => withReading(deps, async (reading) => json({ books: await reading.list() })),
+    POST: (req, { deps }) =>
+      withReading(deps, async (reading) => {
+        const body = await readJson(req, MAX_BOOK_BYTES);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let book;
+        try {
+          book = parseBook(body.value);
+        } catch (error) {
+          return json({ error: "invalid_book", details: String((error as Error).message) }, 400);
+        }
+        return json({ book: await reading.save(book) }, 201);
+      }),
+  },
+  "/reading/books/:id": {
+    GET: (_req, { deps, params }) =>
+      withReading(deps, async (reading) => {
+        const book = await reading.get(params.id!);
+        return book ? json({ book }) : json({ error: "not_found" }, 404);
+      }),
+  },
+  "/reading/books/:id/audio/:n/:n": {
+    GET: (_req, { deps, params }) =>
+      withReading(deps, async (reading) => {
+        const audio = await reading.audio(params.id!, Number(params.n0), Number(params.n1));
+        return audio ? json(audio) : json({ error: "not_found" }, 404);
+      }),
+    PUT: (req, { deps, params }) =>
+      withReading(deps, async (reading) => {
+        const body = await readJson(req, MAX_SEGMENT_AUDIO_BYTES);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let audio;
+        try {
+          audio = parseSegmentAudio(body.value);
+        } catch (error) {
+          return json({ error: "invalid_audio", details: String((error as Error).message) }, 400);
+        }
+        await reading.saveAudio(params.id!, Number(params.n0), Number(params.n1), audio);
+        return json({ stored: true }, 201);
+      }),
+  },
   // Opened as a page: Access signs the owner in on the way, then we go back to the app.
   "/login": {
     GET: (_req, { deps }) => Response.redirect(deps.config.appUrl.href, 302),
@@ -122,6 +205,44 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 function stateBody(state: LearnerState, deps: Deps): StateResponse {
   const at = now(deps);
   return { state, azureUsage: azureUsage(state, at), errorProfile: errorProfile(deps.catalogue, state, at) };
+}
+
+/** Runs a Reading Room handler with its store; storage failures are a 502, as for Attempts. */
+async function withReading(deps: Deps, run: (reading: ReadingStore) => Promise<Response>): Promise<Response> {
+  if (!deps.reading) return json({ error: "storage_not_configured" }, 503);
+  try {
+    return await run(deps.reading);
+  } catch (error) {
+    console.warn("reading: storage failed", String(error));
+    return json({ error: "storage_unavailable" }, 502);
+  }
+}
+
+/**
+ * The route for a path: exact paths first, then patterns where `:id` is a
+ * book id and `:n` a number (numbered n0, n1… in the params).
+ */
+function matchRoute(pathname: string): { pattern: string; params: Record<string, string> } | null {
+  if (routes[pathname]) return { pattern: pathname, params: {} };
+  const parts = pathname.split("/");
+  for (const pattern of Object.keys(routes)) {
+    const want = pattern.split("/");
+    if (want.length !== parts.length || !pattern.includes(":")) continue;
+    const params: Record<string, string> = {};
+    let numbers = 0;
+    const ok = want.every((w, i) => {
+      const part = parts[i]!;
+      if (w === ":id") return /^[a-z0-9][a-z0-9-]{0,63}$/.test(part) && ((params.id = part), true);
+      if (w === ":n") return /^\d{1,6}$/.test(part) && ((params[`n${numbers++}`] = part), true);
+      return w === part;
+    });
+    if (ok) {
+      // A single number is also `n`.
+      if (numbers === 1) params.n = params.n0!;
+      return { pattern, params };
+    }
+  }
+  return null;
 }
 
 function now(deps: Deps): Date {
@@ -141,13 +262,14 @@ async function currentUsage(deps: Deps): Promise<AzureUsage | null> {
 
 async function readJson(
   req: Request,
+  maxBytes: number = MAX_BODY_BYTES,
 ): Promise<{ value: unknown } | { error: string; status: number }> {
   const type = req.headers.get("Content-Type") ?? "";
   if (!/^application\/json\s*(;|$)/i.test(type)) return { error: "unsupported_media_type", status: 415 };
   const declared = Number(req.headers.get("Content-Length") ?? "0");
-  if (declared > MAX_BODY_BYTES) return { error: "too_large", status: 413 };
+  if (declared > maxBytes) return { error: "too_large", status: 413 };
   const text = await req.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return { error: "too_large", status: 413 };
+  if (new TextEncoder().encode(text).length > maxBytes) return { error: "too_large", status: 413 };
   try {
     return { value: JSON.parse(text) as unknown };
   } catch {
@@ -166,7 +288,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       new Response(null, {
         status: 204,
         headers: {
-          "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
           "Access-Control-Max-Age": "86400",
         },
@@ -195,12 +317,12 @@ async function route(req: Request, deps: Deps): Promise<Response> {
     return json({ error: "forbidden" }, 403);
   }
 
-  const pathname = new URL(req.url).pathname;
-  const methods = routes[pathname];
-  if (!methods) return json({ error: "not_found" }, 404);
-  const handler = methods[req.method];
+  const match = matchRoute(new URL(req.url).pathname);
+  if (!match) return json({ error: "not_found" }, 404);
+  const handler = routes[match.pattern]![req.method];
   if (!handler) return json({ error: "method_not_allowed" }, 405);
-  const endpoint = `${req.method} ${pathname}`;
+  // Counted per route pattern, so every book shares one limit.
+  const endpoint = `${req.method} ${match.pattern}`;
   let limit;
   try {
     limit = await deps.limiter.take(endpoint);
@@ -213,7 +335,7 @@ async function route(req: Request, deps: Deps): Promise<Response> {
     console.warn("limits: daily limit reached", endpoint, limit.limit);
     return json({ error: "daily_limit", limit: limit.limit }, 429);
   }
-  return handler(req, { email: identity.email, deps });
+  return handler(req, { email: identity.email, deps, params: match.params });
 }
 
 /** The 500 for a Worker without its settings, readable by the app so it can say so. */

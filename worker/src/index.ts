@@ -3,7 +3,9 @@ import catalogueJson from "../../content/error-catalogue.v1.json";
 import { createAccessVerifier, type AccessVerifier } from "./access";
 import { handle, notConfigured } from "./app";
 import { readConfig, type Env } from "./config";
+import { createGutenbergCatalogue } from "./book-catalogue";
 import { createDataStore } from "./data-store";
+import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
 import { createAzureSpeechTokens } from "./speech-tokens";
 import { createGitHubStorage } from "./storage";
@@ -36,9 +38,11 @@ export default {
     }
     const speechTokens = config.azureSpeech && createAzureSpeechTokens(config.azureSpeech);
     catalogue ??= loadCatalogue(catalogueJson);
-    const data =
-      config.dataRepo && createDataStore(createGitHubStorage(config.dataRepo), config.learnerId, { catalogue });
+    const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
+    const data = storage && createDataStore(storage, config.learnerId, { catalogue });
+    const reading = storage && createReadingStore(storage);
+    const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
-    return handle(req, { verifier: verifier.value, config, catalogue, speechTokens, data, limiter });
+    return handle(req, { verifier: verifier.value, config, catalogue, speechTokens, data, reading, books, limiter });
   },
 } satisfies ExportedHandler<Bindings>;

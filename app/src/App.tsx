@@ -3,9 +3,10 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, usageShare, type SaveResult } from "./attempts";
 import { ErrorProfileView } from "./ErrorProfileView";
+import { ReadingRoom } from "./reading/ReadingRoom";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
-import { createTokenSource } from "./scoring/azure-token";
+import { createTokenSource, type TokenSource } from "./scoring/azure-token";
 import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
@@ -27,7 +28,8 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
   }, [apiUrl, attempt]);
 
   const retry = () => setAttempt((n) => n + 1);
-  const scorer = useMemo(() => (apiUrl ? createAzureScorer(createTokenSource(apiUrl)) : null), [apiUrl]);
+  const tokens = useMemo(() => (apiUrl ? createTokenSource(apiUrl) : null), [apiUrl]);
+  const scorer = useMemo(() => (tokens ? createAzureScorer(tokens) : null), [tokens]);
 
   return (
     <main>
@@ -37,18 +39,24 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
       ) : state === "loading" ? (
         <p aria-busy="true">{strings.loading}</p>
       ) : (
-        <Status state={state} apiUrl={apiUrl} retry={retry} scorer={scorer} />
+        <Status state={state} apiUrl={apiUrl} retry={retry} scorer={scorer} tokens={tokens} />
       )}
     </main>
   );
 }
 
-function Status(props: { state: SessionState; apiUrl: string; retry: () => void; scorer: Scorer | null }) {
-  const { state, apiUrl, retry, scorer } = props;
+function Status(props: {
+  state: SessionState;
+  apiUrl: string;
+  retry: () => void;
+  scorer: Scorer | null;
+  tokens: TokenSource | null;
+}) {
+  const { state, apiUrl, retry, scorer, tokens } = props;
   const signIn = loginUrl(apiUrl);
   switch (state.kind) {
     case "signed-in":
-      return <SignedIn session={state.session} apiUrl={apiUrl} signIn={signIn} scorer={scorer} />;
+      return <SignedIn session={state.session} apiUrl={apiUrl} signIn={signIn} scorer={scorer} tokens={tokens} />;
     case "signed-out":
       return (
         <Problem title={strings.signedOutTitle} body={strings.signedOutBody}>
@@ -81,10 +89,11 @@ function SignedIn(props: {
   apiUrl: string;
   signIn: string;
   scorer: Scorer | null;
+  tokens: TokenSource | null;
 }) {
-  const { session, apiUrl, signIn, scorer } = props;
+  const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "test">("profile");
+  const [screen, setScreen] = useState<"profile" | "reading" | "test">("profile");
 
   async function save(scored: Scored, activity: Activity): Promise<SaveResult> {
     const result = await saveAttempt(apiUrl, {
@@ -104,17 +113,15 @@ function SignedIn(props: {
         <Usage usage={usage} />
       </section>
       <nav class="tabs" aria-label={strings.navLabel}>
-        {(["profile", "test"] as const).map((s) => (
+        {(["profile", "reading", "test"] as const).map((s) => (
           <button key={s} type="button" aria-current={screen === s ? "page" : undefined} onClick={() => setScreen(s)}>
             {strings.nav[s]}
           </button>
         ))}
       </nav>
-      {screen === "profile" ? (
-        <ErrorProfileView apiUrl={apiUrl} signIn={signIn} />
-      ) : (
-        scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />
-      )}
+      {screen === "profile" && <ErrorProfileView apiUrl={apiUrl} signIn={signIn} />}
+      {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
+      {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
     </>
   );
 }

@@ -306,3 +306,90 @@ button:disabled {
 .entry .badge {
   background: color-mix(in srgb, #7b5ea7 25%, transparent);
 }
+
+.tabs button {
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+}
+.books,
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.book {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  gap: 0 0.5rem;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+.book .muted {
+  grid-column: 1;
+}
+.book .badge {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.book-title {
+  font-weight: 600;
+}
+.results li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.search {
+  display: flex;
+  gap: 0.5rem;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.level.easier {
+  --band: var(--good);
+}
+.level.standard {
+  --band: var(--fair);
+}
+.level.harder {
+  --band: var(--weak);
+}
+.reader-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.player {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  background: Canvas;
+  z-index: 1;
+}
+.reader article {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.reader mark {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: inherit;
+  border-radius: 0.2rem;
+}
