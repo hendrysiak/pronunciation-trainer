@@ -19,7 +19,11 @@ const remote = read("git", ["remote", "get-url", "origin"]);
 const commit = read("git", ["rev-parse", "--short", "HEAD"]);
 const dirty = read("git", ["status", "--porcelain"]) !== "";
 
-run("npm", ["run", "build", "-w", "app"]);
+// Run npm the way it ran us: `npm` alone is not found on Windows (it is npm.cmd).
+const npmCli = process.env.npm_execpath;
+if (npmCli && /\.c?js$/.test(npmCli)) run(process.execPath, [npmCli, "run", "build", "-w", "app"]);
+else if (process.platform === "win32") run("npm.cmd", ["run", "build", "-w", "app"], { shell: true });
+else run("npm", ["run", "build", "-w", "app"]);
 
 const out = mkdtempSync(join(tmpdir(), "trainer-pages-"));
 try {
