@@ -1,9 +1,11 @@
-import type { Activity, AzureUsage, NextDiagnosis, Scenario, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, NextDiagnosis, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
-import { Conversation, ScenarioPicker } from "./conversation/Conversation";
+import type { AnyScenario } from "./conversation/api";
+import { Conversation } from "./conversation/Conversation";
 import type { Batch } from "./conversation/outbox";
+import { ScenarioPicker } from "./conversation/ScenarioPicker";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
 import { loadProfile, type ProfileState } from "./profile";
@@ -104,7 +106,7 @@ function SignedIn(props: {
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
   const [screen, setScreen] = useState<"profile" | "targets" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
-  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
@@ -235,6 +237,7 @@ function SignedIn(props: {
             ))}
           {screen === "talk" && (
             <ScenarioPicker
+              apiUrl={apiUrl}
               pick={
                 scorer
                   ? (picked) => {

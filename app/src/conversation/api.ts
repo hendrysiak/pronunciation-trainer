@@ -1,7 +1,51 @@
-import type { Turn } from "@pronunciation-trainer/core";
-import { postJson, type ApiResult } from "../api";
+import type { OwnScenario, Scenario, ScenarioLibraryView, Turn } from "@pronunciation-trainer/core";
+import { callApi, postJson, type ApiResult } from "../api";
+
+/** A built-in scenario, or one Claude wrote for the Learner. */
+export type AnyScenario = Scenario | OwnScenario;
+
+export function isOwn(scenario: AnyScenario): scenario is OwnScenario {
+  return "origin" in scenario;
+}
 
 /** Asks for the partner's next line; `history` ends with what the Learner just said. */
-export function nextLine(apiUrl: string, scenarioId: string, history: Turn[], fetchFn?: typeof fetch): Promise<ApiResult<string>> {
-  return postJson(apiUrl, "conversation/turn", { scenarioId, history }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
+export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], fetchFn?: typeof fetch): Promise<ApiResult<string>> {
+  const { title, brief, partner, opening } = scenario;
+  const which = isOwn(scenario) ? { scenario: { title, brief, partner, opening } } : { scenarioId: scenario.id };
+  return postJson(apiUrl, "conversation/turn", { ...which, history }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
+}
+
+const readLibrary = (fields: Record<string, unknown>): ScenarioLibraryView | null =>
+  Array.isArray(fields.scenarios) && typeof fields.talkCounts === "object" && typeof fields.suggestionsDue === "number"
+    ? (fields as unknown as ScenarioLibraryView)
+    : null;
+
+/** The Learner's own scenarios and how often each one was talked through. */
+export function loadLibrary(apiUrl: string, fetchFn?: typeof fetch): Promise<ApiResult<ScenarioLibraryView>> {
+  return callApi(apiUrl, "GET", "scenarios", undefined, readLibrary, fetchFn);
+}
+
+/** Has Claude write the suggestions that are due. */
+export function suggestScenarios(apiUrl: string, fetchFn?: typeof fetch): Promise<ApiResult<ScenarioLibraryView>> {
+  return postJson(apiUrl, "scenarios/suggestions", {}, readLibrary, fetchFn);
+}
+
+/** Has Claude write a scenario from the Learner's topic. */
+export function createScenario(apiUrl: string, topic: string, fetchFn?: typeof fetch): Promise<ApiResult<OwnScenario>> {
+  return postJson(
+    apiUrl,
+    "scenarios",
+    { topic },
+    ({ scenario }) => (typeof (scenario as OwnScenario | undefined)?.opening === "string" ? (scenario as OwnScenario) : null),
+    fetchFn,
+  );
+}
+
+export function removeScenario(apiUrl: string, id: string, fetchFn?: typeof fetch): Promise<ApiResult<ScenarioLibraryView>> {
+  return callApi(apiUrl, "PATCH", `scenarios/${id}`, { removed: true }, readLibrary, fetchFn);
+}
+
+/** Notes that the Learner talked through a scenario; safe to send again. True when stored. */
+export async function recordTalk(apiUrl: string, id: string, scenarioId: string, fetchFn?: typeof fetch): Promise<boolean> {
+  return (await postJson(apiUrl, "scenarios/talks", { id, scenarioId }, () => true, fetchFn)).kind === "ok";
 }

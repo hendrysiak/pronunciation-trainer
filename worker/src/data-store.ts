@@ -3,10 +3,13 @@
 //   diagnoses/<id>.json        one Pronunciation Diagnosis, updated until it is completed
 //   passages/fresh/<id>.json   one Fresh Passage, written once
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
+//   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
   dayOf,
+  emptyLibrary,
+  parseLibrary,
   deriveState,
   diagnosisResults,
   diagnosisSummary,
@@ -23,6 +26,7 @@ import {
   type DiagnosisRecord,
   type FreshPassage,
   type LearnerState,
+  type ScenarioLibrary,
   type TipRecord,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
@@ -32,6 +36,7 @@ const DIAGNOSES = "diagnoses";
 const FRESH = "passages/fresh";
 const FEEDBACK = "feedback";
 const STATE = "state.json";
+export const LIBRARY = "scenarios.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
 
@@ -68,6 +73,10 @@ export interface DataStore {
   readFreshPassage(id: string): Promise<FreshPassage | null>;
   /** Appends a tip to its day file. */
   saveTip(tip: TipRecord): Promise<void>;
+  /** The Learner's own scenarios and talks; empty if there are none yet. Throws if the file does not read. */
+  readLibrary(): Promise<ScenarioLibrary>;
+  /** Changes the library (read, change, write with the SHA, one retry on a conflict). Returns the new one. */
+  updateLibrary(change: (library: ScenarioLibrary) => ScenarioLibrary): Promise<ScenarioLibrary>;
 }
 
 export interface DataStoreOptions {
@@ -136,6 +145,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     // The settings are lost, and with them a possible opt-out: keep no recordings until asked to again.
     if (stored === null && diagnoses.length > 0) carried.settings = { ...carried.settings, keepRecordings: false };
     return refreshTargets(deriveState(learnerId, records, catalogue, { ...carried, diagnoses }), catalogue, now());
+  }
+
+  /** Nothing can rebuild the library, so one that does not read is an error, never replaced by an empty one. */
+  function library(content: string | null): ScenarioLibrary {
+    if (content === null) return emptyLibrary(learnerId);
+    const parsed = parseLibrary(safeJson(content));
+    if (!parsed) throw new Error(`${LIBRARY} cannot be read`);
+    return parsed;
   }
 
   /** What a completed diagnosis measured; null for an unfinished one. */
@@ -307,6 +324,23 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         file = await storage.read(freshPassagePath(id));
       }
       return file ? parseFreshPassage(safeJson(file.content)) : null;
+    },
+
+    async readLibrary() {
+      return library((await storage.read(LIBRARY))?.content ?? null);
+    },
+
+    async updateLibrary(change) {
+      let next: ScenarioLibrary | null = null;
+      await update(
+        LIBRARY,
+        async (content) => {
+          next = change(library(content));
+          return `${JSON.stringify(next, null, 2)}\n`;
+        },
+        "Update scenarios",
+      );
+      return next!;
     },
 
     async saveTip(tip) {

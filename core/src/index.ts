@@ -331,7 +331,7 @@ export {
   type SoundToFix,
   type TipRecord,
 } from "./feedback";
-export { loadScenarios, SCENARIO_AREAS, type Scenario, type ScenarioArea, type Scenarios } from "./content/scenarios";
+export { loadScenarios, SCENARIO_AREAS, type Scenario, type ScenarioArea, type Scenarios, type ScenarioText } from "./content/scenarios";
 export {
   CONVERSATION_LIMITS,
   PARTNER_LINE_SCHEMA,
@@ -345,3 +345,23 @@ export {
   type Turn,
   type TurnRequest,
 } from "./conversation";
+export {
+  MAX_TOPIC_LENGTH,
+  OPEN_SUGGESTIONS,
+  SCENARIO_TEXT_LIMITS,
+  addScenarios,
+  addTalk,
+  emptyLibrary,
+  libraryView,
+  parseLibrary,
+  parseTopic,
+  readScenarios,
+  removeScenario,
+  scenariosSchema,
+  suggestionsDue,
+  type OwnScenario,
+  type ScenarioLibrary,
+  type ScenarioLibraryView,
+  type ScenarioOrigin,
+  type Talk,
+} from "./scenario-library";

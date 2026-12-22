@@ -1,4 +1,12 @@
 import {
+  addScenarios,
+  addTalk,
+  libraryView,
+  parseTopic,
+  removeScenario,
+  suggestionsDue,
+  type OwnScenario,
+  type ScenarioLibraryView,
   applyDiagnosisUpdate,
   azureUsage,
   DiagnosisConflict,
@@ -61,6 +69,7 @@ import type { RecordingStore } from "./recordings";
 import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
 import type { ReadingStore } from "./reading-store";
+import { scenarioFromTopic, suggestScenarios, type ScenarioPrompt } from "./scenarios";
 import type { SpeechTokens } from "./speech-tokens";
 
 export interface Deps {
@@ -69,7 +78,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: Prompt; scenarioPrompt: ScenarioPrompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Null when the Azure key or region is not set. */
@@ -428,9 +437,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         });
       } catch (error) {
         if (error instanceof InvalidSubmission) return json({ error: "invalid_feedback", details: error.message }, 400);
-        if (!(error instanceof LlmError)) throw error;
-        console.warn("llm: tip", error.message);
-        return json({ error: "llm_unavailable" }, 502);
+        return llmFailure(error, "tip");
       }
       // The Learner is waiting for the tip: failing to keep a copy must not cost them it.
       await deps.data?.saveTip(feedback).catch((error: unknown) => console.warn("data: tip not stored", String(error)));
@@ -450,11 +457,77 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         return json({ line } satisfies ConversationTurnResponse);
       } catch (error) {
         if (error instanceof InvalidSubmission) return json({ error: "invalid_turn", details: error.message }, 400);
-        if (!(error instanceof LlmError)) throw error;
-        console.warn("llm: partner's line", error.message);
-        return json({ error: "llm_unavailable" }, 502);
+        return llmFailure(error, "partner's line");
       }
     },
+  },
+  "/scenarios": {
+    // The scenarios Claude wrote for the Learner; the built-in ones are in the app.
+    GET: (_req, { deps }) => withData(deps, "scenarios not read", async (data) => json(libraryView(await data.readLibrary()) satisfies ScenarioLibraryView)),
+    // A new scenario from the Learner's own topic.
+    POST: (req, { deps }) =>
+      withData(deps, "scenario not stored", async (data) => {
+        if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let scenario: OwnScenario;
+        try {
+          scenario = await scenarioFromTopic({ ...scenarioWriter(deps, deps.llm), topic: parseTopic(body.value) });
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_topic", details: error.message }, 400);
+          // Asking again would be refused again: the Learner has to change the topic.
+          if (error instanceof LlmError && error.reason === "refused") return json({ error: "topic_refused" }, 422);
+          return llmFailure(error, "scenario");
+        }
+        await data.updateLibrary((l) => addScenarios(l, [scenario]));
+        return json({ scenario }, 201);
+      }),
+  },
+  "/scenarios/suggestions": {
+    // Writes the suggestions that are due, from the Targets and the earlier conversations.
+    POST: (_req, { deps }) =>
+      withData(deps, "suggestions not stored", async (data) => {
+        const [library, { targets }] = await Promise.all([data.readLibrary(), data.readState()]);
+        const count = suggestionsDue(library);
+        if (count === 0) return json(libraryView(library) satisfies ScenarioLibraryView);
+        if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+        let written: OwnScenario[];
+        try {
+          const { catalogue, content } = deps;
+          written = await suggestScenarios({ ...scenarioWriter(deps, deps.llm), count, library, targets, catalogue, builtIn: content.scenarios });
+        } catch (error) {
+          return llmFailure(error, "suggestions");
+        }
+        return json(libraryView(await data.updateLibrary((l) => addScenarios(l, written))) satisfies ScenarioLibraryView, 201);
+      }),
+  },
+  "/scenarios/talks": {
+    // A conversation held, with an id from the app: counted once, however often it is sent.
+    POST: (req, { deps }) =>
+      withData(deps, "talk not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const { id, scenarioId } = (body.value ?? {}) as Record<string, unknown>;
+        if (typeof id !== "string" || !ID.test(id) || typeof scenarioId !== "string") return json({ error: "invalid_talk" }, 400);
+        const at = now(deps).toISOString();
+        let known = true;
+        await data.updateLibrary((l) => {
+          const scenario = [...deps.content.scenarios.scenarios, ...l.scenarios].find((s) => s.id === scenarioId);
+          known = scenario !== undefined;
+          return scenario ? addTalk(l, { id, scenarioId, title: scenario.title, at }) : l;
+        });
+        return known ? json({ stored: true }, 201) : json({ error: "not_found" }, 404);
+      }),
+  },
+  "/scenarios/:id": {
+    // Hides one of the Learner's own scenarios; it is kept so that it is not suggested again.
+    PATCH: (req, { deps, params }) =>
+      withData(deps, "scenario not removed", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        if ((body.value as { removed?: unknown } | null)?.removed !== true) return json({ error: "invalid_scenario" }, 400);
+        return json(libraryView(await data.updateLibrary((l) => removeScenario(l, params.id!))) satisfies ScenarioLibraryView);
+      }),
   },
   "/passages/fresh": {
     // A new Fresh Passage, checked and stored; never one served before.
@@ -636,6 +709,17 @@ async function diagnosisBody(
     passage: { version: passage.version, title: passage.title, chunks: passage.chunks.map((c) => c.text) },
     fresh: text && { title: text.title, chunks: text.chunks.map((c) => c.text) },
   };
+}
+
+/** The answer when Claude gave nothing usable; any other error is thrown on. */
+function llmFailure(error: unknown, what: string): Response {
+  if (!(error instanceof LlmError)) throw error;
+  console.warn(`llm: ${what}`, error.message);
+  return json({ error: "llm_unavailable" }, 502);
+}
+
+function scenarioWriter(deps: Deps, llm: Llm) {
+  return { llm, prompt: deps.content.scenarioPrompt, newId: () => newId(deps), now: now(deps), signal: AbortSignal.timeout(LLM_DEADLINE_MS) };
 }
 
 /** How long the Learner waits for a short answer from Claude. */

@@ -3,10 +3,8 @@ import { Reader } from "./reader";
 export const SCENARIO_AREAS = ["work", "everyday"] as const;
 export type ScenarioArea = (typeof SCENARIO_AREAS)[number];
 
-/** A conversation the Learner can pick, with Claude as the partner. */
-export interface Scenario {
-  id: string;
-  area: ScenarioArea;
+/** What the partner prompt needs to know about a scenario. */
+export interface ScenarioText {
   title: string;
   /** What the Learner does in it; shown before and during the conversation. */
   brief: string;
@@ -14,6 +12,12 @@ export interface Scenario {
   partner: string;
   /** The partner's first line. */
   opening: string;
+}
+
+/** A conversation the Learner can pick, with Claude as the partner. */
+export interface Scenario extends ScenarioText {
+  id: string;
+  area: ScenarioArea;
 }
 
 export interface Scenarios {
