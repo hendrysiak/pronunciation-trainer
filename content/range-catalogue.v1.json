@@ -1,0 +1,1665 @@
+{
+  "version": 1,
+  "title": "Range Catalogue: B2/C1 phrases and structures worth using",
+  "grammarCatalogueVersion": 1,
+  "source": {
+    "note": "docs/research/66-range-catalogue.md",
+    "asOf": "2026-12-22"
+  },
+  "references": {
+    "1": {
+      "citation": "English Grammar Profile Online (Cambridge University Press & Assessment); read in part: adverbs to clauses, future, and modality up to must and ought",
+      "url": "https://languageresearch.cambridge.org/english-grammar-profile/egp-online"
+    },
+    "2": {
+      "citation": "English Grammar Profile, Spotlight on modal would, B2–C2",
+      "url": "https://languageresearch.cambridge.org/english-grammar-profile/grammar-spotlight/459-spotlight-on-modal-would-b2-c2"
+    },
+    "3": {
+      "citation": "Level C1 Word List, compiled from the English Vocabulary Profile; read from A to concerned; used for when it comes to",
+      "url": "https://flyer.vn/wp-content/uploads/2022/10/Level-C1-Word-List.pdf"
+    },
+    "4": {
+      "citation": "Cambridge Dictionary; its CEFR labels come from the English Vocabulary Profile",
+      "url": "https://dictionary.cambridge.org/dictionary/english/"
+    },
+    "5": {
+      "citation": "Phrasal verbs in learner English: a corpus-based study of Lithuanian and Polish learners of English, Baltic Journal of English Language, Literature and Culture",
+      "url": "https://journal.lu.lv/bjellc/article/view/83"
+    },
+    "6": {
+      "citation": "Juknevičienė and Grabowski 2018, Comparing formulaicity of learner writing through phrase-frames, Research in Language 16:3",
+      "url": "https://epublications.vu.lt/object/elaba:32388931/MAIN"
+    },
+    "7": {
+      "citation": "Gozdawa-Gołębiowski and Opacki 2018, Recurrent strings in corpus-based pedagogical research, Glottodidactica XLV/2",
+      "url": "https://pressto.amu.edu.pl/index.php/gl/article/download/16773/16610/34106"
+    },
+    "8": {
+      "citation": "Exam English, CEFR grammar levels (teacher site)",
+      "url": "https://www.examenglish.com/CEFR/cefr_grammar.htm"
+    },
+    "9": {
+      "citation": "British Council LearnEnglish, Conditionals: third and mixed (B1–B2)",
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/conditionals-third-mixed"
+    },
+    "10": {
+      "citation": "Chłopek 2017, 'TAM' in English constructions vs. Polish renditions, Linguistics Beyond and Within 3",
+      "url": "https://czasopisma.kul.pl/index.php/LingBaW/article/download/5648/5380/17641"
+    },
+    "11": {
+      "citation": "The Oxford Phrase List, 750 phrases from A1 to C1 (Oxford University Press)",
+      "url": "https://www.oxfordlearnersdictionaries.com/external/pdf/wordlists/oxford-phrase-list/Oxford%20Phrase%20List.pdf"
+    }
+  },
+  "items": [
+    {
+      "code": "RS1",
+      "kind": "structure",
+      "title": "Third conditional: if + had done, would have done",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne, dobre w pracy i prywatnie. W mowie używaj form skróconych: \"I'd have\", \"wouldn't have\", \"if I'd known\".",
+      "explanation": "Mówisz o przeszłości, która się nie wydarzyła, i o jej skutku: \"If we had tested it, we would have caught the bug\" (nie przetestowaliśmy, więc nie złapaliśmy). Po polsku wystarcza \"gdybyśmy przetestowali, złapalibyśmy\", ta sama forma co dla teraźniejszości, dlatego łatwo uciec w dwa proste zdania: \"We didn't test it. We didn't catch the bug.\" Zamiast would możesz dać could have (moglibyśmy) albo might have (może byśmy).",
+      "examples": [
+        "If we'd tested it on a real phone, we would have caught the bug.",
+        "I would have called you if I'd known you were in town.",
+        "If they hadn't changed the requirements, we could have shipped in May.",
+        "It wouldn't have happened if someone had checked the backup."
+      ],
+      "fits": "The Learner talks about a past event and what caused or prevented it: an incident, a missed deadline, a decision that turned out well or badly, a trip that went wrong.",
+      "misuses": [
+        {
+          "wrong": "If we would have tested it, we would have caught the bug.",
+          "right": "If we had tested it, we would have caught the bug.",
+          "note": "No would in the if-clause in careful English."
+        },
+        {
+          "wrong": "If I knew about it yesterday, I would come.",
+          "right": "If I had known about it yesterday, I would have come."
+        }
+      ],
+      "rationale": "Usefulness high: retrospectives, incident reviews and everyday stories all need it. Avoidance high: Polish has one conditional form for unreal present and past, and two plain past sentences do the job. Below B2: the English Vocabulary Profile has would in if-sentences at B1, with a third conditional among its examples [4]. Kept because Łukasz asked for conditionals and because knowing the form is not the same as using it in speech.",
+      "grammarCode": "GR14",
+      "sources": [
+        4,
+        8,
+        9
+      ]
+    },
+    {
+      "code": "RS2",
+      "kind": "structure",
+      "title": "Mixed conditional: if + had done, would do now",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne. W rozmowie brzmi naturalnie, a nie książkowo, o ile użyjesz form skróconych.",
+      "explanation": "Łączysz dwa czasy: przyczyna w przeszłości, skutek teraz. \"If I had taken that job, I would be living in Berlin now.\" Działa też odwrotnie: stała cecha i skutek w przeszłości: \"If I were more patient, I wouldn't have quit.\" Każda część dostaje formę według swojego czasu, dlatego nie ma jednego schematu do wykucia. Pytanie kontrolne: kiedy była przyczyna, a kiedy jest skutek?",
+      "examples": [
+        "If I'd taken that job, I'd be living in Berlin now.",
+        "If we had written tests from the start, we wouldn't be fixing this today.",
+        "If I were better at saying no, I wouldn't have agreed to three projects.",
+        "We'd still be on the old system if Marta hadn't pushed for the change."
+      ],
+      "fits": "The Learner links a past decision or event to how things are now, or a lasting trait to something that happened: career choices, technical debt, moving house, learning something early or late.",
+      "misuses": [
+        {
+          "wrong": "If I had taken that job, I would have been living in Berlin now.",
+          "right": "If I had taken that job, I would be living in Berlin now.",
+          "note": "The result is now, so would + base form."
+        }
+      ],
+      "rationale": "Usefulness high: technical debt and life choices are exactly this link. Avoidance high: Polish does not mark the two times, so a speaker rarely notices the chance. Level not found in the parts of the English Grammar Profile that could be read; Exam English lists mixed conditionals at both B2 and C1, the British Council at B1–B2, so C1 is an estimate.",
+      "grammarCode": "GR14",
+      "sources": [
+        8,
+        9
+      ]
+    },
+    {
+      "code": "RS3",
+      "kind": "structure",
+      "title": "Should have / shouldn't have done",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne. O sobie brzmi szczerze; wobec kogoś (\"you should have…\") to wyrzut, więc w pracy łagodź: \"maybe we should have…\".",
+      "explanation": "Oceniasz przeszłość: coś było dobrym pomysłem, ale się nie stało (\"We should have asked earlier\"), albo się stało, a nie powinno (\"I shouldn't have said that\"). Po polsku: \"powinniśmy byli zapytać\", \"trzeba było zapytać\". Zamiast \"It was a mistake that we didn't ask\" powiedz jedno krótkie \"We should have asked\". W mowie słychać \"should've\".",
+      "examples": [
+        "We should have asked the client before we started.",
+        "I shouldn't have had that second coffee.",
+        "Someone should've told me the meeting was cancelled.",
+        "Should I have copied you in on that email?"
+      ],
+      "fits": "The Learner regrets or criticises something past, or says what would have been a better decision: mistakes, late warnings, things forgotten.",
+      "misuses": [
+        {
+          "wrong": "We should ask the client before we started.",
+          "right": "We should have asked the client before we started.",
+          "note": "Plain should is about now or the future."
+        },
+        {
+          "wrong": "I should of called.",
+          "right": "I should have called.",
+          "note": "A spelling mistake from the sound of should've."
+        }
+      ],
+      "rationale": "Usefulness high: retrospectives and small everyday regrets. Avoidance high: Polish uses a rare compound (powinien był) or trzeba było, so learners say it was a mistake that…. The should have rows of the English Grammar Profile could not be read (the parallel ought to have is C1 there), so B2 is an estimate.",
+      "sources": [
+        1,
+        8
+      ]
+    },
+    {
+      "code": "RS4",
+      "kind": "structure",
+      "title": "Might have / may have / could have done",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne, bardzo przydatne w pracy: pozwala postawić hipotezę bez oskarżania. May have brzmi odrobinę formalniej niż might have.",
+      "explanation": "Zgadujesz, co mogło się stać: \"The cache might have expired\" (mógł wygasnąć, nie wiem). To zastępuje \"maybe\" + czas przeszły: zamiast \"Maybe he forgot\" powiedz \"He might have forgotten\". Uwaga na could have: znaczy \"może tak było\" albo \"mogło tak być, ale nie było\" (\"We could have lost all the data\"). W przeczeniu \"może nie\" to might not have, nie couldn't have (to znaczy \"niemożliwe, żeby\").",
+      "examples": [
+        "The cache might have expired overnight.",
+        "She may have missed your message, so try calling her.",
+        "Someone could have changed the settings by accident.",
+        "He might not have seen the invitation."
+      ],
+      "fits": "The Learner guesses about the cause of something past or why someone did something, often with maybe, perhaps, probably or I think.",
+      "misuses": [
+        {
+          "wrong": "He might forgot about it.",
+          "right": "He might have forgotten about it."
+        },
+        {
+          "wrong": "The server can have crashed.",
+          "right": "The server might have crashed.",
+          "note": "Can have is not used for a past guess in a statement."
+        }
+      ],
+      "rationale": "Usefulness high: debugging talk is mostly past guesses. Avoidance high: maybe + past simple says the same thing and maps to Polish może + past. The English Grammar Profile lists past possibility with might have at B1, may have at B2 and the negatives at C1 [1]; B2 is the level for the group.",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS5",
+      "kind": "structure",
+      "title": "Must have / can't have done",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne, częste w codziennej rozmowie: \"You must have been exhausted!\" to też naturalny sposób okazania współczucia.",
+      "explanation": "Wyciągasz wniosek o przeszłości i jesteś prawie pewien: \"Someone must have restarted the server\" (ktoś musiał go zrestartować). Przeciwieństwo to can't have albo couldn't have, a nie mustn't have: \"He can't have read the ticket\" (niemożliwe, żeby przeczytał). Zamiast \"I'm sure that…\" albo \"For sure he…\" użyj jednego czasownika.",
+      "examples": [
+        "Someone must have restarted the server.",
+        "You must have been exhausted after that flight.",
+        "He can't have read the ticket, because the answer is right there.",
+        "I must have left my charger at the office."
+      ],
+      "fits": "The Learner draws a confident conclusion about the past from evidence, or reacts with sympathy to somebody's story; often with I'm sure, for sure, probably or it's impossible that.",
+      "misuses": [
+        {
+          "wrong": "He mustn't have read the ticket.",
+          "right": "He can't have read the ticket.",
+          "note": "A negative conclusion takes can't have."
+        },
+        {
+          "wrong": "Someone had to restart the server, I guess.",
+          "right": "Someone must have restarted the server.",
+          "note": "Had to means it was necessary, not that you conclude it."
+        }
+      ],
+      "rationale": "Usefulness high at work and in small talk. Avoidance high: Polish musiał zrestartować covers both necessity and conclusion, so learners reach for had to or I'm sure that. The English Grammar Profile has must have at B2 and can't have at C1 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS6",
+      "kind": "structure",
+      "title": "Conceding a point: It may be slow, but…",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne i dyplomatyczne: świetne w dyskusji, bo najpierw przyznajesz komuś rację. Might brzmi trochę luźniej niż may.",
+      "explanation": "Przyznajesz jedno, żeby mocniej powiedzieć drugie: \"It may be slow, but it never breaks\" (może i jest wolne, ale…). May albo might nie wyraża tu wątpliwości: obie strony wiedzą, że to prawda. O przeszłości: \"He may have been late, but he fixed it\". Zamiast \"Yes, it's slow, but…\" albo \"Maybe it's slow, but…\".",
+      "examples": [
+        "It may be slow, but it never breaks.",
+        "She might not say much, but she notices everything.",
+        "It may not be the cheapest option, but it's the safest.",
+        "You may think it's a detail, but customers care about it."
+      ],
+      "fits": "The Learner admits a weakness or somebody's point and then argues the opposite, often with yes, but, maybe, I agree but, although or it's true that.",
+      "misuses": [
+        {
+          "wrong": "It may to be slow, but it works.",
+          "right": "It may be slow, but it works."
+        },
+        {
+          "wrong": "Maybe it can be slow, but it never breaks.",
+          "right": "It may be slow, but it never breaks.",
+          "note": "One modal is enough."
+        }
+      ],
+      "rationale": "Usefulness high: disagreeing politely is daily work in a team. Avoidance high: Polish może i… ale leads to maybe or yes, but. English Grammar Profile: may with but for an unexpected view at B2, might with but at C1 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RP2",
+      "kind": "phrase",
+      "title": "It turns out / it turned out",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w rozmowie często samo \"Turns out…\" na początku zdania.",
+      "explanation": "Okazało się, że…: nowa, często zaskakująca informacja. \"It turned out (that) the cable was unplugged.\" Możesz też zacząć od rzeczy: \"The meeting turned out to be a waste of time\". Zastępuje \"it occurred that\" i \"it showed that\", które po angielsku nie znaczą tego samego.",
+      "examples": [
+        "It turned out the cable was unplugged.",
+        "It turns out we went to the same school.",
+        "The problem turned out to be a missing comma.",
+        "We were worried about the weather, but everything turned out fine."
+      ],
+      "forms": [
+        {
+          "text": "turned out"
+        },
+        {
+          "text": "turns out"
+        },
+        {
+          "text": "turn out",
+          "variant": true
+        },
+        {
+          "text": "turning out",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner reveals a cause, a surprise or the real state of things in a story, often with finally I found, it was that or I discovered.",
+      "misuses": [
+        {
+          "wrong": "It occurred that the cable was unplugged.",
+          "right": "It turned out that the cable was unplugged.",
+          "note": "Occurred to me means came to my mind."
+        },
+        {
+          "wrong": "It turned out to the cable was unplugged.",
+          "right": "It turned out that the cable was unplugged."
+        }
+      ],
+      "rationale": "Usefulness high: debugging stories and gossip both need it. Avoidance high: okazało się is constant in Polish, but learners replace it with I found out or a plain statement; phrasal verbs are underused [5]. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        5
+      ]
+    },
+    {
+      "code": "RS7",
+      "kind": "structure",
+      "title": "Would to soften: I'd say, I would strongly recommend",
+      "cefr": "C1",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne i uprzejme; w pracy z anglojęzycznym zespołem to różnica między opinią a rozkazem. Wśród bliskich znajomych bywa zbędne.",
+      "explanation": "Would robi z twierdzenia opinię, z którą można dyskutować: \"I'd say it takes two weeks\", \"I would probably start with the tests\". Z przysłówkiem między would a czasownikiem ustawiasz siłę: \"I'd strongly recommend\", \"I would definitely avoid\", \"I'd rather not\". Polskie \"Musisz\" czy \"Powinieneś\" przetłumaczone wprost (\"You must…\") brzmi po angielsku ostrzej, niż chcesz.",
+      "examples": [
+        "I'd say it'll take about two weeks.",
+        "I would strongly recommend a backup before you start.",
+        "I'd probably go with the cheaper option.",
+        "I wouldn't necessarily call it a failure."
+      ],
+      "fits": "The Learner gives an opinion, an estimate, advice or a disagreement, especially with I think, you must, you should or a flat statement.",
+      "misuses": [
+        {
+          "wrong": "I would like to say it takes two weeks.",
+          "right": "I'd say it takes two weeks.",
+          "note": "I would like to say announces a statement; I'd say gives an estimate."
+        },
+        {
+          "wrong": "I would recommend strongly you a backup.",
+          "right": "I would strongly recommend a backup."
+        }
+      ],
+      "rationale": "Usefulness high: opinions and estimates come up in every meeting. Avoidance medium: learners know would like to, which Polish exam essays overuse [7], but not the softening use. The English Grammar Profile puts would with adverbs such as strongly at C1 [2].",
+      "sources": [
+        2,
+        7
+      ]
+    },
+    {
+      "code": "RS8",
+      "kind": "structure",
+      "title": "Commenting which-clause: …, which means…",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; bardzo typowe dla mowy. W piśmie nie doklejaj zbyt wielu takich zdań po kolei.",
+      "explanation": "Which może odnosić się do całego poprzedniego zdania, tak jak polskie \"co\": \"The tests passed, which was a surprise\" (co mnie zaskoczyło). Zamiast zaczynać nowe zdanie od \"And it…\" albo \"This is why…\", doklej komentarz: which means, which is why, which was great. Tu zawsze which, nigdy what ani that, i zawsze krótka pauza przed nim.",
+      "examples": [
+        "The tests passed first time, which was a surprise.",
+        "He's on holiday until Monday, which means we'll have to wait.",
+        "I grew up by the sea, which is why I miss it.",
+        "They refunded everything, which was nice of them."
+      ],
+      "fits": "The Learner adds an opinion, a consequence or a reason to a whole statement, often as a new short sentence starting with And it, It was or So.",
+      "misuses": [
+        {
+          "wrong": "The tests passed, what was a surprise.",
+          "right": "The tests passed, which was a surprise.",
+          "note": "Polish co is which here."
+        },
+        {
+          "wrong": "He's on holiday, that means we'll have to wait.",
+          "right": "He's on holiday, which means we'll have to wait."
+        }
+      ],
+      "rationale": "Usefulness high: it links ideas in speech with almost no effort. Avoidance medium: Polish has the same structure with co, so the idea is familiar, but learners split the sentence or use what (a pattern reported in Polish learners' essays [7]). English Grammar Profile: B2 [1].",
+      "sources": [
+        1,
+        7
+      ]
+    },
+    {
+      "code": "RS9",
+      "kind": "structure",
+      "title": "Rather than + -ing",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; równie dobre na spotkaniu i w mailu. W luźnej rozmowie częstsze jest \"instead of\".",
+      "explanation": "Zestawiasz to, co wybierasz, z tym, co odrzucasz: \"Rather than starting from scratch, let's fix what we have\" (zamiast zaczynać od zera). Różni się od would rather (\"wolałbym\"). Na początku zdania daj -ing; w środku forma może się dopasować do pierwszej części: \"I decided to walk rather than wait\".",
+      "examples": [
+        "Rather than starting from scratch, let's fix what we have.",
+        "Rather than arguing about it, we could just test both.",
+        "I decided to walk rather than wait for the bus.",
+        "Why don't we call them, rather than sending another email?"
+      ],
+      "fits": "The Learner prefers or proposes one option over another, often with instead, and not, it's better to or I don't want to X, I want to Y.",
+      "misuses": [
+        {
+          "wrong": "Rather than to start from scratch, let's fix it.",
+          "right": "Rather than starting from scratch, let's fix it."
+        },
+        {
+          "wrong": "I rather than wait would walk.",
+          "right": "I would rather walk than wait.",
+          "note": "For a preference use would rather … than."
+        }
+      ],
+      "rationale": "Usefulness high: proposals and decisions compare options. Avoidance medium: instead of is an easy substitute. English Grammar Profile: rather than with a non-finite clause at B2 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS10",
+      "kind": "structure",
+      "title": "Past perfect continuous: had been doing",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; typowe w opowiadaniu. Jeśli kolejność i czas trwania są jasne, zwykły past simple też wystarczy.",
+      "explanation": "Tło trwające do jakiegoś momentu w przeszłości: \"We had been working on it for a month when they cancelled the project\". To present perfect continuous cofnięty o krok: \"I've been waiting\" (do teraz) → \"I'd been waiting\" (do wtedy). Po polsku zwykłe \"pracowaliśmy nad tym od miesiąca, kiedy…\", więc zwykle kończy się na samym \"we worked\". Używaj, gdy ważne jest, jak długo coś trwało przed innym zdarzeniem.",
+      "examples": [
+        "We'd been working on it for a month when they cancelled the project.",
+        "I had been thinking about changing jobs long before the offer came.",
+        "The server had been failing for hours before anyone noticed.",
+        "She was tired because she'd been driving all night."
+      ],
+      "fits": "The Learner tells a story in the past and says how long something had gone on before another past event, or explains a past state by an earlier activity.",
+      "misuses": [
+        {
+          "wrong": "We have been working on it for a month when they cancelled it.",
+          "right": "We had been working on it for a month when they cancelled it."
+        },
+        {
+          "wrong": "I had been knowing him for years.",
+          "right": "I had known him for years.",
+          "note": "State verbs take the simple form."
+        }
+      ],
+      "rationale": "Usefulness medium: incident reports and stories. Avoidance high: Polish has no perfect and marks the order by context or already. Not found in the parts of the English Grammar Profile that could be read; Exam English puts it at B2, so B2 is an estimate.",
+      "grammarCode": "GR2",
+      "sources": [
+        8,
+        10
+      ]
+    },
+    {
+      "code": "RS11",
+      "kind": "structure",
+      "title": "Be bound to / be likely to",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; be likely to pasuje też do raportów, bound to częściej słychać w rozmowie.",
+      "explanation": "Prognoza w jednym czasowniku. \"It's bound to fail\" = na pewno się nie uda, to nieuniknione. \"It's likely to take longer\" = prawdopodobnie potrwa dłużej. Zastępują \"for sure\" i \"probably\", których Polacy używają prawie zawsze. Podmiotem jest rzecz lub osoba, nie \"it\": \"They're likely to say no\".",
+      "examples": [
+        "Something's bound to go wrong on a Friday release.",
+        "It's likely to take longer than we think.",
+        "You're bound to run into someone you know there.",
+        "They're not likely to change the price now."
+      ],
+      "fits": "The Learner predicts something with probably, for sure, surely, certainly or I'm sure that.",
+      "misuses": [
+        {
+          "wrong": "It is bound that it will fail.",
+          "right": "It is bound to fail."
+        },
+        {
+          "wrong": "It is likely to they will say no.",
+          "right": "They are likely to say no."
+        }
+      ],
+      "rationale": "Usefulness medium: planning and risk talk. Avoidance high: probably and for sure cover the meaning and match Polish pewnie and na pewno. English Grammar Profile: both at B2 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS12",
+      "kind": "structure",
+      "title": "As if / as though + clause",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; as though odrobinę staranniejsze. W mowie często usłyszysz samo \"like\": \"He talks like he owns the place\".",
+      "explanation": "Jak gdyby, jakby: porównujesz do czegoś, co wygląda na prawdę albo wcale nią nie jest. \"It looks as if they've closed\" (chyba naprawdę zamknęli). Gdy to nieprawda, możesz cofnąć czas: \"He talks as if he owned the company\" (a nie jest właścicielem). Częste z look, feel, sound, act, talk.",
+      "examples": [
+        "It looks as if they've closed early.",
+        "He talks as if he owned the company.",
+        "I felt as though I'd been awake for two days.",
+        "She acted as if nothing had happened."
+      ],
+      "fits": "The Learner describes an impression, a behaviour or a feeling by comparing it to something, often with like, it seems, it looks like or I had a feeling.",
+      "misuses": [
+        {
+          "wrong": "She acted as nothing happened.",
+          "right": "She acted as if nothing had happened."
+        },
+        {
+          "wrong": "He talks how he owned the company.",
+          "right": "He talks as if he owned the company."
+        }
+      ],
+      "rationale": "Usefulness medium: impressions and stories. Avoidance high: jakby is a filler in Polish and rarely gets carried over; learners stay with like or it seems. English Grammar Profile: as if and as though with a finite clause at B2 (after sense verbs already B1) [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS13",
+      "kind": "structure",
+      "title": "Was about to / was supposed to",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, codzienne. \"You were supposed to…\" do kogoś brzmi jak wyrzut.",
+      "explanation": "Przyszłość widziana z przeszłości. \"I was about to call you\" = właśnie miałem dzwonić (za sekundę). \"We were supposed to finish on Friday\" = mieliśmy skończyć w piątek (i zwykle coś nie wyszło). Polskie \"miałem\" pokrywa oba, więc wybierz: zaraz → about to, plan lub oczekiwanie → supposed to. Dla samego zamiaru: \"I was going to\".",
+      "examples": [
+        "I was just about to call you.",
+        "We were supposed to finish on Friday, but the API changed.",
+        "The train was about to leave when I found my ticket.",
+        "Wasn't he supposed to be on holiday?"
+      ],
+      "fits": "The Learner talks about a past plan that changed or did not happen, or something interrupted at the last moment; often with wanted to, planned to or had to.",
+      "misuses": [
+        {
+          "wrong": "I had to call you, but you called first.",
+          "right": "I was about to call you, but you called first.",
+          "note": "Had to means you were obliged to."
+        },
+        {
+          "wrong": "We supposed to finish on Friday.",
+          "right": "We were supposed to finish on Friday."
+        }
+      ],
+      "rationale": "Usefulness high: changed plans are daily talk at work. Avoidance medium: was going to is familiar, the other two less so, and Polish miałem invites had to. English Grammar Profile: was about to and expectation with be supposed to at B2 (past arrangements with was supposed to already at B1) [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS14",
+      "kind": "structure",
+      "title": "Alternatives to if: unless, as long as, provided, otherwise",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Unless, as long as i otherwise są neutralne. Provided (that) jest formalniejsze: umowy, maile, ustalenia.",
+      "explanation": "Zamiast ciągłego if: \"unless\" = chyba że (już zawiera przeczenie), \"as long as\" = pod warunkiem że, byle, \"provided (that)\" = o ile, \"otherwise\" = w przeciwnym razie. \"We'll ship on Monday unless something breaks.\" Po unless, as long as i provided mówisz o przyszłości czasem teraźniejszym, tak jak po if.",
+      "examples": [
+        "We'll ship on Monday unless something breaks.",
+        "You can work from anywhere as long as you're online at ten.",
+        "We can start in June, provided the budget is approved.",
+        "Book it today, otherwise the price will go up."
+      ],
+      "fits": "The Learner sets a condition, an exception or a warning, usually with if, if not, only if or but only when.",
+      "misuses": [
+        {
+          "wrong": "Unless you don't have questions, we can finish.",
+          "right": "Unless you have questions, we can finish.",
+          "note": "Unless is already negative."
+        },
+        {
+          "wrong": "As long as you will be online, it's fine.",
+          "right": "As long as you're online, it's fine."
+        }
+      ],
+      "rationale": "Usefulness high: agreements and plans are full of conditions. Avoidance medium: the words are known passively, and if always works. English Grammar Profile: finite clauses with a range of conditional conjunctions at B2 [1].",
+      "grammarCode": "GR14",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RP3",
+      "kind": "phrase",
+      "title": "When it comes to…",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, dobre w mowie i piśmie. Nie zaczynaj tak każdego tematu; na zmianę: \"As for…\".",
+      "explanation": "Wprowadzasz temat, o którym chcesz coś powiedzieć: \"When it comes to testing, we're quite strict\" (jeśli chodzi o testy). To najbliższy odpowiednik polskiego \"jeśli chodzi o\"; dosłowne \"if it goes about\" nie istnieje. To w tej frazie jest przyimkiem, więc dalej rzeczownik albo -ing: \"when it comes to cooking\".",
+      "examples": [
+        "When it comes to testing, we're quite strict.",
+        "I'm hopeless when it comes to remembering names.",
+        "When it comes to choosing a restaurant, I let my wife decide."
+      ],
+      "forms": [
+        {
+          "text": "when it comes to"
+        }
+      ],
+      "fits": "The Learner narrows the topic or compares areas, often with if we talk about, about, regarding or in case of.",
+      "misuses": [
+        {
+          "wrong": "When it comes to choose a restaurant, I'm slow.",
+          "right": "When it comes to choosing a restaurant, I'm slow.",
+          "note": "To is a preposition here."
+        },
+        {
+          "wrong": "In case of testing, we're strict.",
+          "right": "When it comes to testing, we're strict.",
+          "note": "In case of means if it happens."
+        }
+      ],
+      "rationale": "Usefulness high: it opens a topic in any conversation. Avoidance medium: jeśli chodzi o is so common in Polish that learners look for something, but often pick in case of or about. English Vocabulary Profile: C1 [3].",
+      "grammarCode": "GR11",
+      "sources": [
+        3
+      ]
+    },
+    {
+      "code": "RP4",
+      "kind": "phrase",
+      "title": "Come up with",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy codzienne. W oficjalnym piśmie częstsze jest \"propose\" albo \"devise\".",
+      "explanation": "Wymyślić coś: pomysł, rozwiązanie, nazwę, wymówkę. \"Who came up with this name?\" Podkreśla, że to efekt myślenia, dlatego lepiej pasuje niż \"invent\" (wynalazki) i jest żywsze niż \"think of\". Dopełnienie zawsze na końcu: \"come up with a plan\".",
+      "examples": [
+        "Who came up with this name?",
+        "We need to come up with a plan by Thursday.",
+        "She always comes up with a good excuse.",
+        "I couldn't come up with anything better."
+      ],
+      "forms": [
+        {
+          "text": "come up with"
+        },
+        {
+          "text": "came up with"
+        },
+        {
+          "text": "comes up with"
+        },
+        {
+          "text": "coming up with",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about ideas, solutions, names, plans or excuses, often with invent, create, think about or have an idea.",
+      "misuses": [
+        {
+          "wrong": "Who invented this name for the project?",
+          "right": "Who came up with this name for the project?",
+          "note": "Invent is for new machines and methods, or for lies."
+        },
+        {
+          "wrong": "We must come up a plan.",
+          "right": "We must come up with a plan."
+        }
+      ],
+      "rationale": "Usefulness high: meetings are about ideas. Avoidance medium: the verb is known, but wymyślić suggests invent, and phrasal verbs are underused [5]. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        5
+      ]
+    },
+    {
+      "code": "RP5",
+      "kind": "phrase",
+      "title": "Might as well",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, mówione. Uważaj w propozycjach: \"We might as well invite him\" brzmi jak brak entuzjazmu.",
+      "explanation": "Równie dobrze możemy to zrobić: nic lepszego nie ma do roboty albo nic nie tracimy. \"We've got an hour left, so we might as well start.\" Po might as well idzie goły bezokolicznik. May as well znaczy to samo. Dosłowne \"we can equally well\" jest zrozumiałe, ale nikt tak nie mówi.",
+      "examples": [
+        "We've got an hour left, so we might as well start.",
+        "It's raining, so I might as well finish this report.",
+        "You may as well take the car, because I don't need it today."
+      ],
+      "forms": [
+        {
+          "text": "might as well"
+        },
+        {
+          "text": "may as well"
+        }
+      ],
+      "fits": "The Learner suggests doing something because there is no better option or nothing to lose, often with we can, so let's or why not.",
+      "misuses": [
+        {
+          "wrong": "We might as well to start.",
+          "right": "We might as well start.",
+          "note": "No to after might as well."
+        }
+      ],
+      "rationale": "Usefulness high: small daily decisions. Avoidance medium: we can or let's is enough, so the nuance gets lost. English Vocabulary Profile: B2 [4]; the English Grammar Profile puts it at C2 [1].",
+      "sources": [
+        1,
+        4
+      ]
+    },
+    {
+      "code": "RP6",
+      "kind": "phrase",
+      "title": "The other way around",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne. Brytyjczycy częściej mówią \"the other way round\"; obie wersje są zrozumiałe wszędzie.",
+      "explanation": "Na odwrót, odwrotnie: kolejność, kierunek albo role są zamienione. \"It's the other way around: the app calls the server.\" Zastępuje \"opposite\" i \"on the contrary\", które znaczą coś innego (przeciwieństwo i sprzeciw). Możesz dodać czasownik: \"do it the other way around\".",
+      "examples": [
+        "No, it's the other way around: the app calls the server.",
+        "I cook and he washes up, or the other way around.",
+        "Try plugging it in the other way around."
+      ],
+      "forms": [
+        {
+          "text": "the other way around"
+        },
+        {
+          "text": "the other way round",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner corrects an order, a direction or who does what to whom, often with opposite, reverse, inversely or on the contrary.",
+      "misuses": [
+        {
+          "wrong": "No, it's on the contrary: the app calls the server.",
+          "right": "No, it's the other way around: the app calls the server.",
+          "note": "On the contrary rejects a statement; it does not swap roles."
+        }
+      ],
+      "rationale": "Usefulness high: explaining how systems talk to each other needs it constantly. Avoidance medium: na odwrót leads to opposite. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP7",
+      "kind": "phrase",
+      "title": "Back and forth",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne. Jako rzeczownik (\"a lot of back and forth\") częste w pracy, lekko potoczne.",
+      "explanation": "Tam i z powrotem: ruch (\"walking back and forth\") albo wymiana, która krąży między ludźmi (\"We went back and forth on the design\", czyli długo to ustalaliśmy). Jako rzeczownik: \"after some back and forth\" (po paru rundach wymiany). Kolejność jest stała: nie \"forth and back\".",
+      "examples": [
+        "We went back and forth on the design for weeks.",
+        "After a lot of back and forth, they signed the contract.",
+        "I've been driving back and forth between Gdynia and Warsaw.",
+        "He was walking back and forth while he talked on the phone."
+      ],
+      "forms": [
+        {
+          "text": "back and forth"
+        }
+      ],
+      "fits": "The Learner describes repeated movement between two places, or a long exchange of emails, comments, versions or arguments.",
+      "misuses": [
+        {
+          "wrong": "We sent emails there and back for weeks.",
+          "right": "We went back and forth by email for weeks.",
+          "note": "There and back is one return trip."
+        },
+        {
+          "wrong": "He walked forth and back.",
+          "right": "He walked back and forth."
+        }
+      ],
+      "rationale": "Named by Łukasz. Usefulness medium: commuting, reviews, negotiations. Avoidance high: tam i z powrotem suggests there and back, and for an exchange learners say we discussed it many times. English Vocabulary Profile: C2 [4]; the Oxford Phrase List has it at C1 [11].",
+      "sources": [
+        4,
+        11
+      ]
+    },
+    {
+      "code": "RP8",
+      "kind": "phrase",
+      "title": "Here and there",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, lekko swobodne; w raporcie brzmi lepiej \"in several places\", bo jest dokładniejsze.",
+      "explanation": "Tu i ówdzie, gdzieniegdzie, trochę tu, trochę tam: rozproszone, w małych ilościach. \"There are a few typos here and there.\" Częste z \"a few\", \"a bit\", \"some\". Zwykle na końcu zdania. Nie mylić z \"back and forth\" (ruch w obie strony) ani \"now and then\" (czas).",
+      "examples": [
+        "There are a few typos here and there, but it reads well.",
+        "I've picked up some Spanish here and there.",
+        "We still need to fix a couple of things here and there."
+      ],
+      "forms": [
+        {
+          "text": "here and there"
+        }
+      ],
+      "fits": "The Learner says that small things are scattered over a text, a place, a project or a period, often with in some places, sometimes or a little bit.",
+      "misuses": [
+        {
+          "wrong": "There are here and there a few typos.",
+          "right": "There are a few typos here and there.",
+          "note": "It normally goes at the end."
+        },
+        {
+          "wrong": "I walked here and there all day waiting for the call.",
+          "right": "I walked back and forth all day waiting for the call.",
+          "note": "For repeated movement between two points."
+        }
+      ],
+      "rationale": "Named by Łukasz. Usefulness medium: feedback on documents and code, descriptions. Avoidance high: learners say in some places. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP9",
+      "kind": "phrase",
+      "title": "Every now and then",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, ciepłe w tonie; w mowie częstszy odpowiednik \"from time to time\".",
+      "explanation": "Co jakiś czas, od czasu do czasu: nieregularnie i niezbyt często. \"Every now and then I go for a run.\" Na początku albo na końcu zdania. Warianty: \"every now and again\", \"now and then\", \"every so often\". Dobra odmiana, jeśli zawsze mówisz \"sometimes\".",
+      "examples": [
+        "Every now and then I still use a paper notebook.",
+        "The build fails every now and then for no clear reason.",
+        "We meet for a beer every now and then."
+      ],
+      "forms": [
+        {
+          "text": "every now and then"
+        },
+        {
+          "text": "every now and again",
+          "variant": true
+        },
+        {
+          "text": "now and then",
+          "variant": true
+        },
+        {
+          "text": "now and again",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner says how often something happens, irregularly and not often, usually with sometimes or from time to time.",
+      "misuses": [
+        {
+          "wrong": "I every now and then go for a run.",
+          "right": "Every now and then I go for a run.",
+          "note": "It goes at the start or the end, not before the verb."
+        },
+        {
+          "wrong": "Every now and than it fails.",
+          "right": "Every now and then it fails."
+        }
+      ],
+      "rationale": "Usefulness medium: habits and flaky systems. Avoidance high: sometimes always works, and od czasu do czasu maps only to from time to time. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP10",
+      "kind": "phrase",
+      "title": "Take … for granted",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; dobre i w pracy, i w rozmowie o życiu.",
+      "explanation": "Dwa znaczenia: uważać coś za oczywiste (\"I took it for granted that he knew\") i nie doceniać (\"We take clean water for granted\"). Rzecz stoi w środku: take + coś + for granted. Gdy dalej jest całe zdanie, wstaw it: \"take it for granted that…\". Zamiast \"I thought it was obvious\".",
+      "examples": [
+        "We take fast internet for granted until it goes down.",
+        "I took it for granted that everyone had read the document.",
+        "Don't take your health for granted.",
+        "She felt that he was taking her for granted."
+      ],
+      "forms": [
+        {
+          "text": "take … for granted"
+        },
+        {
+          "text": "took … for granted"
+        },
+        {
+          "text": "taking … for granted"
+        },
+        {
+          "text": "takes … for granted",
+          "variant": true
+        },
+        {
+          "text": "taken … for granted",
+          "variant": true
+        },
+        {
+          "text": "taken for granted",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about something people do not appreciate until it is gone, or an assumption nobody checked.",
+      "misuses": [
+        {
+          "wrong": "I took for granted that he knew.",
+          "right": "I took it for granted that he knew.",
+          "note": "Needs it before for granted in careful English."
+        },
+        {
+          "wrong": "We take it as granted.",
+          "right": "We take it for granted."
+        }
+      ],
+      "rationale": "Usefulness medium: assumptions at work, appreciation in life. Avoidance high: traktować jako oczywiste leads to a longer sentence with obvious. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP11",
+      "kind": "phrase",
+      "title": "Off the top of my head",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Swobodne, ale w pracy zupełnie w porządku; w oficjalnej odpowiedzi napisz \"without checking\".",
+      "explanation": "Z głowy, bez sprawdzania: podajesz coś od razu i zastrzegasz, że możesz się mylić. \"Off the top of my head, I'd say around forty.\" Często w przeczeniu: \"I can't remember off the top of my head\". Bezpieczna tarcza na spotkaniu, gdy ktoś pyta o liczby.",
+      "examples": [
+        "Off the top of my head, I'd say around forty users.",
+        "I can't remember the exact date off the top of my head.",
+        "Can you name three good restaurants off the top of your head?"
+      ],
+      "forms": [
+        {
+          "text": "off the top of my head"
+        },
+        {
+          "text": "off the top of your head"
+        },
+        {
+          "text": "off the top of his head",
+          "variant": true
+        },
+        {
+          "text": "off the top of her head",
+          "variant": true
+        },
+        {
+          "text": "off the top of their head",
+          "variant": true
+        },
+        {
+          "text": "off the top of their heads",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner answers a question about a number, a name or a date without being sure, often with I don't remember exactly, I'm not sure or from my memory.",
+      "misuses": [
+        {
+          "wrong": "From the top of my head, around forty.",
+          "right": "Off the top of my head, around forty."
+        },
+        {
+          "wrong": "From my head, I'd say forty.",
+          "right": "Off the top of my head, I'd say forty.",
+          "note": "A calque of z głowy."
+        }
+      ],
+      "rationale": "Usefulness medium: meetings and small talk. Avoidance high: z głowy has no literal match, so learners just say I don't remember. The Cambridge Dictionary entry has no English Vocabulary Profile level; C1 is an estimate.",
+      "sources": [
+        7
+      ]
+    },
+    {
+      "code": "RP12",
+      "kind": "phrase",
+      "title": "Boil down to",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, częste w biznesie i dyskusjach. Dosłownie: wygotować, więc brzmi obrazowo, ale nie potocznie.",
+      "explanation": "Sprowadzać się do: z całej złożoności zostaje jedna rzecz. \"It all boils down to money.\" Prawie zawsze z it, it all albo problemem jako podmiotem. Po to daj rzeczownik, -ing albo pytanie: \"It boils down to whether we trust them\". Nie używaj w continuous.",
+      "examples": [
+        "It all boils down to money.",
+        "The whole discussion boiled down to one question.",
+        "In the end it boils down to whether we trust the vendor."
+      ],
+      "forms": [
+        {
+          "text": "boils down to"
+        },
+        {
+          "text": "boiled down to"
+        },
+        {
+          "text": "boil down to",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner sums up a complex discussion or names the one factor that decides, often with the most important is, generally or in short.",
+      "misuses": [
+        {
+          "wrong": "It is boiling down to money.",
+          "right": "It boils down to money.",
+          "note": "Not used in the continuous."
+        },
+        {
+          "wrong": "It boils down that we have no time.",
+          "right": "It boils down to the fact that we have no time."
+        }
+      ],
+      "rationale": "Usefulness medium: summing up. Avoidance high: sprowadzać się do does not suggest an English verb, so learners say the main thing is. The Cambridge Dictionary entry has no English Vocabulary Profile level; C1 is an estimate.",
+      "sources": [
+        5
+      ]
+    },
+    {
+      "code": "RP13",
+      "kind": "phrase",
+      "title": "Let alone",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; działa w mowie i w piśmie.",
+      "explanation": "A co dopiero, nie mówiąc już o: \"I can't boil an egg, let alone cook dinner\". Najpierw zdanie przeczące z rzeczą łatwiejszą, potem let alone i rzecz trudniejsza. Obie części mają tę samą formę (boil … cook). Kolejność jest ważna: łatwiejsze najpierw.",
+      "examples": [
+        "I don't have time to read it, let alone review it.",
+        "He can't boil an egg, let alone cook dinner for ten.",
+        "We haven't agreed on a budget, let alone a date."
+      ],
+      "forms": [
+        {
+          "text": "let alone"
+        }
+      ],
+      "fits": "The Learner says that something is impossible or missing, and a bigger thing even more so; often with even, and especially not or not to mention.",
+      "misuses": [
+        {
+          "wrong": "I don't have time to review it, let alone read it.",
+          "right": "I don't have time to read it, let alone review it.",
+          "note": "The easier thing comes first."
+        },
+        {
+          "wrong": "I have time to read it, let alone review it.",
+          "right": "I don't have time to read it, let alone review it.",
+          "note": "Needs a negative before it."
+        }
+      ],
+      "rationale": "Usefulness medium: strong but not daily. Avoidance high: a co dopiero has no literal match. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS15",
+      "kind": "structure",
+      "title": "Future perfect: will have done by…",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy naturalne przy terminach. W luźnej rozmowie często wystarcza \"will be done by…\".",
+      "explanation": "Coś będzie skończone przed danym momentem: \"By Friday we'll have finished the migration\". Po polsku załatwia to aspekt dokonany (\"do piątku skończymy\"), więc wychodzi samo \"we will finish by Friday\", co też jest poprawne. Future perfect podkreśla stan na dany moment: wtedy to będzie już za nami. Sygnały: by Friday, by the time, by then.",
+      "examples": [
+        "By Friday we'll have finished the migration.",
+        "By the time you land, I'll have left the office.",
+        "Next month I'll have worked here for ten years.",
+        "Do you think they'll have replied by then?"
+      ],
+      "fits": "The Learner talks about deadlines, milestones or what will be complete at a future moment, especially with by, by then, by the time or until.",
+      "misuses": [
+        {
+          "wrong": "Until Friday we will have finished it.",
+          "right": "By Friday we will have finished it.",
+          "note": "A deadline takes by."
+        },
+        {
+          "wrong": "By the time you will land, I'll have left.",
+          "right": "By the time you land, I'll have left."
+        }
+      ],
+      "rationale": "Usefulness medium: deadlines come up often, but the simple future usually does the job. Avoidance medium: nothing in Polish asks for it, though the form is taught. English Grammar Profile: B2 [1].",
+      "grammarCode": "GR14",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS16",
+      "kind": "structure",
+      "title": "Future continuous to ask politely: Will you be joining us?",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne i uprzejme; częste w obsłudze klienta i w pracy. Do bliskich brzmi trochę oficjalnie.",
+      "explanation": "Pytasz o czyjeś plany bez nacisku: \"Will you be using the meeting room?\" znaczy \"czy i tak będziesz z niej korzystać?\". \"Will you use…?\" może zabrzmieć jak prośba, a \"Are you going to use…?\" trochę niecierpliwie. Tak samo o sobie: \"I'll be passing the shop anyway\" (i tak będę przechodzić), czyli żaden kłopot.",
+      "examples": [
+        "Will you be using the meeting room this afternoon?",
+        "Will you be joining us for lunch?",
+        "I'll be passing the station anyway, so I can pick you up.",
+        "How long will you be staying?"
+      ],
+      "fits": "The Learner asks about somebody's plans, wants to borrow or use something, or offers help that is no trouble.",
+      "misuses": [
+        {
+          "wrong": "Will you using the meeting room?",
+          "right": "Will you be using the meeting room?"
+        },
+        {
+          "wrong": "Will you be knowing the answer tomorrow?",
+          "right": "Will you know the answer tomorrow?",
+          "note": "State verbs take the simple form."
+        }
+      ],
+      "rationale": "Usefulness medium: polite questions about plans. Avoidance medium: learners know the form for actions in progress, not this use. English Grammar Profile: polite questions with the future continuous at B2 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS17",
+      "kind": "structure",
+      "title": "Would for past habits",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, typowe dla wspomnień i opowieści. W zwykłej odpowiedzi na pytanie częstsze jest used to.",
+      "explanation": "Powtarzane czynności w przeszłości, zwłaszcza we wspomnieniach: \"Every summer we would go to the lake\". Zacznij od used to albo past simple, żeby ustawić czas, a potem opowiadaj z would. Tylko czynności, nie stany: \"I used to live in Gdańsk\", nie \"I would live\". Polskie \"jeździliśmy\", \"chodziliśmy\" to właśnie to miejsce.",
+      "examples": [
+        "Every summer we would go to the lake for a month.",
+        "My first boss would call me at seven in the morning.",
+        "When I was a student, I'd stay up all night playing games.",
+        "We used to share one laptop, and we'd argue about it every day."
+      ],
+      "fits": "The Learner tells about childhood, studies, a former job or any past routine, usually with a chain of past simple verbs or used to.",
+      "misuses": [
+        {
+          "wrong": "I would live in Gdańsk as a child.",
+          "right": "I used to live in Gdańsk as a child.",
+          "note": "Would is for repeated actions, not states."
+        }
+      ],
+      "rationale": "Usefulness medium: stories about the past. Avoidance medium: past simple with always or usually is safe. English Grammar Profile: mastered at B2 [2].",
+      "sources": [
+        2
+      ]
+    },
+    {
+      "code": "RS18",
+      "kind": "structure",
+      "title": "The more…, the more…",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne w każdej sytuacji; krótkie wersje (\"the sooner, the better\") są bardzo codzienne.",
+      "explanation": "Dwie rzeczy zmieniają się razem: \"The more I read, the less I know\" (im więcej, tym mniej). Dwa razy the + stopień wyższy, a potem zwykły szyk zdania. Działa z każdym przymiotnikiem i przysłówkiem: \"The longer we wait, the harder it gets\". W obu częściach mówisz o przyszłości czasem teraźniejszym w pierwszej, a will w drugiej: \"The sooner we start, the sooner we'll finish\".",
+      "examples": [
+        "The longer we wait, the harder it gets.",
+        "The more I learn about it, the less sure I am.",
+        "The sooner we start, the sooner we'll finish.",
+        "How spicy do you want it? The spicier, the better."
+      ],
+      "fits": "The Learner describes how one thing grows or falls together with another: effort and result, time and cost, practice and confidence.",
+      "misuses": [
+        {
+          "wrong": "More I learn, less I know.",
+          "right": "The more I learn, the less I know.",
+          "note": "Both parts need the."
+        },
+        {
+          "wrong": "The more it is complicated, the longer it takes.",
+          "right": "The more complicated it is, the longer it takes."
+        }
+      ],
+      "rationale": "Usefulness medium. Avoidance medium: Polish has the exact counterpart (im…, tym…), so the idea comes easily, but the form is unusual and learners fall back on when…, then…. English Vocabulary Profile: the with two comparatives at B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS19",
+      "kind": "structure",
+      "title": "Wish + would: I wish they would…",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, ale wyraża irytację. Mówione komuś w twarz (\"I wish you would listen\") jest ostre.",
+      "explanation": "Chcesz, żeby ktoś zmienił zachowanie albo żeby coś się wreszcie stało: \"I wish they would answer their emails\" (mogliby wreszcie odpisywać). Nie używaj o sobie: \"I wish I could\", nie \"I wish I would\". Dla stanu, na który nikt nie ma wpływu, użyj past simple: \"I wish it was Friday\".",
+      "examples": [
+        "I wish they'd answer their emails.",
+        "I wish it would stop raining.",
+        "I wish people wouldn't book meetings at lunchtime.",
+        "I wish my phone would stop updating itself."
+      ],
+      "fits": "The Learner complains about somebody's habit or about something that will not change, often with why do they always, it's annoying that or I want them to.",
+      "misuses": [
+        {
+          "wrong": "I wish I would have more time.",
+          "right": "I wish I had more time.",
+          "note": "Not about yourself: use the past simple or could."
+        },
+        {
+          "wrong": "I wish that they will answer.",
+          "right": "I wish they would answer."
+        }
+      ],
+      "rationale": "Usefulness medium: friendly complaining is common small talk. Avoidance medium: I want them to and why don't they carry the message. The English Vocabulary Profile has wish with the past simple and past perfect at B1 [4] but does not label wish with would; Exam English lists wishes at B2, so B2 is an estimate.",
+      "sources": [
+        4,
+        8
+      ]
+    },
+    {
+      "code": "RP1",
+      "kind": "phrase",
+      "title": "No wonder",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, mówione; żywa reakcja na to, co ktoś powiedział. W piśmie formalnym: \"It is not surprising that…\".",
+      "explanation": "Nic dziwnego: \"No wonder you're tired\". Wystarczą dwa słowa i zdanie, bez \"it is\" i bez \"that\". Może też stać samo: \"You skipped lunch? No wonder!\" To szybki sposób, żeby pokazać, że słuchasz i rozumiesz.",
+      "examples": [
+        "No wonder you're tired, you've been up since five.",
+        "The cable was loose. No wonder it kept crashing.",
+        "No wonder he quit, considering how they treated him."
+      ],
+      "forms": [
+        {
+          "text": "no wonder"
+        }
+      ],
+      "fits": "The Learner reacts to an explanation that makes something clear, or links a cause to a result that is not surprising, often with it's normal that, I'm not surprised or that's why.",
+      "misuses": [
+        {
+          "wrong": "Nothing strange that you're tired.",
+          "right": "No wonder you're tired.",
+          "note": "A calque of nic dziwnego."
+        },
+        {
+          "wrong": "No wonder that are you tired.",
+          "right": "No wonder you're tired.",
+          "note": "Statement word order."
+        }
+      ],
+      "rationale": "Usefulness medium: small talk and incident talk. Avoidance medium: that's why is an easy substitute, and nic dziwnego invites a calque. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP14",
+      "kind": "phrase",
+      "title": "As far as I can tell",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy uczciwy sygnał \"tak to wygląda, ale nie mam pewności\".",
+      "explanation": "Na ile mogę ocenić, z tego co widzę: wniosek z tego, co sprawdziłeś. \"As far as I can tell, nothing was deleted.\" Różni się od \"as far as I know\" (na ile wiem, z posiadanej wiedzy). Zastępuje \"in my opinion\", które przy faktach brzmi dziwnie.",
+      "examples": [
+        "As far as I can tell, nothing was deleted.",
+        "As far as I can tell, they're still open on Sundays.",
+        "As far as I can see, there are two options."
+      ],
+      "forms": [
+        {
+          "text": "as far as I can tell"
+        },
+        {
+          "text": "as far as I can see"
+        }
+      ],
+      "fits": "The Learner reports a finding or a conclusion with some doubt, often with I think, it seems or in my opinion about a fact.",
+      "misuses": [
+        {
+          "wrong": "As far as I can say, nothing was deleted.",
+          "right": "As far as I can tell, nothing was deleted.",
+          "note": "Tell here means judge or see."
+        },
+        {
+          "wrong": "In my opinion, nothing was deleted.",
+          "right": "As far as I can tell, nothing was deleted.",
+          "note": "In my opinion is for views, not facts."
+        }
+      ],
+      "rationale": "Usefulness medium: incident updates and everyday guesses. Avoidance medium: as far as I know is familiar and stands in for it. The Cambridge Dictionary entry has no English Vocabulary Profile level; C1 is an estimate.",
+      "sources": [
+        6
+      ]
+    },
+    {
+      "code": "RP15",
+      "kind": "phrase",
+      "title": "In the long run",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; pasuje do rozmów o pracy, finansach i zdrowiu, także w piśmie.",
+      "explanation": "Na dłuższą metę: liczy się skutek po długim czasie, zwykle inny niż teraz. \"It's more work now, but it'll save time in the long run.\" Przeciwieństwo: \"in the short term\". Nie znaczy \"przez długi czas\" (for a long time).",
+      "examples": [
+        "It's more work now, but it'll save us time in the long run.",
+        "Cheap shoes cost more in the long run.",
+        "In the long run, it's better to learn the basics properly."
+      ],
+      "forms": [
+        {
+          "text": "in the long run"
+        }
+      ],
+      "fits": "The Learner weighs effort or cost now against the effect later, often with in the future, later or for a long time.",
+      "misuses": [
+        {
+          "wrong": "On the long run it's cheaper.",
+          "right": "In the long run it's cheaper."
+        },
+        {
+          "wrong": "I haven't seen him in the long run.",
+          "right": "I haven't seen him for a long time.",
+          "note": "It is about later effects, not duration."
+        }
+      ],
+      "rationale": "Usefulness medium: arguing for investments of time or money. Avoidance medium: na dłuższą metę is familiar, but learners say in the future. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP16",
+      "kind": "phrase",
+      "title": "For the time being",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, odrobinę staranniejsze niż \"for now\"; dobre w mailach.",
+      "explanation": "Na razie, tymczasowo: tak jest teraz, ale to się zmieni. \"For the time being, use the old login.\" Na początku lub na końcu zdania. W luźnej rozmowie wystarczy \"for now\". Polskie \"na razie\" jako pożegnanie to zupełnie co innego: \"See you\".",
+      "examples": [
+        "For the time being, please use the old login page.",
+        "I'm staying with friends for the time being.",
+        "Let's leave it as it is for the time being."
+      ],
+      "forms": [
+        {
+          "text": "for the time being"
+        }
+      ],
+      "fits": "The Learner describes a temporary solution, state or decision, often with now, at the moment, temporarily or for now.",
+      "misuses": [
+        {
+          "wrong": "For the time being I have finished yesterday.",
+          "right": "I finished yesterday.",
+          "note": "It describes a temporary state, not a completed event."
+        },
+        {
+          "wrong": "In the time being, use the old login.",
+          "right": "For the time being, use the old login."
+        }
+      ],
+      "rationale": "Usefulness medium: workarounds and temporary plans. Avoidance medium: now and for now do the job. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP17",
+      "kind": "phrase",
+      "title": "To some extent",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne do lekko formalnego. W luźnej rozmowie częściej usłyszysz \"kind of\", \"in a way\".",
+      "explanation": "Do pewnego stopnia, częściowo: zgadzasz się, ale nie w pełni. \"I agree to some extent, but…\" Świetne do uprzejmej niezgody. Warianty: \"to a certain extent\", mocniej \"to a large extent\". Zawsze z przyimkiem to, nie \"in some extent\".",
+      "examples": [
+        "I agree to some extent, but the risk is still high.",
+        "To some extent, it's a matter of taste.",
+        "It was our fault, at least to some extent."
+      ],
+      "forms": [
+        {
+          "text": "to some extent"
+        },
+        {
+          "text": "to a certain extent",
+          "variant": true
+        },
+        {
+          "text": "to a large extent",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner partly agrees, partly admits something or limits a claim, often with partly, a little bit or not completely.",
+      "misuses": [
+        {
+          "wrong": "In some extent I agree.",
+          "right": "To some extent I agree."
+        },
+        {
+          "wrong": "I agree to some extend.",
+          "right": "I agree to some extent.",
+          "note": "Extend is a verb."
+        }
+      ],
+      "rationale": "Usefulness medium: partial agreement in discussions. Avoidance medium: do pewnego stopnia maps well, but learners answer yes, but…. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "code": "RP18",
+      "kind": "phrase",
+      "title": "Out of the blue",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "informal",
+      "registerNote": "Swobodne, ale przyjęte w pracy; w raporcie lepiej \"unexpectedly\".",
+      "explanation": "Ni stąd, ni zowąd, jak grom z jasnego nieba: całkiem niespodziewanie. \"She called me out of the blue.\" Zwykle na końcu zdania, dla podkreślenia na początku. Dotyczy zdarzeń, nie cech. Żywsze niż \"suddenly\", które mówi tylko, że szybko.",
+      "examples": [
+        "An old friend called me out of the blue last night.",
+        "Out of the blue, they offered me a promotion.",
+        "The error appeared out of the blue after months without a problem."
+      ],
+      "forms": [
+        {
+          "text": "out of the blue"
+        }
+      ],
+      "fits": "The Learner tells about an unexpected call, offer, visit, question or failure, often with suddenly, unexpectedly or I was surprised.",
+      "misuses": [
+        {
+          "wrong": "He is very out of the blue.",
+          "right": "He is very unpredictable.",
+          "note": "It describes how something happens, not a person."
+        },
+        {
+          "wrong": "It came from the blue.",
+          "right": "It came out of the blue."
+        }
+      ],
+      "rationale": "Usefulness medium: stories. Avoidance medium: suddenly is always at hand. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP19",
+      "kind": "phrase",
+      "title": "Along the lines of",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; przydatne w pracy, gdy opisujesz coś w przybliżeniu.",
+      "explanation": "Coś w stylu, mniej więcej takie jak: \"I was thinking of something along the lines of a weekly report\". Pozwala podać przykład bez zobowiązania do szczegółów. Przy cytowaniu z pamięci: \"He said something along the lines of 'not my problem'\". Najczęściej z something.",
+      "examples": [
+        "I was thinking of something along the lines of a weekly report.",
+        "She said something along the lines of \"we'll see\".",
+        "Do you have anything along the lines of this, but cheaper?"
+      ],
+      "forms": [
+        {
+          "text": "along the lines of"
+        },
+        {
+          "text": "along those lines",
+          "variant": true
+        },
+        {
+          "text": "along these lines",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner describes something approximately, gives an example of what they want or reports somebody's words loosely, often with something like, similar to or more or less.",
+      "misuses": [
+        {
+          "wrong": "Something in the lines of a report.",
+          "right": "Something along the lines of a report."
+        },
+        {
+          "wrong": "He is along the lines of his brother.",
+          "right": "He is similar to his brother.",
+          "note": "For ideas, plans and words, not for comparing people."
+        }
+      ],
+      "rationale": "Usefulness medium: requirements and reported speech. Avoidance medium: something like is an easy substitute. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP20",
+      "kind": "phrase",
+      "title": "Get the hang of",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "informal",
+      "registerNote": "Swobodne, przyjazne; dobre do kolegów i nowych osób w zespole, nie do oficjalnej oceny.",
+      "explanation": "Załapać, nabrać wprawy: umiejętność, która na początku nie szła. \"It took me a week to get the hang of the new keyboard.\" Po of rzecz albo -ing. Częste pocieszenie: \"You'll get the hang of it\". O zrozumieniu wyjaśnienia powiedz \"I get it\".",
+      "examples": [
+        "It took me a week to get the hang of the new keyboard.",
+        "Don't worry, you'll get the hang of it.",
+        "I never got the hang of driving in Warsaw.",
+        "I'm slowly getting the hang of it."
+      ],
+      "forms": [
+        {
+          "text": "get the hang of"
+        },
+        {
+          "text": "got the hang of"
+        },
+        {
+          "text": "getting the hang of"
+        },
+        {
+          "text": "gets the hang of",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about learning a tool, a skill or a routine, or encourages somebody who is new, often with learn how to, get used to or understand.",
+      "misuses": [
+        {
+          "wrong": "I got the hang of what you said.",
+          "right": "I got what you said.",
+          "note": "It is about a skill, not about understanding a message."
+        },
+        {
+          "wrong": "I got the hang to use it.",
+          "right": "I got the hang of using it."
+        }
+      ],
+      "rationale": "Usefulness medium: onboarding and hobbies. Avoidance medium: learn and get used to cover most of it. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4,
+        7
+      ]
+    },
+    {
+      "code": "RS20",
+      "kind": "structure",
+      "title": "Not only did…, but also…",
+      "cefr": "C1",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "formal",
+      "registerNote": "Formalne i dobitne: prezentacje, przemówienia, pisma. W zwykłej rozmowie brzmi teatralnie; tam wystarczy \"It's not only fast, it's also cheap\".",
+      "explanation": "Mocne podkreślenie dwóch faktów. Gdy zdanie zaczyna się od not only, szyk jest jak w pytaniu: \"Not only did we finish early, but we also saved money\". W drugiej części szyk wraca do zwykłego. Polskie \"nie tylko… ale też\" nie zmienia szyku, dlatego to właśnie inwersja jest tu do przećwiczenia.",
+      "examples": [
+        "Not only did we finish early, but we also saved money.",
+        "Not only is it faster, but it's also easier to maintain.",
+        "Not only has she run three marathons, but she has also written a book about it."
+      ],
+      "fits": "The Learner presents two strong points together in a prepared or persuasive context: a presentation, a pitch, praise for a person or a project.",
+      "misuses": [
+        {
+          "wrong": "Not only we finished early, but we also saved money.",
+          "right": "Not only did we finish early, but we also saved money.",
+          "note": "Question word order after a fronted not only."
+        }
+      ],
+      "rationale": "Usefulness low: rare in conversation. Avoidance high: the inversion has no Polish counterpart. English Grammar Profile: fronted not only with inversion at C1 (without inversion B2) [1].",
+      "sources": [
+        1
+      ]
+    }
+  ]
+}

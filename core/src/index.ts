@@ -113,6 +113,26 @@ export {
   type PatternKind,
 } from "./content/grammar";
 export {
+  LEVEL_BASES,
+  MAX_SLOT_WORDS,
+  RANGE_CEFR,
+  RANGE_KINDS,
+  REGISTERS,
+  SLOT,
+  containsForm,
+  loadRangeCatalogue,
+  rangeItem,
+  rangePriority,
+  type LevelBasis,
+  type Misuse,
+  type PhraseForm,
+  type RangeCatalogue,
+  type RangeCefr,
+  type RangeItem,
+  type RangeKind,
+  type Register,
+} from "./content/range";
+export {
   ACTIVITIES,
   AZURE_F0_MONTHLY_SECONDS,
   InvalidSubmission,
