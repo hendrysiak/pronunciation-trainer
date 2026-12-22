@@ -320,10 +320,12 @@ export function parseState(value: unknown, catalogue: Catalogue): LearnerState |
 export function carriedFrom(value: unknown, catalogue: Catalogue): Required<CarriedState> {
   const v = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   const diagnoses = Array.isArray(v.diagnoses) ? v.diagnoses.flatMap((d) => parseDiagnosisSummary(d) ?? []) : [];
+  // An opt-out outlives settings that do not read otherwise (e.g. a threshold of a removed item).
+  const optedOut = ((v.settings ?? {}) as { keepRecordings?: unknown }).keepRecordings === false;
   return {
     diagnoses: sortDiagnoses(diagnoses),
     targets: (v.targets !== undefined && parseTargets(v.targets, catalogue)) || noTargets(),
-    settings: (v.settings !== undefined && parseSettings(v.settings, catalogue)) || defaultSettings(),
+    settings: (v.settings !== undefined && parseSettings(v.settings, catalogue)) || { ...defaultSettings(), keepRecordings: !optedOut },
   };
 }
 

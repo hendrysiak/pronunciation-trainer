@@ -51,7 +51,6 @@ import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
 import { LlmError, type Llm } from "./llm";
 import type { RecordingStore } from "./recordings";
-import { WriteConflict } from "./storage";
 import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
 import type { ReadingStore } from "./reading-store";
@@ -191,7 +190,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           console.warn("fresh passage: none for this diagnosis", String(error));
           return null;
         });
-        const keepRecording = recordingSlot(state, at);
+        const stored = await storedRecordings(deps, state);
+        const keepRecording = recordingSlot(state, new Set(stored), at);
         const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed, keepRecording });
         const record = newDiagnosis(plan, {
           id,
@@ -203,7 +203,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         // (A listed one whose record failed to write is not found, and the next start makes a new one.)
         await data.listDiagnosis(record);
         await data.writeDiagnosis(record, null);
-        if (deps.recordings && plan.keepRecording) await dropAbandonedRecordings(deps.recordings, state, id);
+        await dropAbandonedRecordings(deps, state, stored);
         return json(await diagnosisBody(record, deps, data, fresh), 201);
       }),
   },
@@ -255,20 +255,14 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           );
           await data.appendAttempts(records);
         }
+        // Applied to the record as it is now: a Whisper check or another device may have changed it meanwhile.
         try {
-          await data.writeDiagnosis(next, found.sha);
+          const written = await data.updateDiagnosis(found.record.id, (r) => applyDiagnosisUpdate(r, update, at));
+          if (!written) return json({ error: "not_found" }, 404);
+          next = written;
         } catch (error) {
-          if (!(error instanceof WriteConflict)) throw error;
-          // Another device changed it: apply the update to the newer record once.
-          const again = await data.readDiagnosis(found.record.id);
-          if (!again) throw error;
-          try {
-            next = applyDiagnosisUpdate(again.record, update, at);
-          } catch (conflict) {
-            if (conflict instanceof DiagnosisConflict) return json({ error: conflict.reason }, 409);
-            throw conflict;
-          }
-          await data.writeDiagnosis(next, again.sha);
+          if (error instanceof DiagnosisConflict) return json({ error: error.reason }, 409);
+          throw error;
         }
 
         if (update.kind === "complete") await data.listDiagnosis(next);
@@ -292,30 +286,35 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const found = await data.readDiagnosis(id);
         const plan = found?.record.plan;
         if (!found || !plan?.fresh || index >= plan.fresh.chunkCount) return json({ error: "not_found" }, 404);
-        // Checked by an earlier try whose answer was lost.
-        const known = found.record.freshChecks.find((c) => c.index === index);
-        if (known) return json({ check: known } satisfies WhisperResponse);
-        const chunk = (await data.readFreshPassage(plan.fresh.id))?.chunks[index];
-        if (!chunk) return json({ error: "not_found" }, 404);
+        // Tried first, but a failure does not cost the check: the error is answered at the end, and
+        // the app sends the chunk again.
+        let keepError: unknown = null;
+        if (plan.keepRecording) {
+          await keepRecording(deps, data, id, index, body.wav).catch((error: unknown) => (keepError = error));
+        }
 
-        // Kept first: if Whisper then fails, sending the chunk again completes both.
-        // The settings are read now, so opting out counts for a diagnosis already started.
-        if (plan.keepRecording && deps.recordings && (await data.readState()).settings.keepRecordings) {
-          await deps.recordings.save(id, `fresh-${index + 1}`, body.wav);
+        // Known when an earlier try got this far but its answer was lost, or keeping the audio failed.
+        let check = found.record.freshChecks.find((c) => c.index === index);
+        const isNew = !check;
+        if (!check) {
+          const chunk = (await data.readFreshPassage(plan.fresh.id))?.chunks[index];
+          if (!chunk) return json({ error: "not_found" }, 404);
+          let transcript;
+          try {
+            transcript = await transcriber.transcribe(body.wav);
+          } catch (error) {
+            if (!(error instanceof TranscriberError)) throw error;
+            console.warn("whisper: no transcript", error.message);
+            return json({ error: "transcriber_unavailable" }, 502);
+          }
+          const added = { index, transcript: transcript.slice(0, SUBMISSION_LIMITS.textLength), ...wordErrors(chunk.text, transcript) };
+          const record = await data.updateDiagnosis(id, (r) => withFreshCheck(r, added));
+          // Completed while Whisper was listening: its summary in the state misses this check.
+          if (record?.completedAt) await data.listDiagnosis(record);
+          check = added;
         }
-        let transcript;
-        try {
-          transcript = await transcriber.transcribe(body.wav);
-        } catch (error) {
-          if (!(error instanceof TranscriberError)) throw error;
-          console.warn("whisper: no transcript", error.message);
-          return json({ error: "transcriber_unavailable" }, 502);
-        }
-        const check = { index, transcript: transcript.slice(0, SUBMISSION_LIMITS.textLength), ...wordErrors(chunk.text, transcript) };
-        const record = await data.updateDiagnosis(id, (r) => withFreshCheck(r, check));
-        // Completed while Whisper was listening: its summary in the state misses this check.
-        if (record?.completedAt) await data.listDiagnosis(record);
-        return json({ check } satisfies WhisperResponse, 201);
+        if (keepError) throw keepError;
+        return json({ check } satisfies WhisperResponse, isNew ? 201 : 200);
       }),
   },
   "/settings": {
@@ -327,10 +326,13 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const value = body.value as { keepRecordings?: unknown } | null;
         const keepRecordings = value?.keepRecordings;
         if (typeof keepRecordings !== "boolean" || Object.keys(value!).length !== 1) return json({ error: "invalid_settings" }, 400);
-        if (!keepRecordings && deps.recordings) {
-          for (const id of await deps.recordings.list()) await deps.recordings.remove(id);
-        }
+        const deleteAll = async () => {
+          for (const id of (await deps.recordings?.list()) ?? []) await deps.recordings!.remove(id);
+        };
+        if (!keepRecordings) await deleteAll();
         const state = await data.updateState((s) => ({ ...s, settings: { ...s.settings, keepRecordings } }));
+        // Again, for a recording that was being saved while the setting changed.
+        if (!keepRecordings) await deleteAll();
         return json({ settings: state.settings } satisfies SettingsResponse);
       }),
   },
@@ -525,17 +527,36 @@ async function withFresh(
   return { record, sha: await data.writeDiagnosis(record, found.sha), fresh: null };
 }
 
-/**
- * Deletes recordings of diagnoses that were never completed: nobody will rate
- * them. A failure only leaves them for the next time.
- */
-async function dropAbandonedRecordings(recordings: RecordingStore, state: LearnerState, current: string): Promise<void> {
+/** Diagnoses with audio in the data repo. If that cannot be read, those that were meant to have it. */
+async function storedRecordings(deps: Deps, state: LearnerState): Promise<string[]> {
+  if (!deps.recordings || !state.settings.keepRecordings) return [];
   try {
-    const wanted = new Set([current, ...state.diagnoses.filter((d) => d.completedAt !== null).map((d) => d.id)]);
-    for (const id of await recordings.list()) if (!wanted.has(id)) await recordings.remove(id);
+    return await deps.recordings.list();
+  } catch (error) {
+    console.warn("recordings: not listed", String(error));
+    return state.diagnoses.filter((d) => d.recording !== null).map((d) => d.id);
+  }
+}
+
+/**
+ * Deletes recordings nobody will rate: of diagnoses never completed, or that
+ * lost their Fresh Passage. A failure only leaves them for the next time.
+ */
+async function dropAbandonedRecordings(deps: Deps, state: LearnerState, stored: readonly string[]): Promise<void> {
+  const wanted = new Set(state.diagnoses.filter((d) => d.completedAt !== null && d.recording !== null).map((d) => d.id));
+  try {
+    for (const id of stored) if (!wanted.has(id)) await deps.recordings?.remove(id);
   } catch (error) {
     console.warn("recordings: abandoned ones not deleted", String(error));
   }
+}
+
+/** Keeps one chunk's audio, unless the Learner has opted out, also if they do so while it is being saved. */
+async function keepRecording(deps: Deps, data: DataStore, id: string, index: number, wav: Uint8Array): Promise<void> {
+  const keeps = async () => (await data.readState()).settings.keepRecordings;
+  if (!deps.recordings || !(await keeps())) return;
+  await deps.recordings.save(id, `fresh-${index + 1}`, wav);
+  if (!(await keeps())) await deps.recordings.remove(id);
 }
 
 /** The record with the texts to read; the Fresh Passage is read from storage unless the caller has it. */

@@ -202,7 +202,7 @@ export const strings = {
     freshHint: "A text you have never seen, so the result is not just practice with the first one. Read it without preparing.",
     freshChecked: "This recording also goes through the trainer's server to Whisper, as an independent check. It is deleted right after.",
     freshKept: "This recording also goes to Whisper as an independent check, and this time it is kept in your private data repo for an optional human rating. You can turn that off and delete it in Settings.",
-    unchecked: (n: number) => `${n === 1 ? "One recording" : `${n} recordings`} of the new text could not be checked by Whisper. The rest of the diagnosis is not affected.`,
+    unchecked: (n: number) => `${n === 1 ? "One recording" : `${n} recordings`} of the new text could not be checked by Whisper or kept. The rest of the diagnosis is not affected.`,
     wordsTitle: (n: number, count: number) => `Say the words (${n} of ${count})`,
     wordsHint: "Say each word clearly, with a short pause between them.",
     freeTitle: "Speak freely for 1–2 minutes",

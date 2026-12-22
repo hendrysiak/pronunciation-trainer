@@ -49,14 +49,19 @@ export function Diagnosis(props: {
   const [load, setLoad] = useState(0);
   /** Fresh Passage parts Whisper could not check; they still count for everything else. */
   const [unchecked, setUnchecked] = useState(0);
+  /** A Fresh Passage recording whose part may or may not be stored: the answer was lost. */
+  const unsure = useRef<{ index: number; audio: Blob | undefined } | null>(null);
 
   useEffect(() => {
     let live = true;
     setProblem(null);
     void startDiagnosis(apiUrl).then((r) => {
       if (!live) return;
-      if (r.kind === "ok") setBody(r.body);
-      else setProblem(r);
+      if (r.kind !== "ok") return setProblem(r);
+      setBody(r.body);
+      const held = unsure.current;
+      unsure.current = null;
+      if (held && r.body.diagnosis.done.freshChunks.includes(held.index)) void check(r.body.diagnosis.id, held.index, held.audio);
     });
     return () => {
       live = false;
@@ -66,8 +71,14 @@ export function Diagnosis(props: {
   /** Saves a part; a Fresh Passage recording then goes to Whisper while the diagnosis continues. */
   async function submit(part: DiagnosisPart, attempts: AttemptSubmission[], audio: Blob | undefined) {
     const id = body!.diagnosis.id;
-    if (!(await change({ part, attempts })) || part.kind !== "fresh") return;
-    if (!audio || !(await checkFreshChunk(apiUrl, id, part.index, audio))) setUnchecked((n) => n + 1);
+    const stored = await change({ part, attempts });
+    if (part.kind !== "fresh") return;
+    if (stored) void check(id, part.index, audio);
+    else unsure.current = { index: part.index, audio };
+  }
+
+  async function check(id: string, index: number, audio: Blob | undefined) {
+    if (!audio || !(await checkFreshChunk(apiUrl, id, index, audio))) setUnchecked((n) => n + 1);
   }
 
   /** True when the change is stored. */

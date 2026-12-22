@@ -122,7 +122,10 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       if (!record) console.warn("data: skipped unreadable diagnosis", f.path);
       return record ? [diagnosisSummary(record, resultsOf(record, records))] : [];
     });
-    const carried = carriedFrom(previous === null ? null : safeJson(previous), catalogue);
+    const stored = previous === null ? null : safeJson(previous);
+    const carried = carriedFrom(stored, catalogue);
+    // The settings are lost, and with them a possible opt-out: keep no recordings until asked to again.
+    if (stored === null && diagnoses.length > 0) carried.settings = { ...carried.settings, keepRecordings: false };
     return refreshTargets(deriveState(learnerId, records, catalogue, { ...carried, diagnoses }), catalogue, now());
   }
 
@@ -264,7 +267,13 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       // All of a diagnosis's Attempts are in one day file: it can only be continued on the day it started.
       const path = attemptsPath(dayOf(record.createdAt));
       const attempts = record.completedAt === null ? [] : readLines(path, (await storage.read(path))?.content ?? "");
-      return this.updateState((s) => withDiagnosis(s, diagnosisSummary(record, resultsOf(record, attempts))));
+      const summary = diagnosisSummary(record, resultsOf(record, attempts));
+      return this.updateState((s) => {
+        // A Whisper check can land while the diagnosis is being completed: the summary with more of them wins.
+        const listed = s.diagnoses.find((d) => d.id === record.id)?.whisper;
+        const whisper = listed && listed.words > (summary.whisper?.words ?? 0) ? listed : summary.whisper;
+        return withDiagnosis(s, { ...summary, whisper });
+      });
     },
 
     async freshFingerprints() {

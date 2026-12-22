@@ -168,6 +168,13 @@ describe("nextDiagnosis", () => {
   });
 });
 
+describe("a stored opt-out from kept recordings", () => {
+  it("survives settings that do not read otherwise", () => {
+    const state = { ...emptyState("l", catalogue), settings: { thresholds: { GONE: 75 }, keepRecordings: false } };
+    expect(parseState(state, catalogue)!.settings).toEqual({ thresholds: {}, keepRecordings: false });
+  });
+});
+
 describe("a stored state from before results were kept", () => {
   it("is rebuilt, so old diagnoses get their results", () => {
     const { results: _, answers: __, ...old } = diagnosis("2026-12-20", {});

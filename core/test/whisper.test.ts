@@ -37,8 +37,8 @@ describe("recordingSlot", () => {
     answers: null,
     results: null,
   });
-  const slot = (diagnoses: DiagnosisSummary[], day: string, keepRecordings = true) =>
-    recordingSlot({ diagnoses, settings: { ...defaultSettings(), keepRecordings } }, new Date(`${day}T09:00:00.000Z`));
+  const slot = (diagnoses: DiagnosisSummary[], day: string, keepRecordings = true, stored = diagnoses.map((d) => d.id)) =>
+    recordingSlot({ diagnoses, settings: { ...defaultSettings(), keepRecordings } }, new Set(stored), new Date(`${day}T09:00:00.000Z`));
 
   it("keeps the first diagnosis, and the second only if the first kept none", () => {
     expect(slot([], "2026-12-22")).toBe("baseline");
@@ -53,6 +53,10 @@ describe("recordingSlot", () => {
     expect(slot(baseline, "2027-06-19")).toBeNull();
     expect(slot(baseline, "2027-06-21")).toBe("six-month");
     expect(slot([...baseline, done("2027-06-21", "six-month")], "2027-07-19")).toBeNull();
+  });
+
+  it("tries again when the audio never reached the data repo", () => {
+    expect(slot([done("2026-12-20", "baseline")], "2026-12-22", true, [])).toBe("baseline");
   });
 
   it("keeps none after opting out", () => {

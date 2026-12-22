@@ -125,6 +125,31 @@ describe("POST /whisper", () => {
     expect(recordings.kept.get("d1")).toEqual(new Map([["fresh-2", WAV]]));
   });
 
+  it("still checks a recording it could not keep, and keeps it when sent again", async () => {
+    const { deps, recordings, calls, stored } = setup({ keep: "baseline" });
+    const save = recordings.save.bind(recordings);
+    recordings.save = async () => {
+      throw new Error("GitHub 502");
+    };
+    expect((await handle(whisper(), deps)).status).toBe(502);
+    expect(stored().freshChecks).toHaveLength(1);
+    recordings.save = save;
+    expect((await handle(whisper(), deps)).status).toBe(200);
+    expect(recordings.kept.get("d1")?.size).toBe(1);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("deletes a recording that was being saved during the opt-out", async () => {
+    const { deps, recordings } = setup({ keep: "baseline" });
+    const save = recordings.save.bind(recordings);
+    recordings.save = async (...args) => {
+      expect((await handle(settings({ keepRecordings: false }), deps)).status).toBe(200);
+      await save(...args);
+    };
+    expect((await handle(whisper(), deps)).status).toBe(201);
+    expect(recordings.kept.size).toBe(0);
+  });
+
   it("discards it after an opt-out, even in a diagnosis already started", async () => {
     const { deps, recordings } = setup({ keep: "baseline" });
     await handle(settings({ keepRecordings: false }), deps);
@@ -194,11 +219,29 @@ describe("PATCH /settings", () => {
     expect(state.settings.keepRecordings).toBe(true);
   });
 
+  it("keeps nothing after the state file was lost, since an opt-out may have been lost with it", async () => {
+    const { deps, storage } = setup();
+    storage.files.delete("state.json");
+    const { state } = (await (await handle(get("/state", asOwner()), deps)).json()) as StateResponse;
+    expect(state.settings.keepRecordings).toBe(false);
+  });
+
   it("refuses unknown settings", async () => {
     const { deps } = setup();
     for (const bad of [null, {}, { keepRecordings: "no" }, { keepRecordings: true, thresholds: {} }]) {
       expect((await handle(settings(bad), deps)).status).toBe(400);
     }
+  });
+});
+
+describe("completing a diagnosis while Whisper is listening", () => {
+  it("keeps the check in the state, whichever is listed last", async () => {
+    const { deps, stored } = setup({ completed: true });
+    const before = stored();
+    await handle(whisper(), deps);
+    // The completion lists the record as it wrote it, without the check.
+    const state = await deps.data!.listDiagnosis(before);
+    expect(state.diagnoses[0]!.whisper).toEqual({ errors: 1, words: 4 });
   });
 });
 

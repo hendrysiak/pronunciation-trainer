@@ -90,11 +90,17 @@ export const RATING_MONTHS = 6;
  * The first is the first Baseline diagnosis (the second, if the first was
  * completed without keeping one); the other is the first diagnosis
  * RATING_MONTHS after the first. Nothing is kept once the Learner opts out.
+ * `stored` holds the ids of the diagnoses whose audio really is in the data
+ * repo: one that was meant to be kept but never arrived does not fill its slot.
  */
-export function recordingSlot(state: Pick<LearnerState, "diagnoses" | "settings">, now: Date): RecordingSlot | null {
+export function recordingSlot(
+  state: Pick<LearnerState, "diagnoses" | "settings">,
+  stored: ReadonlySet<string>,
+  now: Date,
+): RecordingSlot | null {
   if (!state.settings.keepRecordings) return null;
   const completed = state.diagnoses.filter((d) => d.completedAt !== null);
-  const kept = (slot: RecordingSlot) => completed.some((d: DiagnosisSummary) => d.recording === slot);
+  const kept = (slot: RecordingSlot) => completed.some((d: DiagnosisSummary) => d.recording === slot && stored.has(d.id));
   if (completed.length < 2) return kept("baseline") ? null : "baseline";
   const due = new Date(completed[0]!.createdAt);
   due.setUTCMonth(due.getUTCMonth() + RATING_MONTHS);
