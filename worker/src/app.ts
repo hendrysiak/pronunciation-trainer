@@ -2,17 +2,18 @@ import {
   applyDiagnosisUpdate,
   azureUsage,
   DiagnosisConflict,
-  diagnosisSummary,
+  diagnosisTrend,
   errorProfile,
   InvalidSubmission,
   isResumable,
   newDiagnosis,
+  nextDiagnosis,
   parseDiagnosisUpdate,
   partKey,
   planDiagnosis,
   targetViews,
-  withDiagnosis,
   parseSubmissions,
+  SUBMISSION_LIMITS,
   parsePracticeSubmission,
   EXERCISE_LADDER,
   recordSession,
@@ -35,6 +36,11 @@ import {
   type Passage,
   type Topics,
   type WordList,
+  recordingSlot,
+  withFreshCheck,
+  wordErrors,
+  type SettingsResponse,
+  type WhisperResponse,
   type StateResponse,
   type SessionInfo,
 } from "@pronunciation-trainer/core";
@@ -44,7 +50,8 @@ import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
 import { LlmError, type Llm } from "./llm";
-import { WriteConflict } from "./storage";
+import type { RecordingStore } from "./recordings";
+import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
 import type { ReadingStore } from "./reading-store";
 import type { SpeechTokens } from "./speech-tokens";
@@ -62,6 +69,10 @@ export interface Deps {
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
   data: DataStore | null;
+  /** Whisper; null without the Workers AI binding. */
+  transcriber?: Transcriber | null;
+  /** The two recordings kept for the human rating; null when the data repo is not set. */
+  recordings?: RecordingStore | null;
   /** Reading Room storage; null when the data repo is not set. */
   reading?: ReadingStore | null;
   /** Gutenberg search and downloads. */
@@ -80,6 +91,8 @@ type Handler = (
 
 /** Far above any real submission (a few kB per Attempt), far below what could hold minutes of audio. */
 const MAX_BODY_BYTES = 512 * 1024;
+/** 16 kHz mono 16-bit WAV is 32 kB a second: over a minute for one chunk, which takes about 10 s to read. */
+const MAX_WAV_BYTES = 2.5 * 1024 * 1024;
 
 const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/session": {
@@ -177,7 +190,9 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           console.warn("fresh passage: none for this diagnosis", String(error));
           return null;
         });
-        const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed });
+        const stored = await storedRecordings(deps, state);
+        const keepRecording = recordingSlot(state, new Set(stored), at);
+        const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed, keepRecording });
         const record = newDiagnosis(plan, {
           id,
           learnerId: deps.config.learnerId,
@@ -186,8 +201,9 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         });
         // Listed in the state first, so a diagnosis that exists can always be found to resume.
         // (A listed one whose record failed to write is not found, and the next start makes a new one.)
-        await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
+        await data.listDiagnosis(record);
         await data.writeDiagnosis(record, null);
+        await dropAbandonedRecordings(deps, state, stored);
         return json(await diagnosisBody(record, deps, data, fresh), 201);
       }),
   },
@@ -211,9 +227,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 
         // Completed before, but the state may have missed it (its write failed): list it again.
         if (update.kind === "complete" && found.record.completedAt !== null) {
-          const done = found.record;
-          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-          return json(await diagnosisBody(done, deps, data, fresh));
+          await data.listDiagnosis(found.record);
+          return json(await diagnosisBody(found.record, deps, data, fresh));
         }
 
         const at = now(deps);
@@ -240,27 +255,85 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           );
           await data.appendAttempts(records);
         }
+        // Applied to the record as it is now: a Whisper check or another device may have changed it meanwhile.
         try {
-          await data.writeDiagnosis(next, found.sha);
+          const written = await data.updateDiagnosis(found.record.id, (r) => applyDiagnosisUpdate(r, update, at));
+          if (!written) return json({ error: "not_found" }, 404);
+          next = written;
         } catch (error) {
-          if (!(error instanceof WriteConflict)) throw error;
-          // Another device changed it: apply the update to the newer record once.
-          const again = await data.readDiagnosis(found.record.id);
-          if (!again) throw error;
-          try {
-            next = applyDiagnosisUpdate(again.record, update, at);
-          } catch (conflict) {
-            if (conflict instanceof DiagnosisConflict) return json({ error: conflict.reason }, 409);
-            throw conflict;
-          }
-          await data.writeDiagnosis(next, again.sha);
+          if (error instanceof DiagnosisConflict) return json({ error: error.reason }, 409);
+          throw error;
         }
 
-        if (update.kind === "complete") {
-          const done = next;
-          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-        }
+        if (update.kind === "complete") await data.listDiagnosis(next);
         return json(await diagnosisBody(next, deps, data, fresh));
+      }),
+  },
+  "/whisper": {
+    // One Fresh Passage chunk as WAV: ?diagnosis=<id>&chunk=<index>. Whisper transcribes it, the word
+    // errors go into the diagnosis, and the audio is dropped, unless this diagnosis's recording is kept.
+    POST: (req, { deps }) =>
+      withData(deps, "fresh passage not checked", async (data) => {
+        const { transcriber } = deps;
+        if (!transcriber) return json({ error: "transcriber_not_configured" }, 503);
+        const query = new URL(req.url).searchParams;
+        const id = query.get("diagnosis") ?? "";
+        const index = /^\d{1,3}$/.test(query.get("chunk") ?? "") ? Number(query.get("chunk")) : -1;
+        if (!ID.test(id) || index < 0) return json({ error: "invalid_query" }, 400);
+        const body = await readWav(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+
+        const found = await data.readDiagnosis(id);
+        const plan = found?.record.plan;
+        if (!found || !plan?.fresh || index >= plan.fresh.chunkCount) return json({ error: "not_found" }, 404);
+        // Tried first, but a failure does not cost the check: the error is answered at the end, and
+        // the app sends the chunk again.
+        let keepError: unknown = null;
+        if (plan.keepRecording) {
+          await keepRecording(deps, data, id, index, body.wav).catch((error: unknown) => (keepError = error));
+        }
+
+        // Known when an earlier try got this far but its answer was lost, or keeping the audio failed.
+        let check = found.record.freshChecks.find((c) => c.index === index);
+        const isNew = !check;
+        if (!check) {
+          const chunk = (await data.readFreshPassage(plan.fresh.id))?.chunks[index];
+          if (!chunk) return json({ error: "not_found" }, 404);
+          let transcript;
+          try {
+            transcript = await transcriber.transcribe(body.wav);
+          } catch (error) {
+            if (!(error instanceof TranscriberError)) throw error;
+            console.warn("whisper: no transcript", error.message);
+            return json({ error: "transcriber_unavailable" }, 502);
+          }
+          const added = { index, transcript: transcript.slice(0, SUBMISSION_LIMITS.textLength), ...wordErrors(chunk.text, transcript) };
+          const record = await data.updateDiagnosis(id, (r) => withFreshCheck(r, added));
+          // Completed while Whisper was listening: its summary in the state misses this check.
+          if (record?.completedAt) await data.listDiagnosis(record);
+          check = added;
+        }
+        if (keepError) throw keepError;
+        return json({ check } satisfies WhisperResponse, isNew ? 201 : 200);
+      }),
+  },
+  "/settings": {
+    // Opting out of kept recordings deletes them. They go first: if that fails, the setting still says they are kept.
+    PATCH: (req, { deps }) =>
+      withData(deps, "settings not changed", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const value = body.value as { keepRecordings?: unknown } | null;
+        const keepRecordings = value?.keepRecordings;
+        if (typeof keepRecordings !== "boolean" || Object.keys(value!).length !== 1) return json({ error: "invalid_settings" }, 400);
+        const deleteAll = async () => {
+          for (const id of (await deps.recordings?.list()) ?? []) await deps.recordings!.remove(id);
+        };
+        if (!keepRecordings) await deleteAll();
+        const state = await data.updateState((s) => ({ ...s, settings: { ...s.settings, keepRecordings } }));
+        // Again, for a recording that was being saved while the setting changed.
+        if (!keepRecordings) await deleteAll();
+        return json({ settings: state.settings } satisfies SettingsResponse);
       }),
   },
   "/practice": {
@@ -425,6 +498,8 @@ function stateBody(state: LearnerState, deps: Deps): StateResponse {
     errorProfile: errorProfile(deps.catalogue, state, at),
     targets: targetViews(deps.catalogue, state.targets, state.settings),
     openDiagnosis: [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passageVersion) ?? null,
+    nextDiagnosis: nextDiagnosis(state.diagnoses, passageVersion, at),
+    trend: diagnosisTrend(deps.catalogue, state.diagnoses),
   };
 }
 
@@ -445,10 +520,43 @@ async function withFresh(
   console.warn("fresh passage: cannot be read, the diagnosis goes on without it", ref.id);
   const record: DiagnosisRecord = {
     ...found.record,
-    plan: { ...found.record.plan, fresh: null },
+    plan: { ...found.record.plan, fresh: null, keepRecording: null },
     done: { ...found.record.done, freshChunks: [] },
+    freshChecks: [],
   };
   return { record, sha: await data.writeDiagnosis(record, found.sha), fresh: null };
+}
+
+/** Diagnoses with audio in the data repo. If that cannot be read, those that were meant to have it. */
+async function storedRecordings(deps: Deps, state: LearnerState): Promise<string[]> {
+  if (!deps.recordings || !state.settings.keepRecordings) return [];
+  try {
+    return await deps.recordings.list();
+  } catch (error) {
+    console.warn("recordings: not listed", String(error));
+    return state.diagnoses.filter((d) => d.recording !== null).map((d) => d.id);
+  }
+}
+
+/**
+ * Deletes recordings nobody will rate: of diagnoses never completed, or that
+ * lost their Fresh Passage. A failure only leaves them for the next time.
+ */
+async function dropAbandonedRecordings(deps: Deps, state: LearnerState, stored: readonly string[]): Promise<void> {
+  const wanted = new Set(state.diagnoses.filter((d) => d.completedAt !== null && d.recording !== null).map((d) => d.id));
+  try {
+    for (const id of stored) if (!wanted.has(id)) await deps.recordings?.remove(id);
+  } catch (error) {
+    console.warn("recordings: abandoned ones not deleted", String(error));
+  }
+}
+
+/** Keeps one chunk's audio, unless the Learner has opted out, also if they do so while it is being saved. */
+async function keepRecording(deps: Deps, data: DataStore, id: string, index: number, wav: Uint8Array): Promise<void> {
+  const keeps = async () => (await data.readState()).settings.keepRecordings;
+  if (!deps.recordings || !(await keeps())) return;
+  await deps.recordings.save(id, `fresh-${index + 1}`, wav);
+  if (!(await keeps())) await deps.recordings.remove(id);
 }
 
 /** The record with the texts to read; the Fresh Passage is read from storage unless the caller has it. */
@@ -512,6 +620,9 @@ async function withReading(deps: Deps, run: (reading: ReadingStore) => Promise<R
   }
 }
 
+/** A book or diagnosis id. */
+const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
 /**
  * The route for a path: exact paths first, then patterns where `:id` is a
  * book id and `:n` a number (numbered n0, n1… in the params).
@@ -526,7 +637,7 @@ function matchRoute(pathname: string): { pattern: string; params: Record<string,
     let numbers = 0;
     const ok = want.every((w, i) => {
       const part = parts[i]!;
-      if (w === ":id") return /^[a-z0-9][a-z0-9-]{0,63}$/.test(part) && ((params.id = part), true);
+      if (w === ":id") return ID.test(part) && ((params.id = part), true);
       if (w === ":n") return /^\d{1,6}$/.test(part) && ((params[`n${numbers++}`] = part), true);
       return w === part;
     });
@@ -573,6 +684,16 @@ async function readJson(
   } catch {
     return { error: "invalid_json", status: 400 };
   }
+}
+
+async function readWav(req: Request): Promise<{ wav: Uint8Array } | { error: string; status: number }> {
+  if (!/^audio\/wav\s*(;|$)/i.test(req.headers.get("Content-Type") ?? "")) return { error: "unsupported_media_type", status: 415 };
+  if (Number(req.headers.get("Content-Length") ?? "0") > MAX_WAV_BYTES) return { error: "too_large", status: 413 };
+  const wav = new Uint8Array(await req.arrayBuffer());
+  if (wav.length > MAX_WAV_BYTES) return { error: "too_large", status: 413 };
+  const tag = (at: number) => String.fromCharCode(...wav.subarray(at, at + 4));
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return { error: "invalid_audio", status: 400 };
+  return { wav };
 }
 
 /** The Worker's HTTP API. Every route needs the owner's Access JWT; preflights are the exception. */

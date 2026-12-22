@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type DiagnosisResponse, type PracticeResponse, type SessionInfo, type StateResponse } from "./session";
+export { SCHEMA_VERSION, type DiagnosisResponse, type PracticeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -215,6 +215,7 @@ export {
   CONFIDENCE_RANGE,
   DiagnosisConflict,
   FREE_SPEECH_SECONDS,
+  RECORDING_SLOTS,
   REPEAT_REQUESTS,
   WORDS_PER_RECORDING,
   applyDiagnosisUpdate,
@@ -240,6 +241,8 @@ export {
   type DiagnosisSummary,
   type DiagnosisTexts,
   type DiagnosisUpdate,
+  type FreshCheck,
+  type RecordingSlot,
   type RepeatRequests,
   type Topic,
   type Topics,
@@ -257,3 +260,28 @@ export {
   type FreshPassage,
   type FreshPassageDraft,
 } from "./fresh-passage";
+export {
+  RATING_MONTHS,
+  freshWordErrors,
+  recordingSlot,
+  withFreshCheck,
+  wordErrors,
+  type WordErrors,
+} from "./whisper";
+export {
+  DIAGNOSIS_INTERVAL_DAYS,
+  MIN_DIAGNOSIS_OPPORTUNITIES,
+  classifyChange,
+  diagnosisResults,
+  diagnosisTrend,
+  nextDiagnosis,
+  noiseBand,
+  type Change,
+  type DiagnosisResults,
+  type NextDiagnosis,
+  type NoiseBand,
+  type TrendDiagnosis,
+  type TrendPoint,
+  type TrendRow,
+  type TrendSeries,
+} from "./trend";

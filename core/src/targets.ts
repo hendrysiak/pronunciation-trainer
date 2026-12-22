@@ -76,6 +76,8 @@ export interface Targets {
 export interface Settings {
   /** Promotion thresholds by catalogue code, for items where 80 does not fit. */
   thresholds: Record<string, number>;
+  /** Keep the two Fresh Passage recordings for the optional human rating; false after opting out. */
+  keepRecordings: boolean;
 }
 
 export function noTargets(): Targets {
@@ -83,7 +85,7 @@ export function noTargets(): Targets {
 }
 
 export function defaultSettings(): Settings {
-  return { thresholds: {} };
+  return { thresholds: {}, keepRecordings: true };
 }
 
 /**
@@ -312,7 +314,10 @@ export function parseSettings(value: unknown, catalogue: Catalogue): Settings | 
     if (n < THRESHOLD_RANGE.min || n > THRESHOLD_RANGE.max) return null;
     thresholds[code] = n;
   }
-  return { thresholds };
+  // Settings stored before recordings could be kept have only thresholds.
+  const keepRecordings = value.keepRecordings ?? true;
+  if (typeof keepRecordings !== "boolean") return null;
+  return { thresholds, keepRecordings };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

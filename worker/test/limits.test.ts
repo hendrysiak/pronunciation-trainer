@@ -12,7 +12,8 @@ describe("DailyLimits (Durable Object)", () => {
     expect(await limiter.take("POST /state/rebuild")).toEqual({ allowed: false, used: limit, limit });
     // Another endpoint has its own count.
     expect((await limiter.take("GET /session")).used).toBe(1);
-  });
+    // The first call starts the whole Worker, lexicon included: about 4 s, more on a busy machine.
+  }, 20_000);
 
   it("starts from zero on a new UTC day", async () => {
     let now = new Date("2026-12-20T23:59:00Z");

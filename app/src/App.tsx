@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, NextDiagnosis, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, usageShare, type SaveResult } from "./attempts";
@@ -11,8 +11,10 @@ import { createAzureScorer } from "./scoring/azure-scorer";
 import { createTokenSource, type TokenSource } from "./scoring/azure-token";
 import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
-import { strings } from "./strings";
+import { day, strings } from "./strings";
+import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
+import { SettingsView } from "./SettingsView";
 import { Practice } from "./practice/Practice";
 import { browserModelVoice } from "./practice/model-voice";
 
@@ -98,7 +100,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
@@ -138,6 +140,13 @@ function SignedIn(props: {
         <p>{strings.signedInAs(session.email)}</p>
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
+        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && (
+          <div class="actions">
+            <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
+              {strings.settings.open}
+            </button>
+          </div>
+        )}
       </section>
       {screen === "practice" && scorer && practising ? (
         <Practice
@@ -151,6 +160,18 @@ function SignedIn(props: {
             reload();
           }}
         />
+      ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
+        <SettingsView
+          keepRecordings={learner.keepRecordings}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          onBack={() => {
+            setScreen("profile");
+            reload();
+          }}
+        />
+      ) : screen === "trend" && learner !== "loading" && learner.kind === "loaded" ? (
+        <TrendView trend={learner.trend} onBack={() => setScreen("profile")} />
       ) : screen === "diagnosis" && scorer ? (
         <Diagnosis
           apiUrl={apiUrl}
@@ -161,7 +182,7 @@ function SignedIn(props: {
         />
       ) : (
         <>
-          <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} />
+          <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => setScreen("trend")} />
           <nav class="tabs" aria-label={strings.navLabel}>
             {(["profile", "targets", "reading", "test"] as const).map((s) => (
               <button
@@ -203,21 +224,33 @@ function SignedIn(props: {
   );
 }
 
-/** The home screen's way into a Pronunciation Diagnosis: start one, or continue today's. */
-function DiagnosisCard({ learner, start }: { learner: ProfileState | "loading"; start: () => void }) {
+/** The home screen's way into a Pronunciation Diagnosis: when the next one is due, start or continue it, and the trend. */
+function DiagnosisCard(props: { learner: ProfileState | "loading"; start: () => void; showTrend: () => void }) {
+  const { learner, start, showTrend } = props;
   const d = strings.diagnosis;
-  const open = learner !== "loading" && learner.kind === "loaded" ? learner.openDiagnosis : null;
+  const loaded = learner !== "loading" && learner.kind === "loaded" ? learner : null;
+  const open = loaded?.openDiagnosis ?? null;
+  const next = loaded?.nextDiagnosis ?? null;
   return (
     <section class="card diagnosis-card">
       <h2>{d.cardTitle}</h2>
+      {next && !open && <p class={next.due ? "due" : ""}>{dueText(next)}</p>}
       <p class="muted small">{d.cardBody}</p>
       <div class="actions">
         <button type="button" class="primary" disabled={learner === "loading"} onClick={start}>
           {open ? d.resume : d.start}
         </button>
+        {loaded && loaded.trend.length > 0 && <button type="button" onClick={showTrend}>{strings.trend.open}</button>}
       </div>
     </section>
   );
+}
+
+function dueText(next: NextDiagnosis): string {
+  const n = strings.diagnosis.next;
+  if (next.kind === "first") return next.newPassage ? n.newPassage : n.first;
+  if (next.kind === "second") return next.due ? n.second : n.secondLater(day(next.dueOn));
+  return next.due ? n.regular : n.regularLater(day(next.dueOn));
 }
 
 /** Azure minutes used this month against the free 5 h. */

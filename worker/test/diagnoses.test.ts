@@ -201,9 +201,20 @@ describe("PATCH /diagnoses/:id", () => {
 
     const after = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
     expect(after.openDiagnosis).toBeNull();
-    expect(after.state.diagnoses).toEqual([
-      { id: diagnosis.id, createdAt: MORNING.toISOString(), completedAt: EVENING.toISOString(), passageVersion: 1 },
+    expect(after.state.diagnoses).toMatchObject([
+      {
+        id: diagnosis.id,
+        createdAt: MORNING.toISOString(),
+        completedAt: EVENING.toISOString(),
+        passageVersion: 1,
+        answers: { repeatRequests: "sometimes", confidence: 3 },
+        // One /θ/ error per Attempt of the passage and free speech; the Word List words are not compared.
+        results: { items: { G11: { errors: diagnosis.plan.chunkCount + 2 } }, fresh: {} },
+      },
     ]);
+    // The Baseline still needs a second diagnosis, from tomorrow.
+    expect(after.nextDiagnosis).toEqual({ kind: "second", dueOn: "2026-12-19", due: false, newPassage: false });
+    expect(after.trend).toMatchObject([{ passageVersion: 1, baselineComplete: false, diagnoses: [{ id: diagnosis.id, role: "baseline" }] }]);
     // The diagnosis's Attempts (free speech included) are in today's profile counts.
     expect(after.state.days["2026-12-18"]!.attempts).toBe(diagnosis.plan.chunkCount + diagnosis.plan.wordGroups.length + 2);
     expect(after.targets.map((t) => t.code)).toContain(code);
@@ -245,5 +256,22 @@ describe("PATCH /diagnoses/:id after a failure", () => {
     const state = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
     expect(state.openDiagnosis).toBeNull();
     expect(state.state.diagnoses[0]!.completedAt).not.toBeNull();
+  });
+});
+
+describe("a completed diagnosis in a state from before results were kept", () => {
+  it("gets its results from the stored Attempts on the next read", async () => {
+    const { storage, deps } = setup();
+    let { diagnosis } = await body<DiagnosisResponse>(await handle(start(), deps));
+    while (diagnosis.completedAt === null) {
+      diagnosis = (await body<DiagnosisResponse>(await handle(patch(diagnosis.id, nextBody(diagnosis)), deps))).diagnosis;
+    }
+    const before = JSON.parse(storage.files.get("state.json")!.content) as LearnerState;
+    const old = { id: diagnosis.id, createdAt: diagnosis.createdAt, completedAt: diagnosis.completedAt, passageVersion: 1 };
+    storage.put("state.json", JSON.stringify({ ...before, diagnoses: [old] }));
+
+    const after = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
+    expect(after.state).toEqual(before);
+    expect(JSON.parse(storage.files.get("state.json")!.content)).toEqual(before);
   });
 });

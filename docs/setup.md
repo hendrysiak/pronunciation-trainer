@@ -55,10 +55,15 @@ Prerequisites: Node 22 or later, npm 11 (`npm install -g npm@11`), then `npm ins
 4. Redeploy the Worker (`npm run deploy` in `worker/`). The first deploy after this change also creates the `DailyLimits` Durable Object that counts the daily request limits; it is SQLite-backed, so it runs on the free plan with no setup.
 5. Check: record one sentence in the app. Under the score it says "Saved to your history", and the data repo gets `attempts/<day>.jsonl` and `state.json`.
 
-What the Worker writes to the data repo (scores and transcripts, never audio):
+What the Worker writes to the data repo (scores and transcripts; the only audio is the two recordings below):
 
 - `attempts/YYYY-MM-DD.jsonl`: append-only, one Attempt per line, grouped by UTC day. Each line has `id`, `learnerId`, `schemaVersion`, `createdAt`.
+- Branches `recordings/<diagnosis id>`: the Fresh Passage recordings (`fresh-1.wav`, …) of the first Baseline diagnosis and of the one after 6 months, for the optional human rating. Each branch shares no history with `main`, so the opt-out in the app's **Settings** takes the audio out of the repo's history by deleting the branch (GitHub removes the unreferenced data on its own schedule).
 - `state.json`: the derived state (Attempts and Azure seconds per day), rewritten on every write. If it is lost or wrong, `POST /state/rebuild` rebuilds it from the day files (one download of the repo archive).
+
+## 5a. Workers AI (Whisper)
+
+Nothing to set up: the `AI` binding in `worker/wrangler.jsonc` works on the free plan after the next `npm run deploy` in `worker/`. The free allowance is 10,000 neurons a day, and `whisper-large-v3-turbo` takes about 47 neurons per minute of audio ([pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), checked 2026-12-22). One diagnosis needs under a minute. On the free plan Whisper stops at the limit instead of costing money. `npm run dev:worker` uses the real Workers AI too, so it needs `wrangler login`.
 
 ## 6. GitHub: protect this repo
 

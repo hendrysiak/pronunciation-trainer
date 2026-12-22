@@ -29,6 +29,57 @@ export const strings = {
   nav: { profile: "Error Profile", targets: "Targets", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
+  // Settings screen
+  settings: {
+    title: "Settings",
+    open: "Settings",
+    back: "Back",
+    recordingsTitle: "Recordings for a human rating",
+    recordingsBody:
+      "Your recordings are deleted after scoring. Two are kept in your private data repo: the new text from your first diagnosis and from the one after 6 months, so that a person can compare them without knowing which is which.",
+    on: "On: these two recordings are kept.",
+    optOut: "Delete them and stop keeping",
+    optOutConfirm: "Delete the kept recordings for good? This cannot be undone.",
+    optOutYes: "Yes, delete",
+    off: "No recordings are kept: you turned this off.",
+    optIn: "Keep recordings again",
+    saving: "Saving…",
+    failure: {
+      "signed-out": "Your sign-in has expired. Sign in again, then retry.",
+      unreachable: "The trainer's server did not answer. Nothing may have changed: try again.",
+      server: (status: number) => `The server answered with an error (${status}). Some recordings may remain: try again.`,
+    },
+  },
+
+  // Trend screen
+  trend: {
+    title: "Trend",
+    open: "See trend",
+    back: "Back",
+    intro: "Error rates in each diagnosis, lower is better. A change no bigger than the noise between your two Baseline diagnoses counts as no change. The Word List words are left out, because each diagnosis asks for different ones. A fraction such as 1/3 means too few chances to say.",
+    noBaseline: "There is no Baseline yet: it needs two diagnoses on different days. Until then nothing is compared.",
+    noLater: "Your Baseline is complete. The next diagnosis will be compared with it.",
+    passage: (version: number) => `Text version ${version}`,
+    newVersion: "Results on different texts are never compared, so this one has its own Baseline.",
+    role: { baseline: "Baseline", extra: "same day", later: "" } as Record<string, string>,
+    baseline: "Baseline",
+    noiseTitle: (points: number) => `noise: up to ${points} points either way`,
+    item: "Error",
+    change: { better: "better", worse: "worse", "no-change": "no change" } as Record<string, string>,
+    mark: { better: "▼", worse: "▲", "no-change": "=" } as Record<string, string>,
+    counts: (errors: number, opportunities: number) => `${errors}/${opportunities}`,
+    noData: "–",
+    freshTitle: "New text",
+    freshIntro: "The text you see for the first time in each diagnosis.",
+    fresh: "Errors, all hard items",
+    whisper: "Words Whisper got wrong",
+    itemsTitle: "Your errors",
+    indicativeTitle: "Indicative only",
+    answersTitle: "Your two answers",
+    repeat: "Asked to repeat",
+    confidence: "Confidence (1–5)",
+  },
+
   // Error Profile screen
   profileTitle: "Error Profile",
   profileIntro: (from: string, to: string) =>
@@ -131,6 +182,14 @@ export const strings = {
     cardTitle: "Pronunciation Diagnosis",
     cardBody: "About 10 minutes: read a short text, say some words, speak freely and answer two questions. You can pause and continue later today.",
     start: "Start diagnosis",
+    next: {
+      first: "Start here: your first diagnosis creates your Error Profile.",
+      newPassage: "The text to read has changed, so your next two diagnoses form a new Baseline.",
+      second: "Your second diagnosis is due. Together with the first it forms your Baseline, so later changes can be told from chance.",
+      secondLater: (date: string) => `Do a second one from ${date} on: it has to be another day. The two form your Baseline.`,
+      regular: "Your 4-weekly diagnosis is due.",
+      regularLater: (date: string) => `Next diagnosis due on ${date}.`,
+    },
     resume: "Continue today's diagnosis",
     loading: "Preparing your diagnosis…",
     progress: (done: number, total: number) => `${done} of ${total} parts done`,
@@ -141,6 +200,9 @@ export const strings = {
     chunkHint: "Read it naturally, as you would in a meeting.",
     freshTitle: (n: number, count: number) => `Read a new text (${n} of ${count})`,
     freshHint: "A text you have never seen, so the result is not just practice with the first one. Read it without preparing.",
+    freshChecked: "This recording also goes through the trainer's server to Whisper, as an independent check. It is deleted right after.",
+    freshKept: "This recording also goes to Whisper as an independent check, and this time it is kept in your private data repo for an optional human rating. You can turn that off and delete it in Settings.",
+    unchecked: (n: number) => `${n === 1 ? "One recording" : `${n} recordings`} of the new text could not be checked by Whisper or kept. The rest of the diagnosis is not affected.`,
     wordsTitle: (n: number, count: number) => `Say the words (${n} of ${count})`,
     wordsHint: "Say each word clearly, with a short pause between them.",
     freeTitle: "Speak freely for 1–2 minutes",
@@ -226,7 +288,7 @@ export const strings = {
   listening: "Listening… read the sentence aloud. Scoring starts when you stop talking.",
   micTitle: "The trainer needs your microphone",
   micBody:
-    "Your voice goes straight from this device to Azure for scoring and is not stored. The browser asks once; after that, recording starts with one tap.",
+    "Your voice goes straight from this device to Azure for scoring and is not stored; the new text in a diagnosis is the one exception, and it says so there. The browser asks once; after that, recording starts with one tap.",
   micAllow: "Allow microphone",
   scores: {
     pronunciation: "Pronunciation",
@@ -279,3 +341,8 @@ export const strings = {
     unreadable: "Azure's answer could not be read, so it is not shown as a score.",
   },
 } as const;
+
+/** A UTC day (`YYYY-MM-DD`) as shown in the interface, e.g. "19 Jan 2027". */
+export function day(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}

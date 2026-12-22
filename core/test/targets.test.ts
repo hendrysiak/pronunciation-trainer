@@ -163,7 +163,7 @@ describe("targetViews", () => {
     const [a, b] = hardCodes;
     const picked = selectTargets(catalogue, profile([entry(a!, 5), entry(b!, 4)]), noTargets(), NOW);
     picked.active[1]!.sessions = [session("s1", 72, false), session("s2", 84, true)];
-    const views = targetViews(catalogue, picked, { thresholds: { [b!]: 75 } });
+    const views = targetViews(catalogue, picked, { thresholds: { [b!]: 75 }, keepRecordings: true });
     expect(views).toEqual([
       expect.objectContaining({ code: a, rung: "minimal-pairs", rungNumber: 1, rungCount: 4, threshold: 80, score: null, passedInARow: 0 }),
       expect.objectContaining({ code: b, rung: "minimal-pairs", threshold: 75, score: 84, passedInARow: 1 }),
