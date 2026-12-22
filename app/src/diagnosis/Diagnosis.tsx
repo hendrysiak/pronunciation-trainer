@@ -3,6 +3,7 @@ import {
   FREE_SPEECH_SECONDS,
   freeSpeechSubmissions,
   nextStep,
+  partKey,
   REPEAT_REQUESTS,
   weakPhonemes,
   type AttemptSubmission,
@@ -116,6 +117,7 @@ export function Diagnosis(props: {
           part={step!}
           plan={body.diagnosis.plan}
           chunks={body.passage.chunks}
+          freshChunks={body.fresh?.chunks ?? []}
           scorer={scorer}
           signIn={signIn}
           busy={busy}
@@ -126,21 +128,18 @@ export function Diagnosis(props: {
   );
 }
 
-function partKey(part: DiagnosisPart): string {
-  return part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
-}
-
 /** One part: record (again as often as needed), then submit. */
 function Recorder(props: {
   part: DiagnosisPart;
   plan: DiagnosisPlan;
   chunks: string[];
+  freshChunks: string[];
   scorer: Scorer;
   signIn: string;
   busy: boolean;
   submit: (attempts: AttemptSubmission[]) => void;
 }) {
-  const { part, plan, chunks, scorer, signIn, busy, submit } = props;
+  const { part, plan, chunks, freshChunks, scorer, signIn, busy, submit } = props;
   const d = strings.diagnosis;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [now, setNow] = useState(Date.now());
@@ -162,7 +161,13 @@ function Recorder(props: {
   }, [phase.kind]);
 
   const text =
-    part.kind === "chunk" ? chunks[part.index]! : part.kind === "words" ? `${plan.wordGroups[part.index]!.join(", ")}.` : "";
+    part.kind === "chunk"
+      ? chunks[part.index]!
+      : part.kind === "fresh"
+        ? freshChunks[part.index]!
+        : part.kind === "words"
+          ? `${plan.wordGroups[part.index]!.join(", ")}.`
+          : "";
 
   async function record(micAllowed?: boolean) {
     if (!(micAllowed ?? (await micPermission()) === "granted")) return setPhase({ kind: "explain-mic" });
@@ -210,11 +215,13 @@ function Recorder(props: {
   const title =
     part.kind === "chunk"
       ? d.chunkTitle(part.index + 1, plan.chunkCount)
-      : part.kind === "words"
+      : part.kind === "fresh"
+        ? d.freshTitle(part.index + 1, plan.fresh?.chunkCount ?? 0)
+        : part.kind === "words"
         ? d.wordsTitle(part.index + 1, plan.wordGroups.length)
         : d.freeTitle;
   const hint =
-    part.kind === "chunk" ? d.chunkHint : part.kind === "words" ? d.wordsHint : d.freeHint(FREE_SPEECH_SECONDS.min, FREE_SPEECH_SECONDS.max);
+    part.kind === "chunk" ? d.chunkHint : part.kind === "fresh" ? d.freshHint : part.kind === "words" ? d.wordsHint : d.freeHint(FREE_SPEECH_SECONDS.min, FREE_SPEECH_SECONDS.max);
 
   return (
     <div class="part">

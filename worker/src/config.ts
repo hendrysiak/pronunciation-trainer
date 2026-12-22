@@ -13,7 +13,7 @@ export interface Env {
   AZURE_SPEECH_KEY?: string;
   /** Var. Region of that resource, e.g. swedencentral. */
   AZURE_SPEECH_REGION?: string;
-  /** Secret. Claude API key of the pronunciation-trainer workspace (not read yet). */
+  /** Secret. Claude API key of the pronunciation-trainer workspace. */
   ANTHROPIC_API_KEY?: string;
   /** Secret. Fine-grained token for the data repo only: Contents read and write. */
   GITHUB_TOKEN?: string;
@@ -31,6 +31,8 @@ export interface Config {
   azureSpeech: { key: string; region: string } | null;
   /** Null until both the GitHub token and the data repo are set; storing and reading data needs it. */
   dataRepo: { token: string; repo: string } | null;
+  /** Null until the Claude API key is set; Fresh Passages need it. */
+  anthropicApiKey: string | null;
 }
 
 /** Only Cloudflare's own Access domains: the Worker fetches its signing keys from here. */
@@ -66,6 +68,7 @@ export function readConfig(env: Env): Config | null {
     learnerId: LEARNER_ID,
     azureSpeech: readAzureSpeech(env),
     dataRepo: readDataRepo(env),
+    anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || null,
   };
 }
 

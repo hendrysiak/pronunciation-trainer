@@ -96,6 +96,8 @@ export const strings = {
     pauseHint: "Paused parts are kept. Continue any time today.",
     chunkTitle: (n: number, count: number) => `Read aloud (${n} of ${count})`,
     chunkHint: "Read it naturally, as you would in a meeting.",
+    freshTitle: (n: number, count: number) => `Read a new text (${n} of ${count})`,
+    freshHint: "A text you have never seen, so the result is not just practice with the first one. Read it without preparing.",
     wordsTitle: (n: number, count: number) => `Say the words (${n} of ${count})`,
     wordsHint: "Say each word clearly, with a short pause between them.",
     freeTitle: "Speak freely for 1–2 minutes",

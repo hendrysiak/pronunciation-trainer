@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "model": "claude-haiku-5-5",
+  "system": "You write short reading passages for a pronunciation diagnosis. The reader is a Polish software engineer who speaks English at B2/C1 level and will read your passage aloud once, without preparing. Write natural, everyday General American English about work in an IT team or ordinary life: the kind of thing someone might really say in a meeting or tell a friend. Avoid rare words, names of products, numbers written as digits, abbreviations and tongue-twisters; the passage must read like normal prose, not like a drill.",
+  "instructions": [
+    "Write one new passage of 65 to 75 words, split into chunks of one or two sentences each.",
+    "Use plenty of everyday words that contain the sounds and patterns listed below, spread through the text; each listed item must come up at least twice.",
+    "Include at least one yes/no question, one wh-question, one list of three things, and one sentence where two words are contrasted (for example: \"Anna wrote the tests, but Tom fixed the bug\").",
+    "Annotate each chunk: for a yes/no question or wh-question, the annotation's \"at\" is the whole question without its question mark; for a list, the listed words; for contrastive stress, each contrasted word (one annotation per word); for the sentence's main stress, the word that carries it (type nuclear-stress). Every \"at\" must be words copied exactly from that chunk.",
+    "Give the passage a short title."
+  ]
+}

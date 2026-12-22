@@ -13,6 +13,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   // A diagnosis is started or resumed a few times a day; each part, the answers and the end are one PATCH (~30).
   "POST /diagnoses": 20,
   "PATCH /diagnoses/:id": 200,
+  // Each one is up to 3 Haiku calls; one per diagnosis, plus a few by hand.
+  "POST /passages/fresh": 10,
   // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
   "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,

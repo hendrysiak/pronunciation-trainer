@@ -1,13 +1,16 @@
 // Layout of the private data repo:
 //   attempts/YYYY-MM-DD.jsonl  append-only, one AttemptRecord per line, grouped by UTC day
 //   diagnoses/<id>.json        one Pronunciation Diagnosis, updated until it is completed
+//   passages/fresh/<id>.json   one Fresh Passage, written once
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
   dayOf,
   deriveState,
   diagnosisSummary,
+  fingerprint,
   parseDiagnosis,
+  parseFreshPassage,
   parseRecord,
   parseState,
   refreshTargets,
@@ -15,12 +18,14 @@ import {
   type AttemptRecord,
   type Catalogue,
   type DiagnosisRecord,
+  type FreshPassage,
   type LearnerState,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
 
 const ATTEMPTS = "attempts";
 const DIAGNOSES = "diagnoses";
+const FRESH = "passages/fresh";
 const STATE = "state.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
@@ -41,6 +46,11 @@ export interface DataStore {
   readDiagnosis(id: string): Promise<{ record: DiagnosisRecord; sha: string } | null>;
   /** Writes a diagnosis over `sha` (null: a new one). Throws WriteConflict if it changed since. */
   writeDiagnosis(record: DiagnosisRecord, sha: string | null): Promise<string>;
+  /** Fingerprints of every stored Fresh Passage, so none is served twice. */
+  freshFingerprints(): Promise<Set<string>>;
+  /** Stores a new Fresh Passage; it is never rewritten. */
+  saveFreshPassage(passage: FreshPassage): Promise<void>;
+  readFreshPassage(id: string): Promise<FreshPassage | null>;
 }
 
 export interface DataStoreOptions {
@@ -57,6 +67,10 @@ export function attemptsPath(day: string): string {
 
 export function diagnosisPath(id: string): string {
   return `${DIAGNOSES}/${id}.json`;
+}
+
+export function freshPassagePath(id: string): string {
+  return `${FRESH}/${id}.json`;
 }
 
 export function createDataStore(storage: Storage, learnerId: string, options: DataStoreOptions): DataStore {
@@ -210,6 +224,25 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       const file = await storage.read(diagnosisPath(id));
       const record = file ? parseDiagnosis(safeJson(file.content)) : null;
       return file && record ? { record, sha: file.sha } : null;
+    },
+
+    async freshFingerprints() {
+      const files = await storage.readFolder(FRESH);
+      return new Set(
+        files.flatMap((f) => {
+          const p = parseFreshPassage(safeJson(f.content));
+          return p ? [fingerprint(p.chunks.map((c) => c.text).join(" "))] : [];
+        }),
+      );
+    },
+
+    async saveFreshPassage(passage) {
+      await storage.write(freshPassagePath(passage.id), `${JSON.stringify(passage, null, 2)}\n`, null, `Add Fresh Passage ${passage.id}`);
+    },
+
+    async readFreshPassage(id) {
+      const file = await storage.read(freshPassagePath(id));
+      return file ? parseFreshPassage(safeJson(file.content)) : null;
     },
 
     writeDiagnosis(record, sha) {

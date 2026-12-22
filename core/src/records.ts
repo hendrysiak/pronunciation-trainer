@@ -43,6 +43,8 @@ export interface AttemptRecord extends AttemptSubmission {
   createdAt: string;
   /** The Pronunciation Diagnosis the Attempt was recorded in, if any; set by the Worker. */
   diagnosisId?: string;
+  /** Which part of that diagnosis (e.g. `chunk-3`, `fresh-0`, `words-2`, `free-speech`), so results on each text stay apart. */
+  part?: string;
 }
 
 /** Azure Speech F0: 5 hours of audio a month. */
@@ -87,7 +89,7 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     value,
     path,
     ["id", "learnerId", "schemaVersion", "createdAt", "activity", "audioSeconds", "attempt"],
-    ["annotations", "diagnosisId"],
+    ["annotations", "diagnosisId", "part"],
   );
   if (raw.schemaVersion !== SCHEMA_VERSION) throw new InvalidSubmission(`${path}.schemaVersion`, "is not supported");
   const createdAt = text(raw.createdAt, `${path}.createdAt`, SUBMISSION_LIMITS.tokenLength);
@@ -113,13 +115,14 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     ...(raw.diagnosisId === undefined
       ? {}
       : { diagnosisId: text(raw.diagnosisId, `${path}.diagnosisId`, SUBMISSION_LIMITS.tokenLength) }),
+    ...(raw.part === undefined ? {} : { part: text(raw.part, `${path}.part`, SUBMISSION_LIMITS.tokenLength) }),
   };
 }
 
 /** A submission made into a record; the caller supplies the id and the time. */
 export function toRecord(
   submission: AttemptSubmission,
-  meta: { id: string; learnerId: string; createdAt: Date; diagnosisId?: string },
+  meta: { id: string; learnerId: string; createdAt: Date; diagnosisId?: string; part?: string },
 ): AttemptRecord {
   return {
     id: meta.id,
@@ -128,6 +131,7 @@ export function toRecord(
     createdAt: meta.createdAt.toISOString(),
     ...submission,
     ...(meta.diagnosisId === undefined ? {} : { diagnosisId: meta.diagnosisId }),
+    ...(meta.part === undefined ? {} : { part: meta.part }),
   };
 }
 

@@ -162,7 +162,8 @@ export function sentencesOf(text: string): string[] {
     .filter((s) => wordsOf(s).length > 0);
 }
 
-function containsWords(text: string, phrase: string): boolean {
+/** Whether `phrase` is whole words of `text`, ignoring case and punctuation. */
+export function containsWords(text: string, phrase: string): boolean {
   const all = ` ${wordsOf(text).join(" ")} `;
   const part = wordsOf(phrase).join(" ");
   return part.length > 0 && all.includes(` ${part} `);

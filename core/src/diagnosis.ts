@@ -4,6 +4,7 @@
 // diagnosis in the data repo and changes it only through these functions.
 import { Reader } from "./content/reader";
 import type { Passage } from "./content/passage";
+import type { FreshPassage } from "./fresh-passage";
 import type { WordList } from "./content/word-list";
 import type { Attempt } from "./attempt";
 import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type AttemptSubmission } from "./records";
@@ -54,6 +55,8 @@ export function loadTopics(data: unknown): Topics {
 export interface DiagnosisPlan {
   passageVersion: number;
   chunkCount: number;
+  /** The Fresh Passage read after the Diagnostic Passage; null if none could be made. */
+  fresh: { id: string; chunkCount: number } | null;
   wordListVersion: number;
   /** The Word List words said in each recording. Empty when there are none to say. */
   wordGroups: string[][];
@@ -75,7 +78,8 @@ export interface DiagnosisRecord {
   /** The Error Catalogue version its Attempts are detected with. */
   catalogueVersion: number;
   plan: DiagnosisPlan;
-  done: { chunks: number[]; wordGroups: number[]; freeSpeech: boolean };
+  /** Parts done. The Fresh Passage's chunks are kept apart from the Diagnostic Passage's. */
+  done: { chunks: number[]; freshChunks: number[]; wordGroups: number[]; freeSpeech: boolean };
   answers: DiagnosisAnswers | null;
   completedAt: string | null;
 }
@@ -88,7 +92,11 @@ export interface DiagnosisSummary {
   passageVersion: number;
 }
 
-export type DiagnosisPart = { kind: "chunk"; index: number } | { kind: "words"; index: number } | { kind: "free-speech" };
+export type DiagnosisPart =
+  | { kind: "chunk"; index: number }
+  | { kind: "fresh"; index: number }
+  | { kind: "words"; index: number }
+  | { kind: "free-speech" };
 export type DiagnosisStep = DiagnosisPart | { kind: "questions" } | { kind: "finish" };
 
 /**
@@ -98,13 +106,15 @@ export type DiagnosisStep = DiagnosisPart | { kind: "questions" } | { kind: "fin
  */
 export function planDiagnosis(input: {
   passage: Passage;
+  /** The Fresh Passage made for this diagnosis, if any. */
+  fresh: FreshPassage | null;
   wordList: WordList;
   topics: Topics;
   targets: Targets;
   /** Diagnoses completed before this one. */
   completed: number;
 }): DiagnosisPlan {
-  const { passage, wordList, topics, targets, completed } = input;
+  const { passage, fresh, wordList, topics, targets, completed } = input;
   const targetCodes = new Set(targets.active.map((t) => t.code));
   const words =
     completed === 0 || targetCodes.size === 0
@@ -117,6 +127,7 @@ export function planDiagnosis(input: {
   return {
     passageVersion: passage.version,
     chunkCount: passage.chunks.length,
+    fresh: fresh && { id: fresh.id, chunkCount: fresh.chunks.length },
     wordListVersion: wordList.version,
     wordGroups,
     topic: topics.topics[completed % topics.topics.length]!,
@@ -136,17 +147,20 @@ export function newDiagnosis(
     updatedAt: at,
     catalogueVersion: meta.catalogueVersion,
     plan,
-    done: { chunks: [], wordGroups: [], freeSpeech: false },
+    done: { chunks: [], freshChunks: [], wordGroups: [], freeSpeech: false },
     answers: null,
     completedAt: null,
   };
 }
 
-/** The first unfinished part, in the order passage, words, free speech, questions. */
+/** The first unfinished part, in the order Diagnostic Passage, Fresh Passage, words, free speech, questions. */
 export function nextStep(record: DiagnosisRecord): DiagnosisStep {
   const { plan, done } = record;
   for (let index = 0; index < plan.chunkCount; index++) {
     if (!done.chunks.includes(index)) return { kind: "chunk", index };
+  }
+  for (let index = 0; index < (plan.fresh?.chunkCount ?? 0); index++) {
+    if (!done.freshChunks.includes(index)) return { kind: "fresh", index };
   }
   for (let index = 0; index < plan.wordGroups.length; index++) {
     if (!done.wordGroups.includes(index)) return { kind: "words", index };
@@ -160,8 +174,9 @@ export function nextStep(record: DiagnosisRecord): DiagnosisStep {
 export function diagnosisProgress(record: DiagnosisRecord): { done: number; total: number } {
   const { plan, done } = record;
   return {
-    done: done.chunks.length + done.wordGroups.length + (done.freeSpeech ? 1 : 0) + (record.answers ? 1 : 0),
-    total: plan.chunkCount + plan.wordGroups.length + 2,
+    done:
+      done.chunks.length + done.freshChunks.length + done.wordGroups.length + (done.freeSpeech ? 1 : 0) + (record.answers ? 1 : 0),
+    total: plan.chunkCount + (plan.fresh?.chunkCount ?? 0) + plan.wordGroups.length + 2,
   };
 }
 
@@ -170,10 +185,22 @@ export function isResumable(record: Pick<DiagnosisRecord, "createdAt" | "complet
   return record.completedAt === null && dayOf(record.createdAt) === dayOf(now);
 }
 
+/** The chunks a scripted part is read from: the Diagnostic Passage's or the Fresh Passage's. */
+export interface DiagnosisTexts {
+  passage: Pick<Passage, "chunks">;
+  fresh: Pick<FreshPassage, "chunks"> | null;
+}
+
 /** The text read for a scripted part: a passage chunk, or a group of words. */
-export function referenceText(part: Exclude<DiagnosisPart, { kind: "free-speech" }>, plan: DiagnosisPlan, passage: Passage): string {
-  if (part.kind === "chunk") return passage.chunks[part.index]!.text;
+export function referenceText(part: Exclude<DiagnosisPart, { kind: "free-speech" }>, plan: DiagnosisPlan, texts: DiagnosisTexts): string {
+  if (part.kind === "chunk") return texts.passage.chunks[part.index]!.text;
+  if (part.kind === "fresh") return texts.fresh!.chunks[part.index]!.text;
   return `${plan.wordGroups[part.index]!.join(", ")}.`;
+}
+
+/** A short name for a part, stored on its Attempts (e.g. `chunk-3`, `fresh-0`, `free-speech`). */
+export function partKey(part: DiagnosisPart): string {
+  return part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
 }
 
 /**
@@ -241,7 +268,7 @@ export type DiagnosisUpdate =
  * A scripted part takes exactly one Attempt of its own text; its annotations
  * come from the passage, not from the app. Throws InvalidSubmission.
  */
-export function parseDiagnosisUpdate(body: unknown, record: DiagnosisRecord, passage: Passage): DiagnosisUpdate {
+export function parseDiagnosisUpdate(body: unknown, record: DiagnosisRecord, texts: DiagnosisTexts): DiagnosisUpdate {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new InvalidSubmission("body", "is not an object");
   const keys = Object.keys(body).sort().join(",");
   const raw = body as Record<string, unknown>;
@@ -260,12 +287,14 @@ export function parseDiagnosisUpdate(body: unknown, record: DiagnosisRecord, pas
   if (part.kind === "free-speech") return { kind: "part", part, attempts: attempts.map(({ annotations: _, ...a }) => a) };
 
   if (attempts.length !== 1) throw new InvalidSubmission("attempts", "must hold exactly one Attempt for this part");
-  const expected = referenceText(part, record.plan, passage);
+  const expected = referenceText(part, record.plan, texts);
   const { annotations: _, ...attempt } = attempts[0]!;
   if (attempt.attempt.referenceText !== expected) {
     throw new InvalidSubmission("attempts[0].attempt.referenceText", "is not the text of this part");
   }
-  const types = part.kind === "chunk" ? passage.chunks[part.index]!.annotations.map((a) => a.type) : [];
+  const chunk =
+    part.kind === "chunk" ? texts.passage.chunks[part.index] : part.kind === "fresh" ? texts.fresh!.chunks[part.index] : undefined;
+  const types = chunk?.annotations.map((a) => a.type) ?? [];
   return { kind: "part", part, attempts: [types.length > 0 ? { ...attempt, annotations: types } : attempt] };
 }
 
@@ -287,6 +316,7 @@ export function applyDiagnosisUpdate(record: DiagnosisRecord, update: DiagnosisU
       if (isDone(record, update.part)) throw new DiagnosisConflict("already_done");
       const done = { ...record.done };
       if (update.part.kind === "chunk") done.chunks = [...done.chunks, update.part.index].sort((a, b) => a - b);
+      if (update.part.kind === "fresh") done.freshChunks = [...done.freshChunks, update.part.index].sort((a, b) => a - b);
       if (update.part.kind === "words") done.wordGroups = [...done.wordGroups, update.part.index].sort((a, b) => a - b);
       if (update.part.kind === "free-speech") done.freeSpeech = true;
       return { ...record, done, updatedAt };
@@ -301,6 +331,7 @@ export function applyDiagnosisUpdate(record: DiagnosisRecord, update: DiagnosisU
 
 export function isDone(record: DiagnosisRecord, part: DiagnosisPart): boolean {
   if (part.kind === "chunk") return record.done.chunks.includes(part.index);
+  if (part.kind === "fresh") return record.done.freshChunks.includes(part.index);
   if (part.kind === "words") return record.done.wordGroups.includes(part.index);
   return record.done.freeSpeech;
 }
@@ -310,9 +341,10 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
   try {
     const r = object(value, "diagnosis", ["id", "learnerId", "schemaVersion", "createdAt", "updatedAt", "catalogueVersion", "plan", "done", "answers", "completedAt"]);
     if (r.schemaVersion !== SCHEMA_VERSION) return null;
-    const plan = object(r.plan, "plan", ["passageVersion", "chunkCount", "wordListVersion", "wordGroups", "topic"]);
+    const plan = object(r.plan, "plan", ["passageVersion", "chunkCount", "wordListVersion", "wordGroups", "topic"], ["fresh"]);
     const topic = object(plan.topic, "topic", ["id", "prompt"]);
-    const done = object(r.done, "done", ["chunks", "wordGroups", "freeSpeech"]);
+    const fresh = plan.fresh === undefined || plan.fresh === null ? null : object(plan.fresh, "fresh", ["id", "chunkCount"]);
+    const done = object(r.done, "done", ["chunks", "wordGroups", "freeSpeech"], ["freshChunks"]);
     const record: DiagnosisRecord = {
       id: str(r.id),
       learnerId: str(r.learnerId),
@@ -323,12 +355,14 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
       plan: {
         passageVersion: int(plan.passageVersion),
         chunkCount: int(plan.chunkCount),
+        fresh: fresh && { id: str(fresh.id), chunkCount: int(fresh.chunkCount) },
         wordListVersion: int(plan.wordListVersion),
         wordGroups: list(plan.wordGroups).map((g) => list(g).map(str)),
         topic: { id: str(topic.id), prompt: str(topic.prompt) },
       },
       done: {
         chunks: list(done.chunks).map(int),
+        freshChunks: done.freshChunks === undefined ? [] : list(done.freshChunks).map(int),
         wordGroups: list(done.wordGroups).map(int),
         freeSpeech: bool(done.freeSpeech),
       },
@@ -359,13 +393,20 @@ export function parseDiagnosisSummary(value: unknown): DiagnosisSummary | null {
 function parsePart(value: unknown, plan: DiagnosisPlan): DiagnosisPart {
   const r = object(value, "part", ["kind"], ["index"]);
   if (r.kind === "free-speech" && r.index === undefined) return { kind: "free-speech" };
-  const count = r.kind === "chunk" ? plan.chunkCount : r.kind === "words" ? plan.wordGroups.length : -1;
-  if (count < 0) throw new InvalidSubmission("part.kind", "is not one of chunk, words, free-speech");
+  const count =
+    r.kind === "chunk"
+      ? plan.chunkCount
+      : r.kind === "fresh"
+        ? (plan.fresh?.chunkCount ?? 0)
+        : r.kind === "words"
+          ? plan.wordGroups.length
+          : -1;
+  if (count < 0) throw new InvalidSubmission("part.kind", "is not one of chunk, fresh, words, free-speech");
   const index = r.index;
   if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= count) {
     throw new InvalidSubmission("part.index", `is not a part of this diagnosis`);
   }
-  return { kind: r.kind as "chunk" | "words", index };
+  return { kind: r.kind as "chunk" | "fresh" | "words", index };
 }
 
 function parseAnswers(value: unknown): DiagnosisAnswers {

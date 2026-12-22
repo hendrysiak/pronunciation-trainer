@@ -9,6 +9,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@pronunciation-trainer/core": "*"
   },
   "devDependencies": {

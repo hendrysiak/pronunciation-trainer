@@ -29,4 +29,6 @@ export interface StateResponse {
 export interface DiagnosisResponse {
   diagnosis: DiagnosisRecord;
   passage: { version: number; title: string; chunks: string[] };
+  /** The Fresh Passage's text, if the diagnosis has one. */
+  fresh: { title: string; chunks: string[] } | null;
 }
