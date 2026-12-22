@@ -4,6 +4,8 @@ import {
   ContentError,
   PRIORITY_WEIGHT,
   checkLexiconCoverage,
+  compareWithLexicon,
+  loadExerciseSets,
   loadCatalogue,
   loadLexicon,
   loadWordList,
@@ -16,6 +18,7 @@ import catalogueJson from "../../content/error-catalogue.v1.json" with { type: "
 import lexiconJson from "../../content/lexicon/lexicon.v1.json" with { type: "json" };
 import supplementJson from "../../content/lexicon/supplement.json" with { type: "json" };
 import wordListJson from "../../content/word-list.v1.json" with { type: "json" };
+import setsJson from "../../content/exercise-sets.v1.json" with { type: "json" };
 
 // The shipped content, imported as JSON the way the app and the Worker bundle it.
 const catalogue = loadCatalogue(catalogueJson);
@@ -109,6 +112,35 @@ describe("Word List v1", () => {
     const fromResearch = wordList.words.filter((w) => w.basis === "research");
     expect(fromResearch.every((w) => w.sources.length > 0)).toBe(true);
     expect(wordList.words.find((w) => w.word === "foreign")?.sources).toEqual([24]);
+  });
+});
+
+describe("exercise sets v1", () => {
+  const sets = loadExerciseSets(setsJson, catalogue);
+
+  it("agrees with the lexicon on every word and its IPA", () => {
+    const problems: string[] = [];
+    for (const [code, set] of Object.entries(sets.items)) {
+      set.minimalPairs.forEach((pair, i) => {
+        for (const side of ["a", "b"] as const) {
+          const problem = compareWithLexicon(lexicon, pair[side].word, pair[side].ipa);
+          if (problem) problems.push(`${code} minimalPairs[${i}].${side}: ${problem}`);
+        }
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("gives every phoneme item an opportunity in each pair", () => {
+    for (const [code, set] of Object.entries(sets.items)) {
+      const item = catalogue.items.find((i) => i.code === code)!;
+      if (item.detector.kind !== "phoneme") continue;
+      const detector = item.detector;
+      for (const pair of set.minimalPairs) {
+        const n = [pair.a.ipa, pair.b.ipa].reduce((sum, ipa) => sum + phonemeOpportunities(detector, parseIpa(ipa)).length, 0);
+        expect(n, `${code} ${pair.a.word}/${pair.b.word}`).toBeGreaterThan(0);
+      }
+    }
   });
 });
 

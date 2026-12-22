@@ -13,6 +13,12 @@ import {
   targetViews,
   withDiagnosis,
   parseSubmissions,
+  parsePracticeSubmission,
+  recordSession,
+  scoreSession,
+  thresholdFor,
+  type PracticeResponse,
+  type Promotion,
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
   parseBook,
@@ -250,6 +256,53 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
         }
         return json(await diagnosisBody(next, deps, data, fresh || null));
+      }),
+  },
+  "/practice": {
+    // One finished Targeted Practice session of an active Target: its Attempts are
+    // stored (they never feed the Error Profile) and the session may move the Target up.
+    POST: (req, { deps }) =>
+      withData(deps, "practice session not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let submission;
+        try {
+          submission = parsePracticeSubmission(body.value, deps.catalogue);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_session", details: error.message }, 400);
+          throw error;
+        }
+        const { code, sessionId } = submission;
+        const state = await data.readState();
+        const target = state.targets.active.find((t) => t.code === code);
+        if (!target) return json({ error: "not_active" }, 409);
+
+        const at = now(deps);
+        // The Attempts first, with ids from the session, so a resent session stores them once.
+        const records = submission.attempts.map((s, i) =>
+          toRecord(s, { id: `${sessionId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code }),
+        );
+        await data.appendAttempts(records);
+
+        const session = scoreSession(deps.catalogue, submission, {
+          rung: target.rung,
+          threshold: thresholdFor(state.settings, code),
+          lexicon: deps.content.lexicon,
+          now: at,
+        });
+        let promotion: Promotion = null;
+        const next = await data.updateState((s) => {
+          promotion = null;
+          // Another device may have finished the Target meanwhile; then this session changes nothing.
+          if (!s.targets.active.some((t) => t.code === code)) return s;
+          const recorded = recordSession(s.targets, code, session, at);
+          promotion = recorded.promotion;
+          return { ...s, targets: recorded.targets };
+        });
+        return json(
+          { session, promotion, targets: targetViews(deps.catalogue, next.targets, next.settings) } satisfies PracticeResponse,
+          201,
+        );
       }),
   },
   "/passages/fresh": {

@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "title": "Exercise sets for Targeted Practice",
+  "catalogueVersion": 1,
+  "phonemeSet": "azure-en-us-ipa",
+  "note": "Minimal pairs per Error Catalogue item for the first Exercise Ladder rung. Each pair is read as one recording (a then b); the item's phonemes in both words are scored. Items without pairs here practise with the catalogue's own pairs and examples.",
+  "items": {
+    "G1": {
+      "minimalPairs": [
+        {"a": {"word": "pin", "ipa": "pɪn"}, "b": {"word": "bin", "ipa": "bɪn"}},
+        {"a": {"word": "town", "ipa": "taʊn"}, "b": {"word": "down", "ipa": "daʊn"}},
+        {"a": {"word": "coat", "ipa": "koʊt"}, "b": {"word": "goat", "ipa": "goʊt"}},
+        {"a": {"word": "pair", "ipa": "pɛɹ"}, "b": {"word": "bear", "ipa": "bɛɹ"}},
+        {"a": {"word": "pig", "ipa": "pɪg"}, "b": {"word": "big", "ipa": "bɪg"}},
+        {"a": {"word": "tie", "ipa": "taɪ"}, "b": {"word": "die", "ipa": "daɪ"}},
+        {"a": {"word": "cold", "ipa": "koʊld"}, "b": {"word": "gold", "ipa": "goʊld"}},
+        {"a": {"word": "pack", "ipa": "pæk"}, "b": {"word": "back", "ipa": "bæk"}}
+      ]
+    },
+    "G2": {
+      "minimalPairs": [
+        {"a": {"word": "bad", "ipa": "bæd"}, "b": {"word": "bat", "ipa": "bæt"}},
+        {"a": {"word": "leave", "ipa": "liv"}, "b": {"word": "leaf", "ipa": "lif"}},
+        {"a": {"word": "eyes", "ipa": "aɪz"}, "b": {"word": "ice", "ipa": "aɪs"}},
+        {"a": {"word": "dog", "ipa": "dɔg"}, "b": {"word": "dock", "ipa": "dɑk"}},
+        {"a": {"word": "code", "ipa": "koʊd"}, "b": {"word": "coat", "ipa": "koʊt"}},
+        {"a": {"word": "bag", "ipa": "bæg"}, "b": {"word": "back", "ipa": "bæk"}},
+        {"a": {"word": "prize", "ipa": "pɹaɪz"}, "b": {"word": "price", "ipa": "pɹaɪs"}},
+        {"a": {"word": "rib", "ipa": "ɹɪb"}, "b": {"word": "rip", "ipa": "ɹɪp"}}
+      ]
+    },
+    "G3": {
+      "minimalPairs": [
+        {"a": {"word": "ship", "ipa": "ʃɪp"}, "b": {"word": "sheep", "ipa": "ʃip"}},
+        {"a": {"word": "live", "ipa": "laɪv"}, "b": {"word": "leave", "ipa": "liv"}},
+        {"a": {"word": "fill", "ipa": "fɪl"}, "b": {"word": "feel", "ipa": "fil"}},
+        {"a": {"word": "bit", "ipa": "bɪt"}, "b": {"word": "beat", "ipa": "bit"}},
+        {"a": {"word": "fit", "ipa": "fɪt"}, "b": {"word": "feet", "ipa": "fit"}},
+        {"a": {"word": "sit", "ipa": "sɪt"}, "b": {"word": "seat", "ipa": "sit"}},
+        {"a": {"word": "hill", "ipa": "hɪl"}, "b": {"word": "heel", "ipa": "hil"}},
+        {"a": {"word": "chip", "ipa": "tʃɪp"}, "b": {"word": "cheap", "ipa": "tʃip"}}
+      ]
+    },
+    "G4": {
+      "minimalPairs": [
+        {"a": {"word": "bad", "ipa": "bæd"}, "b": {"word": "bed", "ipa": "bɛd"}},
+        {"a": {"word": "man", "ipa": "mæn"}, "b": {"word": "men", "ipa": "mɛn"}},
+        {"a": {"word": "sad", "ipa": "sæd"}, "b": {"word": "said", "ipa": "sɛd"}},
+        {"a": {"word": "pan", "ipa": "pæn"}, "b": {"word": "pen", "ipa": "pɛn"}},
+        {"a": {"word": "bag", "ipa": "bæg"}, "b": {"word": "beg", "ipa": "bɛg"}},
+        {"a": {"word": "had", "ipa": "hæd"}, "b": {"word": "head", "ipa": "hɛd"}},
+        {"a": {"word": "mat", "ipa": "mæt"}, "b": {"word": "met", "ipa": "mɛt"}},
+        {"a": {"word": "sat", "ipa": "sæt"}, "b": {"word": "set", "ipa": "sɛt"}}
+      ]
+    },
+    "G5": {
+      "minimalPairs": [
+        {"a": {"word": "work", "ipa": "wɝk"}, "b": {"word": "walk", "ipa": "wɔk"}},
+        {"a": {"word": "word", "ipa": "wɝd"}, "b": {"word": "ward", "ipa": "wɔɹd"}},
+        {"a": {"word": "firm", "ipa": "fɝm"}, "b": {"word": "farm", "ipa": "fɑɹm"}},
+        {"a": {"word": "burn", "ipa": "bɝn"}, "b": {"word": "barn", "ipa": "bɑɹn"}},
+        {"a": {"word": "heard", "ipa": "hɝd"}, "b": {"word": "hard", "ipa": "hɑɹd"}},
+        {"a": {"word": "hurt", "ipa": "hɝt"}, "b": {"word": "heart", "ipa": "hɑɹt"}},
+        {"a": {"word": "shirt", "ipa": "ʃɝt"}, "b": {"word": "short", "ipa": "ʃɔɹt"}},
+        {"a": {"word": "bird", "ipa": "bɝd"}, "b": {"word": "board", "ipa": "bɔɹd"}}
+      ]
+    },
+    "G6": {
+      "minimalPairs": [
+        {"a": {"word": "coat", "ipa": "koʊt"}, "b": {"word": "caught", "ipa": "kɑt"}},
+        {"a": {"word": "low", "ipa": "loʊ"}, "b": {"word": "law", "ipa": "lɔ"}},
+        {"a": {"word": "won't", "ipa": "woʊnt"}, "b": {"word": "want", "ipa": "wɑnt"}},
+        {"a": {"word": "boat", "ipa": "boʊt"}, "b": {"word": "bought", "ipa": "bɑt"}},
+        {"a": {"word": "hole", "ipa": "hoʊl"}, "b": {"word": "hall", "ipa": "hɔl"}},
+        {"a": {"word": "so", "ipa": "soʊ"}, "b": {"word": "saw", "ipa": "sɔ"}},
+        {"a": {"word": "note", "ipa": "noʊt"}, "b": {"word": "not", "ipa": "nɑt"}},
+        {"a": {"word": "road", "ipa": "ɹoʊd"}, "b": {"word": "rod", "ipa": "ɹɑd"}}
+      ]
+    },
+    "G7": {
+      "minimalPairs": [
+        {"a": {"word": "cup", "ipa": "kʌp"}, "b": {"word": "cop", "ipa": "kɑp"}},
+        {"a": {"word": "luck", "ipa": "lʌk"}, "b": {"word": "lock", "ipa": "lɑk"}},
+        {"a": {"word": "bug", "ipa": "bʌg"}, "b": {"word": "bag", "ipa": "bæg"}},
+        {"a": {"word": "hut", "ipa": "hʌt"}, "b": {"word": "hot", "ipa": "hɑt"}},
+        {"a": {"word": "duck", "ipa": "dʌk"}, "b": {"word": "dock", "ipa": "dɑk"}},
+        {"a": {"word": "much", "ipa": "mʌtʃ"}, "b": {"word": "match", "ipa": "mætʃ"}},
+        {"a": {"word": "cut", "ipa": "kʌt"}, "b": {"word": "cat", "ipa": "kæt"}},
+        {"a": {"word": "fun", "ipa": "fʌn"}, "b": {"word": "fan", "ipa": "fæn"}}
+      ]
+    },
+    "G8": {
+      "minimalPairs": [
+        {"a": {"word": "sin", "ipa": "sɪn"}, "b": {"word": "sing", "ipa": "sɪŋ"}},
+        {"a": {"word": "thin", "ipa": "θɪn"}, "b": {"word": "thing", "ipa": "θɪŋ"}},
+        {"a": {"word": "ban", "ipa": "bæn"}, "b": {"word": "bang", "ipa": "bæŋ"}},
+        {"a": {"word": "ran", "ipa": "ɹæn"}, "b": {"word": "rang", "ipa": "ɹæŋ"}},
+        {"a": {"word": "win", "ipa": "wɪn"}, "b": {"word": "wing", "ipa": "wɪŋ"}},
+        {"a": {"word": "kin", "ipa": "kɪn"}, "b": {"word": "king", "ipa": "kɪŋ"}},
+        {"a": {"word": "sun", "ipa": "sʌn"}, "b": {"word": "sung", "ipa": "sʌŋ"}},
+        {"a": {"word": "ton", "ipa": "tʌn"}, "b": {"word": "tongue", "ipa": "tʌŋ"}}
+      ]
+    },
+    "G9": {
+      "minimalPairs": [
+        {"a": {"word": "wet", "ipa": "wɛt"}, "b": {"word": "vet", "ipa": "vɛt"}},
+        {"a": {"word": "west", "ipa": "wɛst"}, "b": {"word": "vest", "ipa": "vɛst"}},
+        {"a": {"word": "wine", "ipa": "waɪn"}, "b": {"word": "vine", "ipa": "vaɪn"}},
+        {"a": {"word": "wary", "ipa": "ˈwɛɹi"}, "b": {"word": "very", "ipa": "ˈvɛɹi"}},
+        {"a": {"word": "worse", "ipa": "wɝs"}, "b": {"word": "verse", "ipa": "vɝs"}},
+        {"a": {"word": "wail", "ipa": "weɪl"}, "b": {"word": "veil", "ipa": "veɪl"}},
+        {"a": {"word": "wow", "ipa": "waʊ"}, "b": {"word": "vow", "ipa": "vaʊ"}},
+        {"a": {"word": "while", "ipa": "waɪl"}, "b": {"word": "vile", "ipa": "vaɪl"}}
+      ]
+    },
+    "G10": {
+      "minimalPairs": [
+        {"a": {"word": "photo", "ipa": "ˈfoʊtoʊ"}, "b": {"word": "photography", "ipa": "fəˈtɑgɹəfi"}},
+        {"a": {"word": "Canada", "ipa": "ˈkænədə"}, "b": {"word": "Canadian", "ipa": "kəˈneɪdiən"}},
+        {"a": {"word": "atom", "ipa": "ˈætəm"}, "b": {"word": "atomic", "ipa": "əˈtɑmɪk"}},
+        {"a": {"word": "able", "ipa": "ˈeɪbəl"}, "b": {"word": "ability", "ipa": "əˈbɪləti"}},
+        {"a": {"word": "major", "ipa": "ˈmeɪdʒɚ"}, "b": {"word": "majority", "ipa": "məˈdʒɔɹəti"}},
+        {"a": {"word": "politics", "ipa": "ˈpɑlətɪks"}, "b": {"word": "political", "ipa": "pəˈlɪtəkəl"}},
+        {"a": {"word": "history", "ipa": "ˈhɪstɚi"}, "b": {"word": "historical", "ipa": "hɪsˈtɔɹɪkəl"}},
+        {"a": {"word": "economy", "ipa": "ɪˈkɑnəmi"}, "b": {"word": "economic", "ipa": "ɛkəˈnɑmɪk"}}
+      ]
+    },
+    "G11": {
+      "minimalPairs": [
+        {"a": {"word": "think", "ipa": "θɪŋk"}, "b": {"word": "sink", "ipa": "sɪŋk"}},
+        {"a": {"word": "three", "ipa": "θɹi"}, "b": {"word": "tree", "ipa": "tɹi"}},
+        {"a": {"word": "thin", "ipa": "θɪn"}, "b": {"word": "fin", "ipa": "fɪn"}},
+        {"a": {"word": "they", "ipa": "ðeɪ"}, "b": {"word": "day", "ipa": "deɪ"}},
+        {"a": {"word": "thick", "ipa": "θɪk"}, "b": {"word": "sick", "ipa": "sɪk"}},
+        {"a": {"word": "faith", "ipa": "feɪθ"}, "b": {"word": "face", "ipa": "feɪs"}},
+        {"a": {"word": "mouth", "ipa": "maʊθ"}, "b": {"word": "mouse", "ipa": "maʊs"}},
+        {"a": {"word": "then", "ipa": "ðɛn"}, "b": {"word": "den", "ipa": "dɛn"}}
+      ]
+    },
+    "G12": {
+      "minimalPairs": [
+        {"a": {"word": "full", "ipa": "fʊl"}, "b": {"word": "fool", "ipa": "ful"}},
+        {"a": {"word": "pull", "ipa": "pʊl"}, "b": {"word": "pool", "ipa": "pul"}},
+        {"a": {"word": "look", "ipa": "lʊk"}, "b": {"word": "Luke", "ipa": "luk"}},
+        {"a": {"word": "could", "ipa": "kʊd"}, "b": {"word": "cooed", "ipa": "kud"}},
+        {"a": {"word": "would", "ipa": "wʊd"}, "b": {"word": "wooed", "ipa": "wud"}},
+        {"a": {"word": "stood", "ipa": "stʊd"}, "b": {"word": "stewed", "ipa": "stud"}},
+        {"a": {"word": "soot", "ipa": "sʊt"}, "b": {"word": "suit", "ipa": "sut"}}
+      ]
+    }
+  }
+}

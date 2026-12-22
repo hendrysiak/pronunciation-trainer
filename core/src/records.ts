@@ -45,6 +45,8 @@ export interface AttemptRecord extends AttemptSubmission {
   diagnosisId?: string;
   /** Which part of that diagnosis (e.g. `chunk-3`, `fresh-0`, `words-2`, `free-speech`), so results on each text stay apart. */
   part?: string;
+  /** The catalogue code of the Target a Targeted Practice Attempt trained; set by the Worker. */
+  target?: string;
 }
 
 /** Azure Speech F0: 5 hours of audio a month. */
@@ -89,7 +91,7 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     value,
     path,
     ["id", "learnerId", "schemaVersion", "createdAt", "activity", "audioSeconds", "attempt"],
-    ["annotations", "diagnosisId", "part"],
+    ["annotations", "diagnosisId", "part", "target"],
   );
   if (raw.schemaVersion !== SCHEMA_VERSION) throw new InvalidSubmission(`${path}.schemaVersion`, "is not supported");
   const createdAt = text(raw.createdAt, `${path}.createdAt`, SUBMISSION_LIMITS.tokenLength);
@@ -116,13 +118,14 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
       ? {}
       : { diagnosisId: text(raw.diagnosisId, `${path}.diagnosisId`, SUBMISSION_LIMITS.tokenLength) }),
     ...(raw.part === undefined ? {} : { part: text(raw.part, `${path}.part`, SUBMISSION_LIMITS.tokenLength) }),
+    ...(raw.target === undefined ? {} : { target: text(raw.target, `${path}.target`, SUBMISSION_LIMITS.tokenLength) }),
   };
 }
 
 /** A submission made into a record; the caller supplies the id and the time. */
 export function toRecord(
   submission: AttemptSubmission,
-  meta: { id: string; learnerId: string; createdAt: Date; diagnosisId?: string; part?: string },
+  meta: { id: string; learnerId: string; createdAt: Date; diagnosisId?: string; part?: string; target?: string },
 ): AttemptRecord {
   return {
     id: meta.id,
@@ -132,6 +135,7 @@ export function toRecord(
     ...submission,
     ...(meta.diagnosisId === undefined ? {} : { diagnosisId: meta.diagnosisId }),
     ...(meta.part === undefined ? {} : { part: meta.part }),
+    ...(meta.target === undefined ? {} : { target: meta.target }),
   };
 }
 
