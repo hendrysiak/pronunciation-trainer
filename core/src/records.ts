@@ -300,12 +300,15 @@ export function parseState(value: unknown, catalogue: Catalogue): LearnerState |
     if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
     if (!isDetections(d.items, codes)) return null;
   }
+  const carried = carriedFrom(value, catalogue);
+  // Completed before results were kept with the diagnosis: a rebuild adds them from the Attempts.
+  if (carried.diagnoses.some((d) => d.completedAt !== null && d.results === null)) return null;
   return {
     learnerId: v.learnerId,
     schemaVersion: SCHEMA_VERSION,
     catalogueVersion: catalogue.version,
     days: v.days,
-    ...carriedFrom(value, catalogue),
+    ...carried,
   } as LearnerState;
 }
 

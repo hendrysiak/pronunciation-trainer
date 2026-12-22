@@ -1,6 +1,7 @@
 import type { DiagnosisRecord, DiagnosisSummary, FreshCheck } from "./diagnosis";
 import type { ErrorProfile } from "./error-profile";
 import type { AzureUsage, LearnerState } from "./records";
+import type { NextDiagnosis, TrendSeries } from "./trend";
 import type { Promotion, Settings, TargetSession, TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
@@ -23,6 +24,10 @@ export interface StateResponse {
   targets: TargetView[];
   /** Today's unfinished Pronunciation Diagnosis, which can be resumed; null if there is none. */
   openDiagnosis: DiagnosisSummary | null;
+  /** Which diagnosis comes next, and when it is due. */
+  nextDiagnosis: NextDiagnosis;
+  /** Completed diagnoses compared with their Baseline, one series per Diagnostic Passage version. */
+  trend: TrendSeries[];
 }
 
 /** Body of `POST /diagnoses` and `PATCH /diagnoses/:id`: the record and the passage text it is read from. */

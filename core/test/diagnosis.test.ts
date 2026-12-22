@@ -233,19 +233,19 @@ describe("Targets in the derived state", () => {
   }
 
   it("are not picked before the first diagnosis is completed", () => {
-    const open = withDiagnosis(stateWithErrors(), diagnosisSummary(fresh()));
+    const open = withDiagnosis(stateWithErrors(), diagnosisSummary(fresh(), null));
     expect(refreshTargets(open, catalogue, LATER).targets.active).toEqual([]);
   });
 
   it("are picked from the profile once a diagnosis is completed", () => {
     const done = applyDiagnosisUpdate(finished(), { kind: "complete" }, LATER);
-    const state = refreshTargets(withDiagnosis(stateWithErrors(), diagnosisSummary(done)), catalogue, LATER);
+    const state = refreshTargets(withDiagnosis(stateWithErrors(), diagnosisSummary(done, { items: {}, fresh: {} })), catalogue, LATER);
     expect(state.targets.active.map((t) => t.code)).toEqual([code]);
   });
 
   it("are stored with the state and carried over when it is rebuilt", () => {
     const done = applyDiagnosisUpdate(finished(), { kind: "complete" }, LATER);
-    const state = refreshTargets(withDiagnosis(stateWithErrors(), diagnosisSummary(done)), catalogue, LATER);
+    const state = refreshTargets(withDiagnosis(stateWithErrors(), diagnosisSummary(done, { items: {}, fresh: {} })), catalogue, LATER);
     const stored = JSON.parse(JSON.stringify({ ...state, settings: { thresholds: { [code]: 75 } } })) as unknown;
     const parsed = parseState(stored, catalogue)!;
     expect(parsed.targets).toEqual(state.targets);
@@ -257,7 +257,7 @@ describe("Targets in the derived state", () => {
   });
 
   it("drop only an unreadable diagnosis entry, keeping the rest", () => {
-    const good = diagnosisSummary(fresh());
+    const good = diagnosisSummary(fresh(), null);
     const stored = { ...emptyState("learner-1", catalogue), diagnoses: [good, { id: "bad", createdAt: "not a date" }] };
     expect(parseState(JSON.parse(JSON.stringify(stored)), catalogue)!.diagnoses).toEqual([good]);
   });

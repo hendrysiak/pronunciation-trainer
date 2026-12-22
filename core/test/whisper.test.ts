@@ -34,6 +34,8 @@ describe("recordingSlot", () => {
     passageVersion: 1,
     recording,
     whisper: null,
+    answers: null,
+    results: null,
   });
   const slot = (diagnoses: DiagnosisSummary[], day: string, keepRecordings = true) =>
     recordingSlot({ diagnoses, settings: { ...defaultSettings(), keepRecordings } }, new Date(`${day}T09:00:00.000Z`));

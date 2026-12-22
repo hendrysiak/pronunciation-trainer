@@ -1,4 +1,4 @@
-import type { DiagnosisSummary, ErrorProfile, ProfileEntry, StateResponse, TargetView } from "@pronunciation-trainer/core";
+import type { DiagnosisSummary, ErrorProfile, NextDiagnosis, ProfileEntry, StateResponse, TargetView, TrendSeries } from "@pronunciation-trainer/core";
 
 export type ProfileState =
   | {
@@ -7,6 +7,9 @@ export type ProfileState =
       targets: TargetView[];
       openDiagnosis: DiagnosisSummary | null;
       keepRecordings: boolean;
+      /** Null from a server from before the reminder existed. */
+      nextDiagnosis: NextDiagnosis | null;
+      trend: TrendSeries[];
     }
   | { kind: "signed-out" }
   | { kind: "unreachable" }
@@ -35,7 +38,15 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
     typeof open === "object" && open !== null && typeof (open as DiagnosisSummary).id === "string" ? (open as DiagnosisSummary) : null;
   // On by default, also with a server from before the setting existed.
   const keepRecordings = (fields.state as StateResponse["state"] | undefined)?.settings?.keepRecordings ?? true;
-  return { kind: "loaded", profile, targets: fields.targets as TargetView[], openDiagnosis, keepRecordings };
+  return {
+    kind: "loaded",
+    profile,
+    targets: fields.targets as TargetView[],
+    openDiagnosis,
+    keepRecordings,
+    nextDiagnosis: (fields.nextDiagnosis as NextDiagnosis | undefined) ?? null,
+    trend: Array.isArray(fields.trend) ? (fields.trend as TrendSeries[]) : [],
+  };
 }
 
 function isProfile(value: unknown): value is ErrorProfile {

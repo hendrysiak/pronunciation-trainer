@@ -51,6 +51,35 @@ export const strings = {
     },
   },
 
+  // Trend screen
+  trend: {
+    title: "Trend",
+    open: "See trend",
+    back: "Back",
+    intro: "Error rates in each diagnosis, lower is better. A change no bigger than the noise between your two Baseline diagnoses counts as no change. The Word List words are left out, because each diagnosis asks for different ones. A fraction such as 1/3 means too few chances to say.",
+    noBaseline: "There is no Baseline yet: it needs two diagnoses on different days. Until then nothing is compared.",
+    noLater: "Your Baseline is complete. The next diagnosis will be compared with it.",
+    passage: (version: number) => `Text version ${version}`,
+    newVersion: "Results on different texts are never compared, so this one has its own Baseline.",
+    role: { baseline: "Baseline", extra: "same day", later: "" } as Record<string, string>,
+    baseline: "Baseline",
+    noiseTitle: (points: number) => `noise: up to ${points} points either way`,
+    item: "Error",
+    change: { better: "better", worse: "worse", "no-change": "no change" } as Record<string, string>,
+    mark: { better: "▼", worse: "▲", "no-change": "=" } as Record<string, string>,
+    counts: (errors: number, opportunities: number) => `${errors}/${opportunities}`,
+    noData: "–",
+    freshTitle: "New text",
+    freshIntro: "The text you see for the first time in each diagnosis.",
+    fresh: "Errors, all hard items",
+    whisper: "Words Whisper got wrong",
+    itemsTitle: "Your errors",
+    indicativeTitle: "Indicative only",
+    answersTitle: "Your two answers",
+    repeat: "Asked to repeat",
+    confidence: "Confidence (1–5)",
+  },
+
   // Error Profile screen
   profileTitle: "Error Profile",
   profileIntro: (from: string, to: string) =>
@@ -153,6 +182,14 @@ export const strings = {
     cardTitle: "Pronunciation Diagnosis",
     cardBody: "About 10 minutes: read a short text, say some words, speak freely and answer two questions. You can pause and continue later today.",
     start: "Start diagnosis",
+    next: {
+      first: "Start here: your first diagnosis creates your Error Profile.",
+      newPassage: "The text to read has changed, so your next two diagnoses form a new Baseline.",
+      second: "Your second diagnosis is due. Together with the first it forms your Baseline, so later changes can be told from chance.",
+      secondLater: (date: string) => `Do a second one from ${date} on: it has to be another day. The two form your Baseline.`,
+      regular: "Your 4-weekly diagnosis is due.",
+      regularLater: (date: string) => `Next diagnosis due on ${date}.`,
+    },
     resume: "Continue today's diagnosis",
     loading: "Preparing your diagnosis…",
     progress: (done: number, total: number) => `${done} of ${total} parts done`,
@@ -304,3 +341,8 @@ export const strings = {
     unreadable: "Azure's answer could not be read, so it is not shown as a score.",
   },
 } as const;
+
+/** A UTC day (`YYYY-MM-DD`) as shown in the interface, e.g. "19 Jan 2027". */
+export function day(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}

@@ -29,7 +29,7 @@ A fixed, versioned text read aloud, in which every **Error Catalogue** item appe
 A short text, new at every **Pronunciation Diagnosis** and never repeated; it checks that progress is not just familiarity with the **Diagnostic Passage**.
 
 **Baseline**:
-The results of the first two **Pronunciation Diagnoses** (or of the first one after the **Diagnostic Passage** changes) that later ones are compared with; the difference between them sets what change counts as noise.
+The results of the first two **Pronunciation Diagnoses** on different days (counted again from the first one after the **Diagnostic Passage** changes) that later ones are compared with; the difference between them sets what change counts as noise.
 
 **Effectiveness Criterion**:
 The condition which, when met after 3 and 6 months, shows that the tool improves the **Learner**'s **Intelligibility**.

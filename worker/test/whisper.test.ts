@@ -69,7 +69,7 @@ function setup(options: { keep?: RecordingSlot | null; heard?: string | Error; c
   };
   storage.put(diagnosisPath("d1"), JSON.stringify(record));
   storage.put(freshPassagePath(passage.id), JSON.stringify(passage));
-  storage.put("state.json", JSON.stringify({ ...emptyState(config.learnerId, catalogue), diagnoses: [diagnosisSummary(record)] }));
+  storage.put("state.json", JSON.stringify({ ...emptyState(config.learnerId, catalogue), diagnoses: [diagnosisSummary(record, { items: {}, fresh: {} })] }));
 
   const calls: Uint8Array[] = [];
   const transcriber: Transcriber = {

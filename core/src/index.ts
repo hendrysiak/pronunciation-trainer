@@ -268,3 +268,20 @@ export {
   wordErrors,
   type WordErrors,
 } from "./whisper";
+export {
+  DIAGNOSIS_INTERVAL_DAYS,
+  MIN_DIAGNOSIS_OPPORTUNITIES,
+  classifyChange,
+  diagnosisResults,
+  diagnosisTrend,
+  nextDiagnosis,
+  noiseBand,
+  type Change,
+  type DiagnosisResults,
+  type NextDiagnosis,
+  type NoiseBand,
+  type TrendDiagnosis,
+  type TrendPoint,
+  type TrendRow,
+  type TrendSeries,
+} from "./trend";

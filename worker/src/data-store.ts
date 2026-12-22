@@ -7,6 +7,7 @@ import {
   carriedFrom,
   dayOf,
   deriveState,
+  diagnosisResults,
   diagnosisSummary,
   fingerprint,
   parseDiagnosis,
@@ -15,6 +16,7 @@ import {
   parseState,
   refreshTargets,
   withDay,
+  withDiagnosis,
   type AttemptRecord,
   type Catalogue,
   type DiagnosisRecord,
@@ -51,6 +53,11 @@ export interface DataStore {
    * conflict); null if there is none. An unchanged record is not written.
    */
   updateDiagnosis(id: string, change: (record: DiagnosisRecord) => DiagnosisRecord): Promise<DiagnosisRecord | null>;
+  /**
+   * Puts the diagnosis into the state's list (or replaces it there). A completed
+   * one gets its results, counted from its stored Attempts.
+   */
+  listDiagnosis(record: DiagnosisRecord): Promise<LearnerState>;
   /** Fingerprints of every stored Fresh Passage, so none is served twice. */
   freshFingerprints(): Promise<Set<string>>;
   /** Stores a new Fresh Passage; it is never rewritten. */
@@ -113,10 +120,16 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     const diagnoses = diagnosisFiles.flatMap((f) => {
       const record = f.path.endsWith(".json") ? parseDiagnosis(safeJson(f.content)) : null;
       if (!record) console.warn("data: skipped unreadable diagnosis", f.path);
-      return record ? [diagnosisSummary(record)] : [];
+      return record ? [diagnosisSummary(record, resultsOf(record, records))] : [];
     });
     const carried = carriedFrom(previous === null ? null : safeJson(previous), catalogue);
     return refreshTargets(deriveState(learnerId, records, catalogue, { ...carried, diagnoses }), catalogue, now());
+  }
+
+  /** What a completed diagnosis measured; null for an unfinished one. */
+  function resultsOf(diagnosis: DiagnosisRecord, records: readonly AttemptRecord[]) {
+    if (diagnosis.completedAt === null) return null;
+    return diagnosisResults(records.filter((r) => r.diagnosisId === diagnosis.id), catalogue);
   }
 
   /** The stored state, or one rebuilt from the records if it does not read. */
@@ -245,6 +258,13 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           await sleep(RETRY_DELAY_MS);
         }
       }
+    },
+
+    async listDiagnosis(record) {
+      // All of a diagnosis's Attempts are in one day file: it can only be continued on the day it started.
+      const path = attemptsPath(dayOf(record.createdAt));
+      const attempts = record.completedAt === null ? [] : readLines(path, (await storage.read(path))?.content ?? "");
+      return this.updateState((s) => withDiagnosis(s, diagnosisSummary(record, resultsOf(record, attempts))));
     },
 
     async freshFingerprints() {

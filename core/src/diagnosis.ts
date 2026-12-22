@@ -10,6 +10,7 @@ import type { Attempt } from "./attempt";
 import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type AttemptSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import type { Targets } from "./targets";
+import type { DiagnosisResults } from "./trend";
 import { freshWordErrors, type WordErrors } from "./whisper";
 
 /** "How often do people ask you to repeat?" */
@@ -109,6 +110,9 @@ export interface DiagnosisSummary {
   recording: RecordingSlot | null;
   /** Whisper's word errors on the Fresh Passage; null when it was not checked. */
   whisper: WordErrors | null;
+  answers: DiagnosisAnswers | null;
+  /** What it measured, from its Attempts; null until it is completed. */
+  results: DiagnosisResults | null;
 }
 
 export type DiagnosisPart =
@@ -270,7 +274,8 @@ function joinAttempts(attempts: readonly Attempt[]): Attempt {
   };
 }
 
-export function diagnosisSummary(record: DiagnosisRecord): DiagnosisSummary {
+/** `results` come from the diagnosis's Attempts (`diagnosisResults`) and count only once it is completed. */
+export function diagnosisSummary(record: DiagnosisRecord, results: DiagnosisResults | null): DiagnosisSummary {
   return {
     id: record.id,
     createdAt: record.createdAt,
@@ -278,6 +283,8 @@ export function diagnosisSummary(record: DiagnosisRecord): DiagnosisSummary {
     passageVersion: record.plan.passageVersion,
     recording: record.plan.keepRecording,
     whisper: freshWordErrors(record),
+    answers: record.answers,
+    results: record.completedAt === null ? null : results,
   };
 }
 
@@ -405,7 +412,7 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
 /** Reads a stored diagnosis summary; null if malformed. */
 export function parseDiagnosisSummary(value: unknown): DiagnosisSummary | null {
   try {
-    const r = object(value, "summary", ["id", "createdAt", "completedAt", "passageVersion"], ["recording", "whisper"]);
+    const r = object(value, "summary", ["id", "createdAt", "completedAt", "passageVersion"], ["recording", "whisper", "answers", "results"]);
     return {
       id: str(r.id),
       createdAt: date(r.createdAt),
@@ -413,6 +420,8 @@ export function parseDiagnosisSummary(value: unknown): DiagnosisSummary | null {
       passageVersion: int(r.passageVersion),
       recording: slot(r.recording),
       whisper: r.whisper === undefined || r.whisper === null ? null : wordErrorCounts(object(r.whisper, "whisper", ["errors", "words"])),
+      answers: r.answers === undefined || r.answers === null ? null : parseAnswers(r.answers),
+      results: r.results === undefined || r.results === null ? null : parseResults(r.results),
     };
   } catch {
     return null;
@@ -433,6 +442,20 @@ function freshCheck(value: unknown): FreshCheck {
 
 function wordErrorCounts(r: Record<string, unknown>): WordErrors {
   return { errors: int(r.errors), words: int(r.words) };
+}
+
+function parseResults(value: unknown): DiagnosisResults {
+  const r = object(value, "results", ["items", "fresh"]);
+  const counts = (v: unknown) => {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) throw new InvalidSubmission("results", "is not an object");
+    return Object.fromEntries(
+      Object.entries(v).map(([code, c]) => {
+        const { errors, opportunities } = object(c, code, ["errors", "opportunities"]);
+        return [code, { errors: int(errors), opportunities: int(opportunities) }];
+      }),
+    );
+  };
+  return { items: counts(r.items), fresh: counts(r.fresh) };
 }
 
 function parsePart(value: unknown, plan: DiagnosisPlan): DiagnosisPart {

@@ -2,16 +2,16 @@ import {
   applyDiagnosisUpdate,
   azureUsage,
   DiagnosisConflict,
-  diagnosisSummary,
+  diagnosisTrend,
   errorProfile,
   InvalidSubmission,
   isResumable,
   newDiagnosis,
+  nextDiagnosis,
   parseDiagnosisUpdate,
   partKey,
   planDiagnosis,
   targetViews,
-  withDiagnosis,
   parseSubmissions,
   SUBMISSION_LIMITS,
   parsePracticeSubmission,
@@ -201,7 +201,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         });
         // Listed in the state first, so a diagnosis that exists can always be found to resume.
         // (A listed one whose record failed to write is not found, and the next start makes a new one.)
-        await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
+        await data.listDiagnosis(record);
         await data.writeDiagnosis(record, null);
         if (deps.recordings && plan.keepRecording) await dropAbandonedRecordings(deps.recordings, state, id);
         return json(await diagnosisBody(record, deps, data, fresh), 201);
@@ -227,9 +227,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 
         // Completed before, but the state may have missed it (its write failed): list it again.
         if (update.kind === "complete" && found.record.completedAt !== null) {
-          const done = found.record;
-          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-          return json(await diagnosisBody(done, deps, data, fresh));
+          await data.listDiagnosis(found.record);
+          return json(await diagnosisBody(found.record, deps, data, fresh));
         }
 
         const at = now(deps);
@@ -272,10 +271,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           await data.writeDiagnosis(next, again.sha);
         }
 
-        if (update.kind === "complete") {
-          const done = next;
-          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-        }
+        if (update.kind === "complete") await data.listDiagnosis(next);
         return json(await diagnosisBody(next, deps, data, fresh));
       }),
   },
@@ -318,7 +314,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const check = { index, transcript: transcript.slice(0, SUBMISSION_LIMITS.textLength), ...wordErrors(chunk.text, transcript) };
         const record = await data.updateDiagnosis(id, (r) => withFreshCheck(r, check));
         // Completed while Whisper was listening: its summary in the state misses this check.
-        if (record?.completedAt) await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
+        if (record?.completedAt) await data.listDiagnosis(record);
         return json({ check } satisfies WhisperResponse, 201);
       }),
   },
@@ -500,6 +496,8 @@ function stateBody(state: LearnerState, deps: Deps): StateResponse {
     errorProfile: errorProfile(deps.catalogue, state, at),
     targets: targetViews(deps.catalogue, state.targets, state.settings),
     openDiagnosis: [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passageVersion) ?? null,
+    nextDiagnosis: nextDiagnosis(state.diagnoses, passageVersion, at),
+    trend: diagnosisTrend(deps.catalogue, state.diagnoses),
   };
 }
 
