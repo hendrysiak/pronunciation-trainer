@@ -87,7 +87,7 @@ An ordered list of B2/C1 phrases and structures worth using, prioritised by usef
 _Avoid_: confusing it with the **Grammar Catalogue**, which lists errors, or the **Vocabulary List**, which the **Learner** fills with single words
 
 **Range Profile**:
-How often the **Learner** had a chance to use each **Range Catalogue** item in free speech, and how often they did. Not using an item is not an error.
+How often the **Learner** had a chance to use each **Range Catalogue** item in conversations, and how often they did. Not using an item is not an error.
 
 **Focus Item**:
 A phrase or structure from the **Range Catalogue** that the **Learner** tries to use in this week's conversations; one or two at once.
