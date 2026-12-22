@@ -12,7 +12,7 @@ type Json = Record<string, any>;
 
 /** The problems reported for the shipped file after a change to it. */
 function problemsAfter(change: (data: Json) => void): readonly string[] {
-  const data = structuredClone(phraseSetsJson) as Json;
+  const data = JSON.parse(JSON.stringify(phraseSetsJson)) as Json;
   change(data);
   try {
     loadPhraseSets(data, range);
