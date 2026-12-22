@@ -19,6 +19,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /whisper": 30,
   // One per finished practice session: a few sessions per Target a day.
   "POST /practice": 60,
+  // One Haiku call per recording with a weak sound, and one per indicative session: ~50 on a long practice day.
+  "POST /feedback": 150,
   // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
   "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,

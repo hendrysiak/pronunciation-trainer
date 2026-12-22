@@ -1,5 +1,4 @@
 import {
-  cardText,
   catalogueItem,
   loadCatalogue,
   loadExerciseSets,
@@ -7,33 +6,24 @@ import {
   SELF_ASSESSMENTS,
   sessionCards,
   SUBMISSION_LIMITS,
-  targetScore,
-  weakPhonemes,
   type AttemptSubmission,
-  type PracticeCard,
   type PracticeResponse,
   type SelfAssessment,
   type TargetView,
+  type TipRecord,
 } from "@pronunciation-trainer/core";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
-import { Failure } from "../ScoreTest";
-import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
-import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "../scoring/scorer";
+import { requestFeedback } from "../feedback/api";
+import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitPractice, type PracticeResult } from "./api";
+import { Card } from "./Card";
 import type { ModelVoice } from "./model-voice";
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
-
-type CardPhase =
-  | { kind: "idle" }
-  | { kind: "explain-mic" }
-  | { kind: "recording"; controller: AbortController }
-  | { kind: "scored"; scored: Scored }
-  | { kind: "failed"; failure: ScoreFailure };
 
 type Stage =
   | { kind: "cards" }
@@ -45,7 +35,7 @@ type Stage =
 /**
  * One Targeted Practice session on the minimal-pairs rung: a few cards, each
  * heard from the model voice (normal or slow), recorded and scored on the
- * Target's sounds, with Repeat and Next. At the end the session is sent once;
+ * Target's sounds, with a tip from Claude. At the end the session is sent once;
  * the server scores it again and may move the Target up.
  */
 export function Practice(props: {
@@ -65,17 +55,25 @@ export function Practice(props: {
   const [stage, setStage] = useState<Stage>({ kind: "cards" });
   const [selfAssessment, setSelfAssessment] = useState<SelfAssessment | null>(null);
   const attempts = useRef<AttemptSubmission[]>([]);
+  /** Claude's comment on an indicative session. */
+  const comment = useRef<TipRecord | null>(null);
 
   async function send(self: SelfAssessment | null) {
     setStage({ kind: "sending" });
+    // Repeats can add up: the latest recordings, within one request's limit.
+    const recordings = attempts.current.slice(-SUBMISSION_LIMITS.attemptsPerRequest);
+    // An indicative session needs Claude's comment too. It is asked for without the
+    // self-assessment, so the two stay independent; a retry does not ask twice.
+    if (item.measure === "indicative" && !comment.current) {
+      const asked = await requestFeedback(apiUrl, { scope: "session", code: target.code, attempts: recordings });
+      if (asked.kind === "ok") comment.current = asked.body;
+    }
     const result = await submitPractice(apiUrl, {
       sessionId,
       code: target.code,
-      // Repeats can add up: the latest recordings, within one request's limit.
-      attempts: attempts.current.slice(-SUBMISSION_LIMITS.attemptsPerRequest),
+      attempts: recordings,
       selfAssessment: self,
-      // Claude's comment on a session comes with the Polish tips; until then there is none.
-      claudeAgrees: null,
+      claudeAgrees: comment.current?.wentWell ?? null,
     });
     setStage(result.kind === "ok" ? { kind: "done", body: result.body } : { kind: "problem", problem: result });
   }
@@ -91,17 +89,17 @@ export function Practice(props: {
     <section class="card practice">
       <h2>{p.title(target.title)}</h2>
       {stage.kind === "cards" && cards[index] && (
-        <CardView
+        <Card
           key={index}
           card={cards[index]!}
-          number={index + 1}
-          count={cards.length}
-          last={index + 1 === cards.length}
+          title={p.card(index + 1, cards.length)}
+          nextLabel={index + 1 === cards.length ? p.finish : p.next}
+          item={item}
+          apiUrl={apiUrl}
           scorer={scorer}
           voice={voice}
           signIn={signIn}
-          score={(scored) => targetScore(item, [scored.attempt])}
-          keep={(scored) => attempts.current.push({ activity: "targeted-practice", audioSeconds: scored.audioSeconds, attempt: scored.attempt })}
+          keep={(submission) => attempts.current.push(submission)}
           next={next}
         />
       )}
@@ -137,144 +135,12 @@ export function Practice(props: {
           back={onDone}
         />
       )}
-      {stage.kind === "done" && <Result body={stage.body} code={target.code} back={onDone} />}
+      {stage.kind === "done" && <Result body={stage.body} code={target.code} comment={comment.current?.tip ?? null} back={onDone} />}
     </section>
   );
 }
 
-function CardView(props: {
-  card: PracticeCard;
-  number: number;
-  count: number;
-  last: boolean;
-  scorer: Scorer;
-  voice: ModelVoice;
-  signIn: string;
-  score: (scored: Scored) => number | null;
-  keep: (scored: Scored) => void;
-  next: () => void;
-}) {
-  const { card, number, count, last, scorer, voice, signIn, score, keep, next } = props;
-  const p = strings.practice;
-  const [phase, setPhase] = useState<CardPhase>({ kind: "idle" });
-  const live = useRef(true);
-  const running = useRef<AbortController | null>(null);
-
-  useEffect(
-    () => () => {
-      live.current = false;
-      running.current?.abort();
-    },
-    [],
-  );
-
-  async function record(micAllowed?: boolean) {
-    if (!(micAllowed ?? (await micPermission()) === "granted")) return setPhase({ kind: "explain-mic" });
-    const controller = new AbortController();
-    running.current = controller;
-    setPhase({ kind: "recording", controller });
-    try {
-      const scored = await scorer.score(cardText(card), controller.signal);
-      if (!live.current) return;
-      keep(scored);
-      setPhase({ kind: "scored", scored });
-    } catch (error) {
-      if (!live.current) return;
-      if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
-      setPhase({ kind: "failed", failure: error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) } });
-    }
-  }
-
-  async function allowMic() {
-    const result = await openMicrophone();
-    if (!result.ok) return setPhase({ kind: "failed", failure: { kind: result.reason } });
-    stopStream(result.stream);
-    await record(true);
-  }
-
-  const words = card.kind === "pair" ? [card.a, card.b] : [{ word: card.text, ipa: card.ipa }];
-  const cardScore = phase.kind === "scored" ? score(phase.scored) : null;
-
-  return (
-    <div class="part">
-      <h3>{p.card(number, count)}</h3>
-      <p class="muted small">{card.kind === "pair" ? p.pairHint : p.phraseHint}</p>
-      <div class={card.kind === "pair" ? "pair" : ""}>
-        {words.map((w) => (
-          <div key={w.word} class="model">
-            <p class="sentence" lang="en">{w.word}</p>
-            {w.ipa && <p class="ipa muted">/{w.ipa}/</p>}
-            <div class="actions">
-              <button type="button" aria-label={p.listenLabel(w.word)} onClick={() => void voice.play(w.word, false)}>▶ {p.listen}</button>
-              <button type="button" aria-label={p.slowLabel(w.word)} onClick={() => void voice.play(w.word, true)}>🐢 {p.slow}</button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {phase.kind === "explain-mic" ? (
-        <div class="notice">
-          <h3>{strings.micTitle}</h3>
-          <p>{strings.micBody}</p>
-          <div class="actions">
-            <button type="button" class="primary" onClick={() => void allowMic()}>{strings.micAllow}</button>
-            <button type="button" onClick={() => setPhase({ kind: "idle" })}>{strings.cancel}</button>
-          </div>
-        </div>
-      ) : phase.kind === "recording" ? (
-        <div class="notice" aria-live="polite">
-          <p class="listening">{strings.listening}</p>
-          <div class="actions">
-            <button type="button" onClick={() => phase.controller.abort()}>{strings.cancel}</button>
-          </div>
-        </div>
-      ) : (
-        <div class="actions">
-          {phase.kind === "scored" ? (
-            <>
-              <button type="button" class="primary" onClick={next}>{last ? p.finish : p.next}</button>
-              <button type="button" onClick={() => void record()}>{p.repeat}</button>
-            </>
-          ) : (
-            <button type="button" class="primary" onClick={() => void record()}>{p.record}</button>
-          )}
-        </div>
-      )}
-
-      {phase.kind === "failed" && <Failure failure={phase.failure} signIn={signIn} />}
-      {phase.kind === "scored" && (
-        <div class="result" aria-live="polite">
-          <p class={cardScore === null ? "muted" : ""}>{cardScore === null ? p.noCardScore : p.cardScore(cardScore)}</p>
-          <p class="muted" lang="en">{strings.heard(phase.scored.attempt.recognizedText)}</p>
-          <WordScores scored={phase.scored} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Each word's phonemes with their scores; weak ones highlighted. */
-function WordScores({ scored }: { scored: Scored }) {
-  const weak = new Set(weakPhonemes(scored.attempt).map((w) => w.phoneme));
-  return (
-    <ul class="word-scores">
-      {scored.attempt.words.map((w, i) => (
-        <li key={i}>
-          <span lang="en">{w.word}</span> <span class="muted small">{Math.round(w.accuracy)}</span>{" "}
-          <span class="ipa">
-            {w.phonemes.map((ph, j) => (
-              <span key={j} class={weak.has(ph) ? "weak" : ""} title={String(Math.round(ph.accuracy))}>
-                {ph.phoneme}
-              </span>
-            ))}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Result({ body, code, back }: { body: PracticeResponse; code: string; back: () => void }) {
+function Result({ body, code, comment, back }: { body: PracticeResponse; code: string; comment: string | null; back: () => void }) {
   const p = strings.practice;
   const { session, promotion } = body;
   const view = body.targets.find((t) => t.code === code);
@@ -284,9 +150,10 @@ function Result({ body, code, back }: { body: PracticeResponse; code: string; ba
       <p>{session.score !== null && threshold !== undefined ? p.sessionScore(session.score, threshold) : session.score !== null ? String(session.score) : p.noSessionScore}</p>
       {session.indicative && (
         <p class="small">
-          {p.indicativeEvidence(session.indicative.selfAssessment === "good", session.indicative.claudeAgrees === true, session.indicative.indicator)}
+          {p.indicativeEvidence(session.indicative.selfAssessment === "good", session.indicative.claudeAgrees, session.indicative.indicator)}
         </p>
       )}
+      {comment && <p class="tip" lang="pl">{comment}</p>}
       {promotion ? (
         <p class="notice good">{promotion.to === "consolidating" ? p.finished : p.promoted(strings.targets.rungs[promotion.to] ?? promotion.to)}</p>
       ) : (

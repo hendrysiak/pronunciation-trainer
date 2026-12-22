@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type DiagnosisResponse, type PracticeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -285,3 +285,16 @@ export {
   type TrendRow,
   type TrendSeries,
 } from "./trend";
+export {
+  FEEDBACK_SCOPES,
+  MAX_TIP_LENGTH,
+  parseFeedbackRequest,
+  readTip,
+  recordingLinks,
+  soundToFix,
+  tipSchema,
+  type FeedbackRequest,
+  type FeedbackScope,
+  type SoundToFix,
+  type TipRecord,
+} from "./feedback";

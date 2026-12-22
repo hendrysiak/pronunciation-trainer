@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseRecord, type DiagnosisResponse, type FreshPassage } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
 import { attemptsPath, createDataStore, diagnosisPath, freshPassagePath } from "../src/data-store";
-import { LlmError, type JsonRequest, type Llm } from "../src/llm";
-import { API, asOwner, baseDeps, catalogue, config, content, MemoryStorage } from "./helpers";
+import { LlmError, type Llm } from "../src/llm";
+import { API, asOwner, baseDeps, catalogue, config, content, fakeLlm, MemoryStorage } from "./helpers";
 
 const NOW = new Date("2026-12-22T09:00:00.000Z");
 
@@ -19,20 +19,6 @@ const good = {
   ],
 };
 const short = { title: "Short", chunks: [{ text: "We shipped it.", annotations: [] }] };
-
-/** An Llm that answers from a list, one answer per call, and remembers the requests. */
-function fakeLlm(answers: (unknown | Error)[]): Llm & { requests: JsonRequest[] } {
-  const requests: JsonRequest[] = [];
-  return {
-    requests,
-    async json(request) {
-      requests.push(request);
-      const answer = answers[Math.min(requests.length - 1, answers.length - 1)];
-      if (answer instanceof Error) throw answer;
-      return structuredClone(answer);
-    },
-  };
-}
 
 function setup(llm: Llm | null) {
   const storage = new MemoryStorage();

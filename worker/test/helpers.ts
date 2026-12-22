@@ -1,5 +1,6 @@
 import { loadCatalogue, loadPassage, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
+import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
@@ -9,6 +10,7 @@ import type { AccessVerifier } from "../src/access";
 import type { Deps } from "../src/app";
 import type { Config } from "../src/config";
 import type { Limiter } from "../src/limits";
+import type { JsonRequest, Llm } from "../src/llm";
 import { WriteConflict, type Storage, type StoredFile } from "../src/storage";
 
 export const config: Config = {
@@ -34,6 +36,7 @@ export const content: Deps["content"] = {
   topics: loadTopics(topicsJson),
   lexicon: trustedLexicon(lexiconJson),
   freshPrompt: freshPromptJson,
+  tipPrompt: tipPromptJson,
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */
@@ -53,6 +56,29 @@ export function asOwner(extra: Record<string, string> = {}): Record<string, stri
 
 export function post(path: string, headers: Record<string, string> = {}): Request {
   return new Request(`${API}${path}`, { method: "POST", headers });
+}
+
+/** A POST with a JSON body, signed in as the owner. */
+export function postJson(path: string, body: unknown): Request {
+  return new Request(`${API}${path}`, {
+    method: "POST",
+    headers: asOwner({ "Content-Type": "application/json" }),
+    body: JSON.stringify(body),
+  });
+}
+
+/** An Llm that answers from a list, one answer per call, and remembers the requests. */
+export function fakeLlm(answers: (unknown | Error)[]): Llm & { requests: JsonRequest[] } {
+  const requests: JsonRequest[] = [];
+  return {
+    requests,
+    async json(request) {
+      requests.push(request);
+      const answer = answers[Math.min(requests.length - 1, answers.length - 1)];
+      if (answer instanceof Error) throw answer;
+      return structuredClone(answer);
+    },
+  };
 }
 
 /** A limiter that never refuses. */

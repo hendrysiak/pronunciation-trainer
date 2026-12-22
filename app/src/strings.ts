@@ -135,7 +135,17 @@ export const strings = {
     inARow: (n: number) => (n === 1 ? "1 passed session: one more in a row moves it up." : ""),
     practise: "Practise",
     practiseLater: "Practice for this step comes in a later version.",
-    indicativeWaits: "An indicative Target moves up only when Claude's comment agrees with your self-assessment. Those comments come with the Polish tips in a later version; until then you can practise it, but it stays on this step.",
+    indicativeRule: "Azure cannot measure this one well. It moves up after two sessions in a row that you rate as good, with Claude's comment and Azure's hints agreeing.",
+  },
+
+  // Claude's tip on a recording, and the word in real recordings
+  tip: {
+    loading: "Claude is writing a tip…",
+    failed: "No tip this time.",
+    dailyLimit: "Today's limit for tips is reached.",
+    hearIt: "Hear it in real recordings,",
+    youGlish: "YouGlish",
+    playPhrase: "PlayPhrase",
   },
 
   // Targeted Practice
@@ -153,6 +163,7 @@ export const strings = {
     next: "Next",
     finish: "Finish session",
     cardScore: (score: number) => `Your score on this sound: ${score}`,
+    wordScore: (score: number) => `Your score: ${score}`,
     noCardScore: "This recording had none of the sounds you are practising. Try again.",
     selfTitle: "How did it go?",
     selfHint: "This Target is indicative: Azure cannot measure it well, so your own judgement counts.",
@@ -162,8 +173,8 @@ export const strings = {
     noSessionScore: "No score for this session.",
     passed: "Passed. Two passed sessions in a row move the Target up.",
     notPassed: "Not passed this time. Keep practising.",
-    indicativeEvidence: (self: boolean, claude: boolean, indicator: boolean) =>
-      `Self-assessment ${self ? "✓" : "✗"} · Claude's comment ${claude ? "✓" : "✗ (not available yet)"} · Azure indicator ${indicator ? "✓" : "✗"}`,
+    indicativeEvidence: (self: boolean, claude: boolean | null, indicator: boolean) =>
+      `Self-assessment ${self ? "✓" : "✗"} · Claude's comment ${claude === null ? "✗ (no answer this time)" : claude ? "✓" : "✗"} · Azure indicator ${indicator ? "✓" : "✗"}`,
     promoted: (rung: string) => `Well done! The Target moves up to ${rung}.`,
     finished: "Well done! The Target finished the ladder and now moves to consolidation.",
     back: "Back to Targets",

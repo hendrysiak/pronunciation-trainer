@@ -24,11 +24,13 @@ import {
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
   parseBook,
+  parseFeedbackRequest,
   parseSegmentAudio,
   toRecord,
   type AzureUsage,
   type Catalogue,
   type DiagnosisRecord,
+  type FeedbackResponse,
   type FreshPassage,
   type Lexicon,
   type DiagnosisResponse,
@@ -49,6 +51,7 @@ import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
+import { giveFeedback, type TipPrompt } from "./feedback";
 import { LlmError, type Llm } from "./llm";
 import type { RecordingStore } from "./recordings";
 import { TranscriberError, type Transcriber } from "./transcriber";
@@ -62,7 +65,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Null when the Azure key or region is not set. */
@@ -395,6 +398,37 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         );
       }),
   },
+  "/feedback": {
+    // A Polish tip on one recording, or a comment on a finished session with a verdict for the
+    // indicative promotion rule. The tip is kept in the data repo with its prompt version.
+    POST: async (req, { deps }) => {
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const body = await readJson(req);
+      if ("error" in body) return json({ error: body.error }, body.status);
+      let feedback;
+      try {
+        feedback = await giveFeedback({
+          llm: deps.llm,
+          prompt: deps.content.tipPrompt,
+          request: parseFeedbackRequest(body.value, deps.catalogue),
+          catalogue: deps.catalogue,
+          lexicon: deps.content.lexicon,
+          id: newId(deps),
+          learnerId: deps.config.learnerId,
+          now: now(deps),
+          signal: AbortSignal.timeout(LLM_DEADLINE_MS),
+        });
+      } catch (error) {
+        if (error instanceof InvalidSubmission) return json({ error: "invalid_feedback", details: error.message }, 400);
+        if (!(error instanceof LlmError)) throw error;
+        console.warn("llm: tip", error.message);
+        return json({ error: "llm_unavailable" }, 502);
+      }
+      // The Learner is waiting for the tip: failing to keep a copy must not cost them it.
+      await deps.data?.saveTip(feedback).catch((error: unknown) => console.warn("data: tip not stored", String(error)));
+      return json({ feedback } satisfies FeedbackResponse, 201);
+    },
+  },
   "/passages/fresh": {
     // A new Fresh Passage, checked and stored; never one served before.
     POST: (_req, { deps }) =>
@@ -576,6 +610,9 @@ async function diagnosisBody(
     fresh: text && { title: text.title, chunks: text.chunks.map((c) => c.text) },
   };
 }
+
+/** How long the Learner waits for a short answer from Claude. */
+const LLM_DEADLINE_MS = 20_000;
 
 /** How long starting a diagnosis waits for its Fresh Passage before going on without one. */
 const FRESH_PASSAGE_DEADLINE_MS = 25_000;

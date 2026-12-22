@@ -2,6 +2,7 @@
 //   attempts/YYYY-MM-DD.jsonl  append-only, one AttemptRecord per line, grouped by UTC day
 //   diagnoses/<id>.json        one Pronunciation Diagnosis, updated until it is completed
 //   passages/fresh/<id>.json   one Fresh Passage, written once
+//   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
@@ -22,12 +23,14 @@ import {
   type DiagnosisRecord,
   type FreshPassage,
   type LearnerState,
+  type TipRecord,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
 
 const ATTEMPTS = "attempts";
 const DIAGNOSES = "diagnoses";
 const FRESH = "passages/fresh";
+const FEEDBACK = "feedback";
 const STATE = "state.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
@@ -63,6 +66,8 @@ export interface DataStore {
   /** Stores a new Fresh Passage; it is never rewritten. */
   saveFreshPassage(passage: FreshPassage): Promise<void>;
   readFreshPassage(id: string): Promise<FreshPassage | null>;
+  /** Appends a tip to its day file. */
+  saveTip(tip: TipRecord): Promise<void>;
 }
 
 export interface DataStoreOptions {
@@ -75,6 +80,10 @@ export interface DataStoreOptions {
 
 export function attemptsPath(day: string): string {
   return `${ATTEMPTS}/${day}.jsonl`;
+}
+
+export function feedbackPath(day: string): string {
+  return `${FEEDBACK}/${day}.jsonl`;
 }
 
 export function diagnosisPath(id: string): string {
@@ -298,6 +307,11 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         file = await storage.read(freshPassagePath(id));
       }
       return file ? parseFreshPassage(safeJson(file.content)) : null;
+    },
+
+    async saveTip(tip) {
+      const day = dayOf(tip.createdAt);
+      await update(feedbackPath(day), async (current) => `${endLine(current)}${JSON.stringify(tip)}\n`, `Add a tip on ${day}`);
     },
 
     writeDiagnosis(record, sha) {
