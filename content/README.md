@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadRangeCatalogue`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadRangeCatalogue`, `loadPhraseSets`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -11,6 +11,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
 | `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
 | `range-catalogue.v1.json` | Range Catalogue v1: the phrases and structures of research note 66 in priority order, each with a Polish explanation, examples and, for phrases, the forms that count as a use |
+| `phrase-sets.v1.json` | Phrase Sets v1: the phrasal verbs and collocations of research note 73 in sets of 5, most useful first, each with the plainer wording, a Polish explanation, examples and a typical mistake |
 | `free-speech-topics.v1.json` | Topics for the 1–2 minutes of free speech in a Pronunciation Diagnosis, one per diagnosis in turn |
 | `exercise-sets.v1.json` | Exercise sets for Targeted Practice: minimal pairs per Error Catalogue item (at least 6 for every hard item, schwa included), each pair read as one recording. IPA is checked against the lexicon |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
@@ -76,6 +77,15 @@ Each item is a `phrase` (code `RP` plus a number) or a `structure` (`RS` plus a 
 - `forms` (phrases only) are the wordings that count as a use. The core's `containsForm` looks for one as whole words within one sentence, ignoring case, punctuation and quote style; `…` stands for one to six words (`take … for granted`). A form must appear in one of the examples unless it has `"variant": true`.
 - `fits` says where in a conversation the item fits, for the model that finds chances.
 - `grammarCode` links to the Grammar Catalogue item that covers errors in the same form. The item waits while that one is an active Grammar Target, so link only when both are about the same form.
+
+## Phrase Sets
+
+A set (code `PS` plus a number) has exactly 5 items of one kind: `phrasal-verb` (item codes `PV…`) or `collocation` (`CO…`). Codes never change meaning. To drop an item, replace it with a new one under a new code.
+
+- `phrase` is what to learn; `plainer` is what the Learner would probably say, shown as the prompt.
+- `polish` (collocations only) is the Polish wording that leads to the typical mistake.
+- `cefr` and `levelBasis` work as in the Range Catalogue, with A2 allowed.
+- A phrase may not repeat a form in the Range Catalogue.
 
 ## Rebuilding the lexicon
 

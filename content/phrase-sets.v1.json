@@ -1,0 +1,3018 @@
+{
+  "version": 1,
+  "title": "Phrase Sets: phrasal verbs and collocations in fives",
+  "rangeCatalogueVersion": 1,
+  "source": {
+    "note": "docs/research/73-phrase-sets.md",
+    "asOf": "2026-12-22"
+  },
+  "references": {
+    "1": {
+      "citation": "Cambridge Dictionary; its CEFR labels come from the English Vocabulary Profile",
+      "url": "https://dictionary.cambridge.org/dictionary/english/"
+    },
+    "2": {
+      "citation": "Martinez and Schmitt 2012, the PHRASE List; the 505 items by frequency band",
+      "url": "https://www.lextutor.ca/freq/lists_download/phrase_list_martinez.htm"
+    },
+    "3": {
+      "citation": "Garnier and Schmitt 2015, The PHaVE List, Language Teaching Research 19(6) (abstract; its first 25 verbs through getnivelo.com)",
+      "url": "https://nottingham-repository.worktribe.com/output/762398"
+    },
+    "4": {
+      "citation": "Mindomax, the 150 most frequent phrasal verbs by counts in Google Books 2010-2019 (secondary source)",
+      "url": "https://www.mindomax.com/es/phrasal-verbs"
+    },
+    "5": {
+      "citation": "Strońska 2014, L1 influence on correct speech production of Polish EFL learners of English: verb-noun and adjective-noun collocations (MA thesis, University of Malta; abstract)",
+      "url": "https://www.um.edu.mt/library/oar/handle/123456789/2749"
+    },
+    "6": {
+      "citation": "Phrasal verbs in learner English: a corpus-based study of Lithuanian and Polish learners of English, Baltic Journal of English Language, Literature and Culture",
+      "url": "https://journal.lu.lv/bjellc/article/view/83"
+    },
+    "7": {
+      "citation": "Macis, Sonbul and Alharbi 2021, The effect of spacing on incidental and deliberate learning of L2 collocations, System",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0346251X21002037"
+    },
+    "8": {
+      "citation": "Shin and Nation 2008, Beyond single words: the most frequent collocations in spoken English, ELT Journal",
+      "url": "https://vuw-web.matrix.squiz.cloud/lals/resources/paul-nations-resources/paul-nations-publications/publications/documents/2008-Shin-Collocations.pdf"
+    }
+  },
+  "sets": [
+    {
+      "code": "PS1",
+      "kind": "phrasal-verb",
+      "topic": "Solving a problem",
+      "items": [
+        {
+          "code": "PV1",
+          "phrase": "figure out",
+          "plainer": "find the answer, understand",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Dojść do czegoś myśleniem: dlaczego coś nie działa albo jak coś zrobić.",
+          "examples": [
+            "I can't figure out why the build fails.",
+            "We'll figure it out tomorrow."
+          ],
+          "mistake": {
+            "wrong": "We'll figure out it tomorrow.",
+            "right": "We'll figure it out tomorrow.",
+            "note": "A pronoun goes in the middle."
+          }
+        },
+        {
+          "code": "PV2",
+          "phrase": "sort out",
+          "plainer": "solve, organise",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Załatwić sprawę albo zrobić porządek z problemem. Częste w brytyjskim.",
+          "examples": [
+            "I need to sort out my visa.",
+            "Don't worry, we'll sort it out."
+          ],
+          "mistake": {
+            "wrong": "I must arrange this problem.",
+            "right": "I must sort this problem out."
+          }
+        },
+        {
+          "code": "PV3",
+          "phrase": "look into",
+          "plainer": "check, examine",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zbadać sprawę, przyjrzeć się jej. Dobra obietnica, gdy jeszcze nie znasz odpowiedzi.",
+          "examples": [
+            "Thanks for reporting it. I'll look into it.",
+            "They're looking into the complaint."
+          ],
+          "mistake": {
+            "wrong": "I'll look it into.",
+            "right": "I'll look into it.",
+            "note": "Into never splits off."
+          }
+        },
+        {
+          "code": "PV4",
+          "phrase": "come across",
+          "plainer": "find by chance",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Natknąć się na coś przypadkiem: artykuł, błąd, stare zdjęcie.",
+          "examples": [
+            "I came across a great article on this.",
+            "Have you ever come across this error?"
+          ],
+          "mistake": {
+            "wrong": "I came across on a great article.",
+            "right": "I came across a great article."
+          }
+        },
+        {
+          "code": "PV5",
+          "phrase": "clear up",
+          "plainer": "explain, solve",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wyjaśnić nieporozumienie. O pogodzie: rozpogodzić się.",
+          "examples": [
+            "Let me clear up one misunderstanding.",
+            "I hope that clears things up."
+          ],
+          "mistake": {
+            "wrong": "Let me clear up you this.",
+            "right": "Let me clear this up for you."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS2",
+      "kind": "collocation",
+      "topic": "Decisions and progress with make",
+      "items": [
+        {
+          "code": "CO1",
+          "phrase": "make a decision",
+          "plainer": "decide",
+          "polish": "podjąć decyzję",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Podejmujesz ją czasownikiem make. Take a decision też istnieje, głównie w oficjalnym brytyjskim.",
+          "examples": [
+            "We have to make a decision by Friday.",
+            "It was the best decision I've ever made."
+          ],
+          "mistake": {
+            "wrong": "We have to undertake a decision.",
+            "right": "We have to make a decision."
+          }
+        },
+        {
+          "code": "CO2",
+          "phrase": "make progress",
+          "plainer": "go forward, improve",
+          "polish": "robić postępy",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Iść do przodu. Progress jest niepoliczalne: bez a i bez -es.",
+          "examples": [
+            "We've made a lot of progress this week.",
+            "Are you making any progress with the report?"
+          ],
+          "mistake": {
+            "wrong": "We did big progresses.",
+            "right": "We made a lot of progress."
+          }
+        },
+        {
+          "code": "CO3",
+          "phrase": "make an effort",
+          "plainer": "try",
+          "polish": "włożyć wysiłek",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Postarać się. Mocniej: make a real effort, make every effort.",
+          "examples": [
+            "He made an effort to speak slowly.",
+            "You could at least make an effort."
+          ],
+          "mistake": {
+            "wrong": "He put an effort to speak slowly.",
+            "right": "He made an effort to speak slowly.",
+            "note": "Put effort into something is also correct, with into."
+          }
+        },
+        {
+          "code": "CO4",
+          "phrase": "make an exception",
+          "plainer": "break the rule this time",
+          "polish": "zrobić wyjątek",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Tak samo jak po polsku, z for: dla kogoś.",
+          "examples": [
+            "Could you make an exception for me?",
+            "We don't usually do refunds, but we'll make an exception."
+          ],
+          "mistake": {
+            "wrong": "Could you do an exception for me?",
+            "right": "Could you make an exception for me?"
+          }
+        },
+        {
+          "code": "CO5",
+          "phrase": "make a suggestion",
+          "plainer": "suggest something",
+          "polish": "zaproponować coś",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Uprzejme wejście w dyskusję: Can I make a suggestion?",
+          "examples": [
+            "Can I make a suggestion?",
+            "She made a few useful suggestions."
+          ],
+          "mistake": {
+            "wrong": "Can I give a proposition?",
+            "right": "Can I make a suggestion?",
+            "note": "Proposition is a false friend of propozycja."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS3",
+      "kind": "phrasal-verb",
+      "topic": "In a meeting",
+      "items": [
+        {
+          "code": "PV6",
+          "phrase": "bring up",
+          "plainer": "start talking about",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Poruszyć temat. O dzieciach znaczy wychowywać.",
+          "examples": [
+            "I didn't want to bring up money.",
+            "Thanks for bringing that up."
+          ],
+          "mistake": {
+            "wrong": "I want to bring up about the budget.",
+            "right": "I want to bring up the budget."
+          }
+        },
+        {
+          "code": "PV7",
+          "phrase": "point out",
+          "plainer": "say, show",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zwrócić na coś uwagę, wytknąć fakt.",
+          "examples": [
+            "She pointed out that we had no budget.",
+            "Thanks for pointing that out."
+          ],
+          "mistake": {
+            "wrong": "She pointed me out the mistake.",
+            "right": "She pointed out the mistake to me."
+          }
+        },
+        {
+          "code": "PV8",
+          "phrase": "go over",
+          "plainer": "check, discuss again",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przejrzeć albo omówić punkt po punkcie.",
+          "examples": [
+            "Let's go over the plan once more.",
+            "Can we go over the numbers together?"
+          ],
+          "mistake": {
+            "wrong": "Let's go it over once more.",
+            "right": "Let's go over it once more.",
+            "note": "Over does not split off here."
+          }
+        },
+        {
+          "code": "PV9",
+          "phrase": "follow up",
+          "plainer": "check later, continue",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wrócić do sprawy, dopytać po jakimś czasie. Z osobą i sprawą: follow up with Ann on the offer.",
+          "examples": [
+            "I'll follow up with them next week.",
+            "Did anyone follow up on that email?"
+          ],
+          "mistake": {
+            "wrong": "I'll follow up them next week.",
+            "right": "I'll follow up with them next week."
+          }
+        },
+        {
+          "code": "PV10",
+          "phrase": "wrap up",
+          "plainer": "finish",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zakończyć spotkanie albo pracę, zbierając wszystko do kupy.",
+          "examples": [
+            "Let's wrap up, we're out of time.",
+            "We wrapped up the project in June."
+          ],
+          "mistake": {
+            "wrong": "Let's close up the meeting.",
+            "right": "Let's wrap up the meeting."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS4",
+      "kind": "collocation",
+      "topic": "Taking time, risks and responsibility",
+      "items": [
+        {
+          "code": "CO6",
+          "phrase": "take responsibility",
+          "plainer": "be responsible",
+          "polish": "wziąć odpowiedzialność",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Z for: za coś. Be responsible opisuje rolę, take responsibility to decyzja.",
+          "examples": [
+            "I take full responsibility for the delay.",
+            "Nobody wanted to take responsibility."
+          ],
+          "mistake": {
+            "wrong": "I take the responsibility on the delay.",
+            "right": "I take responsibility for the delay."
+          }
+        },
+        {
+          "code": "CO7",
+          "phrase": "take a risk",
+          "plainer": "do something risky",
+          "polish": "podjąć ryzyko, ryzykować",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zaryzykować. Run a risk to być narażonym.",
+          "examples": [
+            "Sometimes you have to take a risk.",
+            "I'm not taking any risks with the backups."
+          ],
+          "mistake": {
+            "wrong": "I will risk and call them.",
+            "right": "I'll take a risk and call them."
+          }
+        },
+        {
+          "code": "CO8",
+          "phrase": "take a break",
+          "plainer": "stop for a moment",
+          "polish": "zrobić przerwę",
+          "cefr": "A2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Po angielsku przerwę się bierze, nie robi.",
+          "examples": [
+            "Let's take a break for ten minutes.",
+            "You look tired. Take a break."
+          ],
+          "mistake": {
+            "wrong": "Let's make a break.",
+            "right": "Let's take a break."
+          }
+        },
+        {
+          "code": "CO9",
+          "phrase": "take a photo",
+          "plainer": "photograph something",
+          "polish": "zrobić zdjęcie",
+          "cefr": "A2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Prosty zwrot, ale łatwo tu o kalkę: zdjęcie się bierze.",
+          "examples": [
+            "Could you take a photo of us?",
+            "She takes great photos."
+          ],
+          "mistake": {
+            "wrong": "Could you make us a photo?",
+            "right": "Could you take a photo of us?"
+          }
+        },
+        {
+          "code": "CO10",
+          "phrase": "take time off",
+          "plainer": "not work for some days",
+          "polish": "wziąć wolne",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wziąć urlop lub kilka dni wolnego. Krócej: take a day off.",
+          "examples": [
+            "I'm taking some time off in May.",
+            "She took a day off to move house."
+          ],
+          "mistake": {
+            "wrong": "I take free in May.",
+            "right": "I'm taking some time off in May."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS5",
+      "kind": "phrasal-verb",
+      "topic": "When plans change",
+      "items": [
+        {
+          "code": "PV11",
+          "phrase": "put off",
+          "plainer": "delay, do later",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Odkładać na później, często z niechęci. Potem rzeczownik albo -ing.",
+          "examples": [
+            "I keep putting off the dentist.",
+            "Stop putting it off."
+          ],
+          "mistake": {
+            "wrong": "I put off to call him.",
+            "right": "I put off calling him."
+          }
+        },
+        {
+          "code": "PV12",
+          "phrase": "call off",
+          "plainer": "cancel",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Odwołać coś zaplanowanego.",
+          "examples": [
+            "They called off the match.",
+            "The wedding's been called off."
+          ],
+          "mistake": {
+            "wrong": "They called off from the match.",
+            "right": "They called off the match."
+          }
+        },
+        {
+          "code": "PV13",
+          "phrase": "fall through",
+          "plainer": "fail, not happen",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nie dojść do skutku: umowa, plan, zakup.",
+          "examples": [
+            "Our holiday plans fell through.",
+            "The deal fell through at the last minute."
+          ],
+          "mistake": {
+            "wrong": "We fell through our plans.",
+            "right": "Our plans fell through.",
+            "note": "The plan is the subject."
+          }
+        },
+        {
+          "code": "PV14",
+          "phrase": "bring forward",
+          "plainer": "move to an earlier time",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Przesunąć na wcześniej. Na później: push back albo put back.",
+          "examples": [
+            "Can we bring the meeting forward to two?",
+            "They brought the release forward by a week."
+          ],
+          "mistake": {
+            "wrong": "Can we move the meeting on earlier?",
+            "right": "Can we bring the meeting forward?"
+          }
+        },
+        {
+          "code": "PV15",
+          "phrase": "come up",
+          "plainer": "happen unexpectedly",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Coś wypadło. Najczęściej: Something's come up.",
+          "examples": [
+            "Sorry, something's come up. Can we talk tomorrow?",
+            "A few problems came up during the test."
+          ],
+          "mistake": {
+            "wrong": "Something fell out, I can't come.",
+            "right": "Something's come up, I can't come.",
+            "note": "A word-for-word version of coś wypadło."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS6",
+      "kind": "collocation",
+      "topic": "Talking and keeping your word",
+      "items": [
+        {
+          "code": "CO11",
+          "phrase": "change the subject",
+          "plainer": "talk about something else",
+          "polish": "zmienić temat",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zacząć mówić o czymś innym. Temat rozmowy to subject, nie theme.",
+          "examples": [
+            "Don't change the subject!",
+            "She quickly changed the subject."
+          ],
+          "mistake": {
+            "wrong": "Don't change the theme!",
+            "right": "Don't change the subject!"
+          }
+        },
+        {
+          "code": "CO12",
+          "phrase": "keep a promise",
+          "plainer": "do what you promised",
+          "polish": "dotrzymać obietnicy",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Obietnicy się dotrzymuje (keep) albo się ją łamie (break).",
+          "examples": [
+            "He always keeps his promises.",
+            "You broke your promise."
+          ],
+          "mistake": {
+            "wrong": "He always holds his promises.",
+            "right": "He always keeps his promises."
+          }
+        },
+        {
+          "code": "CO13",
+          "phrase": "tell the truth",
+          "plainer": "be honest",
+          "polish": "mówić prawdę",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Mówić prawdę to zawsze tell, tak samo jak z lie, story i joke.",
+          "examples": [
+            "To tell the truth, I'd forgotten.",
+            "Are you telling me the truth?"
+          ],
+          "mistake": {
+            "wrong": "Are you saying the truth?",
+            "right": "Are you telling the truth?"
+          }
+        },
+        {
+          "code": "CO14",
+          "phrase": "make small talk",
+          "plainer": "talk about nothing important",
+          "polish": "rozmawiać o niczym",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Luźna pogawędka z grzeczności. Bez a.",
+          "examples": [
+            "I'm terrible at making small talk.",
+            "We made small talk in the lift."
+          ],
+          "mistake": {
+            "wrong": "We did a small talk in the lift.",
+            "right": "We made small talk in the lift."
+          }
+        },
+        {
+          "code": "CO15",
+          "phrase": "have a word",
+          "plainer": "talk for a moment",
+          "polish": "zamienić słowo",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Krótka rozmowa na osobności, bywa zapowiedzią uwagi.",
+          "examples": [
+            "Can I have a word with you?",
+            "I'll have a word with him about it."
+          ],
+          "mistake": {
+            "wrong": "Can I change a word with you?",
+            "right": "Can I have a word with you?"
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS7",
+      "kind": "phrasal-verb",
+      "topic": "Taking on work",
+      "items": [
+        {
+          "code": "PV16",
+          "phrase": "take on",
+          "plainer": "accept (work)",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wziąć na siebie zadanie, projekt, odpowiedzialność.",
+          "examples": [
+            "I can't take on any more work.",
+            "She took on a new project."
+          ],
+          "mistake": {
+            "wrong": "I can't take on me more work.",
+            "right": "I can't take on any more work."
+          }
+        },
+        {
+          "code": "PV17",
+          "phrase": "take over",
+          "plainer": "start doing instead of somebody",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przejąć po kimś obowiązki lub kontrolę.",
+          "examples": [
+            "Who's taking over from Marta?",
+            "I took over the team in March."
+          ],
+          "mistake": {
+            "wrong": "I overtook the team in March.",
+            "right": "I took over the team in March.",
+            "note": "Overtake means to pass a car."
+          }
+        },
+        {
+          "code": "PV18",
+          "phrase": "hand over",
+          "plainer": "give, pass",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przekazać: rzecz, sprawę, obowiązki.",
+          "examples": [
+            "I'll hand over my tasks before the holiday.",
+            "Let me hand you over to Tom."
+          ],
+          "mistake": {
+            "wrong": "I'll give over my tasks.",
+            "right": "I'll hand over my tasks."
+          }
+        },
+        {
+          "code": "PV19",
+          "phrase": "step in",
+          "plainer": "help in a difficult moment",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wkroczyć, włączyć się, gdy trzeba pomóc albo kogoś zastąpić.",
+          "examples": [
+            "Thanks for stepping in while I was ill.",
+            "The manager had to step in."
+          ],
+          "mistake": {
+            "wrong": "The manager had to step into.",
+            "right": "The manager had to step in."
+          }
+        },
+        {
+          "code": "PV20",
+          "phrase": "set up",
+          "plainer": "create, prepare, arrange",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Założyć, skonfigurować, zorganizować.",
+          "examples": [
+            "Can you set up a call for Monday?",
+            "He set up his own company."
+          ],
+          "mistake": {
+            "wrong": "He set up it last year.",
+            "right": "He set it up last year."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS8",
+      "kind": "collocation",
+      "topic": "Work that gets done",
+      "items": [
+        {
+          "code": "CO16",
+          "phrase": "meet a deadline",
+          "plainer": "finish on time",
+          "polish": "dotrzymać terminu",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Terminowi się sprostaje: meet. Nie zdążyć: miss a deadline.",
+          "examples": [
+            "We worked late to meet the deadline.",
+            "I've never missed a deadline."
+          ],
+          "mistake": {
+            "wrong": "We kept the term.",
+            "right": "We met the deadline.",
+            "note": "Term is a false friend of termin."
+          }
+        },
+        {
+          "code": "CO17",
+          "phrase": "reach an agreement",
+          "plainer": "agree in the end",
+          "polish": "dojść do porozumienia",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Reach działa też z decision i conclusion.",
+          "examples": [
+            "We finally reached an agreement.",
+            "They couldn't reach an agreement on the price."
+          ],
+          "mistake": {
+            "wrong": "We came to the agreement point.",
+            "right": "We reached an agreement."
+          }
+        },
+        {
+          "code": "CO18",
+          "phrase": "raise an issue",
+          "plainer": "mention a problem",
+          "polish": "poruszyć kwestię",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Raise, nie rise: ktoś podnosi kwestię.",
+          "examples": [
+            "I'd like to raise an issue with the schedule.",
+            "She raised the issue at the meeting."
+          ],
+          "mistake": {
+            "wrong": "She rose the issue at the meeting.",
+            "right": "She raised the issue at the meeting."
+          }
+        },
+        {
+          "code": "CO19",
+          "phrase": "give a presentation",
+          "plainer": "present something",
+          "polish": "zrobić prezentację",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Prezentację się daje albo prowadzi: give. Do też słychać w mowie.",
+          "examples": [
+            "I'm giving a presentation on Tuesday.",
+            "She gave a great presentation."
+          ],
+          "mistake": {
+            "wrong": "I have a presentation to say on Tuesday.",
+            "right": "I'm giving a presentation on Tuesday."
+          }
+        },
+        {
+          "code": "CO20",
+          "phrase": "give feedback",
+          "plainer": "say what you think of the work",
+          "polish": "dać informację zwrotną",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Powiedzieć, co myślisz o czyjejś pracy. Rzeczownik niepoliczalny: some feedback.",
+          "examples": [
+            "Could you give me some feedback on my draft?",
+            "He gave us useful feedback."
+          ],
+          "mistake": {
+            "wrong": "He gave us useful feedbacks.",
+            "right": "He gave us useful feedback."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS9",
+      "kind": "phrasal-verb",
+      "topic": "Keeping pace",
+      "items": [
+        {
+          "code": "PV21",
+          "phrase": "catch up",
+          "plainer": "do what you missed",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nadrobić zaległości. Z ludźmi: pogadać, co nowego.",
+          "examples": [
+            "I need to catch up on my emails.",
+            "Let's have a coffee and catch up."
+          ],
+          "mistake": {
+            "wrong": "I must make up for my emails.",
+            "right": "I must catch up on my emails."
+          }
+        },
+        {
+          "code": "PV22",
+          "phrase": "keep up with",
+          "plainer": "go as fast as",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nadążać za kimś, za tempem, za nowościami.",
+          "examples": [
+            "Slow down, I can't keep up with you.",
+            "It's hard to keep up with the changes."
+          ],
+          "mistake": {
+            "wrong": "I can't follow up with you, slow down.",
+            "right": "I can't keep up with you, slow down."
+          }
+        },
+        {
+          "code": "PV23",
+          "phrase": "fall behind",
+          "plainer": "be late with work",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zostawać w tyle, mieć opóźnienie.",
+          "examples": [
+            "We've fallen behind schedule.",
+            "I fell behind with my payments."
+          ],
+          "mistake": {
+            "wrong": "We have a delay with the plan of two weeks.",
+            "right": "We've fallen two weeks behind."
+          }
+        },
+        {
+          "code": "PV24",
+          "phrase": "run out of",
+          "plainer": "have no more",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Skończyło się: czas, mleko, pomysły. Podmiotem jest osoba.",
+          "examples": [
+            "We've run out of milk.",
+            "I'm running out of ideas."
+          ],
+          "mistake": {
+            "wrong": "The milk ended.",
+            "right": "We've run out of milk."
+          }
+        },
+        {
+          "code": "PV25",
+          "phrase": "get on with",
+          "plainer": "continue, start working",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zabrać się dalej za robotę. Z osobą: dogadywać się.",
+          "examples": [
+            "I'll let you get on with your work.",
+            "Let's get on with it."
+          ],
+          "mistake": {
+            "wrong": "Let's get on it with.",
+            "right": "Let's get on with it."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS10",
+      "kind": "collocation",
+      "topic": "Time",
+      "items": [
+        {
+          "code": "CO21",
+          "phrase": "make time for",
+          "plainer": "find time",
+          "polish": "znaleźć czas",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Świadomie wygospodarować czas na coś ważnego.",
+          "examples": [
+            "I try to make time for reading.",
+            "Thanks for making time for this."
+          ],
+          "mistake": {
+            "wrong": "Thanks that you found the time on this.",
+            "right": "Thanks for making time for this."
+          }
+        },
+        {
+          "code": "CO22",
+          "phrase": "save time",
+          "plainer": "need less time",
+          "polish": "zaoszczędzić czas",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Z osobą: It'll save you an hour.",
+          "examples": [
+            "This script saves me a lot of time.",
+            "Let's meet online to save time."
+          ],
+          "mistake": {
+            "wrong": "It will spare me time.",
+            "right": "It'll save me time."
+          }
+        },
+        {
+          "code": "CO23",
+          "phrase": "run late",
+          "plainer": "be late",
+          "polish": "mieć opóźnienie, spóźniać się",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Jesteś w trakcie spóźniania się. Idealne w wiadomości.",
+          "examples": [
+            "Sorry, I'm running late.",
+            "The meeting's running late."
+          ],
+          "mistake": {
+            "wrong": "I have a delay, sorry.",
+            "right": "Sorry, I'm running late."
+          }
+        },
+        {
+          "code": "CO24",
+          "phrase": "kill time",
+          "plainer": "do something while waiting",
+          "polish": "zabić czas",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zająć się czymś, żeby szybciej minął. Tak jak po polsku, bez the.",
+          "examples": [
+            "We killed time in a bookshop.",
+            "I'm just killing time before my flight."
+          ],
+          "mistake": {
+            "wrong": "We killed the time in a bookshop.",
+            "right": "We killed time in a bookshop."
+          }
+        },
+        {
+          "code": "CO25",
+          "phrase": "lose track of time",
+          "plainer": "not notice how late it is",
+          "polish": "stracić poczucie czasu",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Lose track of działa też z rzeczami, które przestajesz śledzić.",
+          "examples": [
+            "Sorry, I lost track of time.",
+            "I've lost track of how many versions we have."
+          ],
+          "mistake": {
+            "wrong": "I lost the feeling of time.",
+            "right": "I lost track of time."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS11",
+      "kind": "phrasal-verb",
+      "topic": "Systems and tools",
+      "items": [
+        {
+          "code": "PV26",
+          "phrase": "break down",
+          "plainer": "stop working",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zepsuć się: maszyna, auto. O rozmowach: załamać się.",
+          "examples": [
+            "My car broke down on the motorway.",
+            "The talks broke down."
+          ],
+          "mistake": {
+            "wrong": "My car broke itself down.",
+            "right": "My car broke down."
+          }
+        },
+        {
+          "code": "PV27",
+          "phrase": "back up",
+          "plainer": "make a copy",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zrobić kopię zapasową. Z osobą: poprzeć. Rzeczownik: a backup.",
+          "examples": [
+            "Back up your files first.",
+            "Did you back it up?"
+          ],
+          "mistake": {
+            "wrong": "Back up it first.",
+            "right": "Back it up first.",
+            "note": "A pronoun goes in the middle."
+          }
+        },
+        {
+          "code": "PV28",
+          "phrase": "shut down",
+          "plainer": "close, turn off",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wyłączyć system albo zamknąć firmę.",
+          "examples": [
+            "The server shut down during the update.",
+            "They're shutting down the factory."
+          ],
+          "mistake": {
+            "wrong": "The server closed itself.",
+            "right": "The server shut down."
+          }
+        },
+        {
+          "code": "PV29",
+          "phrase": "roll out",
+          "plainer": "introduce step by step",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wdrażać stopniowo dla kolejnych użytkowników.",
+          "examples": [
+            "We're rolling out the new version next week.",
+            "The feature was rolled out to all users."
+          ],
+          "mistake": {
+            "wrong": "We're rolling the new version next week.",
+            "right": "We're rolling out the new version next week."
+          }
+        },
+        {
+          "code": "PV30",
+          "phrase": "try out",
+          "plainer": "test, use for the first time",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wypróbować, sprawdzić, czy pasuje.",
+          "examples": [
+            "Do you want to try out the new editor?",
+            "I tried it out at the weekend."
+          ],
+          "mistake": {
+            "wrong": "I tried out it at the weekend.",
+            "right": "I tried it out at the weekend."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS12",
+      "kind": "collocation",
+      "topic": "Tech and projects",
+      "items": [
+        {
+          "code": "CO26",
+          "phrase": "run a test",
+          "plainer": "test something",
+          "polish": "zrobić test, przeprowadzić test",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Testy, skrypty i kampanie się uruchamia: run.",
+          "examples": [
+            "We ran the tests again last night.",
+            "Can you run a quick test?"
+          ],
+          "mistake": {
+            "wrong": "We made the tests again.",
+            "right": "We ran the tests again."
+          }
+        },
+        {
+          "code": "CO27",
+          "phrase": "make a change",
+          "plainer": "change something",
+          "polish": "wprowadzić zmianę",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zmiany się robi: make changes to something.",
+          "examples": [
+            "I made a few changes to the text.",
+            "Don't make any changes before Monday."
+          ],
+          "mistake": {
+            "wrong": "I introduced few changes in the text.",
+            "right": "I made a few changes to the text."
+          }
+        },
+        {
+          "code": "CO28",
+          "phrase": "meet the requirements",
+          "plainer": "be what was asked for",
+          "polish": "spełnić wymagania",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Meet pasuje też do needs, criteria i expectations.",
+          "examples": [
+            "The design meets all the requirements.",
+            "It didn't meet our expectations."
+          ],
+          "mistake": {
+            "wrong": "The design fulfils all the demands.",
+            "right": "The design meets all the requirements.",
+            "note": "Fulfil the requirements is correct but formal."
+          }
+        },
+        {
+          "code": "CO29",
+          "phrase": "take action",
+          "plainer": "do something about it",
+          "polish": "podjąć działania",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zacząć działać w odpowiedzi na problem. Bez a.",
+          "examples": [
+            "We need to take action now.",
+            "They took action after the first complaint."
+          ],
+          "mistake": {
+            "wrong": "We need to undertake actions now.",
+            "right": "We need to take action now."
+          }
+        },
+        {
+          "code": "CO30",
+          "phrase": "tackle a problem",
+          "plainer": "try to solve a problem",
+          "polish": "zmierzyć się z problemem",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zabrać się za trudny problem. Neutralne, często w pracy.",
+          "examples": [
+            "Let's tackle the biggest problem first.",
+            "How would you tackle this?"
+          ],
+          "mistake": {
+            "wrong": "Let's fight with the biggest problem first.",
+            "right": "Let's tackle the biggest problem first."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS13",
+      "kind": "phrasal-verb",
+      "topic": "Choosing",
+      "items": [
+        {
+          "code": "PV31",
+          "phrase": "weigh up",
+          "plainer": "think about good and bad sides",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Rozważyć za i przeciw. W USA częściej samo weigh.",
+          "examples": [
+            "We weighed up all the options.",
+            "You have to weigh up the risks."
+          ],
+          "mistake": {
+            "wrong": "We weighed on all the options.",
+            "right": "We weighed up all the options."
+          }
+        },
+        {
+          "code": "PV32",
+          "phrase": "think through",
+          "plainer": "think about carefully",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przemyśleć do końca, ze skutkami.",
+          "examples": [
+            "Have you thought it through?",
+            "We didn't think the plan through."
+          ],
+          "mistake": {
+            "wrong": "Have you rethought it well?",
+            "right": "Have you thought it through?",
+            "note": "Rethink means to change your mind."
+          }
+        },
+        {
+          "code": "PV33",
+          "phrase": "narrow down",
+          "plainer": "make a list shorter",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zawęzić wybór, zwykle z to: do tylu.",
+          "examples": [
+            "We've narrowed it down to two candidates.",
+            "Let's narrow down the options."
+          ],
+          "mistake": {
+            "wrong": "We narrowed it to down two.",
+            "right": "We narrowed it down to two."
+          }
+        },
+        {
+          "code": "PV34",
+          "phrase": "rule out",
+          "plainer": "say something is impossible",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wykluczyć przyczynę albo możliwość.",
+          "examples": [
+            "We can rule out a network problem.",
+            "I wouldn't rule it out."
+          ],
+          "mistake": {
+            "wrong": "We can rule a network problem.",
+            "right": "We can rule out a network problem."
+          }
+        },
+        {
+          "code": "PV35",
+          "phrase": "go for",
+          "plainer": "choose",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zdecydować się na coś. Go for it! to zachęta: śmiało!",
+          "examples": [
+            "I'll go for the fish.",
+            "In the end we went for the cheaper one."
+          ],
+          "mistake": {
+            "wrong": "I'll go on the fish.",
+            "right": "I'll go for the fish."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS14",
+      "kind": "collocation",
+      "topic": "Opinions and conclusions",
+      "items": [
+        {
+          "code": "CO31",
+          "phrase": "draw a conclusion",
+          "plainer": "conclude, decide what it means",
+          "polish": "wyciągnąć wniosek",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wnioski się rysuje: draw. Z from: z czegoś.",
+          "examples": [
+            "It's too early to draw any conclusions.",
+            "What conclusion did you draw from the data?"
+          ],
+          "mistake": {
+            "wrong": "It's too early to pull out conclusions.",
+            "right": "It's too early to draw conclusions."
+          }
+        },
+        {
+          "code": "CO32",
+          "phrase": "jump to conclusions",
+          "plainer": "decide too quickly",
+          "polish": "wyciągać pochopne wnioski",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Osądzić coś za szybko. Zawsze liczba mnoga, zwykle w przestrodze.",
+          "examples": [
+            "Let's not jump to conclusions.",
+            "You're jumping to conclusions."
+          ],
+          "mistake": {
+            "wrong": "Let's not make fast conclusions.",
+            "right": "Let's not jump to conclusions."
+          }
+        },
+        {
+          "code": "CO33",
+          "phrase": "have an impact on",
+          "plainer": "change, influence",
+          "polish": "mieć wpływ",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wpływać na coś: zawsze z on, nie z to. Mocniej: a huge impact.",
+          "examples": [
+            "The delay had a big impact on the team.",
+            "It won't have any impact on users."
+          ],
+          "mistake": {
+            "wrong": "It had a big influence for the team.",
+            "right": "It had a big impact on the team."
+          }
+        },
+        {
+          "code": "CO34",
+          "phrase": "play a part in",
+          "plainer": "be one of the reasons",
+          "polish": "odegrać rolę",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przyczynić się do czegoś. Play a role działa tak samo.",
+          "examples": [
+            "Luck played a part in it.",
+            "She played a big part in our success."
+          ],
+          "mistake": {
+            "wrong": "Luck acted a role in it.",
+            "right": "Luck played a part in it."
+          }
+        },
+        {
+          "code": "CO35",
+          "phrase": "pay attention to",
+          "plainer": "listen or look carefully",
+          "polish": "zwracać uwagę",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Uwagę się płaci: pay. Z to.",
+          "examples": [
+            "Pay attention to the details.",
+            "Sorry, I wasn't paying attention."
+          ],
+          "mistake": {
+            "wrong": "I didn't turn attention on it.",
+            "right": "I didn't pay attention to it."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS15",
+      "kind": "phrasal-verb",
+      "topic": "Getting on with people",
+      "items": [
+        {
+          "code": "PV36",
+          "phrase": "get on",
+          "plainer": "be friends, like each other",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Dogadywać się. W USA: get along. Z with, gdy podajesz osobę.",
+          "examples": [
+            "We get on really well.",
+            "How do you get on with your boss?"
+          ],
+          "mistake": {
+            "wrong": "We get on us really well.",
+            "right": "We get on really well."
+          }
+        },
+        {
+          "code": "PV37",
+          "phrase": "count on",
+          "plainer": "be sure somebody will help",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Liczyć na kogoś. Tak samo: rely on.",
+          "examples": [
+            "You can always count on her.",
+            "I'm counting on you."
+          ],
+          "mistake": {
+            "wrong": "I'm counting for you.",
+            "right": "I'm counting on you."
+          }
+        },
+        {
+          "code": "PV38",
+          "phrase": "look up to",
+          "plainer": "admire",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Podziwiać, brać za wzór.",
+          "examples": [
+            "I've always looked up to my sister.",
+            "He needs someone to look up to."
+          ],
+          "mistake": {
+            "wrong": "I've always looked up at my sister.",
+            "right": "I've always looked up to my sister.",
+            "note": "Look up at is about where your eyes go."
+          }
+        },
+        {
+          "code": "PV39",
+          "phrase": "stand up for",
+          "plainer": "defend",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Stanąć w czyjejś obronie albo bronić swojego.",
+          "examples": [
+            "Thanks for standing up for me.",
+            "You should stand up for yourself."
+          ],
+          "mistake": {
+            "wrong": "Thanks for standing for me up.",
+            "right": "Thanks for standing up for me."
+          }
+        },
+        {
+          "code": "PV40",
+          "phrase": "hang out",
+          "plainer": "spend free time together",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Spędzać razem czas bez planu. Potoczne.",
+          "examples": [
+            "We used to hang out a lot.",
+            "Do you want to hang out on Saturday?"
+          ],
+          "mistake": {
+            "wrong": "We used to hang out us a lot.",
+            "right": "We used to hang out a lot."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS16",
+      "kind": "collocation",
+      "topic": "People and feelings",
+      "items": [
+        {
+          "code": "CO36",
+          "phrase": "lose touch",
+          "plainer": "stop writing or calling",
+          "polish": "stracić kontakt",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przestać się odzywać do siebie. Bez the. Przeciwnie: keep in touch, stay in touch.",
+          "examples": [
+            "We lost touch after university.",
+            "Let's keep in touch."
+          ],
+          "mistake": {
+            "wrong": "We lost the contact after university.",
+            "right": "We lost touch after university."
+          }
+        },
+        {
+          "code": "CO37",
+          "phrase": "lose your temper",
+          "plainer": "suddenly get angry",
+          "polish": "stracić panowanie nad sobą",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wybuchnąć złością. Z with: na kogoś.",
+          "examples": [
+            "I'm sorry I lost my temper.",
+            "He never loses his temper with the kids."
+          ],
+          "mistake": {
+            "wrong": "I lost my nerves.",
+            "right": "I lost my temper.",
+            "note": "A word-for-word version of straciłem nerwy."
+          }
+        },
+        {
+          "code": "CO38",
+          "phrase": "get on somebody's nerves",
+          "plainer": "annoy",
+          "polish": "działać na nerwy",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Podmiotem jest to, co drażni.",
+          "examples": [
+            "That noise is getting on my nerves.",
+            "He really gets on my nerves."
+          ],
+          "mistake": {
+            "wrong": "That noise acts on my nerves.",
+            "right": "That noise is getting on my nerves."
+          }
+        },
+        {
+          "code": "CO39",
+          "phrase": "have something in common",
+          "plainer": "be similar",
+          "polish": "mieć coś wspólnego",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Mieć wspólne cechy lub zainteresowania, nie związek ze sprawą.",
+          "examples": [
+            "We have a lot in common.",
+            "I've got nothing in common with him."
+          ],
+          "mistake": {
+            "wrong": "We have a lot of common.",
+            "right": "We have a lot in common."
+          }
+        },
+        {
+          "code": "CO40",
+          "phrase": "take somebody's side",
+          "plainer": "support in an argument",
+          "polish": "stanąć po czyjejś stronie",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Side w liczbie mnogiej, gdy nie chcesz wybierać: take sides.",
+          "examples": [
+            "You always take her side.",
+            "I don't want to take sides."
+          ],
+          "mistake": {
+            "wrong": "You always stand on her side.",
+            "right": "You always take her side."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS17",
+      "kind": "phrasal-verb",
+      "topic": "Friction",
+      "items": [
+        {
+          "code": "PV41",
+          "phrase": "fall out",
+          "plainer": "argue and stop being friends",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Pokłócić się i przestać się odzywać. Z with i over.",
+          "examples": [
+            "They fell out over money.",
+            "I've fallen out with my neighbour."
+          ],
+          "mistake": {
+            "wrong": "They quarrelled themselves over money.",
+            "right": "They fell out over money."
+          }
+        },
+        {
+          "code": "PV42",
+          "phrase": "put up with",
+          "plainer": "accept something unpleasant",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Znosić, tolerować. Dużo częstsze w mowie niż tolerate.",
+          "examples": [
+            "I can't put up with the noise any more.",
+            "How do you put up with him?"
+          ],
+          "mistake": {
+            "wrong": "I can't stand up with the noise.",
+            "right": "I can't put up with the noise."
+          }
+        },
+        {
+          "code": "PV43",
+          "phrase": "let down",
+          "plainer": "disappoint",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zawieść kogoś, kto na ciebie liczył.",
+          "examples": [
+            "I don't want to let you down.",
+            "I feel really let down."
+          ],
+          "mistake": {
+            "wrong": "I don't want to let down you.",
+            "right": "I don't want to let you down."
+          }
+        },
+        {
+          "code": "PV44",
+          "phrase": "look down on",
+          "plainer": "think you are better",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Patrzeć na kogoś z góry.",
+          "examples": [
+            "She looks down on people without a degree.",
+            "Nobody likes being looked down on."
+          ],
+          "mistake": {
+            "wrong": "She looks on people from up.",
+            "right": "She looks down on people."
+          }
+        },
+        {
+          "code": "PV45",
+          "phrase": "talk into",
+          "plainer": "persuade",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Namówić na coś, potem -ing. Odwieść: talk out of.",
+          "examples": [
+            "He talked me into buying a bike.",
+            "Don't let them talk you into it."
+          ],
+          "mistake": {
+            "wrong": "He talked me into to buy a bike.",
+            "right": "He talked me into buying a bike."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS18",
+      "kind": "collocation",
+      "topic": "Helping and trying",
+      "items": [
+        {
+          "code": "CO41",
+          "phrase": "do somebody a favour",
+          "plainer": "help",
+          "polish": "zrobić komuś przysługę",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Najczęściej w prośbie: Could you do me a favour?",
+          "examples": [
+            "Could you do me a favour?",
+            "She did me a huge favour."
+          ],
+          "mistake": {
+            "wrong": "Could you make me a favour?",
+            "right": "Could you do me a favour?"
+          }
+        },
+        {
+          "code": "CO42",
+          "phrase": "do your best",
+          "plainer": "try as hard as you can",
+          "polish": "dać z siebie wszystko",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Postaram się, jak mogę. Bez the i z odpowiednim my, your, his.",
+          "examples": [
+            "I'll do my best to finish today.",
+            "We all did our best."
+          ],
+          "mistake": {
+            "wrong": "I'll give the best from me.",
+            "right": "I'll do my best."
+          }
+        },
+        {
+          "code": "CO43",
+          "phrase": "do a good job",
+          "plainer": "work well",
+          "polish": "dobrze się spisać",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Pochwała: You did a great job.",
+          "examples": [
+            "You did a great job on the slides.",
+            "They're doing a good job."
+          ],
+          "mistake": {
+            "wrong": "You made a good job on the slides.",
+            "right": "You did a good job on the slides."
+          }
+        },
+        {
+          "code": "CO44",
+          "phrase": "do research",
+          "plainer": "study, look for information",
+          "polish": "robić badania",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Szukać informacji lub prowadzić badania. Niepoliczalne: some research, nie researches.",
+          "examples": [
+            "I did some research before I bought it.",
+            "She does research on sleep."
+          ],
+          "mistake": {
+            "wrong": "I made some researches before I bought it.",
+            "right": "I did some research before I bought it."
+          }
+        },
+        {
+          "code": "CO45",
+          "phrase": "set an example",
+          "plainer": "show others how to behave",
+          "polish": "dawać przykład",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Swoim zachowaniem. Give an example to podać przykład w rozmowie.",
+          "examples": [
+            "Managers should set an example.",
+            "You're setting a bad example."
+          ],
+          "mistake": {
+            "wrong": "Managers should give a good example with themselves.",
+            "right": "Managers should set a good example."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS19",
+      "kind": "phrasal-verb",
+      "topic": "Yes, no and changing your mind",
+      "items": [
+        {
+          "code": "PV46",
+          "phrase": "turn down",
+          "plainer": "refuse",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Odrzucić ofertę, zaproszenie. O dźwięku: ściszyć.",
+          "examples": [
+            "I turned down the job.",
+            "They turned us down."
+          ],
+          "mistake": {
+            "wrong": "I turned down from the job.",
+            "right": "I turned down the job."
+          }
+        },
+        {
+          "code": "PV47",
+          "phrase": "give in",
+          "plainer": "agree after a long no",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Ulec, ustąpić pod naciskiem.",
+          "examples": [
+            "I finally gave in and bought him a phone.",
+            "Don't give in to pressure."
+          ],
+          "mistake": {
+            "wrong": "I gave up to his pressure.",
+            "right": "I gave in to his pressure.",
+            "note": "Give up means to stop trying."
+          }
+        },
+        {
+          "code": "PV48",
+          "phrase": "back out",
+          "plainer": "decide not to do it",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wycofać się z czegoś, co się obiecało. Z of.",
+          "examples": [
+            "They backed out of the deal.",
+            "It's too late to back out now."
+          ],
+          "mistake": {
+            "wrong": "They withdrew themselves from the deal.",
+            "right": "They backed out of the deal."
+          }
+        },
+        {
+          "code": "PV49",
+          "phrase": "go ahead",
+          "plainer": "start, do it",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Śmiało, proszę. Z with: przystąpić do czegoś.",
+          "examples": [
+            "Can I ask something? Sure, go ahead.",
+            "We decided to go ahead with the plan."
+          ],
+          "mistake": {
+            "wrong": "Go ahead to ask.",
+            "right": "Go ahead and ask."
+          }
+        },
+        {
+          "code": "PV50",
+          "phrase": "stick to",
+          "plainer": "not change",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Trzymać się planu, tematu, zasad.",
+          "examples": [
+            "Let's stick to the plan.",
+            "Please stick to the point."
+          ],
+          "mistake": {
+            "wrong": "Let's keep us to the plan.",
+            "right": "Let's stick to the plan."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS20",
+      "kind": "collocation",
+      "topic": "Adjectives that go with nouns",
+      "items": [
+        {
+          "code": "CO46",
+          "phrase": "heavy traffic",
+          "plainer": "many cars",
+          "polish": "duży ruch",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Ruch i deszcz są heavy, nie big.",
+          "examples": [
+            "We got stuck in heavy traffic.",
+            "Expect heavy traffic tomorrow morning."
+          ],
+          "mistake": {
+            "wrong": "There was a big traffic.",
+            "right": "There was heavy traffic."
+          }
+        },
+        {
+          "code": "CO47",
+          "phrase": "heavy rain",
+          "plainer": "a lot of rain",
+          "polish": "ulewny deszcz",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Deszcz jest ciężki, a nie silny. Z czasownikiem: It's raining heavily.",
+          "examples": [
+            "The match was cancelled because of heavy rain.",
+            "Heavy rain is forecast for tonight."
+          ],
+          "mistake": {
+            "wrong": "There was a strong rain.",
+            "right": "There was heavy rain."
+          }
+        },
+        {
+          "code": "CO48",
+          "phrase": "strong accent",
+          "plainer": "an accent that is easy to hear",
+          "polish": "silny akcent",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Także thick accent, trochę bardziej potocznie.",
+          "examples": [
+            "He speaks with a strong Scottish accent.",
+            "Do I have a strong accent?"
+          ],
+          "mistake": {
+            "wrong": "He has a hard accent.",
+            "right": "He has a strong accent.",
+            "note": "A hard accent is a word-for-word version of twardy akcent."
+          }
+        },
+        {
+          "code": "CO49",
+          "phrase": "close friend",
+          "plainer": "very good friend",
+          "polish": "bliski przyjaciel",
+          "cefr": "A2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Close czytamy z s na końcu, jak w dose.",
+          "examples": [
+            "She's a close friend of mine.",
+            "We've been close friends for years."
+          ],
+          "mistake": {
+            "wrong": "She's my near friend.",
+            "right": "She's a close friend of mine."
+          }
+        },
+        {
+          "code": "CO50",
+          "phrase": "slim chance",
+          "plainer": "small chance",
+          "polish": "nikła szansa",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Mocniej o małej szansie. Przeciwnie: a good chance.",
+          "examples": [
+            "There's a slim chance we'll finish today.",
+            "Our chances are pretty slim."
+          ],
+          "mistake": {
+            "wrong": "There's a weak chance.",
+            "right": "There's a slim chance."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS21",
+      "kind": "phrasal-verb",
+      "topic": "Feelings",
+      "items": [
+        {
+          "code": "PV51",
+          "phrase": "calm down",
+          "plainer": "stop being upset",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Uspokoić się albo kogoś. Powiedziane wprost bywa odebrane źle.",
+          "examples": [
+            "Give me a minute to calm down.",
+            "She managed to calm him down."
+          ],
+          "mistake": {
+            "wrong": "Calm down yourself.",
+            "right": "Calm down."
+          }
+        },
+        {
+          "code": "PV52",
+          "phrase": "cheer up",
+          "plainer": "become happier",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Rozchmurzyć się, pocieszyć kogoś.",
+          "examples": [
+            "Cheer up, it's not that bad.",
+            "I bought her flowers to cheer her up."
+          ],
+          "mistake": {
+            "wrong": "I wanted to cheer up her.",
+            "right": "I wanted to cheer her up."
+          }
+        },
+        {
+          "code": "PV53",
+          "phrase": "get down",
+          "plainer": "make sad",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przygnębiać, dołować: podmiotem jest przyczyna.",
+          "examples": [
+            "This weather's really getting me down.",
+            "Don't let it get you down."
+          ],
+          "mistake": {
+            "wrong": "This weather gets down me.",
+            "right": "This weather gets me down."
+          }
+        },
+        {
+          "code": "PV54",
+          "phrase": "wear out",
+          "plainer": "make very tired",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wykończyć kogoś; o rzeczach: zużyć. Worn out: padnięty.",
+          "examples": [
+            "The kids have worn me out.",
+            "I'm completely worn out."
+          ],
+          "mistake": {
+            "wrong": "I'm completely weared out.",
+            "right": "I'm completely worn out."
+          }
+        },
+        {
+          "code": "PV55",
+          "phrase": "get over",
+          "plainer": "feel better after",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Dojść do siebie po chorobie, rozstaniu, porażce.",
+          "examples": [
+            "It took me a week to get over the flu.",
+            "You'll get over it."
+          ],
+          "mistake": {
+            "wrong": "You'll get it over.",
+            "right": "You'll get over it.",
+            "note": "Get something over with means to finish something unpleasant."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS22",
+      "kind": "collocation",
+      "topic": "Stronger than very",
+      "items": [
+        {
+          "code": "CO51",
+          "phrase": "highly recommend",
+          "plainer": "recommend very much",
+          "polish": "gorąco polecać",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Gorąco polecam to po prostu highly recommend.",
+          "examples": [
+            "I highly recommend the soup.",
+            "This course comes highly recommended."
+          ],
+          "mistake": {
+            "wrong": "I hotly recommend the soup.",
+            "right": "I highly recommend the soup."
+          }
+        },
+        {
+          "code": "CO52",
+          "phrase": "fully aware",
+          "plainer": "know very well",
+          "polish": "w pełni świadomy",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Dobrze o czymś wiedzieć. Dalej of albo that. Podobnie: well aware.",
+          "examples": [
+            "I'm fully aware of the risk.",
+            "We're fully aware that it's late."
+          ],
+          "mistake": {
+            "wrong": "I'm in full conscious of the risk.",
+            "right": "I'm fully aware of the risk."
+          }
+        },
+        {
+          "code": "CO53",
+          "phrase": "perfectly normal",
+          "plainer": "quite normal",
+          "polish": "zupełnie normalny",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Perfectly znaczy tu całkiem, zupełnie: też perfectly clear, perfectly fine.",
+          "examples": [
+            "It's perfectly normal to be nervous.",
+            "It's perfectly fine to say no."
+          ],
+          "mistake": {
+            "wrong": "It's fully normal to be nervous.",
+            "right": "It's perfectly normal to be nervous."
+          }
+        },
+        {
+          "code": "CO54",
+          "phrase": "completely different",
+          "plainer": "very different",
+          "polish": "zupełnie inny",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Different nie lubi very aż tak jak completely albo totally.",
+          "examples": [
+            "The new office is completely different.",
+            "That's a completely different question."
+          ],
+          "mistake": {
+            "wrong": "That's a quite other question.",
+            "right": "That's a completely different question."
+          }
+        },
+        {
+          "code": "CO55",
+          "phrase": "widely used",
+          "plainer": "used by many people",
+          "polish": "powszechnie używany",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Widely pasuje też do known, available i accepted.",
+          "examples": [
+            "It's a widely used library.",
+            "English is widely spoken there."
+          ],
+          "mistake": {
+            "wrong": "It's a commonly spread library.",
+            "right": "It's a widely used library."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS23",
+      "kind": "phrasal-verb",
+      "topic": "Habits and home",
+      "items": [
+        {
+          "code": "PV56",
+          "phrase": "cut down on",
+          "plainer": "use or do less",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Ograniczyć: kawę, cukier, ekran.",
+          "examples": [
+            "I'm trying to cut down on coffee.",
+            "We need to cut down on meetings."
+          ],
+          "mistake": {
+            "wrong": "I try to limit myself with coffee.",
+            "right": "I'm trying to cut down on coffee."
+          }
+        },
+        {
+          "code": "PV57",
+          "phrase": "take up",
+          "plainer": "start a hobby",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zacząć nowe hobby lub sport. Drugie znaczenie: zajmować czas lub miejsce.",
+          "examples": [
+            "I've taken up running.",
+            "It takes up too much time."
+          ],
+          "mistake": {
+            "wrong": "I took up to run.",
+            "right": "I've taken up running."
+          }
+        },
+        {
+          "code": "PV58",
+          "phrase": "get into",
+          "plainer": "become interested in",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wciągnąć się w coś. Be into: lubić.",
+          "examples": [
+            "I got into photography last year.",
+            "I couldn't get into that series."
+          ],
+          "mistake": {
+            "wrong": "I pulled myself in photography.",
+            "right": "I got into photography."
+          }
+        },
+        {
+          "code": "PV59",
+          "phrase": "give up",
+          "plainer": "stop doing, stop trying",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Rzucić nawyk albo się poddać. Potem -ing.",
+          "examples": [
+            "She gave up smoking.",
+            "Don't give up now."
+          ],
+          "mistake": {
+            "wrong": "She gave up to smoke.",
+            "right": "She gave up smoking."
+          }
+        },
+        {
+          "code": "PV60",
+          "phrase": "stay up",
+          "plainer": "not go to bed",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nie kłaść się spać do późna.",
+          "examples": [
+            "We stayed up until two.",
+            "Don't stay up too late."
+          ],
+          "mistake": {
+            "wrong": "We didn't sleep to two.",
+            "right": "We stayed up until two."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS24",
+      "kind": "collocation",
+      "topic": "Everyday life",
+      "items": [
+        {
+          "code": "CO56",
+          "phrase": "make the bed",
+          "plainer": "tidy the bed",
+          "polish": "pościelić łóżko",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Rano, po wstaniu. Zmienić pościel: change the sheets.",
+          "examples": [
+            "I never make the bed at weekends.",
+            "Have you made your bed?"
+          ],
+          "mistake": {
+            "wrong": "I never do the bed.",
+            "right": "I never make the bed."
+          }
+        },
+        {
+          "code": "CO57",
+          "phrase": "do the dishes",
+          "plainer": "wash the plates",
+          "polish": "zmywać naczynia",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Z domowymi obowiązkami zwykle do: do the laundry, do the shopping.",
+          "examples": [
+            "I'll cook if you do the dishes.",
+            "Who's doing the dishes tonight?"
+          ],
+          "mistake": {
+            "wrong": "I'll cook if you make the dishes.",
+            "right": "I'll cook if you do the dishes."
+          }
+        },
+        {
+          "code": "CO58",
+          "phrase": "catch a cold",
+          "plainer": "get ill",
+          "polish": "przeziębić się",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zaraza się łapie: catch. Mieć katar: have a cold.",
+          "examples": [
+            "I caught a cold on holiday.",
+            "You'll catch a cold like that."
+          ],
+          "mistake": {
+            "wrong": "I got cold on holiday, now I'm coughing.",
+            "right": "I caught a cold on holiday, now I'm coughing.",
+            "note": "Get cold is about temperature."
+          }
+        },
+        {
+          "code": "CO59",
+          "phrase": "run errands",
+          "plainer": "do small jobs in town",
+          "polish": "załatwiać sprawy na mieście",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Poczta, bank, apteka: drobne sprawy, które załatwiasz poza domem.",
+          "examples": [
+            "I've got to run some errands after work.",
+            "He's out running errands."
+          ],
+          "mistake": {
+            "wrong": "I have to settle some things on the town.",
+            "right": "I have to run some errands."
+          }
+        },
+        {
+          "code": "CO60",
+          "phrase": "get some sleep",
+          "plainer": "sleep",
+          "polish": "przespać się",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Częste w radach i przy pożegnaniu wieczorem.",
+          "examples": [
+            "You should get some sleep.",
+            "I didn't get much sleep last night."
+          ],
+          "mistake": {
+            "wrong": "You should make some sleep.",
+            "right": "You should get some sleep."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS25",
+      "kind": "phrasal-verb",
+      "topic": "Papers and information",
+      "items": [
+        {
+          "code": "PV61",
+          "phrase": "put together",
+          "plainer": "prepare from parts",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Złożyć: ofertę, zespół, prezentację; także meble.",
+          "examples": [
+            "I'll put together a short summary.",
+            "Can you put a list together?"
+          ],
+          "mistake": {
+            "wrong": "I'll fold a short summary.",
+            "right": "I'll put together a short summary.",
+            "note": "Fold is what you do with paper."
+          }
+        },
+        {
+          "code": "PV62",
+          "phrase": "leave out",
+          "plainer": "not include",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Pominąć, przypadkiem lub celowo.",
+          "examples": [
+            "You left out the most important part.",
+            "Leave that bit out."
+          ],
+          "mistake": {
+            "wrong": "You leaved out the price.",
+            "right": "You left out the price."
+          }
+        },
+        {
+          "code": "PV63",
+          "phrase": "fill in",
+          "plainer": "complete (a form)",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wypełnić formularz. Z osobą: fill somebody in, wprowadzić w temat.",
+          "examples": [
+            "Please fill in this form.",
+            "Can you fill me in on what happened?"
+          ],
+          "mistake": {
+            "wrong": "Please fulfil this form.",
+            "right": "Please fill in this form.",
+            "note": "Fulfil is for promises and conditions."
+          }
+        },
+        {
+          "code": "PV64",
+          "phrase": "draw up",
+          "plainer": "write (a contract, a plan)",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Sporządzić dokument, plan, listę. Brzmi rzeczowo.",
+          "examples": [
+            "The lawyer's drawing up a contract.",
+            "We drew up a list of risks."
+          ],
+          "mistake": {
+            "wrong": "The lawyer is making up a contract.",
+            "right": "The lawyer is drawing up a contract.",
+            "note": "Make up means to invent."
+          }
+        },
+        {
+          "code": "PV65",
+          "phrase": "pass on",
+          "plainer": "tell or give to another person",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Przekazać dalej wiadomość lub rzecz.",
+          "examples": [
+            "Could you pass the message on to Tom?",
+            "I'll pass it on."
+          ],
+          "mistake": {
+            "wrong": "Could you transfer the message to Tom?",
+            "right": "Could you pass the message on to Tom?"
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS26",
+      "kind": "collocation",
+      "topic": "Problems and discussions",
+      "items": [
+        {
+          "code": "CO61",
+          "phrase": "face a challenge",
+          "plainer": "have a difficult task",
+          "polish": "stanąć przed wyzwaniem",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Mieć przed sobą trudne zadanie. Face bez przyimka, tak samo: face a problem.",
+          "examples": [
+            "We're facing a big challenge this year.",
+            "What challenges did you face?"
+          ],
+          "mistake": {
+            "wrong": "We stand before a big challenge.",
+            "right": "We're facing a big challenge."
+          }
+        },
+        {
+          "code": "CO62",
+          "phrase": "find a solution",
+          "plainer": "solve the problem",
+          "polish": "znaleźć rozwiązanie",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Rozwiązanie czegoś łączy się z to, a nie z of: a solution to the problem.",
+          "examples": [
+            "We need to find a solution to this.",
+            "They found a simple solution."
+          ],
+          "mistake": {
+            "wrong": "We need to find a solution of this problem.",
+            "right": "We need to find a solution to this problem."
+          }
+        },
+        {
+          "code": "CO63",
+          "phrase": "cause trouble",
+          "plainer": "make problems",
+          "polish": "sprawiać kłopoty",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Być źródłem kłopotów. Trouble jest niepoliczalne: bez a i bez -s.",
+          "examples": [
+            "That old printer always causes trouble.",
+            "I don't want to cause any trouble."
+          ],
+          "mistake": {
+            "wrong": "It always makes troubles.",
+            "right": "It always causes trouble."
+          }
+        },
+        {
+          "code": "CO64",
+          "phrase": "have trouble",
+          "plainer": "find it difficult",
+          "polish": "mieć kłopot",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Gdy coś ci nie idzie. Dalej od razu -ing, bez to: have trouble sleeping, czyli źle sypiać.",
+          "examples": [
+            "I'm having trouble logging in.",
+            "Did you have any trouble finding us?"
+          ],
+          "mistake": {
+            "wrong": "I have a trouble to log in.",
+            "right": "I'm having trouble logging in."
+          }
+        },
+        {
+          "code": "CO65",
+          "phrase": "have an argument",
+          "plainer": "argue",
+          "polish": "pokłócić się",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Argument to tu kłótnia, a nie tylko argument w dyskusji.",
+          "examples": [
+            "We had an argument about money.",
+            "They're always having arguments."
+          ],
+          "mistake": {
+            "wrong": "We made a quarrel about money.",
+            "right": "We had an argument about money."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS27",
+      "kind": "phrasal-verb",
+      "topic": "Getting your message across",
+      "items": [
+        {
+          "code": "PV66",
+          "phrase": "get back to",
+          "plainer": "answer later",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Odezwać się z odpowiedzią. Bardzo typowe w pracy.",
+          "examples": [
+            "Let me check and get back to you.",
+            "She never got back to me."
+          ],
+          "mistake": {
+            "wrong": "I'll come back to you with answer.",
+            "right": "I'll get back to you."
+          }
+        },
+        {
+          "code": "PV67",
+          "phrase": "talk through",
+          "plainer": "explain step by step",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Omówić, przeprowadzić kogoś przez coś.",
+          "examples": [
+            "Can you talk me through the process?",
+            "Let's talk it through first."
+          ],
+          "mistake": {
+            "wrong": "Can you talk through me the process?",
+            "right": "Can you talk me through the process?"
+          }
+        },
+        {
+          "code": "PV68",
+          "phrase": "get across",
+          "plainer": "make people understand",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Sprawić, że inni zrozumieją przekaz: get your point across.",
+          "examples": [
+            "It's hard to get this across in an email.",
+            "I couldn't get my point across."
+          ],
+          "mistake": {
+            "wrong": "I couldn't transfer my point.",
+            "right": "I couldn't get my point across."
+          }
+        },
+        {
+          "code": "PV69",
+          "phrase": "speak up",
+          "plainer": "talk louder, say what you think",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Mówić głośniej; też: zabrać głos w swojej sprawie.",
+          "examples": [
+            "Could you speak up a bit?",
+            "If you disagree, please speak up."
+          ],
+          "mistake": {
+            "wrong": "Can you tell it louder?",
+            "right": "Could you speak up?"
+          }
+        },
+        {
+          "code": "PV70",
+          "phrase": "open up",
+          "plainer": "talk about your feelings",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Otworzyć się przed kimś. Z to.",
+          "examples": [
+            "He never opens up to anyone.",
+            "It took her months to open up."
+          ],
+          "mistake": {
+            "wrong": "He never opens himself to anyone.",
+            "right": "He never opens up to anyone."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS28",
+      "kind": "collocation",
+      "topic": "Money",
+      "items": [
+        {
+          "code": "CO66",
+          "phrase": "cost a fortune",
+          "plainer": "be very expensive",
+          "polish": "kosztować majątek",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Być bardzo drogim. Naturalne, żywsze niż very expensive.",
+          "examples": [
+            "The repair cost a fortune.",
+            "Flights cost a fortune in August."
+          ],
+          "mistake": {
+            "wrong": "It costed a fortune.",
+            "right": "It cost a fortune.",
+            "note": "Cost does not change in the past."
+          }
+        },
+        {
+          "code": "CO67",
+          "phrase": "make ends meet",
+          "plainer": "have just enough money",
+          "polish": "wiązać koniec z końcem",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Ledwo wystarcza na życie. Zawsze w tej formie, bez their.",
+          "examples": [
+            "It's hard to make ends meet on one salary.",
+            "They could barely make ends meet."
+          ],
+          "mistake": {
+            "wrong": "It's hard to tie the end with the end.",
+            "right": "It's hard to make ends meet."
+          }
+        },
+        {
+          "code": "CO68",
+          "phrase": "earn a living",
+          "plainer": "get money for living",
+          "polish": "zarabiać na życie",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Z -ing: earn a living writing. Też make a living.",
+          "examples": [
+            "He earns a living as a guide.",
+            "You can't make a living from that."
+          ],
+          "mistake": {
+            "wrong": "He earns on life as a guide.",
+            "right": "He earns a living as a guide."
+          }
+        },
+        {
+          "code": "CO69",
+          "phrase": "split the bill",
+          "plainer": "pay half each",
+          "polish": "podzielić się rachunkiem",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Zapłacić po połowie w restauracji. W USA: split the check.",
+          "examples": [
+            "Shall we split the bill?",
+            "We usually split the bill."
+          ],
+          "mistake": {
+            "wrong": "Shall we divide ourselves with the bill?",
+            "right": "Shall we split the bill?"
+          }
+        },
+        {
+          "code": "CO70",
+          "phrase": "make money",
+          "plainer": "earn",
+          "polish": "zarabiać pieniądze",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Pieniądze się robi: make. Earn też jest poprawne, zwykle o pensji.",
+          "examples": [
+            "The app doesn't make any money.",
+            "She makes good money."
+          ],
+          "mistake": {
+            "wrong": "The app doesn't do any money.",
+            "right": "The app doesn't make any money."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS29",
+      "kind": "phrasal-verb",
+      "topic": "Money and results",
+      "items": [
+        {
+          "code": "PV71",
+          "phrase": "pay off",
+          "plainer": "bring a good result",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Opłacić się. O długu: spłacić.",
+          "examples": [
+            "All that practice paid off.",
+            "We paid off the loan last year."
+          ],
+          "mistake": {
+            "wrong": "The practice paid itself.",
+            "right": "The practice paid off."
+          }
+        },
+        {
+          "code": "PV72",
+          "phrase": "pay back",
+          "plainer": "return money",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Oddać pożyczone pieniądze.",
+          "examples": [
+            "I'll pay you back tomorrow.",
+            "Did he ever pay you back?"
+          ],
+          "mistake": {
+            "wrong": "I'll give you back money tomorrow.",
+            "right": "I'll pay you back tomorrow."
+          }
+        },
+        {
+          "code": "PV73",
+          "phrase": "rip off",
+          "plainer": "charge far too much",
+          "cefr": "C2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zedrzeć z kogoś, naciągnąć. Potoczne. Rzeczownik: a rip-off.",
+          "examples": [
+            "They ripped us off at the airport.",
+            "Ten euros for water? What a rip-off!"
+          ],
+          "mistake": {
+            "wrong": "They ripped off us.",
+            "right": "They ripped us off."
+          }
+        },
+        {
+          "code": "PV74",
+          "phrase": "put aside",
+          "plainer": "save, keep for later",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Odłożyć pieniądze lub czas na konkretny cel.",
+          "examples": [
+            "I put aside a bit of money every month.",
+            "Let's put some time aside for testing."
+          ],
+          "mistake": {
+            "wrong": "I put off a bit of money every month.",
+            "right": "I put aside a bit of money every month.",
+            "note": "Put off means to delay."
+          }
+        },
+        {
+          "code": "PV75",
+          "phrase": "get by",
+          "plainer": "have just enough, manage",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Jakoś sobie radzić: z pieniędzmi albo z językiem.",
+          "examples": [
+            "We get by on one salary.",
+            "I know enough Spanish to get by."
+          ],
+          "mistake": {
+            "wrong": "I know enough Spanish to give advice.",
+            "right": "I know enough Spanish to get by.",
+            "note": "A word-for-word version of dać radę."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS30",
+      "kind": "collocation",
+      "topic": "Meeting people",
+      "items": [
+        {
+          "code": "CO71",
+          "phrase": "make friends",
+          "plainer": "get to know people",
+          "polish": "zaprzyjaźnić się",
+          "cefr": "A2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Poznać kogoś i polubić się. Zawsze liczba mnoga, z with.",
+          "examples": [
+            "I made friends with my neighbours.",
+            "It's hard to make friends in a new city."
+          ],
+          "mistake": {
+            "wrong": "I made friendship with my neighbours.",
+            "right": "I made friends with my neighbours."
+          }
+        },
+        {
+          "code": "CO72",
+          "phrase": "make an impression",
+          "plainer": "be remembered",
+          "polish": "zrobić wrażenie",
+          "cefr": "B2",
+          "levelBasis": "unconfirmed",
+          "explanation": "Z on. Sprawiać wrażenie jakiegoś: give the impression.",
+          "examples": [
+            "She made a good impression on everyone.",
+            "He gives the impression of being shy."
+          ],
+          "mistake": {
+            "wrong": "She did a good impression at everyone.",
+            "right": "She made a good impression on everyone.",
+            "note": "Do an impression means to imitate somebody."
+          }
+        },
+        {
+          "code": "CO73",
+          "phrase": "keep a secret",
+          "plainer": "not tell anybody",
+          "polish": "dochować tajemnicy",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Tajemnicę się trzyma: keep.",
+          "examples": [
+            "Can you keep a secret?",
+            "He can't keep a secret."
+          ],
+          "mistake": {
+            "wrong": "Can you hold a secret?",
+            "right": "Can you keep a secret?"
+          }
+        },
+        {
+          "code": "CO74",
+          "phrase": "tell a joke",
+          "plainer": "say something funny",
+          "polish": "opowiedzieć dowcip",
+          "cefr": "B1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Tell przy opowiadaniu dowcipu, make a joke przy żartobliwej uwadze.",
+          "examples": [
+            "He told a terrible joke.",
+            "I was only making a joke."
+          ],
+          "mistake": {
+            "wrong": "He said a terrible joke.",
+            "right": "He told a terrible joke."
+          }
+        },
+        {
+          "code": "CO75",
+          "phrase": "take turns",
+          "plainer": "do it one after another",
+          "polish": "robić na zmianę",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Robić coś na zmianę, po kolei. Liczba mnoga, dalej -ing: take turns cooking, czyli gotować na zmianę.",
+          "examples": [
+            "We take turns cooking.",
+            "Let's take turns driving."
+          ],
+          "mistake": {
+            "wrong": "We cook on change.",
+            "right": "We take turns cooking."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS31",
+      "kind": "phrasal-verb",
+      "topic": "Success and failure",
+      "items": [
+        {
+          "code": "PV76",
+          "phrase": "pull off",
+          "plainer": "succeed in something hard",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Dokonać czegoś trudnego, udać się wbrew szansom.",
+          "examples": [
+            "I can't believe we pulled it off.",
+            "She pulled off a great deal."
+          ],
+          "mistake": {
+            "wrong": "I can't believe it succeeded us.",
+            "right": "I can't believe we pulled it off."
+          }
+        },
+        {
+          "code": "PV77",
+          "phrase": "mess up",
+          "plainer": "do badly, spoil",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nawalić, zepsuć coś. Potoczne, ale normalne w pracy.",
+          "examples": [
+            "Sorry, I messed up the dates.",
+            "I really messed up."
+          ],
+          "mistake": {
+            "wrong": "Sorry, I failed the dates.",
+            "right": "Sorry, I messed up the dates."
+          }
+        },
+        {
+          "code": "PV78",
+          "phrase": "miss out",
+          "plainer": "lose a good chance",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Stracić okazję, ominęło cię coś fajnego. Z on.",
+          "examples": [
+            "You missed out on a great party.",
+            "I don't want to miss out."
+          ],
+          "mistake": {
+            "wrong": "A great party missed me.",
+            "right": "I missed out on a great party.",
+            "note": "A word-for-word version of ominęła mnie."
+          }
+        },
+        {
+          "code": "PV79",
+          "phrase": "stand out",
+          "plainer": "be easy to notice, be better",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wyróżniać się. Z from.",
+          "examples": [
+            "Her work really stands out.",
+            "He stood out from the other candidates."
+          ],
+          "mistake": {
+            "wrong": "Her work distinguishes itself.",
+            "right": "Her work stands out."
+          }
+        },
+        {
+          "code": "PV80",
+          "phrase": "take off",
+          "plainer": "become popular fast",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Nagle odnieść sukces. O samolocie: startować.",
+          "examples": [
+            "The app took off last year.",
+            "Her career's taking off."
+          ],
+          "mistake": {
+            "wrong": "The app took up last year.",
+            "right": "The app took off last year.",
+            "note": "Take up means to start a hobby."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS32",
+      "kind": "phrasal-verb",
+      "topic": "Moving and settling",
+      "items": [
+        {
+          "code": "PV81",
+          "phrase": "move out",
+          "plainer": "leave a flat",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wyprowadzić się. Wprowadzić się: move in.",
+          "examples": [
+            "I moved out at nineteen.",
+            "When are you moving out?"
+          ],
+          "mistake": {
+            "wrong": "I moved myself out at nineteen.",
+            "right": "I moved out at nineteen."
+          }
+        },
+        {
+          "code": "PV82",
+          "phrase": "settle in",
+          "plainer": "get used to a new place",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zadomowić się w nowym miejscu lub pracy.",
+          "examples": [
+            "How are you settling in?",
+            "It took me a month to settle in."
+          ],
+          "mistake": {
+            "wrong": "I acclimatised myself in a month.",
+            "right": "I settled in after a month."
+          }
+        },
+        {
+          "code": "PV83",
+          "phrase": "split up",
+          "plainer": "end a relationship",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Rozstać się. Tak samo: break up.",
+          "examples": [
+            "They split up last summer.",
+            "She's just split up with her boyfriend."
+          ],
+          "mistake": {
+            "wrong": "They split themselves last summer.",
+            "right": "They split up last summer."
+          }
+        },
+        {
+          "code": "PV84",
+          "phrase": "run into",
+          "plainer": "meet by chance",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Wpaść na kogoś przypadkiem; też natrafić na problemy.",
+          "examples": [
+            "I ran into Kasia at the station.",
+            "We ran into a few problems."
+          ],
+          "mistake": {
+            "wrong": "I ran on Kasia at the station.",
+            "right": "I ran into Kasia at the station."
+          }
+        },
+        {
+          "code": "PV85",
+          "phrase": "fit in",
+          "plainer": "feel part of a group",
+          "cefr": "C1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Pasować do grupy, czuć się swoim.",
+          "examples": [
+            "I never really fitted in at school.",
+            "He fits in well with the team."
+          ],
+          "mistake": {
+            "wrong": "I didn't match to the group.",
+            "right": "I didn't fit in with the group."
+          }
+        }
+      ]
+    },
+    {
+      "code": "PS33",
+      "kind": "phrasal-verb",
+      "topic": "Body and rest",
+      "items": [
+        {
+          "code": "PV86",
+          "phrase": "work out",
+          "plainer": "do exercise",
+          "cefr": "B1",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Ćwiczyć na siłowni. Drugie znaczenie: ułożyć się albo wyliczyć.",
+          "examples": [
+            "I work out three times a week.",
+            "It all worked out in the end."
+          ],
+          "mistake": {
+            "wrong": "I train myself three times a week.",
+            "right": "I work out three times a week."
+          }
+        },
+        {
+          "code": "PV87",
+          "phrase": "slow down",
+          "plainer": "do less, relax",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zwolnić, także w życiu.",
+          "examples": [
+            "You need to slow down a bit.",
+            "Could you slow down, please?"
+          ],
+          "mistake": {
+            "wrong": "You need to free down.",
+            "right": "You need to slow down."
+          }
+        },
+        {
+          "code": "PV88",
+          "phrase": "come down with",
+          "plainer": "start being ill",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zaczyna mnie coś brać, zachorować na coś lżejszego.",
+          "examples": [
+            "I think I'm coming down with something.",
+            "She's come down with the flu."
+          ],
+          "mistake": {
+            "wrong": "I think something is taking me.",
+            "right": "I think I'm coming down with something."
+          }
+        },
+        {
+          "code": "PV89",
+          "phrase": "pass out",
+          "plainer": "faint",
+          "cefr": "B2",
+          "levelBasis": "english-vocabulary-profile",
+          "explanation": "Zemdleć, stracić przytomność.",
+          "examples": [
+            "I nearly passed out in the heat.",
+            "He passed out for a few seconds."
+          ],
+          "mistake": {
+            "wrong": "I lost the conscious in the heat.",
+            "right": "I passed out in the heat."
+          }
+        },
+        {
+          "code": "PV90",
+          "phrase": "wind down",
+          "plainer": "relax after work",
+          "cefr": "C1",
+          "levelBasis": "unconfirmed",
+          "explanation": "Wyciszyć się po pracy lub przed snem. Wind rymuje się z find.",
+          "examples": [
+            "I read to wind down before bed.",
+            "It takes me an hour to wind down."
+          ],
+          "mistake": {
+            "wrong": "I read to calm the day.",
+            "right": "I read to wind down."
+          }
+        }
+      ]
+    }
+  ]
+}

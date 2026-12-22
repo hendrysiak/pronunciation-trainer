@@ -133,6 +133,18 @@ export {
   type Register,
 } from "./content/range";
 export {
+  PHRASE_SET_CEFR,
+  PHRASE_SET_KINDS,
+  PHRASE_SET_SIZE,
+  loadPhraseSets,
+  phraseSetItem,
+  type PhraseSet,
+  type PhraseSetCefr,
+  type PhraseSetItem,
+  type PhraseSetKind,
+  type PhraseSets,
+} from "./content/phrase-sets";
+export {
   ACTIVITIES,
   AZURE_F0_MONTHLY_SECONDS,
   InvalidSubmission,
