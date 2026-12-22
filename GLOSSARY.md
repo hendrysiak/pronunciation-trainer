@@ -80,6 +80,25 @@ The sequence of exercise types a **Grammar Target** climbs: recognise (pick the 
 **Item Pattern**:
 A description, stored with a **Grammar Catalogue** item, of how exercise items for one or more rungs of the **Grammar Ladder** are made (pick a form, fill a gap, correct, transform, answer freely), with a sample; generated items are checked against it.
 
+## Range
+
+**Range Catalogue**:
+An ordered list of B2/C1 phrases and structures worth using, prioritised by usefulness × how likely a Polish speaker is to avoid them.
+_Avoid_: confusing it with the **Grammar Catalogue**, which lists errors, or the **Vocabulary List**, which the **Learner** fills with single words
+
+**Range Profile**:
+How often the **Learner** had a chance to use each **Range Catalogue** item in conversations, and how often they did. Not using an item is not an error.
+
+**Focus Item**:
+A phrase or structure from the **Range Catalogue** that the **Learner** tries to use in this week's conversations; one or two at once.
+_Avoid_: target (a **Target** is an error being removed)
+
+**Acquired Item**:
+A **Focus Item** the **Learner** has used correctly in conversations on two different days. It returns to the queue when it goes unused for 8 weeks despite chances.
+
+**Range Suggestion**:
+A richer version of one of the **Learner**'s own sentences, using a **Focus Item**, shown after a conversation.
+
 ## Practice
 
 **Targeted Practice**:
