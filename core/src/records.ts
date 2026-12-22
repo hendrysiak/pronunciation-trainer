@@ -304,13 +304,13 @@ export function parseState(value: unknown, catalogue: Catalogue): LearnerState |
 /**
  * Diagnoses, Targets and settings from a stored state document. A state written
  * before they existed has none: they start empty. A part that does not read is
- * dropped to its default rather than losing the whole state.
+ * dropped (a diagnosis entry) or set to its default rather than losing the whole state.
  */
 export function carriedFrom(value: unknown, catalogue: Catalogue): Required<CarriedState> {
   const v = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  const diagnoses = Array.isArray(v.diagnoses) ? v.diagnoses.map(parseDiagnosisSummary) : [];
+  const diagnoses = Array.isArray(v.diagnoses) ? v.diagnoses.flatMap((d) => parseDiagnosisSummary(d) ?? []) : [];
   return {
-    diagnoses: diagnoses.every((d) => d !== null) ? sortDiagnoses(diagnoses as DiagnosisSummary[]) : [],
+    diagnoses: sortDiagnoses(diagnoses),
     targets: (v.targets !== undefined && parseTargets(v.targets, catalogue)) || noTargets(),
     settings: (v.settings !== undefined && parseSettings(v.settings, catalogue)) || defaultSettings(),
   };

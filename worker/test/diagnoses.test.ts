@@ -215,3 +215,35 @@ describe("PATCH /diagnoses/:id", () => {
     expect(before.targets).toEqual(after.targets);
   });
 });
+
+describe("PATCH /diagnoses/:id after a failure", () => {
+  it("does not store a part's Attempts twice when the record write failed and the part is sent again", async () => {
+    const { storage, deps } = setup();
+    const { diagnosis } = await body<DiagnosisResponse>(await handle(start(), deps));
+    const part = nextBody(diagnosis);
+    storage.beforeWrite = (path) => {
+      if (path === diagnosisPath(diagnosis.id)) throw new Error("GitHub 502");
+    };
+    expect((await handle(patch(diagnosis.id, part), deps)).status).toBe(502);
+    storage.beforeWrite = undefined;
+    expect((await handle(patch(diagnosis.id, part), deps)).status).toBe(200);
+    expect(storage.files.get(attemptsPath("2026-12-18"))!.content.trim().split("\n")).toHaveLength(1);
+  });
+
+  it("lists a completed diagnosis in the state when the completing state write failed", async () => {
+    const { storage, deps } = setup();
+    let { diagnosis } = await body<DiagnosisResponse>(await handle(start(), deps));
+    while (nextStep(diagnosis).kind !== "finish") {
+      diagnosis = (await body<DiagnosisResponse>(await handle(patch(diagnosis.id, nextBody(diagnosis)), deps))).diagnosis;
+    }
+    storage.beforeWrite = (path) => {
+      if (path === "state.json") throw new Error("GitHub 502");
+    };
+    expect((await handle(patch(diagnosis.id, { complete: true }), deps)).status).toBe(502);
+    storage.beforeWrite = undefined;
+    expect((await handle(patch(diagnosis.id, { complete: true }), deps)).status).toBe(200);
+    const state = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
+    expect(state.openDiagnosis).toBeNull();
+    expect(state.state.diagnoses[0]!.completedAt).not.toBeNull();
+  });
+});

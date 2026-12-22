@@ -72,6 +72,8 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     for (let tries = 1; ; tries++) {
       const file = await storage.read(path);
       const content = await change(file?.content ?? null);
+      // Nothing to change (e.g. a retried write that is already stored): no commit.
+      if (file && content === file.content) return { sha: file.sha, content };
       try {
         return { sha: await storage.write(path, content, file?.sha ?? null, message), content };
       } catch (error) {
@@ -127,10 +129,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       }
       const written = new Map<string, string>();
       for (const [day, list] of byDay) {
-        const lines = list.map((r) => `${JSON.stringify(r)}\n`).join("");
         const { content } = await update(
           attemptsPath(day),
-          async (current) => endLine(current) + lines,
+          async (current) => {
+            // A record whose id is already stored is not added again, so a retried request cannot count twice.
+            const stored = new Set(readLines(attemptsPath(day), current ?? "").map((r) => r.id));
+            const lines = list.filter((r) => !stored.has(r.id)).map((r) => `${JSON.stringify(r)}\n`).join("");
+            return lines ? endLine(current) + lines : (current ?? "");
+          },
           `Add ${list.length} attempt(s) on ${day}`,
         );
         written.set(day, content);

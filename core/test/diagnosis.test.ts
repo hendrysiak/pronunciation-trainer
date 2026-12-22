@@ -255,6 +255,12 @@ describe("Targets in the derived state", () => {
     expect(rebuilt.settings.thresholds[code]).toBe(75);
   });
 
+  it("drop only an unreadable diagnosis entry, keeping the rest", () => {
+    const good = diagnosisSummary(fresh());
+    const stored = { ...emptyState("learner-1", catalogue), diagnoses: [good, { id: "bad", createdAt: "not a date" }] };
+    expect(parseState(JSON.parse(JSON.stringify(stored)), catalogue)!.diagnoses).toEqual([good]);
+  });
+
   it("start empty when reading a state written before they existed", () => {
     const { diagnoses: _d, targets: _t, settings: _s, ...old } = emptyState("learner-1", catalogue);
     expect(parseState(old, catalogue)).toEqual(emptyState("learner-1", catalogue));

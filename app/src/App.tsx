@@ -148,7 +148,16 @@ function SignedIn(props: {
           <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} />
           <nav class="tabs" aria-label={strings.navLabel}>
             {(["profile", "targets", "reading", "test"] as const).map((s) => (
-              <button key={s} type="button" aria-current={screen === s ? "page" : undefined} onClick={() => setScreen(s)}>
+              <button
+                key={s}
+                type="button"
+                aria-current={screen === s ? "page" : undefined}
+                onClick={() => {
+                  // The state may have changed since (practice, Reading Room): read it again.
+                  if (s === "profile" || s === "targets") reload();
+                  setScreen(s);
+                }}
+              >
                 {strings.nav[s]}
               </button>
             ))}

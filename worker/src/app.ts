@@ -159,11 +159,10 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           catalogueVersion: deps.catalogue.version,
           now: at,
         });
+        // Listed in the state first, so a diagnosis that exists can always be found to resume.
+        // (A listed one whose record failed to write is not found, and the next start makes a new one.)
+        await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
         await data.writeDiagnosis(record, null);
-        // If this fails the diagnosis still works; a rebuild lists it from its record.
-        await data
-          .updateState((s) => withDiagnosis(s, diagnosisSummary(record)))
-          .catch((error) => console.warn("data: diagnosis not listed in the state", String(error)));
         return json(diagnosisBody(record, deps), 201);
       }),
   },
@@ -184,6 +183,13 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           throw error;
         }
 
+        // Completed before, but the state may have missed it (its write failed): list it again.
+        if (update.kind === "complete" && found.record.completedAt !== null) {
+          const done = found.record;
+          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
+          return json(diagnosisBody(done, deps));
+        }
+
         const at = now(deps);
         let next: DiagnosisRecord;
         try {
@@ -194,9 +200,12 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         }
 
         if (update.kind === "part") {
-          // The Attempts first: a part marked done must never lack its Attempts.
-          const records = update.attempts.map((s) =>
-            toRecord(s, { id: newId(deps), learnerId: deps.config.learnerId, createdAt: at, diagnosisId: found.record.id }),
+          // The Attempts first: a part marked done must never lack its Attempts. Their ids
+          // name the part, so a retry after a failed record write does not store them twice.
+          const part = update.part;
+          const key = part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
+          const records = update.attempts.map((s, i) =>
+            toRecord(s, { id: `${found.record.id}-${key}-${i}`, learnerId: deps.config.learnerId, createdAt: at, diagnosisId: found.record.id }),
           );
           await data.appendAttempts(records);
         }

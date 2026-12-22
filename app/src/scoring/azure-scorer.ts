@@ -110,6 +110,7 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
           const timer = setTimeout(() => end(), maxSeconds * 1000);
           if (cancel.aborted) return end(new DOMException("Recording cancelled", "AbortError"));
           cancel.addEventListener("abort", () => end(new DOMException("Recording cancelled", "AbortError")), { once: true });
+          if (stop.aborted) return end();
           stop.addEventListener("abort", () => end(), { once: true });
           recognizer.recognized = (_s, e) => {
             if (e.result.reason !== sdk.ResultReason.RecognizedSpeech) return;
@@ -128,13 +129,14 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
       } finally {
         close();
       }
+      const ended = Date.now();
 
-      // Each phrase is billed from the end of the one before it.
+      // Azure bills the whole session. Each kept phrase counts from the end of the
+      // last kept one; the time after it (silence, fillers) goes to the last one.
       const scored: Scored[] = [];
       let from = started;
       for (const { raw, at } of phrases) {
         const audioSeconds = Math.max(0.1, Math.round((at - from) / 100) / 10);
-        from = at;
         let attempt;
         try {
           attempt = interpret(raw, "");
@@ -143,9 +145,12 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
           if (error instanceof ScoreError && error.failure.kind === "no-speech") continue;
           throw error;
         }
+        from = at;
         scored.push({ attempt: { ...attempt, referenceText: attempt.recognizedText }, audioSeconds, raw });
       }
       if (scored.length === 0) throw new ScoreError({ kind: "no-speech" });
+      const last = scored.at(-1)!;
+      last.audioSeconds = Math.min(SUBMISSION_LIMITS.audioSeconds, Math.round((last.audioSeconds + (ended - from) / 1000) * 10) / 10);
       return scored;
     },
   };
