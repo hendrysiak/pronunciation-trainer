@@ -202,6 +202,8 @@ export interface TargetView {
   score: number | null;
   /** Passed sessions in a row at the end, on this rung; promotion comes at PROMOTION_SESSIONS. */
   passedInARow: number;
+  /** Sessions kept for this Target, all rungs; the next session's cards start from it. */
+  sessionCount: number;
   since: string;
   demoted: boolean;
 }
@@ -219,6 +221,7 @@ export function targetViews(catalogue: Catalogue, targets: Targets, settings: Se
       threshold: thresholdFor(settings, t.code),
       score: [...onRung(t)].reverse().find((x) => x.score !== null)?.score ?? null,
       passedInARow: passedInARow(t),
+      sessionCount: t.sessions.length,
       since: t.since,
       demoted: t.demoted,
     };

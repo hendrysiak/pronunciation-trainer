@@ -2,7 +2,7 @@ import type { TargetView } from "@pronunciation-trainer/core";
 import { strings } from "./strings";
 
 /** The active Targets: each one's rung on the Exercise Ladder and its last score against the threshold. */
-export function TargetsView({ targets }: { targets: TargetView[] }) {
+export function TargetsView({ targets, practise }: { targets: TargetView[]; practise: ((target: TargetView) => void) | null }) {
   const t = strings.targets;
   return (
     <section class="card targets">
@@ -32,7 +32,17 @@ export function TargetsView({ targets }: { targets: TargetView[] }) {
                   <progress max={100} value={target.score} aria-label={t.scoreLabel} />
                 </>
               )}
+              {target.passedInARow > 0 && <p class="small">{t.inARow(target.passedInARow)}</p>}
               <p class="muted small">{target.code}</p>
+              {target.rung === "minimal-pairs" ? (
+                practise && (
+                  <div class="actions">
+                    <button type="button" class="primary" onClick={() => practise(target)}>{t.practise}</button>
+                  </div>
+                )
+              ) : (
+                <p class="muted small">{t.practiseLater}</p>
+              )}
             </li>
           ))}
         </ol>
