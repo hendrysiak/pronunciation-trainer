@@ -30,6 +30,7 @@ describe("Range Catalogue v1", () => {
     for (const topic of [
       "here and there",
       "back and forth",
+      "pros and cons",
       "third conditional",
       "mixed conditional",
       "past perfect continuous",
