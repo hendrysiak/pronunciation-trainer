@@ -44,7 +44,7 @@ async function setup(code = "G3") {
   // Targets are picked after a diagnosis; here one is made active directly.
   await data.updateState((s) => ({
     ...s,
-    targets: { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: DAY.toISOString(), demoted: false, sessions: [] }] },
+    targets: { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: DAY.toISOString(), demoted: false, sessions: [], practised: 0 }] },
   }));
   return { storage, deps };
 }
@@ -91,6 +91,21 @@ describe("POST /practice", () => {
     expect(again.promotion).toBeNull();
     expect(again.targets[0]).toMatchObject({ rung: "minimal-pairs", passedInARow: 1 });
     expect(storage.files.get(attemptsPath("2026-12-22"))!.content.trim().split("\n")).toHaveLength(1);
+  });
+
+  it("answers a resent session that finished the ladder as before", async () => {
+    const { storage, deps } = await setup();
+    await deps.data!.updateState((s) => ({ ...s, targets: { ...s.targets, active: [{ ...s.targets.active[0]!, rung: "free-response" }] } }));
+    const last = { sessionId: "session-0002", code: "G3", attempts: [practice(shipSheep(85, 90))] };
+    await handle(send({ ...last, sessionId: "session-0001" }), deps);
+    const first = await body<PracticeResponse>(await handle(send(last), deps));
+    expect(first.promotion).toEqual({ code: "G3", from: "free-response", to: "consolidating" });
+    expect(first.targets).toEqual([]);
+
+    const again = await handle(send(last), deps);
+    expect(again.status).toBe(200);
+    expect(await body<PracticeResponse>(again)).toEqual({ ...first, session: expect.objectContaining({ id: "session-0002", passed: true }) });
+    expect(storage.files.get(attemptsPath("2026-12-22"))!.content.trim().split("\n")).toHaveLength(2);
   });
 
   it("is 409 for an item that is not an active Target, and 400 for a bad session", async () => {

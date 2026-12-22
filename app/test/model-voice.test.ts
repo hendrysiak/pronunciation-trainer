@@ -38,10 +38,20 @@ describe("createModelVoice", () => {
     expect(d.synthesize).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back when the audio cannot be played", async () => {
+  it("reads one text with the browser voice when only its playback fails, and keeps Azure", async () => {
     const d = deps();
-    d.playAudio.mockRejectedValueOnce(new Error("NotAllowedError"));
+    const voice = createModelVoice(d);
+    d.playAudio.mockRejectedValueOnce(new DOMException("blocked", "NotSupportedError"));
+    await voice.play("ship", false);
+    await voice.play("sheep", false);
+    expect(d.speak.mock.calls).toEqual([["ship", 1]]);
+    expect(d.playAudio).toHaveBeenLastCalledWith("mp3:sheep", 1);
+  });
+
+  it("does nothing more when another Listen interrupted the playback", async () => {
+    const d = deps();
+    d.playAudio.mockRejectedValueOnce(new DOMException("interrupted", "AbortError"));
     await createModelVoice(d).play("ship", false);
-    expect(d.speak).toHaveBeenCalledWith("ship", 1);
+    expect(d.speak).not.toHaveBeenCalled();
   });
 });

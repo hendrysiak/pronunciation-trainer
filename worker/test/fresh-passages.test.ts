@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRecord, type DiagnosisResponse, type FreshPassage } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
-import { attemptsPath, createDataStore, freshPassagePath } from "../src/data-store";
+import { attemptsPath, createDataStore, diagnosisPath, freshPassagePath } from "../src/data-store";
 import { LlmError, type JsonRequest, type Llm } from "../src/llm";
 import { API, asOwner, baseDeps, catalogue, config, content, MemoryStorage } from "./helpers";
 
@@ -117,6 +117,31 @@ describe("a diagnosis with a Fresh Passage", () => {
     expect(updated.done).toMatchObject({ chunks: [], freshChunks: [1] });
     const record = parseRecord(JSON.parse(storage.files.get(attemptsPath("2026-12-22"))!.content.trim()));
     expect(record).toMatchObject({ part: "fresh-1", diagnosisId: body.diagnosis.id, annotations: ["yes-no-question"] });
+  });
+
+  it("starts without a Fresh Passage when Claude is too slow", async () => {
+    const slow: Llm = {
+      json: ({ signal }) =>
+        new Promise((_, reject) => signal?.addEventListener("abort", () => reject(new LlmError("unavailable", "aborted")))),
+    };
+    const { deps } = setup(slow);
+    const res = await handle(start(), { ...deps, freshDeadlineMs: 20 });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as DiagnosisResponse).diagnosis.plan.fresh).toBeNull();
+  });
+
+  it("goes on without the Fresh Passage when its file cannot be read", async () => {
+    const { storage, deps } = setup(fakeLlm([good]));
+    const started = (await (await handle(start(), deps)).json()) as DiagnosisResponse;
+    storage.files.delete(freshPassagePath(started.diagnosis.plan.fresh!.id));
+
+    const resumed = await handle(start(), deps);
+    expect(resumed.status).toBe(200);
+    const body = (await resumed.json()) as DiagnosisResponse;
+    expect(body.diagnosis.id).toBe(started.diagnosis.id);
+    expect(body.diagnosis.plan.fresh).toBeNull();
+    expect(body.fresh).toBeNull();
+    expect(JSON.parse(storage.files.get(diagnosisPath(started.diagnosis.id))!.content).plan.fresh).toBeNull();
   });
 
   it("starts without a Fresh Passage when Claude is not set up or fails", async () => {

@@ -241,7 +241,12 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     },
 
     async readFreshPassage(id) {
-      const file = await storage.read(freshPassagePath(id));
+      // Read once more after a short wait: right after it is written, GitHub may not serve it yet.
+      let file = await storage.read(freshPassagePath(id));
+      if (!file) {
+        await sleep(RETRY_DELAY_MS);
+        file = await storage.read(freshPassagePath(id));
+      }
       return file ? parseFreshPassage(safeJson(file.content)) : null;
     },
 

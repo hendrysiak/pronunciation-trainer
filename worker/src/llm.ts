@@ -9,6 +9,8 @@ export interface JsonRequest {
   /** JSON schema of the answer (structured outputs). */
   schema: Record<string, unknown>;
   maxTokens: number;
+  /** Stops waiting (and retrying) when it fires; the call then fails as unavailable. */
+  signal?: AbortSignal;
 }
 
 export interface Llm {
@@ -28,7 +30,7 @@ export function createAnthropicLlm(apiKey: string): Llm {
   // The SDK retries rate limits and server errors itself.
   const client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 2 });
   return {
-    async json({ model, system, prompt, schema, maxTokens }) {
+    async json({ model, system, prompt, schema, maxTokens, signal }) {
       let response;
       try {
         response = await client.messages.create({
@@ -38,7 +40,7 @@ export function createAnthropicLlm(apiKey: string): Llm {
           messages: [{ role: "user", content: prompt }],
           // Short, checked texts: low effort keeps them fast and cheap; the core rejects a bad one.
           output_config: { effort: "low", format: { type: "json_schema", schema } },
-        });
+        }, signal ? { signal } : {});
       } catch (error) {
         if (error instanceof Anthropic.APIError) throw new LlmError("unavailable", `${error.status ?? "?"} ${error.message}`);
         throw new LlmError("unavailable", String(error));

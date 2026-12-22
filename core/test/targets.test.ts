@@ -70,6 +70,7 @@ describe("selectTargets", () => {
       since: NOW.toISOString(),
       demoted: false,
       sessions: [],
+      practised: 0,
     });
   });
 
@@ -217,15 +218,18 @@ describe("recordSession", () => {
     ({ targets, promotion } = recordSession(targets, a!, session("s2", 90, true, "free-response"), NOW));
     expect(promotion).toEqual({ code: a, from: "free-response", to: "consolidating" });
     expect(codes(targets)).toEqual([b]);
-    expect(targets.consolidating).toEqual([{ code: a, since: NOW.toISOString() }]);
+    expect(targets.consolidating).toEqual([{ code: a, since: NOW.toISOString(), lastSession: "s2" }]);
   });
 
   it("keeps the latest sessions only", () => {
     let targets = start();
     for (let i = 0; i < MAX_TARGET_SESSIONS + 5; i++) targets = recordSession(targets, a!, session(`s${i}`, 50, false), NOW).targets;
-    const kept = targets.active.find((t) => t.code === a)!.sessions;
-    expect(kept).toHaveLength(MAX_TARGET_SESSIONS);
-    expect(kept.at(-1)!.id).toBe(`s${MAX_TARGET_SESSIONS + 4}`);
+    const kept = targets.active.find((t) => t.code === a)!;
+    expect(kept.sessions).toHaveLength(MAX_TARGET_SESSIONS);
+    expect(kept.sessions.at(-1)!.id).toBe(`s${MAX_TARGET_SESSIONS + 4}`);
+    // The count goes on, so the cards keep going round the whole set.
+    expect(kept.practised).toBe(MAX_TARGET_SESSIONS + 5);
+    expect(targetViews(catalogue, targets, defaultSettings())[0]!.sessionCount).toBe(MAX_TARGET_SESSIONS + 5);
   });
 
   it("refuses a code that is not an active Target", () => {
@@ -247,10 +251,11 @@ describe("parseTargets", () => {
       session("s1", 85, true),
       { ...session("s2", null, false), indicative: { selfAssessment: "good", claudeAgrees: null, indicator: true } },
     ];
+    picked.active[0]!.practised = 2;
     expect(parseTargets(JSON.parse(JSON.stringify(picked)), catalogue)).toEqual(picked);
-    const { sessions: _, ...old } = picked.active[0]!;
+    const { sessions: _, practised: __, ...old } = picked.active[0]!;
     const stored = { ...picked, active: [{ ...old, sessionScores: [] }] };
-    expect(parseTargets(stored, catalogue)!.active[0]!.sessions).toEqual([]);
+    expect(parseTargets(stored, catalogue)!.active[0]).toMatchObject({ sessions: [], practised: 0 });
     const bad = { ...picked, active: [{ ...picked.active[0]!, sessions: [{ ...session("s1", 85, true), score: 120 }] }] };
     expect(parseTargets(bad, catalogue)).toBeNull();
   });

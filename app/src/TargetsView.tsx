@@ -33,6 +33,7 @@ export function TargetsView({ targets, practise }: { targets: TargetView[]; prac
                 </>
               )}
               {target.passedInARow > 0 && <p class="small">{t.inARow(target.passedInARow)}</p>}
+              {target.measure === "indicative" && <p class="muted small">{t.indicativeWaits}</p>}
               <p class="muted small">{target.code}</p>
               {target.rung === "minimal-pairs" ? (
                 practise && (

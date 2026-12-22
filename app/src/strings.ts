@@ -84,6 +84,7 @@ export const strings = {
     inARow: (n: number) => (n === 1 ? "1 passed session: one more in a row moves it up." : ""),
     practise: "Practise",
     practiseLater: "Practice for this step comes in a later version.",
+    indicativeWaits: "An indicative Target moves up only when Claude's comment agrees with your self-assessment. Those comments come with the Polish tips in a later version; until then you can practise it, but it stays on this step.",
   },
 
   // Targeted Practice

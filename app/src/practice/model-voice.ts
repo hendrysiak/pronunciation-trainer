@@ -24,7 +24,8 @@ export interface ModelVoiceDeps {
  * The model voice of Targeted Practice: Azure neural TTS through the same
  * token as scoring, each text synthesised once and replayed from memory (slow
  * is the same audio played slower). If Azure is not available, the browser's
- * own en-US voice reads it instead, and goes on doing so for the session.
+ * own en-US voice reads it instead, and goes on doing so for the session. If
+ * only the playback fails, the browser voice reads that one text.
  */
 export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
   const cache = new Map<string, Promise<string>>();
@@ -37,12 +38,23 @@ export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
           audio = deps.synthesize(text);
           cache.set(text, audio);
         }
+        let mp3: string | null = null;
         try {
-          return await deps.playAudio(await audio, slow ? SLOW_RATE : 1);
+          mp3 = await audio;
         } catch (error) {
+          // Azure cannot read aloud now (no token, F0 limit, offline): the browser voice from here on.
           cache.delete(text);
           azure = false;
           console.warn("model voice: Azure TTS failed, using the browser voice", String(error));
+        }
+        if (mp3 !== null) {
+          try {
+            return await deps.playAudio(mp3, slow ? SLOW_RATE : 1);
+          } catch (error) {
+            // Another Listen pressed meanwhile stopped this one: nothing to do.
+            if (error instanceof DOMException && error.name === "AbortError") return;
+            console.warn("model voice: audio not played, using the browser voice once", String(error));
+          }
         }
       }
       await deps.speak(text, slow ? BROWSER_SLOW_RATE : 1);

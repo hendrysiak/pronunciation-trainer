@@ -43,6 +43,8 @@ export async function generateFreshPassage(input: {
   id: string;
   learnerId: string;
   now: Date;
+  /** Gives up when it fires, between tries or during one. */
+  signal?: AbortSignal;
 }): Promise<FreshPassage> {
   const { llm, prompt, data, catalogue, lexicon, passage } = input;
   const used = await data.freshFingerprints();
@@ -50,12 +52,14 @@ export async function generateFreshPassage(input: {
 
   let problems: string[] = [];
   for (let attempt = 1; attempt <= FRESH_PASSAGE_TRIES; attempt++) {
+    input.signal?.throwIfAborted();
     const answer = await llm.json({
       model: prompt.model,
       system: prompt.system,
       prompt: request(prompt, catalogue, problems),
       schema: FRESH_PASSAGE_SCHEMA as unknown as Record<string, unknown>,
       maxTokens: 4000,
+      ...(input.signal ? { signal: input.signal } : {}),
     });
     const draft = readDraft(answer);
     problems = draft ? freshPassageProblems(draft, catalogue, lexicon, used) : ["The answer did not follow the schema."];

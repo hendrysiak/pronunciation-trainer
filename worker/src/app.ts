@@ -14,6 +14,7 @@ import {
   withDiagnosis,
   parseSubmissions,
   parsePracticeSubmission,
+  EXERCISE_LADDER,
   recordSession,
   scoreSession,
   thresholdFor,
@@ -66,6 +67,8 @@ export interface Deps {
   /** Gutenberg search and downloads. */
   books?: BookCatalogue | null;
   limiter: Limiter;
+  /** How long starting a diagnosis waits for its Fresh Passage; 25 s by default. */
+  freshDeadlineMs?: number;
   now?: () => Date;
   newId?: () => string;
 }
@@ -162,12 +165,15 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const state = await data.readState();
         const open = [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passage.version);
         const found = open && (await data.readDiagnosis(open.id));
-        if (found && isResumable(found.record, at)) return json(await diagnosisBody(found.record, deps, data));
+        if (found && isResumable(found.record, at)) {
+          const { record, fresh } = await withFresh(data, found);
+          return json(await diagnosisBody(record, deps, data, fresh));
+        }
 
         const completed = state.diagnoses.filter((d) => d.completedAt !== null).length;
         const id = newId(deps);
-        // Without Claude, or if it fails, the diagnosis goes on without a Fresh Passage.
-        const fresh = await freshPassage(deps, data, at).catch((error) => {
+        // Without Claude, or if it fails or is slow, the diagnosis goes on without a Fresh Passage.
+        const fresh = await freshPassage(deps, data, at, AbortSignal.timeout(deps.freshDeadlineMs ?? FRESH_PASSAGE_DEADLINE_MS)).catch((error) => {
           console.warn("fresh passage: none for this diagnosis", String(error));
           return null;
         });
@@ -188,17 +194,16 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/diagnoses/:id": {
     PATCH: (req, { deps, params }) =>
       withData(deps, "diagnosis not updated", async (data) => {
-        const found = await data.readDiagnosis(params.id!);
-        if (!found) return json({ error: "not_found" }, 404);
+        const read = await data.readDiagnosis(params.id!);
+        if (!read) return json({ error: "not_found" }, 404);
         const body = await readJson(req);
         if ("error" in body) return json({ error: body.error }, body.status);
         const { passage } = deps.content;
-        if (found.record.plan.passageVersion !== passage.version) return json({ error: "expired" }, 409);
-        const fresh = found.record.plan.fresh && (await data.readFreshPassage(found.record.plan.fresh.id));
-        if (found.record.plan.fresh && !fresh) throw new Error(`Fresh Passage ${found.record.plan.fresh.id} is missing`);
+        if (read.record.plan.passageVersion !== passage.version) return json({ error: "expired" }, 409);
+        const { fresh, ...found } = await withFresh(data, read);
         let update;
         try {
-          update = parseDiagnosisUpdate(body.value, found.record, { passage, fresh: fresh || null });
+          update = parseDiagnosisUpdate(body.value, found.record, { passage, fresh });
         } catch (error) {
           if (error instanceof InvalidSubmission) return json({ error: "invalid_update", details: error.message }, 400);
           throw error;
@@ -208,7 +213,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         if (update.kind === "complete" && found.record.completedAt !== null) {
           const done = found.record;
           await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-          return json(await diagnosisBody(done, deps, data, fresh || null));
+          return json(await diagnosisBody(done, deps, data, fresh));
         }
 
         const at = now(deps);
@@ -255,7 +260,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           const done = next;
           await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
         }
-        return json(await diagnosisBody(next, deps, data, fresh || null));
+        return json(await diagnosisBody(next, deps, data, fresh));
       }),
   },
   "/practice": {
@@ -275,9 +280,21 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const { code, sessionId } = submission;
         const state = await data.readState();
         const target = state.targets.active.find((t) => t.code === code);
-        if (!target) return json({ error: "not_active" }, 409);
-
         const at = now(deps);
+        const threshold = thresholdFor(state.settings, code);
+        if (!target) {
+          // The session that finished the ladder, sent again (its answer was lost): answer as before.
+          const finished = state.targets.consolidating.find((t) => t.code === code && t.lastSession === sessionId);
+          if (!finished) return json({ error: "not_active" }, 409);
+          const last = EXERCISE_LADDER[EXERCISE_LADDER.length - 1]!;
+          const session = scoreSession(deps.catalogue, submission, { rung: last, threshold, lexicon: deps.content.lexicon, now: at });
+          return json({
+            session,
+            promotion: { code, from: last, to: "consolidating" },
+            targets: targetViews(deps.catalogue, state.targets, state.settings),
+          } satisfies PracticeResponse);
+        }
+
         // The Attempts first, with ids from the session, so a resent session stores them once.
         const records = submission.attempts.map((s, i) =>
           toRecord(s, { id: `${sessionId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code }),
@@ -286,7 +303,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 
         const session = scoreSession(deps.catalogue, submission, {
           rung: target.rung,
-          threshold: thresholdFor(state.settings, code),
+          threshold,
           lexicon: deps.content.lexicon,
           now: at,
         });
@@ -411,6 +428,29 @@ function stateBody(state: LearnerState, deps: Deps): StateResponse {
   };
 }
 
+/**
+ * A diagnosis record with its Fresh Passage. If the passage cannot be read
+ * (missing or unreadable), the diagnosis goes on without it: the Fresh
+ * Passage is dropped from its plan and the record written back, so it does
+ * not fail again on every request.
+ */
+async function withFresh(
+  data: DataStore,
+  found: { record: DiagnosisRecord; sha: string },
+): Promise<{ record: DiagnosisRecord; sha: string; fresh: FreshPassage | null }> {
+  const ref = found.record.plan.fresh;
+  if (!ref) return { ...found, fresh: null };
+  const fresh = await data.readFreshPassage(ref.id);
+  if (fresh) return { ...found, fresh };
+  console.warn("fresh passage: cannot be read, the diagnosis goes on without it", ref.id);
+  const record: DiagnosisRecord = {
+    ...found.record,
+    plan: { ...found.record.plan, fresh: null },
+    done: { ...found.record.done, freshChunks: [] },
+  };
+  return { record, sha: await data.writeDiagnosis(record, found.sha), fresh: null };
+}
+
 /** The record with the texts to read; the Fresh Passage is read from storage unless the caller has it. */
 async function diagnosisBody(
   diagnosis: DiagnosisRecord,
@@ -429,8 +469,11 @@ async function diagnosisBody(
   };
 }
 
+/** How long starting a diagnosis waits for its Fresh Passage before going on without one. */
+const FRESH_PASSAGE_DEADLINE_MS = 25_000;
+
 /** Throws when there is no Llm, so callers decide what a missing Fresh Passage means. */
-function freshPassage(deps: Deps, data: DataStore, at: Date): Promise<FreshPassage> {
+function freshPassage(deps: Deps, data: DataStore, at: Date, signal?: AbortSignal): Promise<FreshPassage> {
   if (!deps.llm) return Promise.reject(new Error("llm_not_configured"));
   const { passage, lexicon, freshPrompt } = deps.content;
   return generateFreshPassage({
@@ -443,6 +486,7 @@ function freshPassage(deps: Deps, data: DataStore, at: Date): Promise<FreshPassa
     id: newId(deps),
     learnerId: deps.config.learnerId,
     now: at,
+    ...(signal ? { signal } : {}),
   });
 }
 

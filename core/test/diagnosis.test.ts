@@ -80,7 +80,7 @@ describe("planDiagnosis", () => {
 
   it("says only the active Targets' words later, with the next topic", () => {
     const code = wordList.words[0]!.codes[0]!;
-    const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessions: [] }] };
+    const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessions: [], practised: 0 }] };
     const later = planDiagnosis({ passage, fresh: null, wordList, topics, targets, completed: 1 });
     const expected = wordList.words.filter((w) => w.codes.includes(code)).map((w) => w.word);
     expect(later.wordGroups.flat()).toEqual(expected);
