@@ -26,7 +26,7 @@ export const strings = {
   usageUnknown: "Azure usage this month is not available.",
 
   // Navigation
-  nav: { profile: "Error Profile", targets: "Targets", reading: "Reading Room", test: "Scoring test" },
+  nav: { profile: "Error Profile", targets: "Targets", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Settings screen
@@ -185,6 +185,44 @@ export const strings = {
       not_active: "This item is no longer an active Target.",
       daily_limit: "Today's limit for practice sessions is reached.",
       server: (status: number) => `The session could not be saved (error ${status}). Try again.`,
+    },
+  },
+
+  // Conversation with Claude as the partner
+  talk: {
+    title: "Conversation",
+    intro: "Pick a situation and talk. Claude plays the other person. Everything you say is scored; tap an underlined word to practise it.",
+    areas: { work: "At work", everyday: "Everyday" } as Record<string, string>,
+    partner: "Partner",
+    you: (score: number) => `You · ${Math.round(score)}`,
+    speak: "Speak",
+    speakHint: "Tap Speak and answer. Tap Done when you have finished.",
+    done: "Done",
+    thinking: "Your partner is thinking…",
+    practiseWord: (word: string) => `Practise “${word}”`,
+    miniTitle: (word: string) => `Practise: ${word}`,
+    miniPair: "The sound",
+    miniWord: "Your word",
+    close: "Back to the conversation",
+    finish: "End conversation",
+    limit: "That was a long talk! End the conversation to practise the words it caught.",
+    caught: (n: number) => (n === 1 ? "1 word caught" : `${n} words caught`),
+    endTitle: "Conversation ended",
+    nothingCaught: "No weak words this time. Well done!",
+    caughtIntro: "These words came out weak. Practise them while they are fresh:",
+    startRound: "Practise these words",
+    roundCard: (n: number, count: number) => `Word ${n} of ${count}`,
+    roundDone: "Round done. What you said in the conversation counts towards your Error Profile; the round is practice only.",
+    leave: "Back to scenarios",
+    saving: "Saving what you said…",
+    unsaved: (n: number) => (n === 1 ? "One recording is not saved yet." : `${n} recordings are not saved yet.`),
+    lost: (n: number) => (n === 1 ? "The server refused one recording, so it is not in your history." : `The server refused ${n} recordings, so they are not in your history.`),
+    failure: {
+      "signed-out": "Your sign-in has expired. Sign in again in a new tab, then retry here: the conversation is kept.",
+      unreachable: "The trainer's server did not answer. What you said is kept: try again.",
+      daily_limit: "Today's limit for conversations is reached. You can still end this one and practise its words.",
+      llm_not_configured: "The server has no Claude key yet, so there is no partner to talk to.",
+      other: "Claude did not answer. What you said is kept: try again.",
     },
   },
 

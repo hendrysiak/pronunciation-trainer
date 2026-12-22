@@ -548,3 +548,45 @@ button.link {
   color: inherit;
   text-decoration: underline;
 }
+
+/* Conversation */
+.tabs {
+  flex-wrap: wrap;
+}
+.chat {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.chat li {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.chat li.learner {
+  justify-self: end;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.chat p {
+  margin: 0;
+}
+button.caught {
+  display: inline;
+  min-height: 0;
+  padding: 0.15rem 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-decoration: underline 2px var(--weak);
+  text-underline-offset: 0.2em;
+}
+button.caught:disabled {
+  opacity: 1;
+}
+.caught-list {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}

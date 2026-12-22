@@ -1,7 +1,9 @@
-import type { Activity, AzureUsage, NextDiagnosis, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, NextDiagnosis, Scenario, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { saveAttempt, usageShare, type SaveResult } from "./attempts";
+import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
+import { Conversation, ScenarioPicker } from "./conversation/Conversation";
+import type { Batch } from "./conversation/outbox";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
 import { loadProfile, type ProfileState } from "./profile";
@@ -100,8 +102,9 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
+  const [scenario, setScenario] = useState<Scenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
@@ -125,11 +128,15 @@ function SignedIn(props: {
   }
 
   async function save(scored: Scored, activity: Activity): Promise<SaveResult> {
-    const result = await saveAttempt(apiUrl, {
-      activity,
-      audioSeconds: scored.audioSeconds,
-      attempt: scored.attempt,
-    });
+    return counted(await saveAttempt(apiUrl, { activity, audioSeconds: scored.audioSeconds, attempt: scored.attempt }));
+  }
+
+  async function saveBatch(batch: Batch): Promise<SaveResult> {
+    return counted(await saveAttempts(apiUrl, batch));
+  }
+
+  /** Shows the new Azure usage that comes with a saved recording. */
+  function counted(result: SaveResult): SaveResult {
     if (result.kind === "saved" && result.azureUsage) setUsage(result.azureUsage);
     return result;
   }
@@ -140,7 +147,7 @@ function SignedIn(props: {
         <p>{strings.signedInAs(session.email)}</p>
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
-        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && (
+        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "conversation" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -159,6 +166,16 @@ function SignedIn(props: {
             setScreen("targets");
             reload();
           }}
+        />
+      ) : screen === "conversation" && scorer && scenario ? (
+        <Conversation
+          scenario={scenario}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          save={saveBatch}
+          onDone={() => setScreen("talk")}
         />
       ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
         <SettingsView
@@ -184,7 +201,7 @@ function SignedIn(props: {
         <>
           <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => setScreen("trend")} />
           <nav class="tabs" aria-label={strings.navLabel}>
-            {(["profile", "targets", "reading", "test"] as const).map((s) => (
+            {(["profile", "targets", "talk", "reading", "test"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -216,6 +233,18 @@ function SignedIn(props: {
             ) : (
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}
+          {screen === "talk" && (
+            <ScenarioPicker
+              pick={
+                scorer
+                  ? (picked) => {
+                      setScenario(picked);
+                      setScreen("conversation");
+                    }
+                  : null
+              }
+            />
+          )}
           {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
           {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
         </>

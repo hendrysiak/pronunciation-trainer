@@ -1,41 +1,29 @@
-import type { Activity, Attempt, AzureUsage } from "@pronunciation-trainer/core";
+import type { AttemptSubmission, AzureUsage } from "@pronunciation-trainer/core";
+import { postJson, type ApiProblem } from "./api";
 
 export type SaveResult =
   /** Stored; usage is null if the server could not update its totals. */
   | { kind: "saved"; azureUsage: AzureUsage | null }
-  | { kind: "signed-out" }
-  | { kind: "unreachable" }
   /** e.g. storage_not_configured, daily_limit, storage_unavailable. */
-  | { kind: "error"; status: number; error: string | null };
+  | ApiProblem;
 
 /**
  * Sends one scored Attempt to the Worker, which stores it in the data repo.
  * Only scores and the transcript go: the audio never leaves the device except
  * to Azure.
  */
-export async function saveAttempt(
+export function saveAttempt(apiUrl: string, attempt: AttemptSubmission, fetchFn?: typeof fetch): Promise<SaveResult> {
+  return saveAttempts(apiUrl, { attempts: [attempt] }, fetchFn);
+}
+
+/** Sends scored Attempts together. With a `batchId` it is safe to send them again: the server stores a batch once. */
+export async function saveAttempts(
   apiUrl: string,
-  attempt: { activity: Activity; audioSeconds: number; attempt: Attempt },
-  fetchFn: typeof fetch = (...args) => fetch(...args),
+  batch: { attempts: AttemptSubmission[]; batchId?: string },
+  fetchFn?: typeof fetch,
 ): Promise<SaveResult> {
-  let res: Response;
-  try {
-    res = await fetchFn(new URL("attempts", apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`), {
-      method: "POST",
-      credentials: "include",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ attempts: [attempt] }),
-    });
-  } catch {
-    return { kind: "unreachable" };
-  }
-  if (res.status === 401 || res.status === 403) return { kind: "signed-out" };
-  const body: unknown = await res.json().catch(() => null);
-  const fields = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-  if (!res.ok) {
-    return { kind: "error", status: res.status, error: typeof fields.error === "string" ? fields.error : null };
-  }
-  return { kind: "saved", azureUsage: isAzureUsage(fields.azureUsage) ? fields.azureUsage : null };
+  const result = await postJson(apiUrl, "attempts", batch, (fields) => ({ azureUsage: isAzureUsage(fields.azureUsage) ? fields.azureUsage : null }), fetchFn);
+  return result.kind === "ok" ? { kind: "saved", ...result.body } : result;
 }
 
 export function isAzureUsage(value: unknown): value is AzureUsage {

@@ -1,0 +1,377 @@
+import {
+  catalogueItem,
+  CONVERSATION_LIMITS,
+  caughtWords,
+  freeSpeechSubmissions,
+  loadCatalogue,
+  loadExerciseSets,
+  loadScenarios,
+  roundWords,
+  SCENARIO_AREAS,
+  transcriptPieces,
+  type AttemptSubmission,
+  type CaughtWord,
+  type PracticeCard,
+  type Scenario,
+  type TranscriptPiece,
+  type Turn,
+} from "@pronunciation-trainer/core";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import catalogueJson from "../../../content/error-catalogue.v1.json";
+import setsJson from "../../../content/exercise-sets.v1.json";
+import scenariosJson from "../../../content/scenarios.v1.json";
+import type { ApiProblem } from "../api";
+import type { SaveResult } from "../attempts";
+import { Card } from "../practice/Card";
+import type { ModelVoice } from "../practice/model-voice";
+import { Failure } from "../ScoreTest";
+import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
+import { ScoreError, type ScoreFailure, type Scorer } from "../scoring/scorer";
+import { strings } from "../strings";
+import { nextLine } from "./api";
+import { createOutbox, type Batch, type OutboxStatus } from "./outbox";
+
+const catalogue = loadCatalogue(catalogueJson);
+const sets = loadExerciseSets(setsJson, catalogue);
+const { scenarios } = loadScenarios(scenariosJson);
+
+/** The scenarios to pick from, by area. */
+export function ScenarioPicker({ pick }: { pick: ((scenario: Scenario) => void) | null }) {
+  const t = strings.talk;
+  return (
+    <section class="card">
+      <h2>{t.title}</h2>
+      <p class="muted small">{t.intro}</p>
+      {SCENARIO_AREAS.map((area) => (
+        <div key={area}>
+          <h3>{t.areas[area]}</h3>
+          <ul class="books">
+            {scenarios.filter((s) => s.area === area).map((s) => (
+              <li key={s.id}>
+                <button type="button" class="book" disabled={!pick} onClick={() => pick?.(s)}>
+                  <span class="book-title">{s.title}</span>
+                  <span class="muted small">{s.brief}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** One line of the talk; the Learner's own holds its score and its weak words. */
+type Line = Turn & { score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[] };
+
+type Phase =
+  | { kind: "idle" }
+  | { kind: "explain-mic" }
+  | { kind: "speaking"; stop: AbortController; cancel: AbortController; startedAt: number; heard: string | null }
+  | { kind: "thinking" }
+  | { kind: "not-scored"; failure: ScoreFailure }
+  | { kind: "no-line"; problem: ApiProblem };
+
+type Stage = "talk" | "end" | "round" | "round-done";
+
+/**
+ * A conversation with Claude as the partner. Each utterance is scored in
+ * Azure's unscripted mode and saved as Free Practice in the background, while
+ * the partner answers. Weak words are underlined; a tap opens a mini-exercise,
+ * and all of them make a short round at the end.
+ */
+export function Conversation(props: {
+  scenario: Scenario;
+  apiUrl: string;
+  signIn: string;
+  scorer: Scorer;
+  voice: ModelVoice;
+  save: (batch: Batch) => Promise<SaveResult>;
+  onDone: () => void;
+}) {
+  const { scenario, apiUrl, signIn, scorer, voice, save, onDone } = props;
+  const t = strings.talk;
+  const id = useMemo(() => crypto.randomUUID(), []);
+  const [lines, setLines] = useState<Line[]>([{ speaker: "partner", text: scenario.opening }]);
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [stage, setStage] = useState<Stage>("talk");
+  const [mini, setMini] = useState<CaughtWord | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
+  const live = useRef(true);
+  const running = useRef<AbortController | null>(null);
+  const batches = useRef(0);
+  const bottom = useRef<HTMLDivElement>(null);
+  const outbox = useMemo(() => createOutbox(save, (s) => live.current && setSaving(s)), []);
+
+  useEffect(
+    () => () => {
+      live.current = false;
+      running.current?.abort();
+    },
+    [],
+  );
+  useEffect(() => {
+    if (phase.kind !== "speaking") return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [phase.kind]);
+  useEffect(() => {
+    if (lines.length > 1) bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [lines.length]);
+
+  const utterances = lines.filter((l) => l.speaker === "learner").length;
+  const caught = lines.flatMap((l) => l.caught ?? []);
+  const round = roundWords(caught);
+
+  function store(attempts: AttemptSubmission[]) {
+    outbox.add({ batchId: `${id}-${++batches.current}`, attempts });
+  }
+
+  async function speak(micAllowed?: boolean) {
+    if (!(micAllowed ?? (await micPermission()) === "granted")) return setPhase({ kind: "explain-mic" });
+    const stop = new AbortController();
+    const cancel = new AbortController();
+    running.current = cancel;
+    setNow(Date.now());
+    setPhase({ kind: "speaking", stop, cancel, startedAt: Date.now(), heard: null });
+    let attempts: AttemptSubmission[];
+    try {
+      const scored = await scorer.scoreFreeSpeech({
+        stop: stop.signal,
+        cancel: cancel.signal,
+        maxSeconds: CONVERSATION_LIMITS.utteranceSeconds,
+        onPhrase: (heard) => live.current && setPhase((p) => (p.kind === "speaking" ? { ...p, heard } : p)),
+      });
+      attempts = freeSpeechSubmissions(scored, "free-practice");
+    } catch (error) {
+      if (!live.current) return;
+      if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
+      return setPhase({ kind: "not-scored", failure: error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) } });
+    }
+    if (!live.current) return;
+    store(attempts);
+    const said = [...lines, learnerLine(attempts)];
+    setLines(said);
+    await answer(said);
+  }
+
+  async function answer(history: Line[]) {
+    setPhase({ kind: "thinking" });
+    const result = await nextLine(apiUrl, scenario.id, history.map(({ speaker, text }) => ({ speaker, text })));
+    if (!live.current) return;
+    if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
+    setLines([...history, { speaker: "partner", text: result.body }]);
+    setPhase({ kind: "idle" });
+  }
+
+  async function allowMic() {
+    const result = await openMicrophone();
+    if (!result.ok) return setPhase({ kind: "not-scored", failure: { kind: result.reason } });
+    stopStream(result.stream);
+    await speak(true);
+  }
+
+  const exercise = { apiUrl, scorer, voice, signIn, keep: (submission: AttemptSubmission) => store([submission]) };
+  const saved = <SavingNote status={saving} retry={() => void outbox.flush()} />;
+
+  if (stage === "round" || stage === "round-done") {
+    return (
+      <section class="card practice">
+        <h2>{scenario.title}</h2>
+        {stage === "round" ? (
+          <Round words={round} {...exercise} finish={() => setStage("round-done")} />
+        ) : (
+          <>
+            <p class="notice good">{t.roundDone}</p>
+            {saved}
+          </>
+        )}
+        <div class="actions">
+          <button type="button" onClick={onDone}>{t.leave}</button>
+        </div>
+      </section>
+    );
+  }
+
+  if (stage === "end") {
+    return (
+      <section class="card">
+        <h2>{t.endTitle}</h2>
+        {round.length === 0 ? (
+          <p>{t.nothingCaught}</p>
+        ) : (
+          <>
+            <p>{t.caughtIntro}</p>
+            <ul class="caught-list" lang="en">{round.map((c) => <li key={c.word}>{c.word}</li>)}</ul>
+          </>
+        )}
+        {saved}
+        <div class="actions">
+          {round.length > 0 && <button type="button" class="primary" onClick={() => setStage("round")}>{t.startRound}</button>}
+          <button type="button" onClick={onDone}>{t.leave}</button>
+        </div>
+      </section>
+    );
+  }
+
+  const speaking = phase.kind === "speaking";
+  return (
+    <section class="card talk">
+      <h2>{scenario.title}</h2>
+      <p class="muted small">{scenario.brief}</p>
+      <ol class="chat" aria-live="polite">
+        {lines.map((line, i) => (
+          <li key={i} class={line.speaker}>
+            <span class="muted small">{line.speaker === "partner" ? t.partner : t.you(line.score ?? 0)}</span>
+            <p lang="en">
+              {(line.pieces ?? [{ text: line.text, caught: null }]).map((piece, j) =>
+                piece.caught ? (
+                  <button key={j} type="button" class="caught" disabled={speaking} aria-label={t.practiseWord(piece.text)} onClick={() => setMini(piece.caught)}>
+                    {piece.text}
+                  </button>
+                ) : (
+                  piece.text
+                ),
+              )}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      {mini ? (
+        <MiniExercise key={`${mini.word}-${mini.index}`} word={mini} {...exercise} close={() => setMini(null)} />
+      ) : phase.kind === "explain-mic" ? (
+        <div class="notice">
+          <h3>{strings.micTitle}</h3>
+          <p>{strings.micBody}</p>
+          <div class="actions">
+            <button type="button" class="primary" onClick={() => void allowMic()}>{strings.micAllow}</button>
+            <button type="button" onClick={() => setPhase({ kind: "idle" })}>{strings.cancel}</button>
+          </div>
+        </div>
+      ) : phase.kind === "speaking" ? (
+        <div class="notice">
+          <p class="listening">{strings.diagnosis.freeElapsed((now - phase.startedAt) / 1000)}</p>
+          {phase.heard && <p class="muted small" lang="en">… {phase.heard}</p>}
+          <div class="actions">
+            <button type="button" class="primary" onClick={() => phase.stop.abort()}>{t.done}</button>
+            <button type="button" onClick={() => phase.cancel.abort()}>{strings.cancel}</button>
+          </div>
+        </div>
+      ) : phase.kind === "thinking" ? (
+        <p class="muted" aria-busy="true">{t.thinking}</p>
+      ) : (
+        <>
+          {phase.kind === "not-scored" && <Failure failure={phase.failure} signIn={signIn} />}
+          {phase.kind === "no-line" && <NoLine problem={phase.problem} signIn={signIn} retry={() => void answer(lines)} />}
+          <p class="muted small">
+            {utterances >= CONVERSATION_LIMITS.utterances ? t.limit : phase.kind === "idle" ? t.speakHint : ""}
+            {caught.length > 0 && ` ${t.caught(caught.length)}.`}
+          </p>
+          <div class="actions">
+            {phase.kind !== "no-line" && utterances < CONVERSATION_LIMITS.utterances && (
+              <button type="button" class="primary" onClick={() => void speak()}>{t.speak}</button>
+            )}
+            <button type="button" onClick={() => (utterances === 0 ? onDone() : setStage("end"))}>{utterances === 0 ? t.leave : t.finish}</button>
+          </div>
+        </>
+      )}
+      <div ref={bottom} />
+    </section>
+  );
+}
+
+/** What the Learner said, from the Attempts of one utterance. */
+function learnerLine(attempts: AttemptSubmission[]): Line {
+  const parts = attempts.map(({ attempt }) => ({ attempt, caught: caughtWords(catalogue, sets, attempt) }));
+  const words = parts.reduce((n, { attempt }) => n + attempt.words.length, 0);
+  return {
+    speaker: "learner",
+    text: parts.map(({ attempt }) => attempt.recognizedText).join(" ").slice(0, CONVERSATION_LIMITS.learnerText),
+    score: parts.reduce((sum, { attempt }) => sum + attempt.scores.pronunciation * attempt.words.length, 0) / Math.max(1, words),
+    pieces: parts.flatMap(({ attempt, caught }, i) => [...(i > 0 ? [{ text: " ", caught: null }] : []), ...transcriptPieces(attempt, caught)]),
+    caught: parts.flatMap(({ caught }) => caught),
+  };
+}
+
+type Exercise = Pick<Parameters<typeof Card>[0], "apiUrl" | "scorer" | "voice" | "signIn" | "keep">;
+
+const itemOf = (word: CaughtWord) => (word.code === null ? null : catalogueItem(catalogue, word.code));
+const wordCard = (word: CaughtWord): PracticeCard => ({ kind: "phrase", text: word.word, ...(word.ipa ? { ipa: word.ipa } : {}) });
+
+/** Practice on the spot: the minimal pair with the weak sound, then the word itself. */
+function MiniExercise({ word, close, ...exercise }: Exercise & { word: CaughtWord; close: () => void }) {
+  const t = strings.talk;
+  const [pairDone, setPairDone] = useState(word.pair === null);
+  return (
+    <div class="notice practice">
+      <h3>{t.miniTitle(word.word)}</h3>
+      {word.pair && !pairDone ? (
+        <Card key="pair" {...exercise} card={{ kind: "pair", ...word.pair }} title={t.miniPair} nextLabel={strings.practice.next} item={itemOf(word)} next={() => setPairDone(true)} />
+      ) : (
+        <Card key="word" {...exercise} card={wordCard(word)} title={t.miniWord} nextLabel={t.close} item={itemOf(word)} next={close} />
+      )}
+      <div class="actions">
+        <button type="button" onClick={close}>{t.close}</button>
+      </div>
+    </div>
+  );
+}
+
+/** The caught words, one card each. */
+function Round({ words, finish, ...exercise }: Exercise & { words: CaughtWord[]; finish: () => void }) {
+  const t = strings.talk;
+  // Fixed when the round starts.
+  const [cards] = useState(words);
+  const [index, setIndex] = useState(0);
+  const last = index + 1 === cards.length;
+  return (
+    <Card
+      key={index}
+      {...exercise}
+      card={wordCard(cards[index]!)}
+      title={t.roundCard(index + 1, cards.length)}
+      nextLabel={last ? strings.practice.finish : strings.practice.next}
+      item={itemOf(cards[index]!)}
+      next={() => (last ? finish() : setIndex(index + 1))}
+    />
+  );
+}
+
+function NoLine({ problem, signIn, retry }: { problem: ApiProblem; signIn: string; retry: () => void }) {
+  const f = strings.talk.failure;
+  const final = problem.kind === "error" && (problem.error === "daily_limit" || problem.error === "llm_not_configured");
+  const message =
+    problem.kind !== "error" ? f[problem.kind] : problem.error === "daily_limit" || problem.error === "llm_not_configured" ? f[problem.error] : f.other;
+  return (
+    <div class="problem notice" role="alert">
+      <p>{message}</p>
+      <div class="actions">
+        {problem.kind === "signed-out" && <a class="button" href={signIn} target="_blank" rel="noopener">{strings.signIn}</a>}
+        {!final && <button type="button" onClick={retry}>{strings.retry}</button>}
+      </div>
+    </div>
+  );
+}
+
+/** Says so while recordings are still on their way, or could not be saved. */
+function SavingNote({ status, retry }: { status: OutboxStatus; retry: () => void }) {
+  const t = strings.talk;
+  return (
+    <>
+      {status.lost > 0 && <p class="small">{t.lost(status.lost)}</p>}
+      {status.waiting > 0 &&
+        (status.sending ? (
+          <p class="muted small" aria-busy="true">{t.saving}</p>
+        ) : (
+          <div class="problem notice" role="alert">
+            <p>{t.unsaved(status.waiting)}</p>
+            <div class="actions">
+              <button type="button" onClick={retry}>{strings.save.retry}</button>
+            </div>
+          </div>
+        ))}
+    </>
+  );
+}

@@ -61,3 +61,8 @@ export interface PracticeResponse {
 export interface FeedbackResponse {
   feedback: TipRecord;
 }
+
+/** Body of `POST /conversation/turn`: the partner's next line. */
+export interface ConversationTurnResponse {
+  line: string;
+}

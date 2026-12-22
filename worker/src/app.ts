@@ -12,7 +12,8 @@ import {
   partKey,
   planDiagnosis,
   targetViews,
-  parseSubmissions,
+  parseAttemptBatch,
+  parseTurnRequest,
   SUBMISSION_LIMITS,
   parsePracticeSubmission,
   EXERCISE_LADDER,
@@ -30,12 +31,14 @@ import {
   type AzureUsage,
   type Catalogue,
   type DiagnosisRecord,
+  type ConversationTurnResponse,
   type FeedbackResponse,
   type FreshPassage,
   type Lexicon,
   type DiagnosisResponse,
   type LearnerState,
   type Passage,
+  type Scenarios,
   type Topics,
   type WordList,
   recordingSlot,
@@ -51,6 +54,7 @@ import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
+import { partnerLine } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { LlmError, type Llm } from "./llm";
 import type { RecordingStore } from "./recordings";
@@ -65,7 +69,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Null when the Azure key or region is not set. */
@@ -122,15 +126,19 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       if (!deps.data) return json({ error: "storage_not_configured" }, 503);
       const body = await readJson(req);
       if ("error" in body) return json({ error: body.error }, body.status);
-      let submissions;
+      let batch;
       try {
-        submissions = parseSubmissions(body.value);
+        batch = parseAttemptBatch(body.value);
       } catch (error) {
         if (error instanceof InvalidSubmission) return json({ error: "invalid_attempts", details: error.message }, 400);
         throw error;
       }
       const createdAt = now(deps);
-      const records = submissions.map((s) => toRecord(s, { id: newId(deps), learnerId: deps.config.learnerId, createdAt }));
+      // With a batch id the record ids are known, so a batch sent again is not stored twice.
+      const { batchId } = batch;
+      const records = batch.attempts.map((s, i) =>
+        toRecord(s, { id: batchId === null ? newId(deps) : `${batchId}-${i}`, learnerId: deps.config.learnerId, createdAt }),
+      );
       let state;
       try {
         ({ state } = await deps.data.appendAttempts(records));
@@ -427,6 +435,25 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       // The Learner is waiting for the tip: failing to keep a copy must not cost them it.
       await deps.data?.saveTip(feedback).catch((error: unknown) => console.warn("data: tip not stored", String(error)));
       return json({ feedback } satisfies FeedbackResponse, 201);
+    },
+  },
+  "/conversation/turn": {
+    // The partner's next line for a scenario and the conversation so far. The
+    // Learner's scored utterances go to POST /attempts, so neither waits for the other.
+    POST: async (req, { deps }) => {
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const body = await readJson(req);
+      if ("error" in body) return json({ error: body.error }, body.status);
+      try {
+        const turn = parseTurnRequest(body.value, deps.content.scenarios);
+        const line = await partnerLine({ llm: deps.llm, prompt: deps.content.partnerPrompt, turn, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+        return json({ line } satisfies ConversationTurnResponse);
+      } catch (error) {
+        if (error instanceof InvalidSubmission) return json({ error: "invalid_turn", details: error.message }, 400);
+        if (!(error instanceof LlmError)) throw error;
+        console.warn("llm: partner's line", error.message);
+        return json({ error: "llm_unavailable" }, 502);
+      }
     },
   },
   "/passages/fresh": {
