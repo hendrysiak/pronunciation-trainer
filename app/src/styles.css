@@ -573,6 +573,14 @@ button.link {
 .chat p {
   margin: 0;
 }
+.replay {
+  display: flex;
+  gap: 1rem;
+}
+.replay .link,
+.chat .partner p .link {
+  min-height: 2.25rem;
+}
 button.caught {
   display: inline;
   min-height: 0;

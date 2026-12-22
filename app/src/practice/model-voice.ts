@@ -7,8 +7,10 @@ export const SLOW_RATE = 0.7;
 export const BROWSER_SLOW_RATE = 0.6;
 
 export interface ModelVoice {
-  /** Plays a General American model of the text; resolves when playback starts. */
+  /** Plays a General American model of the text, in place of any other; resolves when playback starts. */
   play(text: string, slow: boolean): Promise<void>;
+  /** Silences the voice, and drops a text that is still being made. */
+  stop(): void;
 }
 
 export interface ModelVoiceDeps {
@@ -18,6 +20,8 @@ export interface ModelVoiceDeps {
   playAudio(base64: string, rate: number): Promise<void>;
   /** The browser's own voice (Web Speech API); throws when there is none. */
   speak(text: string, rate: number): Promise<void>;
+  /** Silences both voices. */
+  stop(): void;
 }
 
 /**
@@ -30,8 +34,15 @@ export interface ModelVoiceDeps {
 export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
   const cache = new Map<string, Promise<string>>();
   let azure = true;
+  /** Counts plays and stops, so a text that took long to make knows it is no longer wanted. */
+  let latest = 0;
   return {
+    stop() {
+      latest++;
+      deps.stop();
+    },
     async play(text, slow) {
+      const mine = ++latest;
       if (azure) {
         let audio = cache.get(text);
         if (!audio) {
@@ -47,6 +58,7 @@ export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
           azure = false;
           console.warn("model voice: Azure TTS failed, using the browser voice", String(error));
         }
+        if (mine !== latest) return;
         if (mp3 !== null) {
           try {
             return await deps.playAudio(mp3, slow ? SLOW_RATE : 1);
@@ -62,26 +74,49 @@ export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
   };
 }
 
+/** A moment of silence (8 kHz WAV). */
+const SILENCE = "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==";
+
 /** The model voice with Azure TTS (when there is a token source) and the browser voice as fallback. */
 export function browserModelVoice(tokens: TokenSource | null): ModelVoice {
-  let current: HTMLAudioElement | null = null;
+  // One element for every text: a phone lets it play by itself once a tap has started it.
+  const player = new Audio();
+  player.preservesPitch = true;
+  let url: string | null = null;
+  const release = () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  };
+  player.addEventListener("ended", release);
+  document.addEventListener(
+    "click",
+    () => {
+      // The tap may itself have started a text: leave that one alone.
+      if (url === null) {
+        player.src = SILENCE;
+        player.play().catch(() => {});
+      }
+      if (typeof speechSynthesis !== "undefined" && !speechSynthesis.speaking) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    },
+    { once: true, capture: true },
+  );
   return createModelVoice({
     synthesize: async (text) => {
       if (!tokens) throw new Error("no Azure token source");
       return (await synthesize(text, tokens)).audio;
     },
     playAudio: async (base64, rate) => {
-      current?.pause();
-      const url = audioUrl(base64);
-      const audio = new Audio(url);
-      audio.preservesPitch = true;
-      audio.playbackRate = rate;
-      audio.addEventListener("ended", () => URL.revokeObjectURL(url), { once: true });
-      current = audio;
-      await audio.play();
+      player.pause();
+      release();
+      url = audioUrl(base64);
+      player.src = url;
+      // A new source resets the rate.
+      player.playbackRate = rate;
+      await player.play();
     },
     speak: async (text, rate) => {
       if (typeof speechSynthesis === "undefined") throw new Error("no browser voice");
+      player.pause();
       speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
@@ -89,6 +124,10 @@ export function browserModelVoice(tokens: TokenSource | null): ModelVoice {
       if (voice) utterance.voice = voice;
       utterance.rate = rate;
       speechSynthesis.speak(utterance);
+    },
+    stop: () => {
+      player.pause();
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
     },
   });
 }

@@ -30,8 +30,8 @@ import { createOutbox, type Batch, type OutboxStatus } from "./outbox";
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 
-/** One line of the talk; the Learner's own holds its score and its weak words. */
-type Line = Turn & { score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[] };
+/** One line of the talk: the partner's may be revealed in listening mode; the Learner's own holds its score and its weak words. */
+type Line = Turn & { revealed?: boolean; score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[] };
 
 type Phase =
   | { kind: "idle" }
@@ -46,8 +46,9 @@ type Stage = "talk" | "end" | "round" | "round-done";
 /**
  * A conversation with Claude as the partner. Each utterance is scored in
  * Azure's unscripted mode and saved as Free Practice in the background, while
- * the partner answers. Weak words are underlined; a tap opens a mini-exercise,
- * and all of them make a short round at the end.
+ * the partner answers. The partner's lines are spoken; in listening mode their
+ * text is hidden until the Learner reveals it. Weak words are underlined; a tap
+ * opens a mini-exercise, and all of them make a short round at the end.
  */
 export function Conversation(props: {
   scenario: AnyScenario;
@@ -65,12 +66,15 @@ export function Conversation(props: {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [stage, setStage] = useState<Stage>("talk");
   const [mini, setMini] = useState<CaughtWord | null>(null);
+  const [listening, setListening] = useState(prefersListening);
   const [now, setNow] = useState(Date.now());
   const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
   const batches = useRef(0);
   const talkNoted = useRef(false);
+  /** How many lines the voice has dealt with, so each is spoken by itself once. */
+  const heard = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
   const outbox = useMemo(() => createOutbox(save, (s) => live.current && setSaving(s)), []);
 
@@ -78,6 +82,7 @@ export function Conversation(props: {
     () => () => {
       live.current = false;
       running.current?.abort();
+      voice.stop();
     },
     [],
   );
@@ -89,6 +94,13 @@ export function Conversation(props: {
   useEffect(() => {
     if (lines.length > 1) bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [lines.length]);
+  useEffect(() => {
+    // A line that comes during a mini-exercise waits until it is closed.
+    if (mini || heard.current === lines.length) return;
+    heard.current = lines.length;
+    const last = lines.at(-1)!;
+    if (last.speaker === "partner") void voice.play(last.text, false);
+  }, [lines.length, mini]);
 
   const utterances = lines.filter((l) => l.speaker === "learner").length;
   const caught = lines.flatMap((l) => l.caught ?? []);
@@ -98,7 +110,23 @@ export function Conversation(props: {
     outbox.add({ batchId: `${id}-${++batches.current}`, attempts });
   }
 
+  function listenOnly(on: boolean) {
+    setListening(on);
+    rememberListening(on);
+  }
+
+  function reveal(index: number) {
+    setLines((all) => all.map((line, i) => (i === index ? { ...line, revealed: true } : line)));
+  }
+
+  function practise(word: CaughtWord | null) {
+    voice.stop();
+    setMini(word);
+  }
+
   async function speak(micAllowed?: boolean) {
+    // The microphone must not hear the partner.
+    voice.stop();
     if (!(micAllowed ?? (await micPermission()) === "granted")) return setPhase({ kind: "explain-mic" });
     const stop = new AbortController();
     const cancel = new AbortController();
@@ -123,9 +151,9 @@ export function Conversation(props: {
     store(attempts);
     // So Claude suggests something new next time. If it fails, the next utterance tries again.
     if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id).then((ok) => (talkNoted.current ||= ok));
-    const said = [...lines, learnerLine(attempts)];
-    setLines(said);
-    await answer(said);
+    const said = learnerLine(attempts);
+    setLines((all) => [...all, said]);
+    await answer([...lines, said]);
   }
 
   async function answer(history: Line[]) {
@@ -133,8 +161,15 @@ export function Conversation(props: {
     const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })));
     if (!live.current) return;
     if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
-    setLines([...history, { speaker: "partner", text: result.body }]);
+    // Not from `history`: a line may have been revealed meanwhile.
+    setLines((all) => [...all, { speaker: "partner", text: result.body }]);
     setPhase({ kind: "idle" });
+  }
+
+  function end() {
+    voice.stop();
+    if (utterances === 0) onDone();
+    else setStage("end");
   }
 
   async function allowMic() {
@@ -192,27 +227,41 @@ export function Conversation(props: {
     <section class="card talk">
       <h2>{scenario.title}</h2>
       <p class="muted small">{scenario.brief}</p>
+      <label class="check">
+        <input type="checkbox" checked={listening} onChange={(e) => listenOnly(e.currentTarget.checked)} />
+        <span>{t.listeningMode}</span>
+      </label>
       <ol class="chat" aria-live="polite">
         {lines.map((line, i) => (
           <li key={i} class={line.speaker}>
             <span class="muted small">{line.speaker === "partner" ? t.partner : t.you(line.score ?? 0)}</span>
-            <p lang="en">
-              {(line.pieces ?? [{ text: line.text, caught: null }]).map((piece, j) =>
-                piece.caught ? (
-                  <button key={j} type="button" class="caught" disabled={speaking} aria-label={t.practiseWord(piece.text)} onClick={() => setMini(piece.caught)}>
-                    {piece.text}
-                  </button>
-                ) : (
-                  piece.text
-                ),
-              )}
-            </p>
+            {listening && line.speaker === "partner" && !line.revealed ? (
+              <p><button type="button" class="link" onClick={() => reveal(i)}>{t.reveal}</button></p>
+            ) : (
+              <p lang="en">
+                {(line.pieces ?? [{ text: line.text, caught: null }]).map((piece, j) =>
+                  piece.caught ? (
+                    <button key={j} type="button" class="caught" disabled={speaking} aria-label={t.practiseWord(piece.text)} onClick={() => practise(piece.caught)}>
+                      {piece.text}
+                    </button>
+                  ) : (
+                    piece.text
+                  ),
+                )}
+              </p>
+            )}
+            {line.speaker === "partner" && (
+              <div class="replay small">
+                <button type="button" class="link" disabled={speaking || mini !== null} onClick={() => void voice.play(line.text, false)}>▶ {t.replay}</button>
+                <button type="button" class="link" disabled={speaking || mini !== null} onClick={() => void voice.play(line.text, true)}>🐢 {t.replaySlow}</button>
+              </div>
+            )}
           </li>
         ))}
       </ol>
 
       {mini ? (
-        <MiniExercise key={`${mini.word}-${mini.index}`} word={mini} {...exercise} close={() => setMini(null)} />
+        <MiniExercise key={`${mini.word}-${mini.index}`} word={mini} {...exercise} close={() => practise(null)} />
       ) : phase.kind === "explain-mic" ? (
         <div class="notice">
           <h3>{strings.micTitle}</h3>
@@ -245,13 +294,33 @@ export function Conversation(props: {
             {phase.kind !== "no-line" && utterances < CONVERSATION_LIMITS.utterances && (
               <button type="button" class="primary" onClick={() => void speak()}>{t.speak}</button>
             )}
-            <button type="button" onClick={() => (utterances === 0 ? onDone() : setStage("end"))}>{utterances === 0 ? t.leave : t.finish}</button>
+            <button type="button" onClick={end}>{utterances === 0 ? t.leave : t.finish}</button>
           </div>
         </>
       )}
       <div ref={bottom} />
     </section>
   );
+}
+
+const LISTENING_KEY = "listening-mode";
+
+/** Listening mode stays as the Learner left it on this device. */
+function prefersListening(): boolean {
+  try {
+    return localStorage.getItem(LISTENING_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function rememberListening(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(LISTENING_KEY, "on");
+    else localStorage.removeItem(LISTENING_KEY);
+  } catch {
+    // No storage: the choice holds for this conversation.
+  }
 }
 
 /** What the Learner said, from the Attempts of one utterance. */
