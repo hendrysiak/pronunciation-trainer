@@ -8,7 +8,9 @@ import {
   diagnosisProgress,
   diagnosisSummary,
   emptyState,
+  freeSpeechSubmissions,
   InvalidSubmission,
+  SUBMISSION_LIMITS,
   isResumable,
   loadCatalogue,
   loadPassage,
@@ -261,5 +263,30 @@ describe("Targets in the derived state", () => {
   it("keeps the diagnosis id on its Attempts", () => {
     const record = toRecord(submission("x") as never, { id: "a1", learnerId: "learner-1", createdAt: START, diagnosisId: "d1" });
     expect(record.diagnosisId).toBe("d1");
+  });
+});
+
+describe("freeSpeechSubmissions", () => {
+  const segment = (text: string, pronunciation: number) => ({
+    attempt: { ...scored, referenceText: "", recognizedText: text, scores: { ...scored.scores, pronunciation } },
+    audioSeconds: 6,
+  });
+
+  it("makes one unscripted diagnosis Attempt per segment, with the transcript as the reference", () => {
+    const out = freeSpeechSubmissions([segment("We shipped it.", 80), segment("It broke.", 60)]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ activity: "diagnosis", audioSeconds: 6, attempt: { referenceText: "We shipped it." } });
+  });
+
+  it("joins neighbouring segments when there are more than one request takes", () => {
+    const many = Array.from({ length: 30 }, (_, i) => segment(`Part ${i}.`, i % 2 === 0 ? 80 : 60));
+    const out = freeSpeechSubmissions(many);
+    expect(out.length).toBeLessThanOrEqual(SUBMISSION_LIMITS.attemptsPerRequest);
+    expect(out[0]!.attempt.recognizedText).toBe("Part 0. Part 1.");
+    expect(out[0]!.attempt.referenceText).toBe("Part 0. Part 1.");
+    expect(out[0]!.attempt.scores.pronunciation).toBe(70);
+    expect(out[0]!.attempt.words).toHaveLength(scored.words.length * 2);
+    expect(out[0]!.audioSeconds).toBe(12);
+    expect(out.flatMap((o) => o.attempt.words)).toHaveLength(scored.words.length * 30);
   });
 });

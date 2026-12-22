@@ -200,6 +200,7 @@ export {
   applyDiagnosisUpdate,
   diagnosisProgress,
   diagnosisSummary,
+  freeSpeechSubmissions,
   isDone,
   isResumable,
   loadTopics,

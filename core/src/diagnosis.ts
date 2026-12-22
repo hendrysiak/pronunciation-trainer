@@ -5,6 +5,7 @@
 import { Reader } from "./content/reader";
 import type { Passage } from "./content/passage";
 import type { WordList } from "./content/word-list";
+import type { Attempt } from "./attempt";
 import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type AttemptSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import type { Targets } from "./targets";
@@ -173,6 +174,50 @@ export function isResumable(record: Pick<DiagnosisRecord, "createdAt" | "complet
 export function referenceText(part: Exclude<DiagnosisPart, { kind: "free-speech" }>, plan: DiagnosisPlan, passage: Passage): string {
   if (part.kind === "chunk") return passage.chunks[part.index]!.text;
   return `${plan.wordGroups[part.index]!.join(", ")}.`;
+}
+
+/**
+ * The Attempts to submit for the free-speech part, from the segments Azure's
+ * continuous recognition scored (one per phrase). Unscripted: each Attempt's
+ * reference is the transcript Azure recognised. More segments than one request
+ * takes are joined in neighbouring groups, with scores weighted by word count.
+ */
+export function freeSpeechSubmissions(segments: readonly { attempt: Attempt; audioSeconds: number }[]): AttemptSubmission[] {
+  const max = SUBMISSION_LIMITS.attemptsPerRequest;
+  const size = Math.max(1, Math.ceil(segments.length / max));
+  const out: AttemptSubmission[] = [];
+  for (let i = 0; i < segments.length; i += size) {
+    const group = segments.slice(i, i + size);
+    const attempt = joinAttempts(group.map((g) => g.attempt));
+    const audioSeconds = Math.min(SUBMISSION_LIMITS.audioSeconds, Math.round(group.reduce((s, g) => s + g.audioSeconds, 0) * 10) / 10);
+    out.push({ activity: "diagnosis", audioSeconds, attempt: { ...attempt, referenceText: attempt.recognizedText } });
+  }
+  return out;
+}
+
+function joinAttempts(attempts: readonly Attempt[]): Attempt {
+  if (attempts.length === 1) return attempts[0]!;
+  const weights = attempts.map((a) => Math.max(1, a.words.length));
+  const mean = (pick: (a: Attempt) => number | null): number | null => {
+    const known = attempts.map((a, i) => [pick(a), weights[i]!] as const).filter(([v]) => v !== null) as [number, number][];
+    if (known.length === 0) return null;
+    const w = known.reduce((s, [, k]) => s + k, 0);
+    return Math.round((known.reduce((s, [v, k]) => s + v * k, 0) / w) * 10) / 10;
+  };
+  const recognizedText = attempts.map((a) => a.recognizedText).join(" ");
+  return {
+    schemaVersion: attempts[0]!.schemaVersion,
+    referenceText: recognizedText,
+    recognizedText,
+    scores: {
+      pronunciation: mean((a) => a.scores.pronunciation)!,
+      accuracy: mean((a) => a.scores.accuracy)!,
+      fluency: mean((a) => a.scores.fluency)!,
+      completeness: mean((a) => a.scores.completeness),
+      prosody: mean((a) => a.scores.prosody),
+    },
+    words: attempts.flatMap((a) => a.words),
+  };
 }
 
 export function diagnosisSummary(record: DiagnosisRecord): DiagnosisSummary {
