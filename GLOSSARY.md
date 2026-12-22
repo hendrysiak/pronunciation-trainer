@@ -112,6 +112,18 @@ An exercise in register: one message said to a friend, a colleague and a client,
 **Retelling**:
 An exercise in fluency: the same story told again in less time, and once more about a week later.
 
+**Without the Word**:
+An exercise in rephrasing: explaining a word without saying it or a few related words, while Claude guesses.
+
+**Conversation Opening**:
+Something practised lately (a **Focus Item**, a **Phrase Set** item or a Grammar **Target**) that the partner makes room for in a conversation.
+
+**Challenging Dialogue**:
+A conversation in which the partner cuts in, disagrees, asks for detail or misunderstands.
+
+**Second Take**:
+The same conversation again after feedback, compared with the first.
+
 ## Practice
 
 **Targeted Practice**:

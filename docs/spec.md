@@ -15,7 +15,7 @@ A personal tool for one **Learner**, aimed at **Intelligibility**, not at a nati
 - One "Start" button builds a daily session from the active Targets, due reviews and the time available, mixing three modes: a daily plan, quick card rounds and conversation first. Each mode can also be picked by hand.
 - Targets that climb the whole ladder become **Consolidating Targets** and then **Mastered Targets**, checked at growing intervals by **Target Checks**. The **Word List** and the **Vocabulary List** are reviewed with FSRS.
 - **Grammar practice** works the same way for typical Polish grammar errors: a **Grammar Catalogue**, a **Grammar Profile** built from what the Learner actually says and writes, and 1–2 **Grammar Targets** that climb the **Grammar Ladder** (recognise, correct, say, use freely). Grammar is a step of the daily plan and of "Start", next to pronunciation, which stays the main focus.
-- **Range practice** widens the English the Learner already speaks correctly but plainly: a **Range Catalogue** of B2/C1 phrases (*back and forth*, *here and there*) and structures (*would have*, mixed conditionals, past modals). **Focus Items** are carried into conversations at a **Range Pace** that follows the Learner (two at once to begin with, up to six), and after each conversation Claude shows where they would have fitted the Learner's own sentences. Grammar practice fixes errors; Range practice works on what the Learner avoids. What does not fit a list of Focus Items has its own exercises: **Phrase Sets** (phrasal verbs and collocations), **Three Ways** (register) and **Retelling** (fluency).
+- **Range practice** widens the English the Learner already speaks correctly but plainly: a **Range Catalogue** of B2/C1 phrases (*back and forth*, *here and there*) and structures (*would have*, mixed conditionals, past modals). **Focus Items** are carried into conversations at a **Range Pace** that follows the Learner (two at once to begin with, up to six), and after each conversation Claude shows where they would have fitted the Learner's own sentences. Grammar practice fixes errors; Range practice works on what the Learner avoids. What does not fit a list of Focus Items has its own exercises: **Phrase Sets** (phrasal verbs and collocations), **Three Ways** (register), **Retelling** (fluency) and **Without the Word** (rephrasing). Conversations are where all of it comes together: the partner makes room for whatever was practised lately, a **Challenging Dialogue** adds pressure, and a **Second Take** repeats a conversation after feedback.
 - A **Skills Audit** about every 3 months (the first one is the **Placement Test**) gives a CEFR level for seven skills, a report, new Targets and a verdict on the **Effectiveness Criterion**.
 - A **Reading Room** for English books with audio, word translation, reading aloud and a **Comprehension Check**.
 
@@ -214,6 +214,17 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 152. As the Learner, I want to tell a story again in less time, and once more about a week later, so that I speak more fluently.
 153. As the Learner, I want to see my pace of speech and my pauses compared with my earlier tellings of the same story, so that I hear and see the change.
 154. As the Learner, I want at most one of these exercises suggested in a session, after the conversation, and the rest available on demand, so that pronunciation stays the main focus.
+155. As the Learner, I want to explain a word without saying it or its closest relatives while Claude guesses, so that a missing word does not stop me in a conversation.
+
+### Everything in conversations
+
+156. As the Learner, I want the partner to make room for what I practised lately (Focus Items, Phrase Set items, my Grammar Target), a few at a time, so that exercises turn into real speech.
+157. As the Learner, I want a correct use of a Phrase Set item in a conversation to count as a review, so that I do not repeat what I already use.
+158. As the Learner, I want dialogues where the partner cuts in, disagrees, asks for detail or misunderstands me, so that I learn to keep the floor and to rephrase.
+159. As the Learner, I want scenarios for negotiating, refusing and complaining, so that I am ready for difficult talks.
+160. As the Learner, I want to choose whether a dialogue is challenging, so that pressure comes when I want it.
+161. As the Learner, I want to have the same conversation again after the feedback, so that I use the corrections at once.
+162. As the Learner, I want the second take compared with the first (suggestions used, weak words, pace of speech), so that I see what the feedback changed.
 
 ## Implementation Decisions
 
@@ -253,6 +264,10 @@ The core owns the domain and is the main place logic lives. Its public interface
 - **Phrase Sets**: phrasal verbs and collocations in sets of 5, reviewed with FSRS like the word lists. The Learner says a sentence; Haiku checks whether the item is used correctly and the core turns that into the FSRS grade. A new set is suggested when at most 10 reviews are due; the Learner can take more. Seeing an item in a set does not make it a Focus Item.
 - **Three Ways**: a situation from a list, said to a friend, a colleague and a client. Haiku comments on tone only (too direct, too stiff, fits), with one natural version for each. No score and no profile.
 - **Retelling**: about 2 minutes, again at once in about 1.5 minutes, and once more a week later. The core compares speech rate and pauses from Azure's word timings between tellings of the same story. Shown as a trend, never as a pass or fail.
+- **Without the Word**: a card with a word and 3 words that are not allowed, 45 seconds to explain it. The core checks the transcript for the banned words and their inflected forms; Haiku guesses from the transcript. The result is guessed or not guessed, with one more natural way to say it. It shares the limit of one suggested exercise per session.
+- **Conversation Openings**: what the partner makes room for. At most 4 in one conversation, of which at most 3 Focus Items; the remaining places go to an active Grammar Target and to Phrase Set items already reviewed at least once, those due soonest first. A correct use of a Phrase Set item is a good FSRS review; no use is not a failed one. Uses are checked like Range uses: the quoted sentence must be in the transcript.
+- **Challenging Dialogue**: a scenario plus a partner behaviour (cuts in, disagrees, asks for detail, misunderstands). Turns alternate, so "cuts in" means a short time limit on the Learner's turn, after which the partner takes over. Off by default.
+- **Second Take**: the same scenario, openings and behaviour once more, at once or the next day. The core compares both takes: suggestions used, weak words, speech rate and pauses. A second take on the same day does not count as another day towards an Acquired Item.
 
 The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
 
@@ -268,7 +283,7 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /passages/fresh`: generate a Fresh Passage with Haiku, check coverage with the core, retry up to 3 times, store it; never return a passage used before.
 - `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).
 - `POST /feedback`: a Polish tip from Haiku for an Attempt.
-- `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Focus Items to make room for.
+- `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Conversation Openings to make room for and a partner behaviour.
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
 - `POST /range/analyse`: given a finished conversation, Haiku marks chances, uses and tries with a wrong form for the Focus Items and Acquired Items, plus the structures still queued (chances and uses only, for selection), and suggests richer versions of the Learner's sentences for the Focus Items. The core checks the output and updates the Range Profile.
@@ -276,6 +291,7 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /range/pace`: set the Range Pace or take one extra Focus Item now.
 - `POST /phrases/check`: Haiku checks a spoken sentence with a Phrase Set item; the core sets the FSRS grade.
 - `POST /register/comment`: Haiku comments on the tone of three versions of one message.
+- `POST /words/guess`: Haiku guesses the word from the transcript of an explanation.
 - `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in the Skills Audit stage.
 - `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in the Reading Room stage.
 
@@ -327,7 +343,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 3. Haiku feedback, conversation, TTS, "Start".
 4. FSRS, Target Checks, progress screen.
 5. Grammar practice (catalogue, profile, ladder, step in the daily plan).
-6. Range practice (catalogue, Focus Items in conversations, suggestions, place in the daily plan, then Phrase Sets, Three Ways and Retelling). It needs only conversations from stage 3, so it can start before grammar practice.
+6. Range practice (catalogue, Focus Items in conversations, suggestions, place in the daily plan, then Phrase Sets, Three Ways, Retelling and Without the Word; Challenging Dialogues and Second Takes need only conversations). It needs only conversations from stage 3, so it can start before grammar practice.
 7. Skills Audit with Sonnet's report and the Pro skill.
 8. Reading Room.
 
