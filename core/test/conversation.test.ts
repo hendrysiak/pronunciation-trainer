@@ -6,6 +6,8 @@ import {
   InvalidSubmission,
   loadCatalogue,
   loadExerciseSets,
+  loadGrammarCatalogue,
+  loadRangeCatalogue,
   loadScenarios,
   parseAttemptBatch,
   parseTurnRequest,
@@ -19,11 +21,14 @@ import {
 } from "../src/index";
 import catalogueJson from "../../content/error-catalogue.v1.json" with { type: "json" };
 import setsJson from "../../content/exercise-sets.v1.json" with { type: "json" };
+import grammarJson from "../../content/grammar-catalogue.v1.json" with { type: "json" };
+import rangeJson from "../../content/range-catalogue.v1.json" with { type: "json" };
 import scenariosJson from "../../content/scenarios.v1.json" with { type: "json" };
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 const scenarios = loadScenarios(scenariosJson);
+const range = loadRangeCatalogue(rangeJson, loadGrammarCatalogue(grammarJson));
 
 type P = [phoneme: string, accuracy?: number, heard?: string];
 type W = [word: string, phonemes: P[], accuracy?: number];
@@ -66,9 +71,10 @@ describe("parseTurnRequest", () => {
   const history = [{ speaker: "partner", text: opening }, { speaker: "learner", text: "I fixed the login bug." }];
 
   it("reads a scenario and a history that ends with the Learner", () => {
-    const turn = parseTurnRequest({ scenarioId: id, history }, scenarios);
+    const turn = parseTurnRequest({ scenarioId: id, history }, scenarios, range);
     expect(turn.scenario.opening).toBe(opening);
     expect(turn.history).toEqual(history);
+    expect(turn.focusItems).toEqual([]);
   });
 
   it("refuses anything that is not a conversation in this scenario", () => {
@@ -84,7 +90,7 @@ describe("parseTurnRequest", () => {
       { scenarioId: id, history, system: "x" },
       { scenarioId: id, history: Array.from({ length: CONVERSATION_LIMITS.utterances * 2 + 2 }, (_, i) => (i === 0 ? history[0] : line(i % 2 ? "learner" : "partner"))) },
     ]) {
-      expect(() => parseTurnRequest(bad, scenarios)).toThrow(InvalidSubmission);
+      expect(() => parseTurnRequest(bad, scenarios, range)).toThrow(InvalidSubmission);
     }
   });
 });

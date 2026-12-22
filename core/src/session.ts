@@ -2,6 +2,7 @@ import type { DiagnosisRecord, DiagnosisSummary, FreshCheck } from "./diagnosis"
 import type { ErrorProfile } from "./error-profile";
 import type { AzureUsage, LearnerState } from "./records";
 import type { TipRecord } from "./feedback";
+import type { RangeView } from "./focus";
 import type { NextDiagnosis, TrendSeries } from "./trend";
 import type { Promotion, Settings, TargetSession, TargetView } from "./targets";
 
@@ -60,6 +61,11 @@ export interface PracticeResponse {
 /** Body of `POST /feedback`: the stored tip. */
 export interface FeedbackResponse {
   feedback: TipRecord;
+}
+
+/** Body of `GET /range` and of every change to it. */
+export interface RangeResponse {
+  range: RangeView;
 }
 
 /** Body of `POST /conversation/turn`: the partner's next line. */

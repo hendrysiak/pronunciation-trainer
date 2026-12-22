@@ -599,6 +599,39 @@ button.caught:disabled {
   padding-left: 1.25rem;
 }
 
+/* Focus Items */
+.focus-examples {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.focus .actions {
+  flex-wrap: wrap;
+}
+.focus .badge {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.pace {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.pace span {
+  flex: 1;
+}
+.focus-reminder {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--accent);
+}
+.focus-reminder ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
 /* Scenario picker */
 .topic-form textarea {
   box-sizing: border-box;

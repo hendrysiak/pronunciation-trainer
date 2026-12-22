@@ -10,6 +10,7 @@ import {
   type AttemptSubmission,
   type CaughtWord,
   type PracticeCard,
+  type RangeItem,
   type TranscriptPiece,
   type Turn,
 } from "@pronunciation-trainer/core";
@@ -26,6 +27,7 @@ import { ScoreError, type ScoreFailure, type Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { nextLine, recordTalk, type AnyScenario } from "./api";
 import { createOutbox, type Batch, type OutboxStatus } from "./outbox";
+import { SavingNote } from "./SavingNote";
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
@@ -48,10 +50,13 @@ type Stage = "talk" | "end" | "round" | "round-done";
  * Azure's unscripted mode and saved as Free Practice in the background, while
  * the partner answers. The partner's lines are spoken; in listening mode their
  * text is hidden until the Learner reveals it. Weak words are underlined; a tap
- * opens a mini-exercise, and all of them make a short round at the end.
+ * opens a mini-exercise, and all of them make a short round at the end. The
+ * Focus Items stay in sight unless the Learner hides them.
  */
 export function Conversation(props: {
   scenario: AnyScenario;
+  /** What the partner makes room for; empty for a plain conversation. */
+  focusItems: RangeItem[];
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
@@ -59,7 +64,7 @@ export function Conversation(props: {
   save: (batch: Batch) => Promise<SaveResult>;
   onDone: () => void;
 }) {
-  const { scenario, apiUrl, signIn, scorer, voice, save, onDone } = props;
+  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, onDone } = props;
   const t = strings.talk;
   const id = useMemo(() => crypto.randomUUID(), []);
   const [lines, setLines] = useState<Line[]>([{ speaker: "partner", text: scenario.opening }]);
@@ -71,6 +76,7 @@ export function Conversation(props: {
   const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
+  const focusCodes = focusItems.map((i) => i.code);
   const batches = useRef(0);
   const talkNoted = useRef(false);
   /** How many lines the voice has dealt with, so each is spoken by itself once. */
@@ -149,8 +155,8 @@ export function Conversation(props: {
     }
     if (!live.current) return;
     store(attempts);
-    // So Claude suggests something new next time. If it fails, the next utterance tries again.
-    if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id).then((ok) => (talkNoted.current ||= ok));
+    // So Claude suggests something new, and other Focus Items have their turn, next time. If it fails, the next utterance tries again.
+    if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id, focusCodes).then((ok) => (talkNoted.current ||= ok));
     const said = learnerLine(attempts);
     setLines((all) => [...all, said]);
     await answer([...lines, said]);
@@ -158,7 +164,7 @@ export function Conversation(props: {
 
   async function answer(history: Line[]) {
     setPhase({ kind: "thinking" });
-    const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })));
+    const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })), focusCodes);
     if (!live.current) return;
     if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
     // Not from `history`: a line may have been revealed meanwhile.
@@ -259,6 +265,7 @@ export function Conversation(props: {
           </li>
         ))}
       </ol>
+      {focusItems.length > 0 && <FocusReminder items={focusItems} />}
 
       {mini ? (
         <MiniExercise key={`${mini.word}-${mini.index}`} word={mini} {...exercise} close={() => practise(null)} />
@@ -361,6 +368,18 @@ function MiniExercise({ word, close, ...exercise }: Exercise & { word: CaughtWor
   );
 }
 
+/** The Focus Items to try in this conversation; hidden, they can be tried from memory. */
+function FocusReminder({ items }: { items: RangeItem[] }) {
+  const t = strings.focus;
+  const [shown, setShown] = useState(true);
+  return (
+    <div class="focus-reminder small">
+      <button type="button" class="link" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? t.hide : t.show(items.length)}</button>
+      {shown && <ul lang="en">{items.map((i) => <li key={i.code}>{i.title}</li>)}</ul>}
+    </div>
+  );
+}
+
 /** The caught words, one card each. */
 function Round({ words, finish, ...exercise }: Exercise & { words: CaughtWord[]; finish: () => void }) {
   const t = strings.talk;
@@ -394,26 +413,5 @@ function NoLine({ problem, signIn, retry }: { problem: ApiProblem; signIn: strin
         {!final && <button type="button" onClick={retry}>{strings.retry}</button>}
       </div>
     </div>
-  );
-}
-
-/** Says so while recordings are still on their way, or could not be saved. */
-function SavingNote({ status, retry }: { status: OutboxStatus; retry: () => void }) {
-  const t = strings.talk;
-  return (
-    <>
-      {status.lost > 0 && <p class="small">{t.lost(status.lost)}</p>}
-      {status.waiting > 0 &&
-        (status.sending ? (
-          <p class="muted small" aria-busy="true">{t.saving}</p>
-        ) : (
-          <div class="problem notice" role="alert">
-            <p>{t.unsaved(status.waiting)}</p>
-            <div class="actions">
-              <button type="button" onClick={retry}>{strings.save.retry}</button>
-            </div>
-          </div>
-        ))}
-    </>
   );
 }

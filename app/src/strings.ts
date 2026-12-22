@@ -249,6 +249,33 @@ export const strings = {
     },
   },
 
+  // Range practice
+  focus: {
+    title: "Phrases and structures to use",
+    intro: "Your partner makes room for these in your conversations, up to 3 at a time. After a week in use, the next ones come.",
+    loading: "Loading your phrases and structures…",
+    failed: "Your phrases and structures could not be loaded. Conversations work without them.",
+    isNew: "new",
+    swap: "Swap for another",
+    pace: "How many at once",
+    paceLabel: "How many phrases and structures at once",
+    fewer: "Fewer",
+    more: "More",
+    extra: "One extra now",
+    changeFailed: "The change was not saved. Try again.",
+    registers: { informal: "informal", neutral: "neutral", formal: "formal" } as Record<string, string>,
+    startWithout: "Start without them",
+    cardTitle: (n: number, count: number) => (count === 1 ? "New for this conversation" : `New for this conversation (${n} of ${count})`),
+    yourTurn: "Your turn",
+    yourTurnHint: "Say 2–3 sentences of your own with it, one at a time.",
+    say: "Say a sentence",
+    sayAnother: "Say another",
+    continue: "Continue",
+    later: "Skip for now",
+    hide: "Hide phrases",
+    show: (n: number) => `Show phrases (${n})`,
+  },
+
   // Pronunciation Diagnosis
   diagnosis: {
     cardTitle: "Pronunciation Diagnosis",
