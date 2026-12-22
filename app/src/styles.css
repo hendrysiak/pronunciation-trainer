@@ -590,3 +590,42 @@ button.caught:disabled {
   margin: 0.25rem 0;
   padding-left: 1.25rem;
 }
+
+/* Scenario picker */
+.topic-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.area summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  cursor: pointer;
+}
+.own-scenario {
+  display: grid;
+  justify-items: end;
+}
+.own-scenario .link {
+  min-height: 2rem;
+  padding: 0 0.25rem;
+}
+/* flex hides the browser's own marker */
+.area summary::before {
+  content: "▸";
+  margin-right: 0.5rem;
+}
+.area[open] summary::before {
+  content: "▾";
+}
+.area summary span:first-child {
+  flex: 1;
+}

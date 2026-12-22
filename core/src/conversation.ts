@@ -4,11 +4,12 @@
 import { WEAK_PHONEME_SCORE, type Attempt } from "./attempt";
 import type { Catalogue, MinimalPair } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
-import type { Scenario, Scenarios } from "./content/scenarios";
+import type { Scenarios, ScenarioText } from "./content/scenarios";
 import { phonemeErrors, segmentsOf, type ErrorExample } from "./detection";
 import { parseIpa } from "./phonemes";
 import { CARDS_PER_SESSION, practiceCards } from "./practice";
 import { InvalidSubmission } from "./records";
+import { SCENARIO_TEXT_LIMITS } from "./scenario-library";
 
 export const CONVERSATION_LIMITS = {
   /** The Learner's utterances in one conversation; each one resends the whole history. */
@@ -28,14 +29,19 @@ export interface Turn {
 
 /** `POST /conversation/turn`, read: the scenario and the conversation so far, ending with the Learner. */
 export interface TurnRequest {
-  scenario: Scenario;
+  scenario: ScenarioText;
   history: Turn[];
 }
 
-/** Body of `POST /conversation/turn`: `{ scenarioId, history }`. Throws InvalidSubmission. */
+/**
+ * Body of `POST /conversation/turn`: `{ scenarioId, history }` for a scenario
+ * from content, or `{ scenario, history }` with the text of one Claude wrote,
+ * so a turn never waits for the data repo. Throws InvalidSubmission.
+ */
 export function parseTurnRequest(body: unknown, { scenarios }: Scenarios): TurnRequest {
-  const o = fields(body, "body", ["scenarioId", "history"]);
-  const scenario = scenarios.find((s) => s.id === o.scenarioId);
+  const o = fields(body, "body", ["scenarioId", "scenario", "history"]);
+  if ((o.scenarioId === undefined) === (o.scenario === undefined)) throw new InvalidSubmission("body", "needs a scenarioId or a scenario");
+  const scenario = o.scenario === undefined ? scenarios.find((s) => s.id === o.scenarioId) : scenarioText(o.scenario);
   if (!scenario) throw new InvalidSubmission("scenarioId", "is not a scenario");
   if (!Array.isArray(o.history)) throw new InvalidSubmission("history", "is not a list");
   if (o.history.length > CONVERSATION_LIMITS.utterances * 2) throw new InvalidSubmission("history", "is too long");
@@ -53,6 +59,17 @@ export function parseTurnRequest(body: unknown, { scenarios }: Scenarios): TurnR
   if (history.length === 0 || history.length % 2 !== 0) throw new InvalidSubmission("history", "must end with the learner");
   if (history[0]!.text !== scenario.opening) throw new InvalidSubmission("history[0].text", "is not the scenario's opening");
   return { scenario, history };
+}
+
+function scenarioText(value: unknown): ScenarioText {
+  const o = fields(value, "scenario", ["title", "brief", "partner", "opening"]);
+  const text = (key: keyof ScenarioText): string => {
+    const v = o[key];
+    const max = SCENARIO_TEXT_LIMITS[key];
+    if (typeof v !== "string" || v.trim() === "" || v.length > max) throw new InvalidSubmission(`scenario.${key}`, `must be text of at most ${max} characters`);
+    return v;
+  };
+  return { title: text("title"), brief: text("brief"), partner: text("partner"), opening: text("opening") };
 }
 
 function fields(value: unknown, path: string, known: readonly string[]): Record<string, unknown> {

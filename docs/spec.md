@@ -226,6 +226,12 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 161. As the Learner, I want to have the same conversation again after the feedback, so that I use the corrections at once.
 162. As the Learner, I want the second take compared with the first (suggestions used, weak words, pace of speech), so that I see what the feedback changed.
 
+### Scenarios
+
+163. As the Learner, I want to describe my own topic (in English or Polish) and get a scenario made from it, so that I can rehearse a talk I really have ahead of me.
+164. As the Learner, I want new scenarios suggested from my Targets and earlier conversations, so that the list does not run out or repeat itself.
+165. As the Learner, I want to see which scenarios I have already talked through, and to remove a scenario Claude wrote that I do not want.
+
 ## Implementation Decisions
 
 ### Architecture (ADR 0001)
@@ -286,6 +292,8 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Conversation Openings to make room for and a partner behaviour.
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
+- `GET /scenarios`, `POST /scenarios` (`{ topic }`), `PATCH /scenarios/:id` (remove): the scenarios Claude wrote for the Learner. A conversation in one of them sends its text with each turn, so a turn never waits for the data repo.
+- `POST /scenarios/suggestions`: Haiku tops up the suggestions to 3 that are neither tried nor removed. `POST /scenarios/talks`: a conversation held, counted once.
 - `POST /range/analyse`: given a finished conversation, Haiku marks chances, uses and tries with a wrong form for the Focus Items and Acquired Items, plus the structures still queued (chances and uses only, for selection), and suggests richer versions of the Learner's sentences for the Focus Items. The core checks the output and updates the Range Profile.
 - `POST /range/swap`: put a Focus Item at the end of the queue and pick the next one.
 - `POST /range/pace`: set the Range Pace or take one extra Focus Item now.
@@ -301,6 +309,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 
 - Every record has `learnerId`, `schemaVersion`, `createdAt` and a stable id.
 - Append-only records: Attempts (grouped by day), Claude's tips (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
+- Scenario library: one document with the scenarios Claude wrote (with prompt version) and the conversations held. It cannot be rebuilt, so it is never replaced when it does not read.
 - Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core.
 - Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
 - Kept recordings: only the two Fresh Passage recordings for the optional human rating, deleted after rating or opt-out.

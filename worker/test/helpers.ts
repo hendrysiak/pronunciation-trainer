@@ -2,6 +2,7 @@ import { loadCatalogue, loadPassage, loadScenarios, loadTopics, loadWordList, tr
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v1.json";
+import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
@@ -41,6 +42,7 @@ export const content: Deps["content"] = {
   tipPrompt: tipPromptJson,
   scenarios: loadScenarios(scenariosJson),
   partnerPrompt: partnerPromptJson,
+  scenarioPrompt: scenarioPromptJson,
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */

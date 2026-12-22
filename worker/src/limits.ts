@@ -23,6 +23,9 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /feedback": 150,
   // One per utterance: two conversations of ~20 turns a day.
   "POST /conversation/turn": 120,
+  // A few own topics a day; suggestions are topped up when one is tried or removed.
+  "POST /scenarios": 20,
+  "POST /scenarios/suggestions": 30,
   // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
   "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,

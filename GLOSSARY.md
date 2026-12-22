@@ -115,6 +115,9 @@ An exercise in fluency: the same story told again in less time, and once more ab
 **Without the Word**:
 An exercise in rephrasing: explaining a word without saying it or a few related words, while Claude guesses.
 
+**Scenario**:
+The situation of a conversation: what the **Learner** does and who the partner is. Built in, written from the **Learner**'s own topic, or suggested by Claude from the **Targets** and earlier conversations.
+
 **Conversation Opening**:
 Something practised lately (a **Focus Item**, a **Phrase Set** item or a Grammar **Target**) that the partner makes room for in a conversation.
 

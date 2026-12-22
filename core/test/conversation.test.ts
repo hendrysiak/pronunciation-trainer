@@ -67,7 +67,7 @@ describe("parseTurnRequest", () => {
 
   it("reads a scenario and a history that ends with the Learner", () => {
     const turn = parseTurnRequest({ scenarioId: id, history }, scenarios);
-    expect(turn.scenario.id).toBe(id);
+    expect(turn.scenario.opening).toBe(opening);
     expect(turn.history).toEqual(history);
   });
 

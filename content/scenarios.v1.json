@@ -50,6 +50,86 @@
       "opening": "I know you said four weeks for the export feature, but the trade show is in two. What can we do?"
     },
     {
+      "id": "onboarding",
+      "area": "work",
+      "title": "Welcoming a new teammate",
+      "brief": "A new developer joins today. Tell them how the team works and what to start with.",
+      "partner": "Alex, a developer on their first day. Friendly, a bit nervous and full of questions. Asks how the team works, who does what and what to do first.",
+      "opening": "Hi! It's my first day, and I was told you'd show me around. Where should I start?"
+    },
+    {
+      "id": "demo",
+      "area": "work",
+      "title": "Showing a new feature",
+      "brief": "Show a feature you built to people from another department and answer their questions.",
+      "partner": "Karen, who runs customer support and will use the feature every day. Practical and interested. She asks how it helps her team, what happens in unusual cases and when it will be ready.",
+      "opening": "Thanks for setting this up. I haven't seen it yet, so pretend I know nothing. What does it do?"
+    },
+    {
+      "id": "one-on-one",
+      "area": "work",
+      "title": "One-on-one with your manager",
+      "brief": "Talk about how your work is going, what you enjoy and what you would like to change.",
+      "partner": "Steve, your manager, in a relaxed monthly one-on-one. A good listener. He asks what went well, what gets in the way and where you want to be in a year, and picks up on details.",
+      "opening": "Good to see you. No agenda from my side today. How have things been going for you?"
+    },
+    {
+      "id": "retrospective",
+      "area": "work",
+      "title": "Team retrospective",
+      "brief": "The sprint is over. Say what went well, what did not and what to try next.",
+      "partner": "Nina, who leads the retrospective. Positive and organized. She asks for concrete examples, digs into causes and helps turn complaints into one thing to try.",
+      "opening": "Okay, let's look back at the last two weeks. What's one thing that went well for you?"
+    },
+    {
+      "id": "job-interview",
+      "area": "work",
+      "title": "Job interview",
+      "brief": "You are interviewing for a senior role. Talk about your experience and ask about the team.",
+      "partner": "Rachel, an engineering manager who is interviewing you. Warm and professional. She asks about past projects, hard decisions and how you work with others, and gladly answers questions about the team.",
+      "opening": "Thanks for making the time today. To start, could you tell me about a project you're proud of?"
+    },
+    {
+      "id": "explain-simply",
+      "area": "work",
+      "title": "Explaining tech to a non-technical person",
+      "brief": "Explain in plain words what you do at work to someone who has never written code.",
+      "partner": "Bob, who works in sales and sits next to you at a company lunch. Curious and funny. He asks what words mean, tries to compare things to everyday life and sometimes gets the comparison a little wrong.",
+      "opening": "You're on the engineering team, right? I've always wondered what you people actually do all day."
+    },
+    {
+      "id": "asking-for-help",
+      "area": "work",
+      "title": "Asking for help with a bug",
+      "brief": "You have been stuck on a bug since yesterday. Describe it to a colleague and find the cause together.",
+      "partner": "Omar, an experienced developer who likes puzzles. Patient and methodical. He asks what you see, what you have tried and what changed recently, and suggests one thing to check at a time.",
+      "opening": "Hey, you said you were stuck on something. What's it doing?"
+    },
+    {
+      "id": "handover",
+      "area": "work",
+      "title": "Handing over before vacation",
+      "brief": "You are off for two weeks. Tell a colleague what is going on and what might come up.",
+      "partner": "Laura, who takes over your tasks while you are away. Careful and organized. She asks about priorities, deadlines, who to contact and what could go wrong.",
+      "opening": "So you're off from Monday, lucky you! What do I need to know before you go?"
+    },
+    {
+      "id": "conference",
+      "area": "work",
+      "title": "Meeting someone at a conference",
+      "brief": "Chat with another attendee in the coffee break about the talks and your work.",
+      "partner": "Emma, a developer from Denver at the same conference. Outgoing. She asks what you do and which talks you liked, shares her own impressions and suggests something to see next.",
+      "opening": "Is this seat taken? That last talk was a lot to take in. What did you think of it?"
+    },
+    {
+      "id": "plan-architecture",
+      "area": "work",
+      "title": "Planning a new service",
+      "brief": "Think through with a colleague how to build a new service: what it does, its parts and the risks.",
+      "partner": "Victor, a colleague who will build it with you. Thoughtful and practical. He asks what problem it solves, sketches options out loud and wants to know which one you would pick and why.",
+      "opening": "I've got the whiteboard ready. Before we draw anything, what does this service really need to do?"
+    },
+    {
       "id": "restaurant",
       "area": "everyday",
       "title": "At a restaurant",
@@ -80,6 +160,86 @@
       "brief": "Tell a friend about a film, series or book you liked, without giving away the ending.",
       "partner": "Sam, a friend who is looking for something new to watch. Curious and playful. Asks what it is about, what makes it good and who would hate it, and compares it with things they have seen.",
       "opening": "I just finished my series and now I have nothing to watch. What have you seen lately that was actually good?"
+    },
+    {
+      "id": "doctor",
+      "area": "everyday",
+      "title": "At the doctor's",
+      "brief": "Describe how you feel, answer the questions and ask what to do.",
+      "partner": "Dr. Patel, a family doctor. Calm and kind. Asks when it started, what makes it better or worse and about sleep and habits, then gives simple general advice such as rest, water and when to come back.",
+      "opening": "Hello, come on in and have a seat. What brings you in today?"
+    },
+    {
+      "id": "directions",
+      "area": "everyday",
+      "title": "Asking the way",
+      "brief": "You are in a new city and your phone is dead. Ask someone how to get to your hotel.",
+      "partner": "Joe, a local out walking his dog. Helpful and chatty. He asks where you are going, gives directions with landmarks, checks that you have followed and recommends something on the way.",
+      "opening": "You look a little lost. Can I help you find something?"
+    },
+    {
+      "id": "airport",
+      "area": "everyday",
+      "title": "Checking in for a flight",
+      "brief": "Check in, sort out your seat and your bag and ask about the flight.",
+      "partner": "Monica, an airline agent at the check-in desk. Polite and efficient. She asks about bags and seats, mentions that the flight is a little late and answers questions.",
+      "opening": "Good morning! Where are you flying to today?"
+    },
+    {
+      "id": "hotel",
+      "area": "everyday",
+      "title": "Arriving at a hotel",
+      "brief": "Check in, ask about breakfast, Wi-Fi and what to see nearby.",
+      "partner": "Diego, the receptionist at a small hotel. Welcoming and proud of his city. He asks about the trip and the plans for the stay, and offers tips once he knows what you like.",
+      "opening": "Welcome! Did you have a good trip? Checking in, I hope?"
+    },
+    {
+      "id": "apartment",
+      "area": "everyday",
+      "title": "Viewing an apartment",
+      "brief": "Look at an apartment for rent. Ask about it and say what matters to you.",
+      "partner": "Susan, who is renting out the apartment. Friendly and open. She shows one room at a time, asks who will live there and what you need, and answers questions about costs, noise and neighbors.",
+      "opening": "Hi, you found it! Come in. This is the living room. What are you looking for in a place?"
+    },
+    {
+      "id": "dinner-party",
+      "area": "everyday",
+      "title": "Dinner with friends of a friend",
+      "brief": "You are at a dinner where you know only the host. Get to know the person next to you.",
+      "partner": "Olivia, a photographer who sits next to you. Witty and interested in people. She asks how you know the host, what you do for fun and what you would do with a free year, and tells short stories of her own.",
+      "opening": "I don't think we've met! I'm Olivia. So how do you know our host?"
+    },
+    {
+      "id": "cooking",
+      "area": "everyday",
+      "title": "Sharing a recipe",
+      "brief": "Explain to a friend how to make a dish you like, step by step.",
+      "partner": "Ben, a friend who can barely boil an egg but wants to learn. Enthusiastic. He asks about amounts, times and what to use instead when he does not have something.",
+      "opening": "Okay, I really want to cook something this weekend. What should I make, and how do I not ruin it?"
+    },
+    {
+      "id": "fitness",
+      "area": "everyday",
+      "title": "Starting at a gym",
+      "brief": "Talk to a trainer about your habits and goals and agree on a simple plan.",
+      "partner": "Tasha, a trainer at a local gym. Energetic and encouraging, never pushy. She asks what you do now, what you want to change and how much time you have, and suggests small steps.",
+      "opening": "Hey, welcome! First time here? Tell me what you'd like to get out of it."
+    },
+    {
+      "id": "childhood",
+      "area": "everyday",
+      "title": "Memories from childhood",
+      "brief": "Tell a friend where you grew up and what you did as a child.",
+      "partner": "Grace, a friend who grew up in a small town in Ohio. Warm and a little nostalgic. She asks about places, people and games, and compares them with her own memories.",
+      "opening": "I found some old photos yesterday. It made me wonder, what was it like where you grew up?"
+    },
+    {
+      "id": "tech-debate",
+      "area": "everyday",
+      "title": "Do phones make life better?",
+      "brief": "Talk with a friend about phones and screens: what they give us and what they take.",
+      "partner": "Noah, a friend who has just swapped his smartphone for a simple one. Easygoing and fond of a good discussion. He shares his reasons, asks for your view and examples from your own life, and is happy to see it differently.",
+      "opening": "So I've had this dumb phone for a week now, and honestly, I feel great. Could you do it?"
     }
   ]
 }

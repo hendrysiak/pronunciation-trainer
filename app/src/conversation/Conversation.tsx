@@ -5,21 +5,17 @@ import {
   freeSpeechSubmissions,
   loadCatalogue,
   loadExerciseSets,
-  loadScenarios,
   roundWords,
-  SCENARIO_AREAS,
   transcriptPieces,
   type AttemptSubmission,
   type CaughtWord,
   type PracticeCard,
-  type Scenario,
   type TranscriptPiece,
   type Turn,
 } from "@pronunciation-trainer/core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
-import scenariosJson from "../../../content/scenarios.v1.json";
 import type { ApiProblem } from "../api";
 import type { SaveResult } from "../attempts";
 import { Card } from "../practice/Card";
@@ -28,38 +24,11 @@ import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
-import { nextLine } from "./api";
+import { nextLine, recordTalk, type AnyScenario } from "./api";
 import { createOutbox, type Batch, type OutboxStatus } from "./outbox";
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
-const { scenarios } = loadScenarios(scenariosJson);
-
-/** The scenarios to pick from, by area. */
-export function ScenarioPicker({ pick }: { pick: ((scenario: Scenario) => void) | null }) {
-  const t = strings.talk;
-  return (
-    <section class="card">
-      <h2>{t.title}</h2>
-      <p class="muted small">{t.intro}</p>
-      {SCENARIO_AREAS.map((area) => (
-        <div key={area}>
-          <h3>{t.areas[area]}</h3>
-          <ul class="books">
-            {scenarios.filter((s) => s.area === area).map((s) => (
-              <li key={s.id}>
-                <button type="button" class="book" disabled={!pick} onClick={() => pick?.(s)}>
-                  <span class="book-title">{s.title}</span>
-                  <span class="muted small">{s.brief}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
-  );
-}
 
 /** One line of the talk; the Learner's own holds its score and its weak words. */
 type Line = Turn & { score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[] };
@@ -81,7 +50,7 @@ type Stage = "talk" | "end" | "round" | "round-done";
  * and all of them make a short round at the end.
  */
 export function Conversation(props: {
-  scenario: Scenario;
+  scenario: AnyScenario;
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
@@ -101,6 +70,7 @@ export function Conversation(props: {
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
   const batches = useRef(0);
+  const talkNoted = useRef(false);
   const bottom = useRef<HTMLDivElement>(null);
   const outbox = useMemo(() => createOutbox(save, (s) => live.current && setSaving(s)), []);
 
@@ -151,6 +121,8 @@ export function Conversation(props: {
     }
     if (!live.current) return;
     store(attempts);
+    // So Claude suggests something new next time. If it fails, the next utterance tries again.
+    if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id).then((ok) => (talkNoted.current ||= ok));
     const said = [...lines, learnerLine(attempts)];
     setLines(said);
     await answer(said);
@@ -158,7 +130,7 @@ export function Conversation(props: {
 
   async function answer(history: Line[]) {
     setPhase({ kind: "thinking" });
-    const result = await nextLine(apiUrl, scenario.id, history.map(({ speaker, text }) => ({ speaker, text })));
+    const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })));
     if (!live.current) return;
     if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
     setLines([...history, { speaker: "partner", text: result.body }]);
