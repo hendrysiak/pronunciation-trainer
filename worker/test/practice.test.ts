@@ -4,6 +4,7 @@ import {
   parseRecord,
   type Attempt,
   type PracticeResponse,
+  type RoundResponse,
   type StateResponse,
 } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
@@ -125,5 +126,49 @@ describe("POST /practice", () => {
   it("is 503 without the data repo", async () => {
     const res = await handle(send({ sessionId: "session-0001", code: "G3", attempts: [] }), baseDeps);
     expect(res.status).toBe(503);
+  });
+});
+
+describe("quick round cards", () => {
+  const post = (path: string, value: unknown) =>
+    new Request(`${API}${path}`, { method: "POST", headers: asOwner({ "Content-Type": "application/json" }), body: JSON.stringify(value) });
+  const card = (n: number, code = "G3") => ({ cardId: `round-0001-${n}`, code, rung: "minimal-pairs", attempts: [practice(shipSheep(90, 90))] });
+
+  it("stores each card at once and makes sessions of them", async () => {
+    const { storage, deps } = await setup();
+    for (let n = 1; n < 8; n++) {
+      const res = await handle(post("/practice/cards", card(n)), deps);
+      expect(res.status).toBe(201);
+      expect(await body<RoundResponse>(res)).toMatchObject({ session: null, promotion: null, targets: [{ roundCards: n }] });
+    }
+    // Sent again after a lost answer: counted and stored once.
+    await handle(post("/practice/cards", card(7)), deps);
+    const last = await body<RoundResponse>(await handle(post("/practice/cards", card(8)), deps));
+    expect(last).toMatchObject({ session: { score: 90, passed: true }, targets: [{ roundCards: 0, passedInARow: 1 }] });
+    expect(storage.files.get(attemptsPath("2026-12-22"))!.content.trim().split("\n")).toHaveLength(8);
+  });
+
+  it("only stores a card whose Target is no longer active", async () => {
+    const { storage, deps } = await setup();
+    const res = await handle(post("/practice/cards", card(1, "G4")), deps);
+    expect(res.status).toBe(201);
+    expect(await body<RoundResponse>(res)).toMatchObject({ session: null, targets: [{ code: "G3", roundCards: 0 }] });
+    expect(storage.files.get(attemptsPath("2026-12-22"))!.content).toContain('"target":"G4"');
+  });
+
+  it("ends an indicative Target's session with the assessment", async () => {
+    const { deps } = await setup("G1");
+    const pin: Attempt = { ...shipSheep(90, 90), words: [{ word: "pin", accuracy: 90, errorType: "None", phonemes: [ph("p"), ph("ɪ"), ph("n")] }] };
+    for (let n = 1; n <= 8; n++) await handle(post("/practice/cards", { ...card(n, "G1"), attempts: [practice(pin)] }), deps);
+    const res = await handle(post("/practice/assessment", { sessionId: "round-0001", code: "G1", selfAssessment: "good", claudeAgrees: true }), deps);
+    expect(await body<RoundResponse>(res)).toMatchObject({ session: { passed: true }, targets: [{ passedInARow: 1, roundCards: 0 }] });
+  });
+
+  it("is 400 for a card without its rung", async () => {
+    const { deps } = await setup();
+    const { rung: _, ...bad } = card(1);
+    const res = await handle(post("/practice/cards", bad), deps);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: "invalid_session" });
   });
 });

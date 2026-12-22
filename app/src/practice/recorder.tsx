@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { Failure } from "../ScoreTest";
+import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
+import { ScoreError, type ScoreFailure } from "../scoring/scorer";
+import { strings } from "../strings";
+
+type RecorderPhase =
+  | { kind: "idle" }
+  | { kind: "explain-mic" }
+  | { kind: "recording"; controller: AbortController }
+  | { kind: "failed"; failure: ScoreFailure };
+
+export interface Recorder {
+  phase: RecorderPhase;
+  /** Records, after explaining the microphone if the browser is about to ask. */
+  start: () => Promise<void>;
+  allowMic: () => Promise<void>;
+  cancel: () => void;
+}
+
+/**
+ * One recording at a time, from the microphone question to the result.
+ * `record` does the recording and scoring; `done` gets its result, unless it was
+ * cancelled or the component is gone.
+ */
+export function useRecorder<T>(record: (signal: AbortSignal) => Promise<T>, done: (result: T) => void): Recorder {
+  const [phase, setPhase] = useState<RecorderPhase>({ kind: "idle" });
+  const live = useRef(true);
+  const running = useRef<AbortController | null>(null);
+
+  useEffect(
+    () => () => {
+      live.current = false;
+      running.current?.abort();
+    },
+    [],
+  );
+
+  async function run() {
+    const controller = new AbortController();
+    running.current = controller;
+    const current = () => live.current && running.current === controller && !controller.signal.aborted;
+    setPhase({ kind: "recording", controller });
+    try {
+      const result = await record(controller.signal);
+      if (!current()) return;
+      setPhase({ kind: "idle" });
+      done(result);
+    } catch (error) {
+      // A cancelled recording can end after the next one has started.
+      if (!current()) return;
+      if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
+      setPhase({ kind: "failed", failure: error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) } });
+    }
+  }
+
+  return {
+    phase,
+    async start() {
+      if ((await micPermission()) !== "granted") return setPhase({ kind: "explain-mic" });
+      await run();
+    },
+    async allowMic() {
+      const result = await openMicrophone();
+      if (!result.ok) return setPhase({ kind: "failed", failure: { kind: result.reason } });
+      stopStream(result.stream);
+      await run();
+    },
+    cancel() {
+      running.current?.abort();
+      setPhase({ kind: "idle" });
+    },
+  };
+}
+
+/** What replaces the buttons while the microphone is explained or recording; `children` are shown otherwise. */
+export function RecorderControls(props: {
+  recorder: Recorder;
+  signIn: string;
+  /** What the Learner should do now, while recording. */
+  prompt?: string;
+  children: preact.ComponentChildren;
+}) {
+  const { recorder, signIn, prompt = strings.listening, children } = props;
+  const { phase } = recorder;
+  if (phase.kind === "explain-mic") {
+    return (
+      <div class="notice">
+        <h3>{strings.micTitle}</h3>
+        <p>{strings.micBody}</p>
+        <div class="actions">
+          <button type="button" class="primary" onClick={() => void recorder.allowMic()}>{strings.micAllow}</button>
+          <button type="button" onClick={recorder.cancel}>{strings.cancel}</button>
+        </div>
+      </div>
+    );
+  }
+  if (phase.kind === "recording") {
+    return (
+      <div class="notice" aria-live="polite">
+        <p class="listening">{prompt}</p>
+        <div class="actions">
+          <button type="button" onClick={recorder.cancel}>{strings.cancel}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      <div class="actions">{children}</div>
+      {phase.kind === "failed" && <Failure failure={phase.failure} signIn={signIn} />}
+    </>
+  );
+}

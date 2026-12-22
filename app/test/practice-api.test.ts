@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PracticeSubmission } from "@pronunciation-trainer/core";
-import { submitPractice } from "../src/practice/api";
+import { submitAssessment, submitCard, submitPractice } from "../src/practice/api";
 
 const API = "https://api.example.com/";
 const session: PracticeSubmission = { sessionId: "session-0001", code: "G3", attempts: [], selfAssessment: null, claudeAgrees: null };
@@ -32,5 +32,16 @@ describe("submitPractice", () => {
     }) as typeof fetch;
     expect(await submitPractice(API, session, offline)).toEqual({ kind: "unreachable" });
     expect(await submitPractice(API, session, fakeFetch(() => Response.json({})).fn)).toMatchObject({ kind: "error", error: "unreadable" });
+  });
+});
+
+describe("quick round requests", () => {
+  const round = { session: null, promotion: null, targets: [] };
+
+  it("sends a card and an assessment to their endpoints", async () => {
+    const { fn, calls } = fakeFetch(() => Response.json(round, { status: 201 }));
+    expect(await submitCard(API, { cardId: "round-0001-1", code: "G3", rung: "minimal-pairs", attempts: [] }, fn)).toEqual({ kind: "ok", body: round });
+    await submitAssessment(API, { sessionId: "round-0001", code: "G1", selfAssessment: "good", claudeAgrees: true }, fn);
+    expect(calls.map((c) => c.url)).toEqual([`${API}practice/cards`, `${API}practice/assessment`]);
   });
 });

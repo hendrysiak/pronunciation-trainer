@@ -31,6 +31,25 @@ export interface ActiveTarget {
   sessions: TargetSession[];
   /** Every session ever recorded for it, never cut: where the next session's cards start. */
   practised: number;
+  /** Quick round cards on the current rung that do not make a full session yet. */
+  open?: OpenSession;
+}
+
+/**
+ * Quick round cards added up until there are as many as in a practice session;
+ * then they count as one session. A short round is never lost this way, and a
+ * single good card never counts as a whole session.
+ */
+export interface OpenSession {
+  cards: number;
+  /** Id of the latest card, so one sent again is counted once. */
+  lastCard: string;
+  /** Sum and number of the scores of the item's phonemes. */
+  scoreSum: number;
+  scoreCount: number;
+  /** What the item's detector found: the supporting indicator of an indicative item. */
+  errors: number;
+  opportunities: number;
 }
 
 /** Self-assessment after an indicative Targeted Practice session. */
@@ -175,7 +194,9 @@ export function recordSession(
 
   const next = EXERCISE_LADDER[EXERCISE_LADDER.indexOf(target.rung) + 1];
   if (next) {
-    return { targets: replace({ ...updated, rung: next }), promotion: { code, from: target.rung, to: next } };
+    // Cards of a finished rung say nothing about the next one.
+    const { open: _, ...promoted } = updated;
+    return { targets: replace({ ...promoted, rung: next }), promotion: { code, from: target.rung, to: next } };
   }
   return {
     targets: {
@@ -214,6 +235,8 @@ export interface TargetView {
   passedInARow: number;
   /** Sessions ever recorded for this Target; the next session's cards start from it. */
   sessionCount: number;
+  /** Quick round cards waiting to make a full session on this rung. */
+  roundCards: number;
   since: string;
   demoted: boolean;
 }
@@ -232,6 +255,7 @@ export function targetViews(catalogue: Catalogue, targets: Targets, settings: Se
       score: [...onRung(t)].reverse().find((x) => x.score !== null)?.score ?? null,
       passedInARow: passedInARow(t),
       sessionCount: t.practised,
+      roundCards: t.open?.cards ?? 0,
       since: t.since,
       demoted: t.demoted,
     };
@@ -268,13 +292,22 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
     if (!sessions) return null;
     const practised = t.practised === undefined ? sessions.length : t.practised;
     if (typeof practised !== "number" || !Number.isInteger(practised) || practised < sessions.length) return null;
-    active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessions, practised });
+    // Cards that do not read are dropped rather than losing every Target.
+    const open = parseOpenSession(t.open);
+    active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessions, practised, ...(open ? { open } : {}) });
   }
   const demoted = parked(value.demoted);
   const consolidating = parked(value.consolidating);
   const mastered = parked(value.mastered);
   if (!demoted || !consolidating || !mastered) return null;
   return { active, demoted, consolidating, mastered };
+}
+
+function parseOpenSession(value: unknown): OpenSession | null {
+  if (!isRecord(value) || typeof value.lastCard !== "string") return null;
+  const { cards, scoreSum, scoreCount, errors, opportunities } = value;
+  if (![cards, scoreSum, scoreCount, errors, opportunities].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0)) return null;
+  return { cards, lastCard: value.lastCard, scoreSum, scoreCount, errors, opportunities } as OpenSession;
 }
 
 function parseSessions(value: unknown): TargetSession[] | null {

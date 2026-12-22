@@ -20,6 +20,7 @@ import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
 import { Practice } from "./practice/Practice";
+import { Round } from "./practice/Round";
 import { browserModelVoice } from "./practice/model-voice";
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
@@ -104,7 +105,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
@@ -149,7 +150,7 @@ function SignedIn(props: {
         <p>{strings.signedInAs(session.email)}</p>
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
-        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "conversation" && (
+        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -164,6 +165,19 @@ function SignedIn(props: {
           signIn={signIn}
           scorer={scorer}
           voice={voice}
+          onDone={() => {
+            setScreen("targets");
+            reload();
+          }}
+        />
+      ) : screen === "round" && scorer ? (
+        <Round
+          targets={learner !== "loading" && learner.kind === "loaded" ? learner.targets : []}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          save={saveBatch}
           onDone={() => {
             setScreen("targets");
             reload();
@@ -202,6 +216,13 @@ function SignedIn(props: {
       ) : (
         <>
           <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => setScreen("trend")} />
+          <section class="card">
+            <h2>{strings.round.title}</h2>
+            <p class="muted small">{strings.round.cardBody}</p>
+            <div class="actions">
+              <button type="button" class="primary" disabled={learner === "loading" || !scorer} onClick={() => setScreen("round")}>{strings.round.start}</button>
+            </div>
+          </section>
           <nav class="tabs" aria-label={strings.navLabel}>
             {(["profile", "targets", "talk", "reading", "test"] as const).map((s) => (
               <button
