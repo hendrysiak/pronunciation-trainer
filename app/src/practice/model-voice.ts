@@ -12,6 +12,8 @@ export interface ModelVoice {
    * `onEnd` is called when it has played to the end, not when something else interrupts it.
    */
   play(text: string, slow: boolean, onEnd?: () => void): Promise<void>;
+  /** Silences the voice, also one still being synthesised. */
+  stop(): void;
 }
 
 export interface ModelVoiceDeps {
@@ -21,6 +23,8 @@ export interface ModelVoiceDeps {
   playAudio(base64: string, rate: number, onEnd?: () => void): Promise<void>;
   /** The browser's own voice (Web Speech API); throws when there is none. */
   speak(text: string, rate: number, onEnd?: () => void): Promise<void>;
+  /** Stops whatever is playing. */
+  stop(): void;
 }
 
 /**
@@ -33,8 +37,14 @@ export interface ModelVoiceDeps {
 export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
   const cache = new Map<string, Promise<string>>();
   let azure = true;
+  let stops = 0;
   return {
+    stop() {
+      stops++;
+      deps.stop();
+    },
     async play(text, slow, onEnd) {
+      const before = stops;
       const end = onEnd ? ([onEnd] as const) : [];
       if (azure) {
         let audio = cache.get(text);
@@ -51,6 +61,7 @@ export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
           azure = false;
           console.warn("model voice: Azure TTS failed, using the browser voice", String(error));
         }
+        if (stops !== before) return;
         if (mp3 !== null) {
           try {
             return await deps.playAudio(mp3, slow ? SLOW_RATE : 1, ...end);
@@ -85,6 +96,10 @@ export function browserModelVoice(tokens: TokenSource | null): ModelVoice {
       current = audio;
       await audio.play();
     },
+    stop: () => {
+      current?.pause();
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    },
     speak: async (text, rate, onEnd) => {
       if (typeof speechSynthesis === "undefined") throw new Error("no browser voice");
       speechSynthesis.cancel();
@@ -105,15 +120,23 @@ const LONGEST_LINE_MS = 10_000;
 /** Plays the text to its end. A voice that cannot play is skipped; `signal` throws an AbortError. */
 export async function playThrough(voice: ModelVoice, text: string, signal: AbortSignal, longestMs = LONGEST_LINE_MS): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, longestMs);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let over = false;
     signal.addEventListener("abort", () => {
+      if (over) return;
+      over = true;
       clearTimeout(timer);
+      voice.stop();
       reject(new DOMException("Recording cancelled", "AbortError"));
     }, { once: true });
     const end = () => {
+      over = true;
       clearTimeout(timer);
       resolve();
     };
-    voice.play(text, false, end).catch(end);
+    // Counted from the start of playback, so slow synthesis cannot open the microphone over the voice.
+    voice.play(text, false, end).then(() => {
+      if (!over) timer = setTimeout(end, longestMs);
+    }, end);
   });
 }

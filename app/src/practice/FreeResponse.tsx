@@ -37,7 +37,6 @@ export function FreeResponse(props: {
   const stop = useRef<AbortController | null>(null);
   const recorder = useRecorder(
     async (cancel) => {
-      setAnswer(null);
       setSeconds(0);
       stop.current = new AbortController();
       const segments = await scorer.scoreFreeSpeech({ stop: stop.current.signal, cancel, maxSeconds: RESPONSE_SECONDS });
@@ -77,7 +76,7 @@ export function FreeResponse(props: {
           <button type="button" class="primary" onClick={() => void recorder.start()}>{p.promptStart}</button>
         )}
       </RecorderControls>
-      {answer && (
+      {answer && !recording && (
         <div class="result" aria-live="polite">
           <p class={score === null ? "muted" : ""}>{scoreText(score, item)}</p>
           {answer.map((s, i) => (

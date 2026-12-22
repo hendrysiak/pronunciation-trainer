@@ -160,6 +160,7 @@ export const strings = {
     shadowAlong: "Speak along",
     stages: {
       listen: "Listen first…",
+      ready: "Get ready…",
       say: "Your turn: say it now.",
       along: "Speak along with the voice.",
     } as Record<string, string>,
@@ -237,6 +238,7 @@ export const strings = {
     selfFailed: "This could not be saved. Your cards are kept: try again.",
     again: "Another round",
     leave: "Finish",
+    leaveUnsaved: "Leave without saving",
   },
 
   // Conversation with Claude as the partner

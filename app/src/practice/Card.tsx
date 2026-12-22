@@ -42,10 +42,7 @@ export function Card(props: {
   const [stage, setStage] = useState<Stage>("say");
   const how = useRef<Shadow>("after");
   const recorder = useRecorder(
-    async (signal) => {
-      setSubmission(null);
-      return recordCard({ scorer, voice, card, item, signal, along: how.current === "along", onStage: setStage });
-    },
+    (signal) => recordCard({ scorer, voice, card, item, signal, along: how.current === "along", onStage: setStage }),
     (scored) => {
       keep(scored);
       setSubmission(scored);
@@ -56,13 +53,14 @@ export function Card(props: {
     how.current = shadow;
     void recorder.start();
   };
+  const recording = recorder.phase.kind === "recording";
   const score = submission && cardScore(item, [submission.attempt]);
 
   return (
     <div class="part">
       <h3>{title}</h3>
       <p class="muted small">{card.kind === "pair" ? p.pairHint : card.kind === "shadow" ? p.shadowHint : card.annotations ? p.sentenceHint : p.phraseHint}</p>
-      <Model card={card} voice={voice} />
+      <Model card={card} voice={voice} disabled={recording} />
       <RecorderControls recorder={recorder} signIn={signIn} prompt={stagePrompt(card, stage)}>
         {submission ? (
           <>
@@ -78,7 +76,7 @@ export function Card(props: {
           <button type="button" class="primary" onClick={() => record()}>{p.record}</button>
         )}
       </RecorderControls>
-      {submission && (
+      {submission && !recording && (
         <div class="result" aria-live="polite">
           <p class={score === null ? "muted" : ""}>{scoreText(score, item)}</p>
           <p class="muted" lang="en">{strings.heard(submission.attempt.recognizedText)}</p>
@@ -97,8 +95,8 @@ export function scoreText(score: number | null, item: CatalogueItem | null): str
   return item?.detector.kind === "phoneme" ? p.cardScore(score) : p.wordScore(score);
 }
 
-/** listen: the model voice is playing. say: the microphone is on, or about to be. */
-export type Stage = "listen" | "say" | "along";
+/** listen: the model voice is playing. ready: the microphone is about to open. say, along: it is on. */
+export type Stage = "listen" | "ready" | "say" | "along";
 
 /** What the Learner should do at this moment of a recording. */
 export function stagePrompt(card: PracticeCard, stage: Stage): string {
@@ -122,19 +120,24 @@ export async function recordCard(input: {
 }): Promise<AttemptSubmission> {
   const { scorer, voice, card, item, signal, along = false, onStage } = input;
   if (card.kind === "shadow") {
-    onStage(along ? "along" : "listen");
-    if (!along) {
+    onStage(along ? "ready" : "listen");
+    if (along) signal.addEventListener("abort", () => voice.stop(), { once: true });
+    else {
       await playThrough(voice, card.text, signal);
-      onStage("say");
+      onStage("ready");
     }
   }
-  const onListening = card.kind === "shadow" && along ? () => void voice.play(card.text, false).catch(() => {}) : undefined;
-  const scored = await scorer.score(cardText(card), signal, onListening ? { onListening } : {});
+  const onListening = () => {
+    if (card.kind !== "shadow") return;
+    onStage(along ? "along" : "say");
+    if (along) void voice.play(card.text, false).catch(() => {});
+  };
+  const scored = await scorer.score(cardText(card), signal, { onListening });
   return practiceSubmission(item, scored, card.kind === "pair" ? [] : card.annotations);
 }
 
 /** What to say, with the model voice at normal and slow speed. */
-export function Model({ card, voice }: { card: PracticeCard; voice: ModelVoice }) {
+export function Model({ card, voice, disabled }: { card: PracticeCard; voice: ModelVoice; /** While recording: the microphone would hear it. */ disabled: boolean }) {
   const p = strings.practice;
   const words = card.kind === "pair" ? [card.a, card.b] : [{ word: card.text, ipa: card.kind === "phrase" ? card.ipa : undefined }];
   const annotations = card.kind === "pair" ? [] : (card.annotations ?? []);
@@ -145,8 +148,8 @@ export function Model({ card, voice }: { card: PracticeCard; voice: ModelVoice }
           <p class="sentence" lang="en">{withStress(w.word, annotations)}</p>
           {w.ipa && <p class="ipa muted">/{w.ipa}/</p>}
           <div class="actions">
-            <button type="button" aria-label={p.listenLabel(w.word)} onClick={() => void voice.play(w.word, false)}>▶ {p.listen}</button>
-            <button type="button" aria-label={p.slowLabel(w.word)} onClick={() => void voice.play(w.word, true)}>🐢 {p.slow}</button>
+            <button type="button" disabled={disabled} aria-label={p.listenLabel(w.word)} onClick={() => void voice.play(w.word, false)}>▶ {p.listen}</button>
+            <button type="button" disabled={disabled} aria-label={p.slowLabel(w.word)} onClick={() => void voice.play(w.word, true)}>🐢 {p.slow}</button>
           </div>
         </div>
       ))}

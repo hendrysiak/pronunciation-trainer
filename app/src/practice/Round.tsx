@@ -198,7 +198,7 @@ function OneRound(
       )}
       <div class="actions">
         <button type="button" class="primary" disabled={saving.waiting > 0} onClick={again}>{r.again}</button>
-        <button type="button" onClick={onDone}>{r.leave}</button>
+        <button type="button" disabled={saving.sending} onClick={onDone}>{saving.waiting > 0 && !saving.sending ? r.leaveUnsaved : r.leave}</button>
       </div>
     </section>
   );
@@ -242,7 +242,7 @@ function QuickCard(
   return (
     <div class="part">
       <p class="muted small">{item ? item.title : r.words}</p>
-      <Model card={current.card} voice={voice} />
+      <Model card={current.card} voice={voice} disabled={recorder.phase.kind === "recording"} />
       {!scored ? (
         <RecorderControls recorder={recorder} signIn={signIn} prompt={stagePrompt(current.card, stage)}>
           <button type="button" class="primary speak" onClick={() => void recorder.start()}>{r.speak}</button>

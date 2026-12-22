@@ -9,6 +9,7 @@ function deps(azureWorks = true) {
     }),
     playAudio: vi.fn(async () => {}),
     speak: vi.fn(async () => {}),
+    stop: vi.fn(),
   };
 }
 
@@ -56,8 +57,22 @@ describe("createModelVoice", () => {
   });
 });
 
+describe("stop", () => {
+  it("also silences a text that is still being synthesised", async () => {
+    const d = deps();
+    const voice = createModelVoice(d);
+    const played = voice.play("ship", false);
+    voice.stop();
+    await played;
+    expect(d.stop).toHaveBeenCalled();
+    expect(d.playAudio).not.toHaveBeenCalled();
+    expect(d.speak).not.toHaveBeenCalled();
+  });
+});
+
 describe("playThrough", () => {
-  const voice = (play: ModelVoice["play"]): ModelVoice => ({ play });
+  const stop = vi.fn();
+  const voice = (play: ModelVoice["play"]): ModelVoice => ({ play, stop });
   const live = new AbortController().signal;
 
   it("waits until the model has finished", async () => {
@@ -76,10 +91,11 @@ describe("playThrough", () => {
     await playThrough(voice(async () => {}), "ship", live, 5);
   });
 
-  it("stops waiting when the recording is cancelled", async () => {
+  it("silences the voice and stops waiting when the recording is cancelled", async () => {
     const controller = new AbortController();
     const played = playThrough(voice(async () => {}), "ship", controller.signal);
     controller.abort();
     await expect(played).rejects.toMatchObject({ name: "AbortError" });
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });
