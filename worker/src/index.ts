@@ -1,4 +1,6 @@
-import { loadCatalogue, loadPassage, loadTopics, loadWordList } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
+import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
+import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
@@ -10,6 +12,7 @@ import { createGutenbergCatalogue } from "./book-catalogue";
 import { createDataStore } from "./data-store";
 import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
+import { createAnthropicLlm } from "./llm";
 import { createAzureSpeechTokens } from "./speech-tokens";
 import { createGitHubStorage } from "./storage";
 
@@ -46,12 +49,16 @@ export default {
       passage: loadPassage(passageJson, catalogue),
       wordList: loadWordList(wordListJson, catalogue),
       topics: loadTopics(topicsJson),
+      // Validated by the content tests; read here without copying its 126,000 words.
+      lexicon: trustedLexicon(lexiconJson),
+      freshPrompt: freshPromptJson,
     };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });
     const reading = storage && createReadingStore(storage);
     const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
-    return handle(req, { verifier: verifier.value, config, catalogue, content, speechTokens, data, reading, books, limiter });
+    const llm = config.anthropicApiKey ? createAnthropicLlm(config.anthropicApiKey) : null;
+    return handle(req, { verifier: verifier.value, config, catalogue, content, speechTokens, data, reading, books, limiter, llm });
   },
 } satisfies ExportedHandler<Bindings>;

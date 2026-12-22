@@ -1,0 +1,94 @@
+import type { TokenSource } from "../scoring/azure-token";
+import { audioUrl, synthesize } from "../reading/tts";
+
+/** How fast the slow model plays: slower, but each sound stays clear. */
+export const SLOW_RATE = 0.7;
+/** The browser voice at slow speed; its rate scale differs from audio playback. */
+export const BROWSER_SLOW_RATE = 0.6;
+
+export interface ModelVoice {
+  /** Plays a General American model of the text; resolves when playback starts. */
+  play(text: string, slow: boolean): Promise<void>;
+}
+
+export interface ModelVoiceDeps {
+  /** Azure neural TTS: an MP3 (base64) of the text. */
+  synthesize(text: string): Promise<string>;
+  /** Plays MP3 audio at a rate, keeping the pitch. */
+  playAudio(base64: string, rate: number): Promise<void>;
+  /** The browser's own voice (Web Speech API); throws when there is none. */
+  speak(text: string, rate: number): Promise<void>;
+}
+
+/**
+ * The model voice of Targeted Practice: Azure neural TTS through the same
+ * token as scoring, each text synthesised once and replayed from memory (slow
+ * is the same audio played slower). If Azure is not available, the browser's
+ * own en-US voice reads it instead, and goes on doing so for the session. If
+ * only the playback fails, the browser voice reads that one text.
+ */
+export function createModelVoice(deps: ModelVoiceDeps): ModelVoice {
+  const cache = new Map<string, Promise<string>>();
+  let azure = true;
+  return {
+    async play(text, slow) {
+      if (azure) {
+        let audio = cache.get(text);
+        if (!audio) {
+          audio = deps.synthesize(text);
+          cache.set(text, audio);
+        }
+        let mp3: string | null = null;
+        try {
+          mp3 = await audio;
+        } catch (error) {
+          // Azure cannot read aloud now (no token, F0 limit, offline): the browser voice from here on.
+          cache.delete(text);
+          azure = false;
+          console.warn("model voice: Azure TTS failed, using the browser voice", String(error));
+        }
+        if (mp3 !== null) {
+          try {
+            return await deps.playAudio(mp3, slow ? SLOW_RATE : 1);
+          } catch (error) {
+            // Another Listen pressed meanwhile stopped this one: nothing to do.
+            if (error instanceof DOMException && error.name === "AbortError") return;
+            console.warn("model voice: audio not played, using the browser voice once", String(error));
+          }
+        }
+      }
+      await deps.speak(text, slow ? BROWSER_SLOW_RATE : 1);
+    },
+  };
+}
+
+/** The model voice with Azure TTS (when there is a token source) and the browser voice as fallback. */
+export function browserModelVoice(tokens: TokenSource | null): ModelVoice {
+  let current: HTMLAudioElement | null = null;
+  return createModelVoice({
+    synthesize: async (text) => {
+      if (!tokens) throw new Error("no Azure token source");
+      return (await synthesize(text, tokens)).audio;
+    },
+    playAudio: async (base64, rate) => {
+      current?.pause();
+      const url = audioUrl(base64);
+      const audio = new Audio(url);
+      audio.preservesPitch = true;
+      audio.playbackRate = rate;
+      audio.addEventListener("ended", () => URL.revokeObjectURL(url), { once: true });
+      current = audio;
+      await audio.play();
+    },
+    speak: async (text, rate) => {
+      if (typeof speechSynthesis === "undefined") throw new Error("no browser voice");
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      const voice = speechSynthesis.getVoices().find((v) => v.lang === "en-US");
+      if (voice) utterance.voice = voice;
+      utterance.rate = rate;
+      speechSynthesis.speak(utterance);
+    },
+  });
+}

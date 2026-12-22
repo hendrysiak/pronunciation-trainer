@@ -10,7 +10,28 @@ export interface Lexicon {
   version: number;
   size: number;
   /** All pronunciations of a lower-case word, in lexicon notation (`d ɪ v ˈɛ l ə p`). */
-  readonly entries: ReadonlyMap<string, readonly string[]>;
+  readonly entries: Pick<ReadonlyMap<string, readonly string[]>, "get" | "has">;
+}
+
+/**
+ * The lexicon read without validation and without copying its 126,000 words:
+ * lookups go straight to the parsed JSON. For the Worker, where loading must
+ * stay cheap; the shipped file is validated by the content tests with
+ * `loadLexicon`.
+ */
+export function trustedLexicon(data: { version: number; entries: Record<string, readonly string[]> }): Lexicon {
+  const raw = data.entries;
+  return {
+    version: data.version,
+    // Counted only when asked for.
+    get size() {
+      return Object.keys(raw).length;
+    },
+    entries: {
+      get: (word) => (Object.hasOwn(raw, word) ? raw[word] : undefined),
+      has: (word) => Object.hasOwn(raw, word),
+    },
+  };
 }
 
 /**
@@ -18,7 +39,7 @@ export interface Lexicon {
  * entry: a phoneme outside Azure's en-US set, a stress mark on a consonant,
  * an upper-case or empty word.
  */
-export function loadLexicon(data: unknown): Lexicon {
+export function loadLexicon(data: unknown): Lexicon & { entries: ReadonlyMap<string, readonly string[]> } {
   const r = new Reader();
   const root = r.object(data, "lexicon");
   if (root.phonemeSet !== "azure-en-us-ipa") r.fail("lexicon.phonemeSet", 'must be "azure-en-us-ipa"');

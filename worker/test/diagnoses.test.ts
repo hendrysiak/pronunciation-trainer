@@ -66,7 +66,7 @@ function nextBody(record: DiagnosisRecord): unknown {
   switch (step.kind) {
     case "chunk":
     case "words":
-      return { part: step, attempts: [submission(referenceText(step, record.plan, content.passage))] };
+      return { part: step, attempts: [submission(referenceText(step, record.plan, { passage: content.passage, fresh: null }))] };
     case "free-speech":
       return { part: step, attempts: [submission("We moved the deploy."), submission("Then it was fine.")] };
     case "questions":

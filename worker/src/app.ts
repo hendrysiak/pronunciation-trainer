@@ -8,10 +8,18 @@ import {
   isResumable,
   newDiagnosis,
   parseDiagnosisUpdate,
+  partKey,
   planDiagnosis,
   targetViews,
   withDiagnosis,
   parseSubmissions,
+  parsePracticeSubmission,
+  EXERCISE_LADDER,
+  recordSession,
+  scoreSession,
+  thresholdFor,
+  type PracticeResponse,
+  type Promotion,
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
   parseBook,
@@ -20,6 +28,8 @@ import {
   type AzureUsage,
   type Catalogue,
   type DiagnosisRecord,
+  type FreshPassage,
+  type Lexicon,
   type DiagnosisResponse,
   type LearnerState,
   type Passage,
@@ -32,6 +42,8 @@ import type { AccessVerifier } from "./access";
 import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
+import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
+import { LlmError, type Llm } from "./llm";
 import { WriteConflict } from "./storage";
 import type { Limiter } from "./limits";
 import type { ReadingStore } from "./reading-store";
@@ -43,7 +55,9 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt };
+  /** Claude through the Anthropic API; null when the API key is not set. */
+  llm?: Llm | null;
   /** Null when the Azure key or region is not set. */
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
@@ -53,6 +67,8 @@ export interface Deps {
   /** Gutenberg search and downloads. */
   books?: BookCatalogue | null;
   limiter: Limiter;
+  /** How long starting a diagnosis waits for its Fresh Passage; 25 s by default. */
+  freshDeadlineMs?: number;
   now?: () => Date;
   newId?: () => string;
 }
@@ -149,12 +165,21 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const state = await data.readState();
         const open = [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passage.version);
         const found = open && (await data.readDiagnosis(open.id));
-        if (found && isResumable(found.record, at)) return json(diagnosisBody(found.record, deps));
+        if (found && isResumable(found.record, at)) {
+          const { record, fresh } = await withFresh(data, found);
+          return json(await diagnosisBody(record, deps, data, fresh));
+        }
 
         const completed = state.diagnoses.filter((d) => d.completedAt !== null).length;
-        const plan = planDiagnosis({ passage, wordList, topics, targets: state.targets, completed });
+        const id = newId(deps);
+        // Without Claude, or if it fails or is slow, the diagnosis goes on without a Fresh Passage.
+        const fresh = await freshPassage(deps, data, at, AbortSignal.timeout(deps.freshDeadlineMs ?? FRESH_PASSAGE_DEADLINE_MS)).catch((error) => {
+          console.warn("fresh passage: none for this diagnosis", String(error));
+          return null;
+        });
+        const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed });
         const record = newDiagnosis(plan, {
-          id: newId(deps),
+          id,
           learnerId: deps.config.learnerId,
           catalogueVersion: deps.catalogue.version,
           now: at,
@@ -163,21 +188,22 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         // (A listed one whose record failed to write is not found, and the next start makes a new one.)
         await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
         await data.writeDiagnosis(record, null);
-        return json(diagnosisBody(record, deps), 201);
+        return json(await diagnosisBody(record, deps, data, fresh), 201);
       }),
   },
   "/diagnoses/:id": {
     PATCH: (req, { deps, params }) =>
       withData(deps, "diagnosis not updated", async (data) => {
-        const found = await data.readDiagnosis(params.id!);
-        if (!found) return json({ error: "not_found" }, 404);
+        const read = await data.readDiagnosis(params.id!);
+        if (!read) return json({ error: "not_found" }, 404);
         const body = await readJson(req);
         if ("error" in body) return json({ error: body.error }, body.status);
         const { passage } = deps.content;
-        if (found.record.plan.passageVersion !== passage.version) return json({ error: "expired" }, 409);
+        if (read.record.plan.passageVersion !== passage.version) return json({ error: "expired" }, 409);
+        const { fresh, ...found } = await withFresh(data, read);
         let update;
         try {
-          update = parseDiagnosisUpdate(body.value, found.record, passage);
+          update = parseDiagnosisUpdate(body.value, found.record, { passage, fresh });
         } catch (error) {
           if (error instanceof InvalidSubmission) return json({ error: "invalid_update", details: error.message }, 400);
           throw error;
@@ -187,7 +213,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         if (update.kind === "complete" && found.record.completedAt !== null) {
           const done = found.record;
           await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
-          return json(diagnosisBody(done, deps));
+          return json(await diagnosisBody(done, deps, data, fresh));
         }
 
         const at = now(deps);
@@ -202,10 +228,15 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         if (update.kind === "part") {
           // The Attempts first: a part marked done must never lack its Attempts. Their ids
           // name the part, so a retry after a failed record write does not store them twice.
-          const part = update.part;
-          const key = part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
+          const part = partKey(update.part);
           const records = update.attempts.map((s, i) =>
-            toRecord(s, { id: `${found.record.id}-${key}-${i}`, learnerId: deps.config.learnerId, createdAt: at, diagnosisId: found.record.id }),
+            toRecord(s, {
+              id: `${found.record.id}-${part}-${i}`,
+              learnerId: deps.config.learnerId,
+              createdAt: at,
+              diagnosisId: found.record.id,
+              part,
+            }),
           );
           await data.appendAttempts(records);
         }
@@ -229,7 +260,83 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           const done = next;
           await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
         }
-        return json(diagnosisBody(next, deps));
+        return json(await diagnosisBody(next, deps, data, fresh));
+      }),
+  },
+  "/practice": {
+    // One finished Targeted Practice session of an active Target: its Attempts are
+    // stored (they never feed the Error Profile) and the session may move the Target up.
+    POST: (req, { deps }) =>
+      withData(deps, "practice session not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let submission;
+        try {
+          submission = parsePracticeSubmission(body.value, deps.catalogue);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_session", details: error.message }, 400);
+          throw error;
+        }
+        const { code, sessionId } = submission;
+        const state = await data.readState();
+        const target = state.targets.active.find((t) => t.code === code);
+        const at = now(deps);
+        const threshold = thresholdFor(state.settings, code);
+        if (!target) {
+          // The session that finished the ladder, sent again (its answer was lost): answer as before.
+          const finished = state.targets.consolidating.find((t) => t.code === code && t.lastSession === sessionId);
+          if (!finished) return json({ error: "not_active" }, 409);
+          const last = EXERCISE_LADDER[EXERCISE_LADDER.length - 1]!;
+          const session = scoreSession(deps.catalogue, submission, { rung: last, threshold, lexicon: deps.content.lexicon, now: at });
+          return json({
+            session,
+            promotion: { code, from: last, to: "consolidating" },
+            targets: targetViews(deps.catalogue, state.targets, state.settings),
+          } satisfies PracticeResponse);
+        }
+
+        // The Attempts first, with ids from the session, so a resent session stores them once.
+        const records = submission.attempts.map((s, i) =>
+          toRecord(s, { id: `${sessionId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code }),
+        );
+        await data.appendAttempts(records);
+
+        const session = scoreSession(deps.catalogue, submission, {
+          rung: target.rung,
+          threshold,
+          lexicon: deps.content.lexicon,
+          now: at,
+        });
+        let promotion: Promotion = null;
+        const next = await data.updateState((s) => {
+          promotion = null;
+          // Another device may have finished the Target meanwhile; then this session changes nothing.
+          if (!s.targets.active.some((t) => t.code === code)) return s;
+          const recorded = recordSession(s.targets, code, session, at);
+          promotion = recorded.promotion;
+          return { ...s, targets: recorded.targets };
+        });
+        return json(
+          { session, promotion, targets: targetViews(deps.catalogue, next.targets, next.settings) } satisfies PracticeResponse,
+          201,
+        );
+      }),
+  },
+  "/passages/fresh": {
+    // A new Fresh Passage, checked and stored; never one served before.
+    POST: (_req, { deps }) =>
+      withData(deps, "fresh passage not made", async (data) => {
+        if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+        try {
+          return json({ passage: await freshPassage(deps, data, now(deps)) }, 201);
+        } catch (error) {
+          if (error instanceof FreshPassageFailed) return json({ error: "fresh_passage_failed", problems: error.problems }, 502);
+          if (error instanceof LlmError) {
+            console.warn("llm: fresh passage", error.message);
+            return json({ error: "llm_unavailable" }, 502);
+          }
+          throw error;
+        }
       }),
   },
   "/reading/search": {
@@ -321,9 +428,66 @@ function stateBody(state: LearnerState, deps: Deps): StateResponse {
   };
 }
 
-function diagnosisBody(diagnosis: DiagnosisRecord, deps: Deps): DiagnosisResponse {
+/**
+ * A diagnosis record with its Fresh Passage. If the passage cannot be read
+ * (missing or unreadable), the diagnosis goes on without it: the Fresh
+ * Passage is dropped from its plan and the record written back, so it does
+ * not fail again on every request.
+ */
+async function withFresh(
+  data: DataStore,
+  found: { record: DiagnosisRecord; sha: string },
+): Promise<{ record: DiagnosisRecord; sha: string; fresh: FreshPassage | null }> {
+  const ref = found.record.plan.fresh;
+  if (!ref) return { ...found, fresh: null };
+  const fresh = await data.readFreshPassage(ref.id);
+  if (fresh) return { ...found, fresh };
+  console.warn("fresh passage: cannot be read, the diagnosis goes on without it", ref.id);
+  const record: DiagnosisRecord = {
+    ...found.record,
+    plan: { ...found.record.plan, fresh: null },
+    done: { ...found.record.done, freshChunks: [] },
+  };
+  return { record, sha: await data.writeDiagnosis(record, found.sha), fresh: null };
+}
+
+/** The record with the texts to read; the Fresh Passage is read from storage unless the caller has it. */
+async function diagnosisBody(
+  diagnosis: DiagnosisRecord,
+  deps: Deps,
+  data: DataStore,
+  fresh?: FreshPassage | null,
+): Promise<DiagnosisResponse> {
   const { passage } = deps.content;
-  return { diagnosis, passage: { version: passage.version, title: passage.title, chunks: passage.chunks.map((c) => c.text) } };
+  const ref = diagnosis.plan.fresh;
+  const text = ref ? (fresh ?? (await data.readFreshPassage(ref.id))) : null;
+  if (ref && !text) throw new Error(`Fresh Passage ${ref.id} is missing`);
+  return {
+    diagnosis,
+    passage: { version: passage.version, title: passage.title, chunks: passage.chunks.map((c) => c.text) },
+    fresh: text && { title: text.title, chunks: text.chunks.map((c) => c.text) },
+  };
+}
+
+/** How long starting a diagnosis waits for its Fresh Passage before going on without one. */
+const FRESH_PASSAGE_DEADLINE_MS = 25_000;
+
+/** Throws when there is no Llm, so callers decide what a missing Fresh Passage means. */
+function freshPassage(deps: Deps, data: DataStore, at: Date, signal?: AbortSignal): Promise<FreshPassage> {
+  if (!deps.llm) return Promise.reject(new Error("llm_not_configured"));
+  const { passage, lexicon, freshPrompt } = deps.content;
+  return generateFreshPassage({
+    llm: deps.llm,
+    prompt: freshPrompt,
+    data,
+    catalogue: deps.catalogue,
+    lexicon,
+    passage,
+    id: newId(deps),
+    learnerId: deps.config.learnerId,
+    now: at,
+    ...(signal ? { signal } : {}),
+  });
 }
 
 /** Runs a handler that needs the data repo; storage failures are a 502. */

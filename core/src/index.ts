@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type DiagnosisResponse, type SessionInfo, type StateResponse } from "./session";
+export { SCHEMA_VERSION, type DiagnosisResponse, type PracticeResponse, type SessionInfo, type StateResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -75,8 +75,21 @@ export {
   type WordStressDetector,
 } from "./content/catalogue";
 export { loadWordList, type WordList, type WordListEntry, type WordTag } from "./content/word-list";
-export { loadLexicon, missingWords, pronunciations, wordsOf, type Lexicon } from "./content/lexicon";
+export { loadLexicon, missingWords, pronunciations, trustedLexicon, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
+export { MIN_PAIRS_PER_HARD_ITEM, loadExerciseSets, type ExerciseSet, type ExerciseSets } from "./content/exercise-sets";
+export {
+  CARDS_PER_SESSION,
+  cardText,
+  indicatorSupports,
+  parsePracticeSubmission,
+  practiceCards,
+  scoreSession,
+  sessionCards,
+  targetScore,
+  type PracticeCard,
+  type PracticeSubmission,
+} from "./practice";
 export { phonemeOpportunities } from "./detector";
 export {
   GAP,
@@ -175,8 +188,12 @@ export {
   EXERCISE_LADDER,
   MAX_ACTIVE_TARGETS,
   MAX_INDICATIVE_TARGETS,
+  MAX_TARGET_SESSIONS,
+  PROMOTION_SESSIONS,
+  SELF_ASSESSMENTS,
   THRESHOLD_RANGE,
   defaultSettings,
+  recordSession,
   noTargets,
   parseSettings,
   parseTargets,
@@ -186,7 +203,10 @@ export {
   thresholdFor,
   type ActiveTarget,
   type ParkedTarget,
+  type Promotion,
   type Rung,
+  type SelfAssessment,
+  type TargetSession,
   type Settings,
   type TargetView,
   type Targets,
@@ -206,6 +226,7 @@ export {
   loadTopics,
   newDiagnosis,
   nextStep,
+  partKey,
   parseDiagnosis,
   parseDiagnosisSummary,
   parseDiagnosisUpdate,
@@ -217,8 +238,22 @@ export {
   type DiagnosisRecord,
   type DiagnosisStep,
   type DiagnosisSummary,
+  type DiagnosisTexts,
   type DiagnosisUpdate,
   type RepeatRequests,
   type Topic,
   type Topics,
 } from "./diagnosis";
+export {
+  FRESH_MIN_OPPORTUNITIES,
+  FRESH_PASSAGE_SCHEMA,
+  FRESH_PASSAGE_TRIES,
+  FRESH_PASSAGE_WORDS,
+  fingerprint,
+  freshPassageProblems,
+  newFreshPassage,
+  parseFreshPassage,
+  readDraft,
+  type FreshPassage,
+  type FreshPassageDraft,
+} from "./fresh-passage";

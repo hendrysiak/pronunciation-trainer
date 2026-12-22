@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, usageShare, type SaveResult } from "./attempts";
@@ -13,6 +13,8 @@ import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
 import { TargetsView } from "./TargetsView";
+import { Practice } from "./practice/Practice";
+import { browserModelVoice } from "./practice/model-voice";
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
   const [state, setState] = useState<SessionState | "loading">("loading");
@@ -96,7 +98,9 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice">("profile");
+  const [practising, setPractising] = useState<TargetView | null>(null);
+  const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
@@ -135,7 +139,19 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
       </section>
-      {screen === "diagnosis" && scorer ? (
+      {screen === "practice" && scorer && practising ? (
+        <Practice
+          target={practising}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          onDone={() => {
+            setScreen("targets");
+            reload();
+          }}
+        />
+      ) : screen === "diagnosis" && scorer ? (
         <Diagnosis
           apiUrl={apiUrl}
           signIn={signIn}
@@ -165,7 +181,17 @@ function SignedIn(props: {
           {screen === "profile" && <ErrorProfileView state={learner} reload={reload} signIn={signIn} />}
           {screen === "targets" &&
             (learner !== "loading" && learner.kind === "loaded" ? (
-              <TargetsView targets={learner.targets} />
+              <TargetsView
+                targets={learner.targets}
+                practise={
+                  scorer
+                    ? (target) => {
+                        setPractising(target);
+                        setScreen("practice");
+                      }
+                    : null
+                }
+              />
             ) : (
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}

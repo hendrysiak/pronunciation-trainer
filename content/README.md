@@ -11,6 +11,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
 | `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
 | `free-speech-topics.v1.json` | Topics for the 1–2 minutes of free speech in a Pronunciation Diagnosis, one per diagnosis in turn |
+| `exercise-sets.v1.json` | Exercise sets for Targeted Practice: minimal pairs per Error Catalogue item (at least 6 for every hard item, schwa included), each pair read as one recording. IPA is checked against the lexicon |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
 ## Versions and sources

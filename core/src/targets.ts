@@ -27,8 +27,32 @@ export interface ActiveTarget {
   since: string;
   /** True when it came back after a failed Target Check. */
   demoted: boolean;
-  /** Average phoneme score of each Targeted Practice session on the current rung, oldest first. */
-  sessionScores: number[];
+  /** The latest Targeted Practice sessions, oldest first, at most MAX_TARGET_SESSIONS. */
+  sessions: TargetSession[];
+  /** Every session ever recorded for it, never cut: where the next session's cards start. */
+  practised: number;
+}
+
+/** Self-assessment after an indicative Targeted Practice session. */
+export const SELF_ASSESSMENTS = ["good", "ok", "poor"] as const;
+export type SelfAssessment = (typeof SELF_ASSESSMENTS)[number];
+
+/** Sessions kept per active Target: enough to tell a stuck Target (spec story 73), small enough for the state file. */
+export const MAX_TARGET_SESSIONS = 20;
+
+/** One Targeted Practice session of an active Target. */
+export interface TargetSession {
+  /** Chosen by the app, so a resent session is counted once. */
+  id: string;
+  /** ISO 8601. */
+  at: string;
+  rung: Rung;
+  /** Average score of the item's phonemes in the session; null when it has none (or the item is not phoneme-based). */
+  score: number | null;
+  /** Indicative items only: the evidence of story 37. */
+  indicative?: { selfAssessment: SelfAssessment | null; claudeAgrees: boolean | null; indicator: boolean };
+  /** Whether the session counts towards promotion. */
+  passed: boolean;
 }
 
 /** A Target outside the active set: demoted and waiting for a place, consolidating or mastered. */
@@ -36,6 +60,8 @@ export interface ParkedTarget {
   code: string;
   /** ISO 8601: when it got its current status. */
   since: string;
+  /** For a Target that finished the ladder: the session that did it, so a resent one is known. */
+  lastSession?: string;
 }
 
 export interface Targets {
@@ -77,7 +103,7 @@ export function selectTargets(catalogue: Catalogue, profile: ErrorProfile, targe
     active.length < MAX_ACTIVE_TARGETS && (measureOf(code) === "hard" || indicativeCount() < MAX_INDICATIVE_TARGETS);
 
   for (const waiting of targets.demoted) {
-    if (fits(waiting.code)) active.push({ code: waiting.code, rung: DEMOTED_RUNG, since, demoted: true, sessionScores: [] });
+    if (fits(waiting.code)) active.push({ code: waiting.code, rung: DEMOTED_RUNG, since, demoted: true, sessions: [], practised: 0 });
     else demoted.push(waiting);
   }
 
@@ -92,7 +118,7 @@ export function selectTargets(catalogue: Catalogue, profile: ErrorProfile, targe
     .sort((a, b) => b.weight! - a.weight!);
   for (const candidate of candidates) {
     if (fits(candidate.code)) {
-      active.push({ code: candidate.code, rung: EXERCISE_LADDER[0], since, demoted: false, sessionScores: [] });
+      active.push({ code: candidate.code, rung: EXERCISE_LADDER[0], since, demoted: false, sessions: [], practised: 0 });
     }
   }
 
@@ -115,6 +141,61 @@ export function thresholdFor(settings: Settings, code: string): number {
   return settings.thresholds[code] ?? DEFAULT_THRESHOLD;
 }
 
+/** Passed sessions in a row on the current rung that move a Target up (spec story 36). */
+export const PROMOTION_SESSIONS = 2;
+
+/** Where a session moved its Target; null when it stayed on its rung. */
+export type Promotion = { code: string; from: Rung; to: Rung | "consolidating" } | null;
+
+/**
+ * Adds a Targeted Practice session to an active Target and promotes it when
+ * the last PROMOTION_SESSIONS sessions on its rung all passed: up one rung, or
+ * off the top of the ladder into consolidating, which frees its place for the
+ * next item from the profile. A session already recorded (same id) changes
+ * nothing, so a resent session is counted once. Pure.
+ */
+export function recordSession(
+  targets: Targets,
+  code: string,
+  session: TargetSession,
+  now: Date,
+): { targets: Targets; promotion: Promotion } {
+  const target = targets.active.find((t) => t.code === code);
+  if (!target) throw new Error(`${code} is not an active Target`);
+  if (target.sessions.some((s) => s.id === session.id)) return { targets, promotion: null };
+  const updated: ActiveTarget = {
+    ...target,
+    sessions: [...target.sessions, { ...session, rung: target.rung }].slice(-MAX_TARGET_SESSIONS),
+    practised: target.practised + 1,
+  };
+  const replace = (t: ActiveTarget): Targets => ({ ...targets, active: targets.active.map((a) => (a.code === code ? t : a)) });
+  if (passedInARow(updated) < PROMOTION_SESSIONS) return { targets: replace(updated), promotion: null };
+
+  const next = EXERCISE_LADDER[EXERCISE_LADDER.indexOf(target.rung) + 1];
+  if (next) {
+    return { targets: replace({ ...updated, rung: next }), promotion: { code, from: target.rung, to: next } };
+  }
+  return {
+    targets: {
+      ...targets,
+      active: targets.active.filter((t) => t.code !== code),
+      consolidating: [...targets.consolidating, { code, since: now.toISOString(), lastSession: session.id }],
+    },
+    promotion: { code, from: target.rung, to: "consolidating" },
+  };
+}
+
+function onRung(target: ActiveTarget): TargetSession[] {
+  return target.sessions.filter((s) => s.rung === target.rung);
+}
+
+function passedInARow(target: ActiveTarget): number {
+  const sessions = onRung(target);
+  let n = 0;
+  for (let i = sessions.length - 1; i >= 0 && sessions[i]!.passed; i--) n++;
+  return n;
+}
+
 /** One active Target as the Targets screen shows it. */
 export interface TargetView {
   code: string;
@@ -125,8 +206,12 @@ export interface TargetView {
   rungNumber: number;
   rungCount: number;
   threshold: number;
-  /** The latest session's average phoneme score on this rung; null before the first session. */
+  /** The latest session's average phoneme score on this rung; null before the first scored session. */
   score: number | null;
+  /** Passed sessions in a row at the end, on this rung; promotion comes at PROMOTION_SESSIONS. */
+  passedInARow: number;
+  /** Sessions ever recorded for this Target; the next session's cards start from it. */
+  sessionCount: number;
   since: string;
   demoted: boolean;
 }
@@ -142,7 +227,9 @@ export function targetViews(catalogue: Catalogue, targets: Targets, settings: Se
       rungNumber: EXERCISE_LADDER.indexOf(t.rung) + 1,
       rungCount: EXERCISE_LADDER.length,
       threshold: thresholdFor(settings, t.code),
-      score: t.sessionScores.at(-1) ?? null,
+      score: [...onRung(t)].reverse().find((x) => x.score !== null)?.score ?? null,
+      passedInARow: passedInARow(t),
+      sessionCount: t.practised,
       since: t.since,
       demoted: t.demoted,
     };
@@ -164,7 +251,8 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
     const out: ParkedTarget[] = [];
     for (const t of list) {
       if (!isRecord(t) || !known(t.code) || !isDate(t.since)) return null;
-      out.push({ code: t.code, since: t.since });
+      if (t.lastSession !== undefined && typeof t.lastSession !== "string") return null;
+      out.push({ code: t.code, since: t.since, ...(typeof t.lastSession === "string" ? { lastSession: t.lastSession } : {}) });
     }
     return out;
   };
@@ -173,14 +261,45 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
   for (const t of value.active) {
     if (!isRecord(t) || !known(t.code) || !isDate(t.since) || typeof t.demoted !== "boolean") return null;
     if (!(EXERCISE_LADDER as readonly unknown[]).includes(t.rung)) return null;
-    if (!Array.isArray(t.sessionScores) || !t.sessionScores.every(isScore)) return null;
-    active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessionScores: [...t.sessionScores] });
+    // Targets stored before sessions were kept have only `sessionScores` (always empty then).
+    const sessions = t.sessions === undefined && Array.isArray(t.sessionScores) ? [] : parseSessions(t.sessions);
+    if (!sessions) return null;
+    const practised = t.practised === undefined ? sessions.length : t.practised;
+    if (typeof practised !== "number" || !Number.isInteger(practised) || practised < sessions.length) return null;
+    active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessions, practised });
   }
   const demoted = parked(value.demoted);
   const consolidating = parked(value.consolidating);
   const mastered = parked(value.mastered);
   if (!demoted || !consolidating || !mastered) return null;
   return { active, demoted, consolidating, mastered };
+}
+
+function parseSessions(value: unknown): TargetSession[] | null {
+  if (!Array.isArray(value)) return null;
+  const out: TargetSession[] = [];
+  for (const x of value) {
+    if (!isRecord(x) || typeof x.id !== "string" || !isDate(x.at) || typeof x.passed !== "boolean") return null;
+    if (!(EXERCISE_LADDER as readonly unknown[]).includes(x.rung)) return null;
+    if (x.score !== null && !isScore(x.score)) return null;
+    let indicative: TargetSession["indicative"];
+    if (x.indicative !== undefined) {
+      const e = x.indicative;
+      if (!isRecord(e) || typeof e.indicator !== "boolean") return null;
+      if (e.selfAssessment !== null && !(SELF_ASSESSMENTS as readonly unknown[]).includes(e.selfAssessment)) return null;
+      if (e.claudeAgrees !== null && typeof e.claudeAgrees !== "boolean") return null;
+      indicative = { selfAssessment: e.selfAssessment as SelfAssessment | null, claudeAgrees: e.claudeAgrees as boolean | null, indicator: e.indicator };
+    }
+    out.push({
+      id: x.id,
+      at: x.at,
+      rung: x.rung as Rung,
+      score: x.score as number | null,
+      ...(indicative ? { indicative } : {}),
+      passed: x.passed,
+    });
+  }
+  return out.slice(-MAX_TARGET_SESSIONS);
 }
 
 /** Reads stored settings; null if a threshold names an unknown item or is out of range. */

@@ -45,11 +45,12 @@ const catalogue = loadCatalogue(catalogueJson);
 const passage = loadPassage(passageJson, catalogue);
 const wordList = loadWordList(wordListJson, catalogue);
 const topics = loadTopics(topicsJson);
+const texts = { passage, fresh: null };
 const START = new Date("2026-12-18T08:00:00Z");
 const LATER = new Date("2026-12-18T20:00:00Z");
 const NEXT_DAY = new Date("2026-12-19T08:00:00Z");
 
-const plan = planDiagnosis({ passage, wordList, topics, targets: noTargets(), completed: 0 });
+const plan = planDiagnosis({ passage, fresh: null, wordList, topics, targets: noTargets(), completed: 0 });
 const fresh = () => newDiagnosis(plan, { id: "d1", learnerId: "learner-1", catalogueVersion: catalogue.version, now: START });
 const scored: Attempt = attemptFromAzure(realDeploy, "I think it takes three minutes to deploy.");
 const attemptOf = (text: string): Attempt => ({ ...scored, referenceText: text });
@@ -79,8 +80,8 @@ describe("planDiagnosis", () => {
 
   it("says only the active Targets' words later, with the next topic", () => {
     const code = wordList.words[0]!.codes[0]!;
-    const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessionScores: [] }] };
-    const later = planDiagnosis({ passage, wordList, topics, targets, completed: 1 });
+    const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessions: [], practised: 0 }] };
+    const later = planDiagnosis({ passage, fresh: null, wordList, topics, targets, completed: 1 });
     const expected = wordList.words.filter((w) => w.codes.includes(code)).map((w) => w.word);
     expect(later.wordGroups.flat()).toEqual(expected);
     expect(expected.length).toBeLessThan(wordList.words.length);
@@ -153,7 +154,7 @@ describe("parseDiagnosisUpdate", () => {
   it("takes one Attempt of the chunk's own text and adds the chunk's annotations from the passage", () => {
     const index = passage.chunks.findIndex((c) => c.annotations.length > 0);
     const text = passage.chunks[index]!.text;
-    const update = parseDiagnosisUpdate({ part: { kind: "chunk", index }, attempts: [submission(text)] }, record, passage);
+    const update = parseDiagnosisUpdate({ part: { kind: "chunk", index }, attempts: [submission(text)] }, record, texts);
     expect(update).toEqual({
       kind: "part",
       part: { kind: "chunk", index },
@@ -167,15 +168,15 @@ describe("parseDiagnosisUpdate", () => {
     const update = parseDiagnosisUpdate(
       { part: { kind: "chunk", index }, attempts: [{ ...submission(text), annotations: ["yes-no-question"] }] },
       record,
-      passage,
+      texts,
     );
     expect(update).toMatchObject({ attempts: [submission(text)] });
   });
 
   it("takes a word group as its words read in one recording", () => {
-    const text = referenceText({ kind: "words", index: 0 }, plan, passage);
+    const text = referenceText({ kind: "words", index: 0 }, plan, texts);
     expect(text).toBe(`${plan.wordGroups[0]!.join(", ")}.`);
-    expect(parseDiagnosisUpdate({ part: { kind: "words", index: 0 }, attempts: [submission(text)] }, record, passage)).toMatchObject({
+    expect(parseDiagnosisUpdate({ part: { kind: "words", index: 0 }, attempts: [submission(text)] }, record, texts)).toMatchObject({
       kind: "part",
     });
   });
@@ -184,37 +185,37 @@ describe("parseDiagnosisUpdate", () => {
     const update = parseDiagnosisUpdate(
       { part: { kind: "free-speech" }, attempts: [submission("We shipped it."), submission("Then it broke.")] },
       record,
-      passage,
+      texts,
     );
     expect(update).toMatchObject({ kind: "part", part: { kind: "free-speech" } });
     expect((update as { attempts: unknown[] }).attempts).toHaveLength(2);
   });
 
   it("refuses the wrong text, a missing part, another activity and extra fields", () => {
-    expect(path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [submission("Hello.")] }, record, passage))).toBe(
+    expect(path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [submission("Hello.")] }, record, texts))).toBe(
       "attempts[0].attempt.referenceText",
     );
-    expect(path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 99 }, attempts: [submission("x")] }, record, passage))).toBe(
+    expect(path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 99 }, attempts: [submission("x")] }, record, texts))).toBe(
       "part.index",
     );
     const text = passage.chunks[0]!.text;
     expect(
       path(() =>
-        parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [{ ...submission(text), activity: "free-practice" }] }, record, passage),
+        parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [{ ...submission(text), activity: "free-practice" }] }, record, texts),
       ),
     ).toBe("attempts[0].activity");
     expect(
-      path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [submission(text), submission(text)] }, record, passage)),
+      path(() => parseDiagnosisUpdate({ part: { kind: "chunk", index: 0 }, attempts: [submission(text), submission(text)] }, record, texts)),
     ).toBe("attempts");
-    expect(path(() => parseDiagnosisUpdate({ complete: true, answers: {} }, record, passage))).toBe("body");
+    expect(path(() => parseDiagnosisUpdate({ complete: true, answers: {} }, record, texts))).toBe("body");
   });
 
   it("reads the two practice answers", () => {
-    expect(parseDiagnosisUpdate({ answers: { repeatRequests: "rarely", confidence: 4 } }, record, passage)).toEqual({
+    expect(parseDiagnosisUpdate({ answers: { repeatRequests: "rarely", confidence: 4 } }, record, texts)).toEqual({
       kind: "answers",
       answers: { repeatRequests: "rarely", confidence: 4 },
     });
-    expect(path(() => parseDiagnosisUpdate({ answers: { repeatRequests: "rarely", confidence: 6 } }, record, passage))).toBe(
+    expect(path(() => parseDiagnosisUpdate({ answers: { repeatRequests: "rarely", confidence: 6 } }, record, texts))).toBe(
       "answers.confidence",
     );
   });

@@ -1,4 +1,6 @@
-import { loadCatalogue, loadPassage, loadTopics, loadWordList } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
+import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
+import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
@@ -17,6 +19,7 @@ export const config: Config = {
   learnerId: "learner-1",
   azureSpeech: { key: "test-azure-key", region: "swedencentral" },
   dataRepo: { token: "test-github-token", repo: "owner/data" },
+  anthropicApiKey: null,
 };
 
 export const API = "https://api.example.com";
@@ -29,6 +32,8 @@ export const content: Deps["content"] = {
   passage: loadPassage(passageJson, catalogue),
   wordList: loadWordList(wordListJson, catalogue),
   topics: loadTopics(topicsJson),
+  lexicon: trustedLexicon(lexiconJson),
+  freshPrompt: freshPromptJson,
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */

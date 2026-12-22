@@ -1,7 +1,7 @@
 import type { DiagnosisRecord, DiagnosisSummary } from "./diagnosis";
 import type { ErrorProfile } from "./error-profile";
 import type { AzureUsage, LearnerState } from "./records";
-import type { TargetView } from "./targets";
+import type { Promotion, TargetSession, TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
 export const SCHEMA_VERSION = 1;
@@ -29,4 +29,14 @@ export interface StateResponse {
 export interface DiagnosisResponse {
   diagnosis: DiagnosisRecord;
   passage: { version: number; title: string; chunks: string[] };
+  /** The Fresh Passage's text, if the diagnosis has one. */
+  fresh: { title: string; chunks: string[] } | null;
+}
+
+/** Body of `POST /practice`: how the session went and where the Targets stand now. */
+export interface PracticeResponse {
+  session: TargetSession;
+  /** Where the session moved its Target; null when it stayed on its rung. */
+  promotion: Promotion;
+  targets: TargetView[];
 }
