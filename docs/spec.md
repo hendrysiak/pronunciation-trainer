@@ -1,6 +1,6 @@
 # Spec: Pronunciation trainer
 
-Status: draft for review (2026-12-17). Source: the closed planning map (issue #1) and its tickets #2–#14. Vocabulary: `GLOSSARY.md`. Architecture: ADR 0001.
+Status: draft for review (2026-12-17); Range practice added 2026-12-22. Source: the closed planning map (issue #1) and its tickets #2–#14. Vocabulary: `GLOSSARY.md`. Architecture: ADR 0001.
 
 ## Problem Statement
 
@@ -15,6 +15,7 @@ A personal tool for one **Learner**, aimed at **Intelligibility**, not at a nati
 - One "Start" button builds a daily session from the active Targets, due reviews and the time available, mixing three modes: a daily plan, quick card rounds and conversation first. Each mode can also be picked by hand.
 - Targets that climb the whole ladder become **Consolidating Targets** and then **Mastered Targets**, checked at growing intervals by **Target Checks**. The **Word List** and the **Vocabulary List** are reviewed with FSRS.
 - **Grammar practice** works the same way for typical Polish grammar errors: a **Grammar Catalogue**, a **Grammar Profile** built from what the Learner actually says and writes, and 1–2 **Grammar Targets** that climb the **Grammar Ladder** (recognise, correct, say, use freely). Grammar is a step of the daily plan and of "Start", next to pronunciation, which stays the main focus.
+- **Range practice** widens the English the Learner already speaks correctly but plainly: a **Range Catalogue** of B2/C1 phrases (*back and forth*, *here and there*) and structures (*would have*, mixed conditionals, past modals). 1–2 **Focus Items** a week are carried into conversations, and after each conversation Claude shows where they would have fitted the Learner's own sentences. Grammar practice fixes errors; Range practice works on what the Learner avoids.
 - A **Skills Audit** about every 3 months (the first one is the **Placement Test**) gives a CEFR level for seven skills, a report, new Targets and a verdict on the **Effectiveness Criterion**.
 - A **Reading Room** for English books with audio, word translation, reading aloud and a **Comprehension Check**.
 
@@ -180,6 +181,26 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 125. As the Learner, I want the Grammar Profile trend on the progress screen, so that I see whether my grammar errors are dropping.
 126. As the Learner, I want the audit's grammar probe and the grammar score in the speaking rubric to update my Grammar Profile, so that the audit and practice use one picture of my grammar.
 
+### Range practice (richer phrases and structures)
+
+127. As the Learner, I want a catalogue of B2/C1 phrases and structures worth using at work and in everyday talk, so that I have something concrete to reach for beyond the plain English I already use.
+128. As the Learner, I want 1–2 Focus Items a week picked for me (when two, one phrase and one structure), so that I widen my language in small steps without planning.
+129. As the Learner, I want to swap a Focus Item I do not find useful, so that I only practise language I would really use.
+130. As the Learner, I want a short card for a new Focus Item with its meaning and use explained in Polish, natural English examples with audio, and a note on register, so that I know when it fits and when it sounds odd.
+131. As the Learner, I want to say 2–3 sentences of my own with the Focus Item before I take it into a conversation, so that the first try is not under pressure.
+132. As the Learner, I want my Focus Items visible during a conversation, with a way to hide them, so that I remember them at first and can later try without help.
+133. As the Learner, I want the partner to steer the conversation so that a Focus Item fits naturally, without saying the item first or telling me to use it, so that the use is mine.
+134. As the Learner, I want to see after a conversation up to 3 of my own sentences where a Focus Item would have fitted, each with the richer version and one line in Polish on what it changes, so that I learn from what I really wanted to say.
+135. As the Learner, I want to be told plainly when nothing would have fitted, so that I do not learn to force phrases in.
+136. As the Learner, I want to say a suggested version aloud, so that it moves from the screen into my speech (with pronunciation scored as a bonus).
+137. As the Learner, I want a try with a wrong form shown with its correction and never counted against me, so that I am not punished for reaching for harder language.
+138. As the Learner, I want a Focus Item to become an Acquired Item once I have used it correctly in conversations on 2 different days, so that one lucky use does not finish it.
+139. As the Learner, I want a Focus Item I have not acquired after 2 weeks to go back to the queue, so that a stubborn item does not block new ones.
+140. As the Learner, I want an Acquired Item I have had chances to use but have not used for 8 weeks to return to the queue, so that it does not quietly disappear.
+141. As the Learner, I want structures I avoid (many chances, no uses) picked first, so that practice goes where my language is plainest.
+142. As the Learner, I want the daily plan and "Start" to bring Focus Items into the conversation step rather than add a step, so that sessions stay short and pronunciation stays the main focus.
+143. As the Learner, I want the progress screen to show my Focus Items and Acquired Items, each with my own sentence, so that I see my range grow.
+
 ## Implementation Decisions
 
 ### Architecture (ADR 0001)
@@ -207,6 +228,13 @@ The core owns the domain and is the main place logic lives. Its public interface
 
 - **Grammar**: the Grammar Catalogue model, the Grammar Profile (errors / opportunities per item from free speech and written answers in the last 4 weeks, at least about 5 opportunities, ordered by priority × frequency), Grammar Target selection (at most 2 active), the Grammar Ladder and its promotion rule (≥ 80% correct in two consecutive sessions). Grammar Targets reuse the Target lifecycle and Target Check schedule. Grammar does not count towards the Effectiveness Criterion, which stays about pronunciation.
 
+- **Range**: the Range Catalogue model and the **Range Profile** (per item: chances, correct uses and tries with a wrong form, from conversations, with the last date of each). It is separate from the Grammar Profile, because not using a structure is not an error.
+  - *Selection*: at most 2 Focus Items, reviewed weekly (an item not yet acquired may stay for a second week); when two, one phrase and one structure. Items with at least 3 chances and no correct use come first, then catalogue priority. An item whose related Grammar Catalogue item is an active Grammar Target waits until that Target leaves the active set, so the Learner does not get two views of the same form at once.
+  - *Lifecycle*: queued → focus → acquired (correct use in conversations on 2 different days) or back to queued after 2 weeks; acquired → queued after 8 weeks with chances but no use. A swapped item goes to the end of the queue. No Exercise Ladder, no Target Checks, no FSRS.
+  - *What counts*: only the Learner's own use in a conversation. The warm-up sentences (story 131) and repeating a suggestion aloud (story 136) do not count towards acquiring the item. A use with the Focus Items visible does count.
+  - *Checking Haiku's output*: a use or suggestion is dropped when its quoted sentence is not in the transcript, or its item is not in the catalogue. For a phrase, a use must also match one of the forms listed with the item. At most 3 suggestions are kept.
+  - Range does not count towards the Effectiveness Criterion.
+
 The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
 
 ### Worker API (contract)
@@ -221,11 +249,13 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /passages/fresh`: generate a Fresh Passage with Haiku, check coverage with the core, retry up to 3 times, store it; never return a passage used before.
 - `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).
 - `POST /feedback`: a Polish tip from Haiku for an Attempt.
-- `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far.
+- `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Focus Items to make room for.
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
-- `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in stage 5.
-- `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in stage 6.
+- `POST /range/analyse`: given a finished conversation, Haiku marks chances, uses and tries with a wrong form for the Focus Items and Acquired Items, plus the structures still queued (chances and uses only, for selection), and suggests richer versions of the Learner's sentences for the Focus Items. The core checks the output and updates the Range Profile.
+- `POST /range/swap`: put a Focus Item at the end of the queue and pick the next one.
+- `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in the Skills Audit stage.
+- `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in the Reading Room stage.
 
 Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (GitHub contents API on the data repo), **Llm** (Anthropic API: Haiku 5.5 `claude-haiku-5-5`, Sonnet 5.5 `claude-sonnet-5-5`), **Transcriber** (Workers AI Whisper), **SpeechTokens** (Azure STS). The scoring engine in the browser also sits behind a **Scorer** interface (Azure now; a local GOP engine possible later).
 
@@ -247,7 +277,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 
 ### Claude
 
-- Haiku 5.5 via the Worker: feedback tips, conversation partner, Fresh Passages, probe items, translations, Comprehension Checks. Tips are in Polish.
+- Haiku 5.5 via the Worker: feedback tips, conversation partner, Fresh Passages, probe items, translations, Comprehension Checks, Range analysis and suggestions. Tips are in Polish.
 - Sonnet 5.5 via the Worker: the audit report (in Polish), new Targets, the Effectiveness Criterion verdict, threshold proposals.
 - Prompts live in the skill module and are versioned; each stored output records which prompt version produced it.
 - The Pro project gets the skill and a read-only connector to the data repo; it is used for the learning plan and loose voice practice, not for scoring.
@@ -265,6 +295,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 - Word List v1: the 52 words from research note 11 (24 IT, 28 everyday) with GA IPA, typical error and catalogue codes.
 - Diagnostic Passage v1: written by Claude, every catalogue item at least 3 times, approved by Łukasz, versioned; a new version starts a new Baseline.
 - Grammar Catalogue v1: typical grammar errors of Polish speakers at B2/C1 (e.g. articles, present perfect vs past simple, continuous forms with stative verbs, question word order and auxiliaries, prepositions, countable vs uncountable nouns, conditionals, missing subjects, *since*/*for*), each with priority (impact on clarity × frequency among Poles), a Polish explanation, examples and patterns for exercise items. Written by Claude from literature on Polish learners' errors, in a research note like note 11.
+- Range Catalogue v1: about 40 items, half phrases and half structures, each with a CEFR level (B2 or C1), priority (usefulness in the Learner's work and everyday talk × how likely a Polish speaker is to avoid it), register, a Polish explanation, natural examples, the forms that count as a use (phrases), when it fits (for the model that finds chances), common misuse, and a link to a related Grammar Catalogue item if there is one. Written by Claude in a research note like note 39, using the English Grammar Profile and the English Vocabulary Profile for levels. Starting points from Łukasz: *here and there*, *back and forth*, conditionals (including mixed ones), tenses, modals (including past modals such as *should have*, *might have*) and *would*. It holds range, not errors: a form Polish speakers get wrong belongs to the Grammar Catalogue.
 - Free-speech topics, conversation scenarios, exercise sets per item (minimal pairs, sentences, shadowing lines, free-response prompts).
 
 ### Build order (from ticket #14)
@@ -274,8 +305,9 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 3. Haiku feedback, conversation, TTS, "Start".
 4. FSRS, Target Checks, progress screen.
 5. Grammar practice (catalogue, profile, ladder, step in the daily plan).
-6. Skills Audit with Sonnet's report and the Pro skill.
-7. Reading Room.
+6. Range practice (catalogue, Focus Items in conversations, suggestions, place in the daily plan). It needs only conversations from stage 3, so it can start before grammar practice.
+7. Skills Audit with Sonnet's report and the Pro skill.
+8. Reading Room.
 
 Each stage is usable on its own. Claude writes code, tests, content, prompts and the skill; Łukasz sets up accounts and secrets (with Claude's guides), creates the Pro project, approves the Diagnostic Passage and merges PRs.
 
@@ -294,7 +326,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 - **Seam 2, the Worker API**: tests send HTTP requests to the Worker running in the Workers test environment (Vitest with the Cloudflare pool), with the adapters swapped for in-memory fakes. They check auth (missing or wrong JWT is 403), limits (429), CORS, and that writes produce the expected stored records and derived state.
 - **App**: kept thin; a few component tests for the screens that hold logic beyond rendering core output (the recorder state, the diagnosis flow resume). A manual check on a real phone is part of every UI ticket's acceptance.
 - **Live checks** (not in CI): a script that scores a few sample utterances against real Azure to confirm the result shape and the open questions from research note 11 (aspiration, weak forms, Duration).
-- Grammar scoring that depends on Haiku is tested at the Worker seam with a fake Llm returning recorded outputs; the core's scoring of closed items and the Grammar Profile are tested at the core seam.
+- Grammar scoring that depends on Haiku is tested at the Worker seam with a fake Llm returning recorded outputs; the core's scoring of closed items and the Grammar Profile are tested at the core seam. Range works the same way: `/range/analyse` with a fake Llm at the Worker seam (including invented quotes and unknown items), selection and lifecycle at the core seam.
 - **Prior art**: none yet; the first ticket sets up both seams with one test each.
 - Tests run locally with `npm test`; CI runs the same command.
 
@@ -303,7 +335,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 - More than one learner, accounts, sign-up (only the cheap doors: learner id in records, adapters).
 - Monetisation and commercial use, including commercial licences for YouGlish and PlayPhrase.
 - Languages other than English; accents other than General American as the model.
-- Training reading, listening, vocabulary and writing in the app (the audit measures them; the report points elsewhere).
+- Training reading, listening, vocabulary and writing in the app (the audit measures them; the report points elsewhere). The phrases of the Range Catalogue are the one exception, and only in speech.
 - Offline scoring or a local scoring engine (plan B only, behind the Scorer interface).
 - Embedding or caching clips from PlayPhrase, YouGlish or YouTube.
 - Simplified book editions.
