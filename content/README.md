@@ -14,7 +14,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `phrase-sets.v1.json` | Phrase Sets v1: the phrasal verbs and collocations of research note 73 in sets of 5, most useful first, each with the plainer wording, a Polish explanation, examples and a typical mistake |
 | `free-speech-topics.v1.json` | Topics for the 1–2 minutes of free speech in a Pronunciation Diagnosis, one per diagnosis in turn |
 | `scenarios.v1.json` | Conversation scenarios: what the Learner does (`brief`), who Claude plays (`partner`) and the partner's first line (`opening`) |
-| `exercise-sets.v1.json` | Exercise sets for Targeted Practice: minimal pairs per Error Catalogue item (at least 6 for every hard item, schwa included), each pair read as one recording. IPA is checked against the lexicon |
+| `exercise-sets.v1.json` | Exercise sets for Targeted Practice, one per Error Catalogue item, by Exercise Ladder rung: `minimalPairs` (at least 6 for every hard item, each pair read as one recording), `sentences` to read aloud, `shadowing` lines and free-response `prompts`. A test checks every word against the lexicon and that each sentence is full of its item |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
 ## Versions and sources

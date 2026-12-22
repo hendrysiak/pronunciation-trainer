@@ -23,12 +23,18 @@ import {
   parseAttemptBatch,
   parseTurnRequest,
   SUBMISSION_LIMITS,
+  assessRound,
+  parseAssessment,
+  parseCardSubmission,
   parsePracticeSubmission,
+  recordCard,
   EXERCISE_LADDER,
   recordSession,
   scoreSession,
   thresholdFor,
   type PracticeResponse,
+  type RoundOutcome,
+  type RoundResponse,
   type Promotion,
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
@@ -361,15 +367,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     // stored (they never feed the Error Profile) and the session may move the Target up.
     POST: (req, { deps }) =>
       withData(deps, "practice session not stored", async (data) => {
-        const body = await readJson(req);
-        if ("error" in body) return json({ error: body.error }, body.status);
-        let submission;
-        try {
-          submission = parsePracticeSubmission(body.value, deps.catalogue);
-        } catch (error) {
-          if (error instanceof InvalidSubmission) return json({ error: "invalid_session", details: error.message }, 400);
-          throw error;
-        }
+        const submission = await readPractice(req, deps, parsePracticeSubmission);
+        if (submission instanceof Response) return submission;
         const { code, sessionId } = submission;
         const state = await data.readState();
         const target = state.targets.active.find((t) => t.code === code);
@@ -413,6 +412,30 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           { session, promotion, targets: targetViews(deps.catalogue, next.targets, next.settings) } satisfies PracticeResponse,
           201,
         );
+      }),
+  },
+  "/practice/cards": {
+    // One scored quick round card of a Target, sent as soon as it is scored, so stopping a round
+    // loses nothing. Cards add up to sessions. A card whose Target has moved on is only stored.
+    POST: (req, { deps }) =>
+      withData(deps, "round card not stored", async (data) => {
+        const card = await readPractice(req, deps, parseCardSubmission);
+        if (card instanceof Response) return card;
+        const at = now(deps);
+        const { cardId, code, attempts } = card;
+        await data.appendAttempts(
+          attempts.map((s, i) => toRecord(s, { id: `${cardId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code })),
+        );
+        return roundResponse(deps, data, at, (targets, context) => recordCard(targets, card, context));
+      }),
+  },
+  "/practice/assessment": {
+    // The self-assessment and Claude's verdict that end an indicative Target's session of round cards.
+    POST: (req, { deps }) =>
+      withData(deps, "round not assessed", async (data) => {
+        const assessment = await readPractice(req, deps, parseAssessment);
+        if (assessment instanceof Response) return assessment;
+        return roundResponse(deps, data, now(deps), (targets, context) => assessRound(targets, assessment, context));
       }),
   },
   "/feedback": {
@@ -621,6 +644,34 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     GET: (_req, { deps }) => Response.redirect(deps.config.appUrl.href, 302),
   },
 };
+
+/** The body of a practice request, read with its parser; a Response when it is refused. */
+async function readPractice<T extends object>(req: Request, deps: Deps, parse: (body: unknown, catalogue: Catalogue) => T): Promise<T | Response> {
+  const body = await readJson(req);
+  if ("error" in body) return json({ error: body.error }, body.status);
+  try {
+    return parse(body.value, deps.catalogue);
+  } catch (error) {
+    if (error instanceof InvalidSubmission) return json({ error: "invalid_session", details: error.message }, 400);
+    throw error;
+  }
+}
+
+/** Changes the stored Targets with a round card or its assessment, and answers with where they stand. */
+async function roundResponse(
+  deps: Deps,
+  data: DataStore,
+  at: Date,
+  change: (targets: LearnerState["targets"], context: Parameters<typeof recordCard>[2]) => RoundOutcome,
+): Promise<Response> {
+  let outcome: RoundOutcome | null = null;
+  const { targets, settings } = await data.updateState((s) => {
+    outcome = change(s.targets, { catalogue: deps.catalogue, settings: s.settings, lexicon: deps.content.lexicon, now: at });
+    return { ...s, targets: outcome.targets };
+  });
+  const { session, promotion } = outcome!;
+  return json({ session, promotion, targets: targetViews(deps.catalogue, targets, settings) } satisfies RoundResponse, 201);
+}
 
 /** Body of `GET /state`: the stored state and what is derived from it at this moment. */
 function stateBody(state: LearnerState, deps: Deps): StateResponse {

@@ -233,14 +233,14 @@ export function partKey(part: DiagnosisPart): string {
 /**
  * The Attempts to submit for free speech (a diagnosis part or a conversation utterance), from the segments Azure's
  * continuous recognition scored (one per phrase). Unscripted: each Attempt's
- * reference is the transcript Azure recognised. More segments than one request
- * takes are joined in neighbouring groups, with scores weighted by word count.
+ * reference is the transcript Azure recognised. More segments than `max` (by
+ * default, what one request takes) are joined in neighbouring groups, with scores weighted by word count.
  */
 export function freeSpeechSubmissions(
   segments: readonly { attempt: Attempt; audioSeconds: number }[],
   activity: Activity = "diagnosis",
+  max: number = SUBMISSION_LIMITS.attemptsPerRequest,
 ): AttemptSubmission[] {
-  const max = SUBMISSION_LIMITS.attemptsPerRequest;
   const size = Math.max(1, Math.ceil(segments.length / max));
   const out: AttemptSubmission[] = [];
   for (let i = 0; i < segments.length; i += size) {

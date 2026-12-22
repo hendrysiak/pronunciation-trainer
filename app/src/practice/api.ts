@@ -1,4 +1,5 @@
-import type { PracticeResponse, PracticeSubmission } from "@pronunciation-trainer/core";
+import type { AssessmentSubmission, CardSubmission, PracticeResponse, PracticeSubmission, RoundResponse } from "@pronunciation-trainer/core";
+import { postJson, type ApiResult } from "../api";
 
 export type PracticeResult =
   | { kind: "ok"; body: PracticeResponse }
@@ -33,3 +34,15 @@ export async function submitPractice(
   }
   return { kind: "ok", body: json as PracticeResponse };
 }
+
+/** Sends one scored quick round card of a Target. Safe to resend: the server counts a card id once. */
+export function submitCard(apiUrl: string, card: CardSubmission, fetchFn?: typeof fetch): Promise<ApiResult<RoundResponse>> {
+  return postJson(apiUrl, "practice/cards", card, readRound, fetchFn);
+}
+
+/** Ends an indicative Target's session of quick round cards with the self-assessment and Claude's verdict. */
+export function submitAssessment(apiUrl: string, assessment: AssessmentSubmission, fetchFn?: typeof fetch): Promise<ApiResult<RoundResponse>> {
+  return postJson(apiUrl, "practice/assessment", assessment, readRound, fetchFn);
+}
+
+const readRound = (fields: Record<string, unknown>) => (Array.isArray(fields.targets) ? (fields as unknown as RoundResponse) : null);

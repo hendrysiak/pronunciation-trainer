@@ -329,7 +329,7 @@ function NoLine({ problem, signIn, retry }: { problem: ApiProblem; signIn: strin
 }
 
 /** Says so while recordings are still on their way, or could not be saved. */
-function SavingNote({ status, retry }: { status: OutboxStatus; retry: () => void }) {
+export function SavingNote({ status, retry }: { status: OutboxStatus; retry: () => void }) {
   const t = strings.talk;
   return (
     <>

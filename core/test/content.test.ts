@@ -10,6 +10,7 @@ import {
   loadLexicon,
   loadWordList,
   parseIpa,
+  passageCoverage,
   phonemeOpportunities,
   type CatalogueItem,
 } from "../src/index";
@@ -141,6 +142,23 @@ describe("exercise sets v1", () => {
         expect(n, `${code} ${pair.a.word}/${pair.b.word}`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("has sentences, shadowing lines and prompts for every item, full of it and covered by the lexicon", () => {
+    const problems: string[] = [];
+    for (const { code } of catalogue.items) {
+      const { sentences, shadowing, prompts } = sets.items[code]!;
+      for (const chunk of [...sentences, ...shadowing]) {
+        const { counts, missingWords } = passageCoverage({ chunks: [chunk] }, catalogue, lexicon);
+        // Prosodic items have one chance in a line; the others at least three in a sentence.
+        const wanted = sentences.includes(chunk) && !["I1", "I2", "R1"].includes(code) ? 3 : 1;
+        if (counts[code]! < wanted) problems.push(`${code}: ${counts[code]} in "${chunk.text}"`);
+        if (missingWords.length > 0) problems.push(`${code}: not in the lexicon: ${missingWords.join(", ")}`);
+      }
+      const all = [...sentences.map((c) => c.text), ...shadowing.map((c) => c.text), ...prompts];
+      if (new Set(all).size !== all.length) problems.push(`${code}: a line twice`);
+    }
+    expect(problems).toEqual([]);
   });
 });
 
