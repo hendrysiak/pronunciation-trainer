@@ -36,4 +36,18 @@ export interface Scored {
 export interface Scorer {
   /** Records from the microphone until the speaker stops, then scores. Throws ScoreError. */
   score(referenceText: string, signal: AbortSignal): Promise<Scored>;
+  /**
+   * Free speech in Azure's unscripted mode: records until `stop` fires or
+   * `maxSeconds` pass, then returns one scored segment per phrase Azure
+   * recognised (the transcript is each segment's reference). `cancel` throws
+   * an AbortError and keeps nothing. Throws ScoreError, no-speech if nothing
+   * was recognised.
+   */
+  scoreFreeSpeech(options: {
+    stop: AbortSignal;
+    cancel: AbortSignal;
+    maxSeconds: number;
+    /** Each recognised phrase as it arrives, to show the Learner it is listening. */
+    onPhrase?: (text: string) => void;
+  }): Promise<Scored[]>;
 }

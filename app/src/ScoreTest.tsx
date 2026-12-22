@@ -180,7 +180,7 @@ export function ScoreTest(props: {
   );
 }
 
-function Failure({ failure, signIn }: { failure: ScoreFailure; signIn: string }) {
+export function Failure({ failure, signIn }: { failure: ScoreFailure; signIn: string }) {
   return (
     <div class="problem notice" role="alert">
       <h3>{strings.failedTitle}</h3>

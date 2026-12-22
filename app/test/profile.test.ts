@@ -12,8 +12,9 @@ const respond = (res: () => Response) => (async () => res()) as unknown as typeo
 
 describe("loadProfile", () => {
   it("reads the Error Profile from GET /state", async () => {
-    const body = { state, azureUsage: { month: "2026-12", seconds: 0, limitSeconds: 18_000 }, errorProfile: profile };
-    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile });
+    const openDiagnosis = { id: "d1", createdAt: "2026-12-18T08:00:00.000Z", completedAt: null, passageVersion: 1 };
+    const body = { state, azureUsage: { month: "2026-12", seconds: 0, limitSeconds: 18_000 }, errorProfile: profile, targets: [], openDiagnosis };
+    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile, targets: [], openDiagnosis });
   });
 
   it("reports signed out, unreachable, server errors and an unreadable body", async () => {

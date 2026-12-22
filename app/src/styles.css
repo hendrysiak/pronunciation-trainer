@@ -393,3 +393,50 @@ button:disabled {
   color: inherit;
   border-radius: 0.2rem;
 }
+
+/* Pronunciation Diagnosis */
+.diagnosis-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.diagnosis progress,
+.target progress {
+  width: 100%;
+}
+.sentence.topic {
+  font-size: 1.05rem;
+}
+.questions fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.questions legend {
+  margin-bottom: 0.5rem;
+}
+.scale {
+  display: flex;
+  gap: 0.5rem;
+}
+.scale button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  font-weight: bold;
+}
+
+/* Targets */
+.ladder {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.ladder span {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: rgba(127, 127, 127, 0.25);
+}
+.ladder span.on {
+  background: currentColor;
+}
