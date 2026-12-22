@@ -295,7 +295,9 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
 - `GET /scenarios`, `POST /scenarios` (`{ topic }`), `PATCH /scenarios/:id` (remove): the scenarios Claude wrote for the Learner. A conversation in one of them sends its text with each turn, so a turn never waits for the data repo.
-- `POST /scenarios/suggestions`: Haiku tops up the suggestions to 3 that are neither tried nor removed. `POST /scenarios/talks`: a conversation held, counted once.
+- `POST /scenarios/suggestions`: Haiku tops up the suggestions to 3 that are neither tried nor removed. `POST /scenarios/talks`: a conversation held, counted once, with the Focus Items it carried.
+- `GET /range`: the Range Pace, the Focus Items (new ones marked) and which of them the next conversation carries. Until usage is analysed, an item that a conversation has carried makes room for the next one a week after it was picked. Every change below answers with the same.
+- `POST /range/introduced`: the Learner has finished a new Focus Item's card.
 - `POST /range/analyse`: given a finished conversation, Haiku marks chances, uses and tries with a wrong form for the Focus Items and Acquired Items, plus the structures still queued (chances and uses only, for selection), and suggests richer versions of the Learner's sentences for the Focus Items. The core checks the output and updates the Range Profile.
 - `POST /range/swap`: put a Focus Item at the end of the queue and pick the next one.
 - `POST /range/pace`: set the Range Pace or take one extra Focus Item now.

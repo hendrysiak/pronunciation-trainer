@@ -15,8 +15,18 @@ describe("nextLine", () => {
       sent = { url: String(url), body: JSON.parse(String(init?.body)) };
       return Response.json({ line: "How are you?" });
     }) as typeof fetch;
-    expect(await nextLine("https://api.example.com", builtIn, history, fn)).toEqual({ kind: "ok", body: "How are you?" });
+    expect(await nextLine("https://api.example.com", builtIn, history, [], fn)).toEqual({ kind: "ok", body: "How are you?" });
     expect(sent).toEqual({ url: "https://api.example.com/conversation/turn", body: { scenarioId: "small-talk", history } });
+  });
+
+  it("names the Focus Items the conversation carries", async () => {
+    let body: unknown;
+    const fn = (async (_url: unknown, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ line: "OK." });
+    }) as typeof fetch;
+    await nextLine("https://api.example.com", builtIn, history, ["RS1", "RP2"], fn);
+    expect(body).toEqual({ scenarioId: "small-talk", history, focusItems: ["RS1", "RP2"] });
   });
 
   it("sends the text of a scenario Claude wrote, which the server does not have at hand", async () => {
@@ -25,13 +35,13 @@ describe("nextLine", () => {
       body = JSON.parse(String(init?.body));
       return Response.json({ line: "OK." });
     }) as typeof fetch;
-    await nextLine("https://api.example.com", own, history, fn);
+    await nextLine("https://api.example.com", own, history, [], fn);
     expect(body).toEqual({ scenario: text, history });
   });
 
   it("reports why there is no line", async () => {
     const fn = (async () => Response.json({ error: "llm_unavailable" }, { status: 502 })) as typeof fetch;
-    expect(await nextLine("https://api.example.com", builtIn, history, fn)).toEqual({ kind: "error", status: 502, error: "llm_unavailable" });
+    expect(await nextLine("https://api.example.com", builtIn, history, [], fn)).toEqual({ kind: "error", status: 502, error: "llm_unavailable" });
   });
 });
 
@@ -65,8 +75,8 @@ describe("the scenario library", () => {
 
   it("notes a talk", async () => {
     const { fn, calls } = fake({ stored: true }, 201);
-    expect(await recordTalk(API, "talk-1", "small-talk", fn)).toBe(true);
-    expect(calls[0]).toEqual({ method: "POST", path: "/scenarios/talks", body: { id: "talk-1", scenarioId: "small-talk" } });
-    expect(await recordTalk(API, "talk-1", "small-talk", fake({}, 502).fn)).toBe(false);
+    expect(await recordTalk(API, "talk-1", "small-talk", ["RS1"], fn)).toBe(true);
+    expect(calls[0]).toEqual({ method: "POST", path: "/scenarios/talks", body: { id: "talk-1", scenarioId: "small-talk", focusItems: ["RS1"] } });
+    expect(await recordTalk(API, "talk-1", "small-talk", [], fake({}, 502).fn)).toBe(false);
   });
 });

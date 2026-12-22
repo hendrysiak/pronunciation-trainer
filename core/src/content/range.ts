@@ -160,6 +160,15 @@ export function loadRangeCatalogue(data: unknown, grammar: GrammarCatalogue): Ra
   return catalogue;
 }
 
+/**
+ * The catalogue read without checking it, for the Worker: validating takes about
+ * 10 ms, all the CPU time a request has on the free plan. The content tests
+ * validate the shipped file with `loadRangeCatalogue`.
+ */
+export function trustedRangeCatalogue(data: unknown): RangeCatalogue {
+  return data as RangeCatalogue;
+}
+
 /** The item with this code; throws if the catalogue has none. */
 export function rangeItem(catalogue: RangeCatalogue, code: string): RangeItem {
   const item = catalogue.items.find((i) => i.code === code);

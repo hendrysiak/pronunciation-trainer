@@ -8,11 +8,14 @@ export function isOwn(scenario: AnyScenario): scenario is OwnScenario {
   return "origin" in scenario;
 }
 
-/** Asks for the partner's next line; `history` ends with what the Learner just said. */
-export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], fetchFn?: typeof fetch): Promise<ApiResult<string>> {
+/** Sent only when there are any, so a plain conversation asks as before. */
+const carrying = (focusItems: string[]) => (focusItems.length > 0 ? { focusItems } : {});
+
+/** Asks for the partner's next line; `history` ends with what the Learner just said, `focusItems` are the codes it carries. */
+export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], focusItems: string[], fetchFn?: typeof fetch): Promise<ApiResult<string>> {
   const { title, brief, partner, opening } = scenario;
   const which = isOwn(scenario) ? { scenario: { title, brief, partner, opening } } : { scenarioId: scenario.id };
-  return postJson(apiUrl, "conversation/turn", { ...which, history }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
+  return postJson(apiUrl, "conversation/turn", { ...which, history, ...carrying(focusItems) }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
 }
 
 const readLibrary = (fields: Record<string, unknown>): ScenarioLibraryView | null =>
@@ -45,7 +48,7 @@ export function removeScenario(apiUrl: string, id: string, fetchFn?: typeof fetc
   return callApi(apiUrl, "PATCH", `scenarios/${id}`, { removed: true }, readLibrary, fetchFn);
 }
 
-/** Notes that the Learner talked through a scenario; safe to send again. True when stored. */
-export async function recordTalk(apiUrl: string, id: string, scenarioId: string, fetchFn?: typeof fetch): Promise<boolean> {
-  return (await postJson(apiUrl, "scenarios/talks", { id, scenarioId }, () => true, fetchFn)).kind === "ok";
+/** Notes that the Learner talked through a scenario with these Focus Items; safe to send again. True when stored. */
+export async function recordTalk(apiUrl: string, id: string, scenarioId: string, focusItems: string[], fetchFn?: typeof fetch): Promise<boolean> {
+  return (await postJson(apiUrl, "scenarios/talks", { id, scenarioId, ...carrying(focusItems) }, () => true, fetchFn)).kind === "ok";
 }

@@ -1,6 +1,20 @@
 import {
   addScenarios,
   addTalk,
+  carryFocusItems,
+  introduceFocusItem,
+  parseFocusCodes,
+  parsePaceRequest,
+  rangeView,
+  refreshRange,
+  setRangePace,
+  swapFocusItem,
+  takeExtraItem,
+  type LearnerRange,
+  type PickContext,
+  type RangeCatalogue,
+  type RangeItem,
+  type RangeResponse,
   libraryView,
   parseTopic,
   removeScenario,
@@ -68,7 +82,7 @@ import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
-import { partnerLine } from "./conversation";
+import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { LlmError, type Llm } from "./llm";
 import type { RecordingStore } from "./recordings";
@@ -84,7 +98,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: Prompt; scenarioPrompt: ScenarioPrompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Null when the Azure key or region is not set. */
@@ -475,7 +489,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       const body = await readJson(req);
       if ("error" in body) return json({ error: body.error }, body.status);
       try {
-        const turn = parseTurnRequest(body.value, deps.content.scenarios);
+        const turn = parseTurnRequest(body.value, deps.content.scenarios, deps.content.range);
         const line = await partnerLine({ llm: deps.llm, prompt: deps.content.partnerPrompt, turn, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
         return json({ line } satisfies ConversationTurnResponse);
       } catch (error) {
@@ -526,12 +540,20 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   },
   "/scenarios/talks": {
     // A conversation held, with an id from the app: counted once, however often it is sent.
+    // `focusItems` (optional) are the codes it carried, so the others have their turn next.
     POST: (req, { deps }) =>
       withData(deps, "talk not stored", async (data) => {
         const body = await readJson(req);
         if ("error" in body) return json({ error: body.error }, body.status);
-        const { id, scenarioId } = (body.value ?? {}) as Record<string, unknown>;
+        const { id, scenarioId, focusItems } = (body.value ?? {}) as Record<string, unknown>;
         if (typeof id !== "string" || !ID.test(id) || typeof scenarioId !== "string") return json({ error: "invalid_talk" }, 400);
+        let carried: RangeItem[];
+        try {
+          carried = parseFocusCodes(focusItems, deps.content.range);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_talk", details: error.message }, 400);
+          throw error;
+        }
         const at = now(deps).toISOString();
         let known = true;
         await data.updateLibrary((l) => {
@@ -539,7 +561,9 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           known = scenario !== undefined;
           return scenario ? addTalk(l, { id, scenarioId, title: scenario.title, at }) : l;
         });
-        return known ? json({ stored: true }, 201) : json({ error: "not_found" }, 404);
+        if (!known) return json({ error: "not_found" }, 404);
+        if (carried.length > 0) await data.updateRange((r) => carryFocusItems(r, carried.map((i) => i.code), new Date(at)));
+        return json({ stored: true }, 201);
       }),
   },
   "/scenarios/:id": {
@@ -551,6 +575,34 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         if ((body.value as { removed?: unknown } | null)?.removed !== true) return json({ error: "invalid_scenario" }, 400);
         return json(libraryView(await data.updateLibrary((l) => removeScenario(l, params.id!))) satisfies ScenarioLibraryView);
       }),
+  },
+  "/range": {
+    // The Range Pace and the Focus Items; items that had their week are replaced on the way.
+    GET: (_req, { deps }) => withData(deps, "range not read", (data) => changeRange(deps, data, (r) => r)),
+  },
+  "/range/pace": {
+    // Sets the Range Pace, or takes one extra Focus Item now.
+    POST: (req, { deps }) =>
+      withData(deps, "pace not changed", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let request: ReturnType<typeof parsePaceRequest>;
+        try {
+          request = parsePaceRequest(body.value);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_pace", details: error.message }, 400);
+          throw error;
+        }
+        return changeRange(deps, data, (r, context) => ("pace" in request ? setRangePace(r, request.pace) : takeExtraItem(refreshRange(r, context), context)));
+      }),
+  },
+  "/range/swap": {
+    // Puts a Focus Item at the end of the queue and picks the next one.
+    POST: (req, { deps }) => focusItemRoute(req, deps, "item not swapped", swapFocusItem),
+  },
+  "/range/introduced": {
+    // The Learner has finished a new Focus Item's card.
+    POST: (req, { deps }) => focusItemRoute(req, deps, "item not marked as introduced", (r, code, { now }) => introduceFocusItem(r, code, now)),
   },
   "/passages/fresh": {
     // A new Fresh Passage, checked and stored; never one served before.
@@ -767,6 +819,29 @@ function llmFailure(error: unknown, what: string): Response {
   if (!(error instanceof LlmError)) throw error;
   console.warn(`llm: ${what}`, error.message);
   return json({ error: "llm_unavailable" }, 502);
+}
+
+type RangeChange = (range: LearnerRange, context: PickContext) => LearnerRange;
+
+/** Applies a change to the Learner's range, fills free places and answers with what the app shows. */
+async function changeRange(deps: Deps, data: DataStore, change: RangeChange): Promise<Response> {
+  const catalogue = deps.content.range;
+  // No activeGrammar yet: the state has no Grammar Targets.
+  const context: PickContext = { catalogue, now: now(deps) };
+  const range = await data.updateRange((r) => refreshRange(change(r, context), context));
+  return json({ range: rangeView(range, catalogue) } satisfies RangeResponse);
+}
+
+/** A change to one Focus Item: `{ code }`. One that has left the focus meanwhile changes nothing. */
+function focusItemRoute(req: Request, deps: Deps, what: string, change: (range: LearnerRange, code: string, context: PickContext) => LearnerRange): Promise<Response> {
+  return withData(deps, what, async (data) => {
+    const body = await readJson(req);
+    if ("error" in body) return json({ error: body.error }, body.status);
+    const code = (body.value as { code?: unknown } | null)?.code;
+    const item = deps.content.range.items.find((i) => i.code === code);
+    if (!item) return json({ error: "invalid_item" }, 400);
+    return changeRange(deps, data, (r, context) => change(r, item.code, context));
+  });
 }
 
 function scenarioWriter(deps: Deps, llm: Llm) {

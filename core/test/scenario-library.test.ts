@@ -5,6 +5,8 @@ import {
   emptyLibrary,
   InvalidSubmission,
   libraryView,
+  loadGrammarCatalogue,
+  loadRangeCatalogue,
   loadScenarios,
   MAX_TOPIC_LENGTH,
   parseLibrary,
@@ -17,6 +19,8 @@ import {
   type OwnScenario,
   type ScenarioOrigin,
 } from "../src/index";
+import grammarJson from "../../content/grammar-catalogue.v1.json" with { type: "json" };
+import rangeJson from "../../content/range-catalogue.v1.json" with { type: "json" };
 import scenariosJson from "../../content/scenarios.v1.json" with { type: "json" };
 
 const text = { title: "Asking for a raise", brief: "Ask for it.", partner: "Tom, your manager.", opening: "You wanted to talk?" };
@@ -88,11 +92,12 @@ describe("parseTopic", () => {
 
 describe("a turn in a scenario Claude wrote", () => {
   const scenarios = loadScenarios(scenariosJson);
+  const range = loadRangeCatalogue(rangeJson, loadGrammarCatalogue(grammarJson));
   const history = [{ speaker: "partner", text: text.opening }, { speaker: "learner", text: "Yes, I did." }];
   it("carries the scenario's text itself", () => {
-    expect(parseTurnRequest({ scenario: text, history }, scenarios).scenario).toEqual(text);
+    expect(parseTurnRequest({ scenario: text, history }, scenarios, range).scenario).toEqual(text);
     for (const bad of [{ history }, { scenario: text, scenarioId: "stand-up", history }, { scenario: { ...text, partner: "" }, history }, { scenario: { ...text, extra: "x" }, history }]) {
-      expect(() => parseTurnRequest(bad, scenarios)).toThrow(InvalidSubmission);
+      expect(() => parseTurnRequest(bad, scenarios, range)).toThrow(InvalidSubmission);
     }
   });
 });

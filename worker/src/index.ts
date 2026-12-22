@@ -1,11 +1,12 @@
-import { loadCatalogue, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
-import partnerPromptJson from "../../skill/prompts/conversation-partner.v1.json";
+import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
+import rangeJson from "../../content/range-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
 import wordListJson from "../../content/word-list.v1.json";
@@ -64,6 +65,7 @@ export default {
       scenarios: loadScenarios(scenariosJson),
       partnerPrompt: partnerPromptJson,
       scenarioPrompt: scenarioPromptJson,
+      range: trustedRangeCatalogue(rangeJson),
     };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });

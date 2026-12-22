@@ -10,7 +10,7 @@ The methodology, rubrics and prompts: one source for the app's prompts (used by 
 | --- | --- | --- |
 | `prompts/fresh-passage.v1.json` | Worker, `POST /passages/fresh` | Asks Haiku for a 60–80-word Fresh Passage with prosodic annotations; the core checks its coverage and the Worker retries up to 3 times |
 | `prompts/feedback-tip.v1.json` | Worker, `POST /feedback` | Asks Haiku for a short tip in Polish on one recording (`recording`), or a comment on a whole Targeted Practice session with a verdict for the indicative promotion rule (`session`). Haiku gets Azure's scores as text, not audio |
-| `prompts/conversation-partner.v1.json` | Worker, `POST /conversation/turn` | Haiku plays the partner in a scenario and writes one line per turn; it never teaches or corrects |
+| `prompts/conversation-partner.v2.json` | Worker, `POST /conversation/turn` | Haiku plays the partner in a scenario and writes one line per turn; it never teaches or corrects. With Focus Items (`focusItems`) it makes room for them without saying them first |
 | `prompts/scenario-writer.v1.json` | Worker, `POST /scenarios` and `POST /scenarios/suggestions` | Haiku writes a conversation scenario from the Learner's own topic (`topic`), or new ones that fit their Targets and differ from what they have had (`suggestions`) |
 
 A prompt file holds its `version`, the `model` it is written for, a `system` prompt and its instructions. Changing what a prompt asks for is a new version (a new file); every stored output records the version that produced it.

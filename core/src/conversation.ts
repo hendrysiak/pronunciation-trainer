@@ -4,8 +4,10 @@
 import { WEAK_PHONEME_SCORE, type Attempt } from "./attempt";
 import type { Catalogue, MinimalPair } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
+import type { RangeCatalogue, RangeItem } from "./content/range";
 import type { Scenarios, ScenarioText } from "./content/scenarios";
 import { phonemeErrors, segmentsOf, type ErrorExample } from "./detection";
+import { MAX_CONVERSATION_FOCUS } from "./focus";
 import { parseIpa } from "./phonemes";
 import { CARDS_PER_SESSION, practiceCards } from "./practice";
 import { InvalidSubmission } from "./records";
@@ -27,19 +29,21 @@ export interface Turn {
   text: string;
 }
 
-/** `POST /conversation/turn`, read: the scenario and the conversation so far, ending with the Learner. */
+/** `POST /conversation/turn`, read: the scenario, the Focus Items to make room for, and the conversation so far, ending with the Learner. */
 export interface TurnRequest {
   scenario: ScenarioText;
+  focusItems: RangeItem[];
   history: Turn[];
 }
 
 /**
  * Body of `POST /conversation/turn`: `{ scenarioId, history }` for a scenario
  * from content, or `{ scenario, history }` with the text of one Claude wrote,
- * so a turn never waits for the data repo. Throws InvalidSubmission.
+ * so a turn never waits for the data repo. `focusItems` (optional) holds the
+ * codes of the Focus Items it carries. Throws InvalidSubmission.
  */
-export function parseTurnRequest(body: unknown, { scenarios }: Scenarios): TurnRequest {
-  const o = fields(body, "body", ["scenarioId", "scenario", "history"]);
+export function parseTurnRequest(body: unknown, { scenarios }: Scenarios, range: RangeCatalogue): TurnRequest {
+  const o = fields(body, "body", ["scenarioId", "scenario", "history", "focusItems"]);
   if ((o.scenarioId === undefined) === (o.scenario === undefined)) throw new InvalidSubmission("body", "needs a scenarioId or a scenario");
   const scenario = o.scenario === undefined ? scenarios.find((s) => s.id === o.scenarioId) : scenarioText(o.scenario);
   if (!scenario) throw new InvalidSubmission("scenarioId", "is not a scenario");
@@ -58,7 +62,20 @@ export function parseTurnRequest(body: unknown, { scenarios }: Scenarios): TurnR
   });
   if (history.length === 0 || history.length % 2 !== 0) throw new InvalidSubmission("history", "must end with the learner");
   if (history[0]!.text !== scenario.opening) throw new InvalidSubmission("history[0].text", "is not the scenario's opening");
-  return { scenario, history };
+  return { scenario, focusItems: parseFocusCodes(o.focusItems, range), history };
+}
+
+/** The Focus Items a conversation carries, sent as at most 3 different codes; none when left out. Throws InvalidSubmission. */
+export function parseFocusCodes(value: unknown, range: RangeCatalogue): RangeItem[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > MAX_CONVERSATION_FOCUS || new Set(value).size !== value.length) {
+    throw new InvalidSubmission("focusItems", `must be a list of at most ${MAX_CONVERSATION_FOCUS} different codes`);
+  }
+  return value.map((code: unknown, i) => {
+    const item = range.items.find((r) => r.code === code);
+    if (!item) throw new InvalidSubmission(`focusItems[${i}]`, "is not in the Range Catalogue");
+    return item;
+  });
 }
 
 function scenarioText(value: unknown): ScenarioText {

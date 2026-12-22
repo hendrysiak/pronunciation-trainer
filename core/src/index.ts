@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -135,6 +135,7 @@ export {
   loadRangeCatalogue,
   rangeItem,
   rangePriority,
+  trustedRangeCatalogue,
   type LevelBasis,
   type Misuse,
   type PhraseForm,
@@ -349,6 +350,7 @@ export {
   CONVERSATION_LIMITS,
   PARTNER_LINE_SCHEMA,
   caughtWords,
+  parseFocusCodes,
   parseTurnRequest,
   readPartnerLine,
   roundWords,
@@ -378,3 +380,23 @@ export {
   type ScenarioOrigin,
   type Talk,
 } from "./scenario-library";
+export {
+  MAX_CONVERSATION_FOCUS,
+  RANGE_PACE,
+  ROTATION_DAYS,
+  carryFocusItems,
+  conversationFocus,
+  emptyRange,
+  introduceFocusItem,
+  parsePaceRequest,
+  parseRange,
+  rangeView,
+  refreshRange,
+  setRangePace,
+  swapFocusItem,
+  takeExtraItem,
+  type FocusItem,
+  type LearnerRange,
+  type PickContext,
+  type RangeView,
+} from "./focus";

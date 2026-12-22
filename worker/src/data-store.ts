@@ -4,12 +4,15 @@
 //   passages/fresh/<id>.json   one Fresh Passage, written once
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
+//   range.json                the LearnerRange: the Range Pace, the Focus Items and the end of their queue
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
   dayOf,
   emptyLibrary,
+  emptyRange,
   parseLibrary,
+  parseRange,
   deriveState,
   diagnosisResults,
   diagnosisSummary,
@@ -25,6 +28,7 @@ import {
   type Catalogue,
   type DiagnosisRecord,
   type FreshPassage,
+  type LearnerRange,
   type LearnerState,
   type ScenarioLibrary,
   type TipRecord,
@@ -37,6 +41,7 @@ const FRESH = "passages/fresh";
 const FEEDBACK = "feedback";
 const STATE = "state.json";
 export const LIBRARY = "scenarios.json";
+export const RANGE = "range.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
 
@@ -77,6 +82,11 @@ export interface DataStore {
   readLibrary(): Promise<ScenarioLibrary>;
   /** Changes the library (read, change, write with the SHA, one retry on a conflict). Returns the new one. */
   updateLibrary(change: (library: ScenarioLibrary) => ScenarioLibrary): Promise<ScenarioLibrary>;
+  /**
+   * Changes the Learner's Range Pace and Focus Items, like `updateLibrary`; an
+   * unchanged one is not written. Throws if the file does not read.
+   */
+  updateRange(change: (range: LearnerRange) => LearnerRange): Promise<LearnerRange>;
 }
 
 export interface DataStoreOptions {
@@ -152,6 +162,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return emptyLibrary(learnerId);
     const parsed = parseLibrary(safeJson(content));
     if (!parsed) throw new Error(`${LIBRARY} cannot be read`);
+    return parsed;
+  }
+
+  /** Focus Items are decisions made over time, so an unreadable file is an error here too. */
+  function range(content: string | null): LearnerRange {
+    if (content === null) return emptyRange(learnerId);
+    const parsed = parseRange(safeJson(content));
+    if (!parsed) throw new Error(`${RANGE} cannot be read`);
     return parsed;
   }
 
@@ -339,6 +357,19 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           return `${JSON.stringify(next, null, 2)}\n`;
         },
         "Update scenarios",
+      );
+      return next!;
+    },
+
+    async updateRange(change) {
+      let next: LearnerRange | null = null;
+      await update(
+        RANGE,
+        async (content) => {
+          next = change(range(content));
+          return `${JSON.stringify(next, null, 2)}\n`;
+        },
+        "Update Focus Items",
       );
       return next!;
     },

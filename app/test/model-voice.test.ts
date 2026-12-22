@@ -49,6 +49,29 @@ describe("createModelVoice", () => {
     expect(d.playAudio).toHaveBeenLastCalledWith("mp3:sheep", 1);
   });
 
+  it("does not start a text that was stopped, or replaced by another one, while Azure was making it", async () => {
+    const d = deps();
+    const voice = createModelVoice(d);
+    const stopped = voice.play("What did you do yesterday?", false);
+    voice.stop();
+    await stopped;
+    expect(d.stop).toHaveBeenCalled();
+    expect(d.playAudio).not.toHaveBeenCalled();
+
+    await Promise.all([voice.play("ship", false), voice.play("sheep", false)]);
+    expect(d.playAudio.mock.calls).toEqual([["mp3:sheep", 1]]);
+    expect(d.speak).not.toHaveBeenCalled();
+  });
+
+  it("stays silent when stopped while Azure was failing", async () => {
+    const d = deps(false);
+    const voice = createModelVoice(d);
+    const stopped = voice.play("ship", false);
+    voice.stop();
+    await stopped;
+    expect(d.speak).not.toHaveBeenCalled();
+  });
+
   it("does nothing more when another Listen interrupted the playback", async () => {
     const d = deps();
     d.playAudio.mockRejectedValueOnce(new DOMException("interrupted", "AbortError"));

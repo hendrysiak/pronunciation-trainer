@@ -3,12 +3,14 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
 import type { AnyScenario } from "./conversation/api";
-import { Conversation } from "./conversation/Conversation";
 import type { Batch } from "./conversation/outbox";
 import { ScenarioPicker } from "./conversation/ScenarioPicker";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
 import { loadProfile, type ProfileState } from "./profile";
+import { FocusPanel } from "./range/FocusPanel";
+import { FocusStart } from "./range/FocusStart";
+import { useRange } from "./range/use-range";
 import { ReadingRoom } from "./reading/ReadingRoom";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
@@ -109,6 +111,7 @@ function SignedIn(props: {
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
+  const range = useRange(apiUrl, screen === "talk");
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
@@ -184,7 +187,8 @@ function SignedIn(props: {
           }}
         />
       ) : screen === "conversation" && scorer && scenario ? (
-        <Conversation
+        <FocusStart
+          state={range}
           scenario={scenario}
           apiUrl={apiUrl}
           signIn={signIn}
@@ -257,17 +261,20 @@ function SignedIn(props: {
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}
           {screen === "talk" && (
-            <ScenarioPicker
-              apiUrl={apiUrl}
-              pick={
-                scorer
-                  ? (picked) => {
-                      setScenario(picked);
-                      setScreen("conversation");
-                    }
-                  : null
-              }
-            />
+            <>
+              <FocusPanel apiUrl={apiUrl} state={range} voice={voice} />
+              <ScenarioPicker
+                apiUrl={apiUrl}
+                pick={
+                  scorer
+                    ? (picked) => {
+                        setScenario(picked);
+                        setScreen("conversation");
+                      }
+                    : null
+                }
+              />
+            </>
           )}
           {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
           {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}

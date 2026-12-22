@@ -23,7 +23,7 @@ import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
 import wordListJson from "../../../content/word-list.v1.json";
 import type { SaveResult } from "../attempts";
-import { SavingNote } from "../conversation/Conversation";
+import { SavingNote } from "../conversation/SavingNote";
 import { createOutbox, type Batch, type OutboxStatus } from "../conversation/outbox";
 import { requestFeedback } from "../feedback/api";
 import { Tip } from "../feedback/Tip";
