@@ -1,5 +1,8 @@
-import { loadCatalogue, loadPassage, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
+import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
+import partnerPromptJson from "../../skill/prompts/conversation-partner.v1.json";
+import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
@@ -56,6 +59,9 @@ export default {
       // Validated by the content tests; read here without copying its 126,000 words.
       lexicon: trustedLexicon(lexiconJson),
       freshPrompt: freshPromptJson,
+      tipPrompt: tipPromptJson,
+      scenarios: loadScenarios(scenariosJson),
+      partnerPrompt: partnerPromptJson,
     };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });

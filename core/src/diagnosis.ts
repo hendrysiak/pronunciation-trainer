@@ -7,7 +7,7 @@ import type { Passage } from "./content/passage";
 import type { FreshPassage } from "./fresh-passage";
 import type { WordList } from "./content/word-list";
 import type { Attempt } from "./attempt";
-import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type AttemptSubmission } from "./records";
+import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type Activity, type AttemptSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import type { Targets } from "./targets";
 import type { DiagnosisResults } from "./trend";
@@ -231,12 +231,15 @@ export function partKey(part: DiagnosisPart): string {
 }
 
 /**
- * The Attempts to submit for the free-speech part, from the segments Azure's
+ * The Attempts to submit for free speech (a diagnosis part or a conversation utterance), from the segments Azure's
  * continuous recognition scored (one per phrase). Unscripted: each Attempt's
  * reference is the transcript Azure recognised. More segments than one request
  * takes are joined in neighbouring groups, with scores weighted by word count.
  */
-export function freeSpeechSubmissions(segments: readonly { attempt: Attempt; audioSeconds: number }[]): AttemptSubmission[] {
+export function freeSpeechSubmissions(
+  segments: readonly { attempt: Attempt; audioSeconds: number }[],
+  activity: Activity = "diagnosis",
+): AttemptSubmission[] {
   const max = SUBMISSION_LIMITS.attemptsPerRequest;
   const size = Math.max(1, Math.ceil(segments.length / max));
   const out: AttemptSubmission[] = [];
@@ -244,7 +247,7 @@ export function freeSpeechSubmissions(segments: readonly { attempt: Attempt; aud
     const group = segments.slice(i, i + size);
     const attempt = joinAttempts(group.map((g) => g.attempt));
     const audioSeconds = Math.min(SUBMISSION_LIMITS.audioSeconds, Math.round(group.reduce((s, g) => s + g.audioSeconds, 0) * 10) / 10);
-    out.push({ activity: "diagnosis", audioSeconds, attempt: { ...attempt, referenceText: attempt.recognizedText } });
+    out.push({ activity, audioSeconds, attempt: { ...attempt, referenceText: attempt.recognizedText } });
   }
   return out;
 }

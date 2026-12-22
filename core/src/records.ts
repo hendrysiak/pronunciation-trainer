@@ -85,6 +85,22 @@ export function parseSubmissions(body: unknown): AttemptSubmission[] {
   return list.map((item, i) => parseSubmission(item, `attempts[${i}]`));
 }
 
+/** Short enough that `<batchId>-<n>` fits a record id. */
+const BATCH_ID = /^[a-z0-9][a-z0-9-]{7,55}$/;
+
+/**
+ * Reads the body of `POST /attempts` with its optional `batchId`. The app
+ * chooses the id, so a batch sent again after a lost answer is stored once.
+ */
+export function parseAttemptBatch(body: unknown): { batchId: string | null; attempts: AttemptSubmission[] } {
+  const root = object(body, "body", ["attempts"], ["batchId"]);
+  const batchId = root.batchId ?? null;
+  if (batchId !== null && (typeof batchId !== "string" || !BATCH_ID.test(batchId))) {
+    throw new InvalidSubmission("batchId", "must be 8–56 lowercase letters, digits or dashes");
+  }
+  return { batchId, attempts: parseSubmissions({ attempts: root.attempts }) };
+}
+
 /** Reads one stored record back, e.g. when rebuilding the state; same strictness as a submission. */
 export function parseRecord(value: unknown, path = "record"): AttemptRecord {
   const raw = object(

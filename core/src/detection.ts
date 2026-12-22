@@ -127,17 +127,21 @@ class Tally implements ItemDetection {
 function phonemeItem(d: PhonemeDetector, words: SpokenWord[]): ItemDetection {
   const tally = new Tally();
   for (const { score, segments } of words) {
-    if (!segments) continue;
-    for (const i of phonemeOpportunities(d, segments)) {
-      const phoneme = score.phonemes[i]!;
-      const heard = heardInstead(phoneme);
-      const typical = d.errors.substitutions[segments[i]!.phoneme] ?? [];
-      const error =
-        phoneme.accuracy < d.errors.scoreBelow || (heard !== null && (typical as string[]).includes(heard.phoneme));
-      tally.add(error ? { text: score.word, expected: phoneme.phoneme, heard: heard?.phoneme ?? null, score: phoneme.accuracy } : null);
-    }
+    if (segments) phonemeErrors(d, score, segments).forEach((error) => tally.add(error));
   }
   return tally.result();
+}
+
+/** One entry per opportunity in the word, in order: the error, or null where the sound was fine. */
+export function phonemeErrors(d: PhonemeDetector, word: WordScore, segments: readonly Segment[]): (ErrorExample | null)[] {
+  return phonemeOpportunities(d, segments).map((i) => {
+    const phoneme = word.phonemes[i]!;
+    const heard = heardInstead(phoneme);
+    const typical = d.errors.substitutions[segments[i]!.phoneme] ?? [];
+    const error =
+      phoneme.accuracy < d.errors.scoreBelow || (heard !== null && (typical as string[]).includes(heard.phoneme));
+    return error ? { text: word.word, expected: phoneme.phoneme, heard: heard?.phoneme ?? null, score: phoneme.accuracy } : null;
+  });
 }
 
 function wordStressItem(d: WordStressDetector, words: SpokenWord[], attempt: Attempt): ItemDetection {

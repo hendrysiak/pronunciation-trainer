@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type DiagnosisResponse, type PracticeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -156,6 +156,7 @@ export {
   deriveState,
   emptyState,
   monthOf,
+  parseAttemptBatch,
   parseRecord,
   parseState,
   parseSubmissions,
@@ -317,3 +318,30 @@ export {
   type TrendRow,
   type TrendSeries,
 } from "./trend";
+export {
+  FEEDBACK_SCOPES,
+  MAX_TIP_LENGTH,
+  parseFeedbackRequest,
+  readTip,
+  recordingLinks,
+  soundToFix,
+  tipSchema,
+  type FeedbackRequest,
+  type FeedbackScope,
+  type SoundToFix,
+  type TipRecord,
+} from "./feedback";
+export { loadScenarios, SCENARIO_AREAS, type Scenario, type ScenarioArea, type Scenarios } from "./content/scenarios";
+export {
+  CONVERSATION_LIMITS,
+  PARTNER_LINE_SCHEMA,
+  caughtWords,
+  parseTurnRequest,
+  readPartnerLine,
+  roundWords,
+  transcriptPieces,
+  type CaughtWord,
+  type TranscriptPiece,
+  type Turn,
+  type TurnRequest,
+} from "./conversation";

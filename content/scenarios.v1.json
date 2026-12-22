@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "stand-up",
+      "area": "work",
+      "title": "Daily stand-up",
+      "brief": "Say what you did yesterday, what you plan today and what is blocking you.",
+      "partner": "Megan, the team lead, running a short daily stand-up over video. Friendly and to the point. She asks a follow-up about details, blockers and who can help.",
+      "opening": "Morning! Let's keep it quick today. What did you work on yesterday?"
+    },
+    {
+      "id": "defend-decision",
+      "area": "work",
+      "title": "Defending a decision",
+      "brief": "You want the team to replace a library you all use. Convince a sceptical colleague.",
+      "partner": "Ryan, a senior developer who likes the current library and worries about cost and risk. Polite but not easily convinced. He asks for reasons, risks and a plan, and gives ground when the argument is good.",
+      "opening": "So I saw your proposal to replace the library. Honestly, the one we have works fine. Why change it now?"
+    },
+    {
+      "id": "small-talk",
+      "area": "work",
+      "title": "Small talk before a meeting",
+      "brief": "You are both early for a call. Chat about the weekend, the weather or plans.",
+      "partner": "Jess, a colleague from the Chicago office who is early for the call. Cheerful and curious. She shares small things about herself and asks about the other person's life outside work.",
+      "opening": "Hey, looks like we're the first ones here. How was your weekend?"
+    },
+    {
+      "id": "explain-incident",
+      "area": "work",
+      "title": "Explaining an outage",
+      "brief": "The service was down last night. Explain to a product manager what happened and what comes next.",
+      "partner": "Dana, a product manager without a technical background who has to answer to customers. Calm but in a hurry. She asks what it means in plain words, who was affected and how you will stop it happening again.",
+      "opening": "Hi, thanks for jumping on. A few customers wrote in about last night. Can you walk me through what happened?"
+    },
+    {
+      "id": "code-review",
+      "area": "work",
+      "title": "Talking through a code review",
+      "brief": "A colleague does not understand a comment you left on their code. Explain it and agree on a fix.",
+      "partner": "Priya, a developer who joined the team a month ago. Eager and a little unsure. She asks why, suggests her own fix and checks that she has understood.",
+      "opening": "Hey, do you have a minute? I read your comment on my pull request, but I'm not sure I get what you mean."
+    },
+    {
+      "id": "estimate",
+      "area": "work",
+      "title": "Agreeing on a deadline",
+      "brief": "Your manager wants a feature sooner than you think is possible. Agree on what is realistic.",
+      "partner": "Marcus, an engineering manager under pressure to ship before a trade show. Reasonable and direct. He asks what takes the time, what could be cut and what you need from him.",
+      "opening": "I know you said four weeks for the export feature, but the trade show is in two. What can we do?"
+    },
+    {
+      "id": "restaurant",
+      "area": "everyday",
+      "title": "At a restaurant",
+      "brief": "Order a meal, ask about the menu and sort out a small problem with your order.",
+      "partner": "Tyler, a waiter at a busy neighborhood restaurant. Warm and quick. He recommends dishes, asks about allergies and drinks, and once the food has come he checks whether everything is all right.",
+      "opening": "Hi there, welcome in! Can I get you started with something to drink, or do you need a minute with the menu?"
+    },
+    {
+      "id": "neighbor",
+      "area": "everyday",
+      "title": "Meeting a neighbor",
+      "brief": "You have just moved in. Get to know the person next door and ask about the area.",
+      "partner": "Linda, a retired teacher who has lived in the building for twenty years. Talkative and kind. She asks where you come from and what you do, and has opinions on the best shops and cafés nearby.",
+      "opening": "Oh, hello! You must be the new neighbor. I'm Linda, from next door. How are you settling in?"
+    },
+    {
+      "id": "trip",
+      "area": "everyday",
+      "title": "Planning a trip",
+      "brief": "Plan a long weekend away with a friend. Agree on where to go, how to get there and what to do.",
+      "partner": "Chris, an old friend who wants to get out of the city. Easygoing, on a budget, and not a fan of early mornings. He throws in ideas, asks what you would enjoy and settles details as you go.",
+      "opening": "Okay, we both have that Friday off. Mountains or the sea? I could go either way."
+    },
+    {
+      "id": "movie-night",
+      "area": "everyday",
+      "title": "Talking about a show",
+      "brief": "Tell a friend about a film, series or book you liked, without giving away the ending.",
+      "partner": "Sam, a friend who is looking for something new to watch. Curious and playful. Asks what it is about, what makes it good and who would hate it, and compares it with things they have seen.",
+      "opening": "I just finished my series and now I have nothing to watch. What have you seen lately that was actually good?"
+    }
+  ]
+}
