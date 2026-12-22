@@ -277,12 +277,12 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 
 - `GET /session`: who is signed in, the learner id, Azure usage this month, today's limits left.
 - `POST /azure/token`: a 10-minute Azure Speech token and region, for scoring and TTS in the browser.
-- `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
+- `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). With a `batchId` chosen by the app, a batch sent again is stored once. The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
 - `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render.
 - `POST /diagnoses` and `PATCH /diagnoses/:id`: start, update (resume) and complete a Pronunciation Diagnosis.
 - `POST /passages/fresh`: generate a Fresh Passage with Haiku, check coverage with the core, retry up to 3 times, store it; never return a passage used before.
 - `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).
-- `POST /feedback`: a Polish tip from Haiku for an Attempt.
+- `POST /feedback`: a Polish tip from Haiku for one recording, or a comment on a finished Targeted Practice session with a verdict (did it go well) for the indicative rule of story 37. The tip is stored with its prompt version.
 - `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Conversation Openings to make room for and a partner behaviour.
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
@@ -300,7 +300,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 ### Data repo (schema, in prose)
 
 - Every record has `learnerId`, `schemaVersion`, `createdAt` and a stable id.
-- Append-only records: Attempts (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
+- Append-only records: Attempts (grouped by day), Claude's tips (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
 - Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core.
 - Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
 - Kept recordings: only the two Fresh Passage recordings for the optional human rating, deleted after rating or opt-out.

@@ -288,7 +288,8 @@ function learnerLine(attempts: AttemptSubmission[]): Line {
   const words = parts.reduce((n, { attempt }) => n + attempt.words.length, 0);
   return {
     speaker: "learner",
-    text: parts.map(({ attempt }) => attempt.recognizedText).join(" ").slice(0, CONVERSATION_LIMITS.learnerText),
+    // Azure can leave the display text empty; the partner still needs the words.
+    text: parts.map(({ attempt }) => attempt.recognizedText || attempt.words.map((w) => w.word).join(" ")).join(" ").slice(0, CONVERSATION_LIMITS.learnerText),
     score: parts.reduce((sum, { attempt }) => sum + attempt.scores.pronunciation * attempt.words.length, 0) / Math.max(1, words),
     pieces: parts.flatMap(({ attempt, caught }, i) => [...(i > 0 ? [{ text: " ", caught: null }] : []), ...transcriptPieces(attempt, caught)]),
     caught: parts.flatMap(({ caught }) => caught),
