@@ -1840,7 +1840,7 @@
       "priority": "medium-high",
       "register": "neutral",
       "registerNote": "Neutralne, raczej mówione. \"Off and on\" znaczy to samo i jest częstsze w USA.",
-      "explanation": "Z przerwami: \"I've been learning Spanish on and off for years\". Częste z present perfect continuous i for. O objawach i awariach: \"The connection has been dropping on and off all day\". Lepsze niż \"with breaks\", które brzmi jak przerwy na kawę.",
+      "explanation": "Z przerwami: \"I've been learning Spanish on and off for years\". Częste z present perfect continuous i for. O objawach i awariach: \"The connection has been dropping on and off all day\". Lepsze niż \"with breaks\", które brzmi jak przerwy na kawę. To nie to samo, co \"turn it on and off\" (włączać i wyłączać).",
       "examples": [
         "I've been learning Spanish on and off for years.",
         "It's been raining on and off all day.",
@@ -1855,7 +1855,7 @@
           "variant": true
         }
       ],
-      "fits": "The Learner describes something that keeps stopping and starting over a period, often with with breaks, sometimes or not regularly.",
+      "fits": "The Learner describes something that keeps stopping and starting over a period, often with with breaks, sometimes or not regularly. Switching a device on and off is not a use.",
       "misuses": [
         {
           "wrong": "I've been learning it with breaks for years.",
@@ -2933,7 +2933,7 @@
       "priority": "low-medium",
       "register": "formal",
       "registerNote": "Raczej pisane: raporty, maile, opowiadania. W mowie naturalne są tylko utarte zwroty, np. \"Looking back\", \"Generally speaking\", \"Knowing him\".",
-      "explanation": "Skrót zdania pobocznego, jak polskie \"-ąc\" i \"-wszy\": \"Looking back, I'd do it differently\" (patrząc wstecz), \"Having read the report, I have two questions\" (przeczytawszy, czyli po przeczytaniu). Osoba musi być ta sama w obu częściach zdania. Having + III forma, gdy pierwsza czynność skończyła się wcześniej.",
+      "explanation": "Skrót zdania pobocznego, jak polskie \"-ąc\" i \"-wszy\": \"Looking back, I'd do it differently\" (patrząc wstecz), \"Having read the report, I have two questions\" (przeczytawszy, czyli po przeczytaniu). Osoba musi być ta sama w obu częściach zdania; wyjątkiem są utarte zwroty, np. \"Knowing him, he'll be late\" albo \"Generally speaking\". Having + III forma, gdy pierwsza czynność skończyła się wcześniej.",
       "examples": [
         "Looking back, I'd do it differently.",
         "Having read the report, I have two questions.",
