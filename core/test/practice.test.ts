@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CARDS_PER_SESSION,
+  cardScore,
   cardText,
   ContentError,
   InvalidSubmission,
@@ -9,10 +10,13 @@ import {
   loadLexicon,
   parsePracticeSubmission,
   practiceCards,
+  practiceSubmission,
+  SESSION_CARDS,
   SCHEMA_VERSION,
   scoreSession,
   sessionCards,
   targetScore,
+  type Annotation,
   type Attempt,
   type AttemptSubmission,
   type PracticeSubmission,
@@ -67,11 +71,13 @@ describe("exercise sets v1", () => {
     expect(sets.items.G10!.minimalPairs.length).toBeGreaterThan(0);
   });
 
-  it("refuses an unknown code, a pair of one word, and a hard item short of pairs", () => {
-    const bad = JSON.parse(JSON.stringify(setsJson)) as { items: Record<string, { minimalPairs: { a: { word: string }; b: { word: string } }[] }> };
+  it("refuses an unknown code, a pair of one word, a missing item, and an item short of pairs or sentences", () => {
+    const bad = JSON.parse(JSON.stringify(setsJson)) as { items: Record<string, { minimalPairs: { a: { word: string }; b: { word: string } }[]; sentences: unknown[] }> };
     bad.items.X9 = bad.items.G1!;
     bad.items.G3!.minimalPairs[0]!.b.word = "ship";
     bad.items.G4!.minimalPairs = bad.items.G4!.minimalPairs.slice(0, 2);
+    bad.items.G5!.sentences = bad.items.G5!.sentences.slice(0, 1);
+    delete bad.items.R1;
     let problems: readonly string[] = [];
     try {
       loadExerciseSets(bad, catalogue);
@@ -81,6 +87,8 @@ describe("exercise sets v1", () => {
     expect([...problems].sort()).toEqual([
       'exerciseSets.items.G3.minimalPairs[0]: pairs "ship" with itself',
       "exerciseSets.items.G4: a hard item needs at least 6 minimal pairs, has 2",
+      "exerciseSets.items.G5.sentences: must have at least 6 items",
+      "exerciseSets.items.R1: is missing",
       "exerciseSets.items.X9: X9 is not in Error Catalogue v1",
     ]);
   });
@@ -101,6 +109,13 @@ describe("practiceCards", () => {
     expect(cards.every((c) => c.kind === "phrase")).toBe(true);
     const counter = item("I1").examples.filter((e) => e.counterExample).map((e) => e.text);
     expect(cards.some((c) => c.kind === "phrase" && counter.includes(c.text))).toBe(false);
+  });
+
+  it("gives each rung its own cards, and free response none", () => {
+    expect(practiceCards(catalogue, sets, "G3", "reading-aloud")[0]).toEqual({ kind: "phrase", ...sets.items.G3!.sentences[0] });
+    expect(practiceCards(catalogue, sets, "I2", "shadowing")[0]).toMatchObject({ kind: "shadow", annotations: [{ type: "yes-no-question" }] });
+    expect(practiceCards(catalogue, sets, "G3", "free-response")).toEqual([]);
+    expect(sets.items.G3!.prompts.length).toBeGreaterThanOrEqual(SESSION_CARDS["free-response"]);
   });
 
   it("goes round the set from one session to the next", () => {
@@ -132,6 +147,40 @@ describe("targetScore", () => {
     const a = shipSheep(40, 90);
     a.words[0]!.errorType = "Omission";
     expect(targetScore(item("G3"), [a], lexicon)).toBe(90);
+  });
+});
+
+describe("cardScore", () => {
+  it("is the item's sounds, a hint for an item without sounds, and accuracy for a word", () => {
+    const a = { ...shipSheep(70, 90), scores: { pronunciation: 75, accuracy: 88, fluency: 70, completeness: 100, prosody: 60 } };
+    expect(cardScore(item("G3"), [a], lexicon)).toBe(80);
+    expect(cardScore(item("G4"), [a], lexicon)).toBeNull();
+    expect(cardScore(item("I1"), [a], lexicon)).toBe(75);
+    expect(cardScore(null, [a])).toBe(88);
+  });
+});
+
+describe("practiceSubmission", () => {
+  const scored = { attempt: attempt([word("hello", [["h"], ["ə"], ["l"], ["oʊ"]])], 90), audioSeconds: 2 };
+  const annotated = (code: string, annotations?: Annotation[]) => practiceSubmission(item(code), scored, annotations).annotations;
+
+  it("sends a card's own annotations", () => {
+    expect(annotated("I2", [{ type: "list", at: "hello" }])).toEqual(["list"]);
+  });
+
+  it("gives an item found only through annotations one on every recording, and others none", () => {
+    expect(annotated("I1")).toEqual(["nuclear-stress"]);
+    expect(annotated("R1")).toBeUndefined();
+    expect(annotated("G3")).toBeUndefined();
+  });
+
+  it("lets a session on such an item pass, on every rung", () => {
+    const s = scoreSession(
+      catalogue,
+      { sessionId: "session-0001", code: "I1", attempts: [practiceSubmission(item("I1"), scored)], selfAssessment: "good", claudeAgrees: true },
+      { rung: "free-response", threshold: 80, lexicon, now: NOW },
+    );
+    expect(s).toMatchObject({ passed: true, indicative: { indicator: true } });
   });
 });
 

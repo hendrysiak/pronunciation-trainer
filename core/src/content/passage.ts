@@ -49,26 +49,29 @@ export function loadPassage(data: unknown, catalogue: Catalogue): Passage {
     version: r.number(root.version, "passage.version", { integer: true, min: 1 }),
     catalogueVersion,
     title: r.string(root.title, "passage.title"),
-    chunks: r.array(root.chunks, "passage.chunks", (v, p) => {
-      const o = r.object(v, p);
-      r.noExtraKeys(o, ["text", "annotations"], p);
-      const text = r.string(o.text, `${p}.text`);
-      const annotations = r.optionalArray(o.annotations, `${p}.annotations`, (a, q) => {
-        const ao = r.object(a, q);
-        r.noExtraKeys(ao, ["type", "at"], q);
-        const at = r.string(ao.at, `${q}.at`);
-        if (at && !containsWords(text, at)) r.fail(`${q}.at`, `"${at}" is not in the chunk's text`);
-        return { type: r.oneOf(ao.type, PASSAGE_ANNOTATIONS, `${q}.type`), at };
-      }) ?? [];
-      const sentences = sentencesOf(text).length;
-      if (sentences === 0 || sentences > MAX_CHUNK_SENTENCES) {
-        r.fail(`${p}.text`, `has ${sentences} sentences; a chunk holds 1 to ${MAX_CHUNK_SENTENCES}`);
-      }
-      return { text, annotations };
-    }, { minLength: 1 }),
+    chunks: r.array(root.chunks, "passage.chunks", (v, p) => readChunk(r, v, p), { minLength: 1 }),
   };
   r.throwIfAny("Passage");
   return passage;
+}
+
+/** Reads one chunk: its text and the annotations on words of it. */
+export function readChunk(r: Reader, value: unknown, path: string): Chunk {
+  const o = r.object(value, path);
+  r.noExtraKeys(o, ["text", "annotations"], path);
+  const text = r.string(o.text, `${path}.text`);
+  const annotations = r.optionalArray(o.annotations, `${path}.annotations`, (a, q) => {
+    const ao = r.object(a, q);
+    r.noExtraKeys(ao, ["type", "at"], q);
+    const at = r.string(ao.at, `${q}.at`);
+    if (at && !containsWords(text, at)) r.fail(`${q}.at`, `"${at}" is not in the chunk's text`);
+    return { type: r.oneOf(ao.type, PASSAGE_ANNOTATIONS, `${q}.type`), at };
+  }) ?? [];
+  const sentences = sentencesOf(text).length;
+  if (sentences === 0 || sentences > MAX_CHUNK_SENTENCES) {
+    r.fail(`${path}.text`, `has ${sentences} sentences; a chunk holds 1 to ${MAX_CHUNK_SENTENCES}`);
+  }
+  return { text, annotations };
 }
 
 export interface PassageCoverage {

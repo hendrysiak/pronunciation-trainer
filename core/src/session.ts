@@ -58,6 +58,13 @@ export interface PracticeResponse {
   targets: TargetView[];
 }
 
+/** Body of `POST /practice/cards` and `POST /practice/assessment`: the session it finished, if any, and where the Targets stand. */
+export interface RoundResponse {
+  session: TargetSession | null;
+  promotion: Promotion;
+  targets: TargetView[];
+}
+
 /** Body of `POST /feedback`: the stored tip. */
 export interface FeedbackResponse {
   feedback: TipRecord;

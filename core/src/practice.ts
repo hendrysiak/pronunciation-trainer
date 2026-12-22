@@ -1,32 +1,72 @@
-// Targeted Practice on the first Exercise Ladder rung: minimal-pair cards for
-// an active Target, scored by the Target's own phonemes. A session's result
-// moves the Target up the ladder (targets.ts); its Attempts never feed the
-// Error Profile.
+// Targeted Practice: what an active Target practises on each Exercise Ladder
+// rung, scored by the Target's own phonemes. A session's result moves the
+// Target up the ladder (targets.ts); its Attempts never feed the Error Profile.
 import type { Attempt } from "./attempt";
-import { catalogueItem, type Catalogue, type CatalogueItem, type Transcribed } from "./content/catalogue";
+import { catalogueItem, type Catalogue, type CatalogueItem, type MinimalPair, type Transcribed } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
 import type { Lexicon } from "./content/lexicon";
+import type { Annotation } from "./content/passage";
 import { addDetections, detectErrors, segmentsOf } from "./detection";
 import { phonemeOpportunities } from "./detector";
 import { InvalidSubmission, parseSubmissions, type AttemptSubmission } from "./records";
-import { SELF_ASSESSMENTS, type Rung, type SelfAssessment, type TargetSession } from "./targets";
+import {
+  EXERCISE_LADDER,
+  recordSession,
+  SELF_ASSESSMENTS,
+  thresholdFor,
+  type Promotion,
+  type Rung,
+  type SelfAssessment,
+  type Settings,
+  type Targets,
+  type TargetSession,
+} from "./targets";
 
-/** Cards in one practice session; each card is one recording, plus any repeats. */
+/** Cards in one practice session of minimal pairs; each card is one recording, plus any repeats. */
 export const CARDS_PER_SESSION = 8;
 
-/** One card: a minimal pair read as one recording (a, then b), or a phrase where an item has no pairs. */
+/** Cards (or, on the last rung, prompts) in one practice session on a rung. Sentences and answers hold more of the item than a pair does. */
+export const SESSION_CARDS: Readonly<Record<Rung, number>> = {
+  "minimal-pairs": CARDS_PER_SESSION,
+  "reading-aloud": 6,
+  shadowing: 6,
+  "free-response": 2,
+};
+
+/** Free response stops by itself after this many seconds. */
+export const RESPONSE_SECONDS = 60;
+
+/** One card, read as one recording. */
 export type PracticeCard =
+  /** A minimal pair: a, then b. */
   | { kind: "pair"; a: Transcribed; b: Transcribed }
-  | { kind: "phrase"; text: string; ipa?: string };
+  /** A sentence to read aloud, or a phrase or word where there is no pair. */
+  | { kind: "phrase"; text: string; ipa?: string; annotations?: Annotation[] }
+  /** A line to say along with the model voice or right after it. */
+  | { kind: "shadow"; text: string; annotations?: Annotation[] };
 
 /**
- * Every card for a catalogue item: the exercise set's pairs, then the
- * catalogue's own pairs not already in it; for an item without any pair, the
- * catalogue's examples (not the counter-examples) as phrases.
+ * Every card for a catalogue item on a rung. Minimal pairs: the exercise set's
+ * pairs, then the catalogue's own pairs not already in it; for an item without
+ * any pair, the catalogue's examples (not the counter-examples) as phrases.
+ * Free response has prompts instead of cards (`sets.items[code].prompts`).
  */
-export function practiceCards(catalogue: Catalogue, sets: ExerciseSets, code: string): PracticeCard[] {
-  const item = catalogueItem(catalogue, code);
-  const pairs = [...(sets.items[code]?.minimalPairs ?? [])];
+export function practiceCards(catalogue: Catalogue, sets: ExerciseSets, code: string, rung: Rung = "minimal-pairs"): PracticeCard[] {
+  const set = sets.items[code];
+  switch (rung) {
+    case "minimal-pairs":
+      return pairCards(catalogueItem(catalogue, code), set?.minimalPairs ?? []);
+    case "reading-aloud":
+      return (set?.sentences ?? []).map(({ text, annotations }) => ({ kind: "phrase", text, annotations }));
+    case "shadowing":
+      return (set?.shadowing ?? []).map(({ text, annotations }) => ({ kind: "shadow", text, annotations }));
+    case "free-response":
+      return [];
+  }
+}
+
+function pairCards(item: CatalogueItem, own: readonly MinimalPair[]): PracticeCard[] {
+  const pairs = [...own];
   const key = (a: string, b: string) => `${a.toLowerCase()}/${b.toLowerCase()}`;
   const seen = new Set(pairs.map((p) => key(p.a.word, p.b.word)));
   for (const p of item.minimalPairs) {
@@ -39,15 +79,37 @@ export function practiceCards(catalogue: Catalogue, sets: ExerciseSets, code: st
 }
 
 /**
- * The cards of one session: CARDS_PER_SESSION of them (fewer if the item has
+ * The cards or prompts of one session: `count` of them (fewer if the item has
  * fewer), starting where the previous session stopped, so sessions go round
  * the whole set.
  */
-export function sessionCards(cards: readonly PracticeCard[], sessionsDone: number): PracticeCard[] {
+export function sessionCards<T>(cards: readonly T[], sessionsDone: number, count: number = CARDS_PER_SESSION): T[] {
   if (cards.length === 0) return [];
-  const count = Math.min(CARDS_PER_SESSION, cards.length);
-  const start = (sessionsDone * count) % cards.length;
-  return Array.from({ length: count }, (_, i) => cards[(start + i) % cards.length]!);
+  const size = Math.min(count, cards.length);
+  const start = (sessionsDone * size) % cards.length;
+  return Array.from({ length: size }, (_, i) => cards[(start + i) % cards.length]!);
+}
+
+/**
+ * A practice recording as it is sent, with the prosodic annotations its
+ * detector needs: those of the card, or, for an item found only through
+ * annotations (sentence stress, pitch range), one on every recording. All
+ * practice of such an item is a chance for it, and without one its session
+ * would have nothing to support it and could never pass.
+ */
+export function practiceSubmission(
+  item: CatalogueItem | null,
+  scored: { attempt: Attempt; audioSeconds: number },
+  annotations: readonly Annotation[] = [],
+): AttemptSubmission {
+  const wanted = item?.detector.kind === "utterance" ? (item.detector.opportunities.annotations ?? []) : [];
+  const types = annotations.length > 0 ? annotations.map((a) => a.type) : wanted.slice(0, 1);
+  return {
+    activity: "targeted-practice",
+    audioSeconds: scored.audioSeconds,
+    attempt: scored.attempt,
+    ...(types.length > 0 ? { annotations: types } : {}),
+  };
 }
 
 /** What the Learner reads aloud for a card, which is also Azure's reference text. */
@@ -62,7 +124,28 @@ export function cardText(card: PracticeCard): string {
  * the indicative rule).
  */
 export function targetScore(item: CatalogueItem, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number | null {
-  if (item.detector.kind !== "phoneme") return null;
+  const scores = targetSounds(item, attempts, lexicon);
+  return scores.length === 0 ? null : average(sum(scores), scores.length);
+}
+
+/**
+ * The score shown for one card or answer: the item's own sounds (null when
+ * none was said). An item without sounds of its own (stress, linking, rhythm)
+ * has Azure's overall pronunciation score, which takes in fluency and prosody,
+ * as a hint; a word that trains no item has its accuracy.
+ */
+export function cardScore(item: CatalogueItem | null, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number | null {
+  if (item?.detector.kind === "phoneme") return targetScore(item, attempts, lexicon);
+  if (attempts.length === 0) return null;
+  return average(sum(attempts.map(({ scores }) => (item ? scores.pronunciation : scores.accuracy))), attempts.length);
+}
+
+const sum = (numbers: readonly number[]) => numbers.reduce((a, b) => a + b, 0);
+const average = (total: number, count: number) => Math.round(total / count);
+
+/** The accuracy of each of the item's phonemes in the Attempts; none for an item that is not phoneme-based. */
+function targetSounds(item: CatalogueItem, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number[] {
+  if (item.detector.kind !== "phoneme") return [];
   const detector = item.detector;
   const scores: number[] = [];
   for (const attempt of attempts) {
@@ -73,8 +156,7 @@ export function targetScore(item: CatalogueItem, attempts: readonly Attempt[], l
       for (const i of phonemeOpportunities(detector, segments)) scores.push(word.phonemes[i]!.accuracy);
     }
   }
-  if (scores.length === 0) return null;
-  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  return scores;
 }
 
 /**
@@ -89,14 +171,26 @@ export function indicatorSupports(
   threshold: number,
   lexicon?: Lexicon | undefined,
 ): boolean {
+  return supports(itemCounts(catalogue, code, submissions, lexicon), threshold);
+}
+
+interface Counts {
+  errors: number;
+  opportunities: number;
+}
+
+function itemCounts(catalogue: Catalogue, code: string, submissions: readonly AttemptSubmission[], lexicon?: Lexicon | undefined): Counts {
   const found = addDetections(
     submissions.map((s) => detectErrors(catalogue, s.attempt, {
       ...(lexicon ? { lexicon } : {}),
       ...(s.annotations ? { annotations: s.annotations } : {}),
     })),
   )[code];
-  if (!found || found.opportunities === 0) return false;
-  return (found.errors / found.opportunities) * 100 <= 100 - threshold;
+  return found ?? { errors: 0, opportunities: 0 };
+}
+
+function supports({ errors, opportunities }: Counts, threshold: number): boolean {
+  return opportunities > 0 && (errors / opportunities) * 100 <= 100 - threshold;
 }
 
 /** The body of `POST /practice`: one finished session of one active Target. */
@@ -116,30 +210,69 @@ const SESSION_ID = /^[a-z0-9][a-z0-9-]{7,47}$/;
 
 /** Reads `POST /practice`; every Attempt must be Targeted Practice. Throws InvalidSubmission. */
 export function parsePracticeSubmission(body: unknown, catalogue: Catalogue): PracticeSubmission {
+  const o = fields(body, ["sessionId", "code", "attempts", "selfAssessment", "claudeAgrees"]);
+  return { sessionId: idOf(o, "sessionId"), code: codeOf(o, catalogue), attempts: practiceAttempts(o), ...evidenceOf(o) };
+}
+
+/** The body of `POST /practice/cards`: one scored quick round card of a Target. */
+export interface CardSubmission {
+  /** Chosen by the app; a resent card is counted and stored once. */
+  cardId: string;
+  code: string;
+  /** The rung the card belongs to; it counts only while the Target is on it. */
+  rung: Rung;
+  attempts: AttemptSubmission[];
+}
+
+/** Reads `POST /practice/cards`. Throws InvalidSubmission. */
+export function parseCardSubmission(body: unknown, catalogue: Catalogue): CardSubmission {
+  const o = fields(body, ["cardId", "code", "rung", "attempts"]);
+  if (!(EXERCISE_LADDER as readonly unknown[]).includes(o.rung)) throw new InvalidSubmission("rung", `must be one of ${EXERCISE_LADDER.join(", ")}`);
+  return { cardId: idOf(o, "cardId"), code: codeOf(o, catalogue), rung: o.rung as Rung, attempts: practiceAttempts(o) };
+}
+
+/** The body of `POST /practice/assessment`: the evidence that ends an indicative Target's session made of quick round cards. */
+export type AssessmentSubmission = Omit<PracticeSubmission, "attempts">;
+
+/** Reads `POST /practice/assessment`. Throws InvalidSubmission. */
+export function parseAssessment(body: unknown, catalogue: Catalogue): AssessmentSubmission {
+  const o = fields(body, ["sessionId", "code", "selfAssessment", "claudeAgrees"]);
+  return { sessionId: idOf(o, "sessionId"), code: codeOf(o, catalogue), ...evidenceOf(o) };
+}
+
+function fields(body: unknown, known: readonly string[]): Record<string, unknown> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new InvalidSubmission("body", "must be an object");
-  const o = body as Record<string, unknown>;
-  for (const key of Object.keys(o)) {
-    if (!["sessionId", "code", "attempts", "selfAssessment", "claudeAgrees"].includes(key)) {
-      throw new InvalidSubmission(`body.${key}`, "is not a known field");
-    }
-  }
-  if (typeof o.sessionId !== "string" || !SESSION_ID.test(o.sessionId)) {
-    throw new InvalidSubmission("sessionId", "must be 8–48 lowercase letters, digits or dashes");
-  }
-  if (typeof o.code !== "string" || !catalogue.items.some((i) => i.code === o.code)) {
-    throw new InvalidSubmission("code", "is not a catalogue code");
-  }
+  for (const key of Object.keys(body)) if (!known.includes(key)) throw new InvalidSubmission(`body.${key}`, "is not a known field");
+  return body as Record<string, unknown>;
+}
+
+function idOf(o: Record<string, unknown>, key: string): string {
+  const id = o[key];
+  if (typeof id !== "string" || !SESSION_ID.test(id)) throw new InvalidSubmission(key, "must be 8–48 lowercase letters, digits or dashes");
+  return id;
+}
+
+function codeOf({ code }: Record<string, unknown>, catalogue: Catalogue): string {
+  if (typeof code !== "string" || !catalogue.items.some((i) => i.code === code)) throw new InvalidSubmission("code", "is not a catalogue code");
+  return code;
+}
+
+function practiceAttempts(o: Record<string, unknown>): AttemptSubmission[] {
   const attempts = parseSubmissions({ attempts: o.attempts });
   attempts.forEach((a, i) => {
     if (a.activity !== "targeted-practice") throw new InvalidSubmission(`attempts[${i}].activity`, 'must be "targeted-practice"');
   });
+  return attempts;
+}
+
+function evidenceOf(o: Record<string, unknown>): Pick<PracticeSubmission, "selfAssessment" | "claudeAgrees"> {
   const selfAssessment = o.selfAssessment ?? null;
   if (selfAssessment !== null && !(SELF_ASSESSMENTS as readonly unknown[]).includes(selfAssessment)) {
     throw new InvalidSubmission("selfAssessment", `must be one of ${SELF_ASSESSMENTS.join(", ")} or null`);
   }
   const claudeAgrees = o.claudeAgrees ?? null;
   if (claudeAgrees !== null && typeof claudeAgrees !== "boolean") throw new InvalidSubmission("claudeAgrees", "must be true, false or null");
-  return { sessionId: o.sessionId, code: o.code, attempts, selfAssessment: selfAssessment as SelfAssessment | null, claudeAgrees };
+  return { selfAssessment: selfAssessment as SelfAssessment | null, claudeAgrees };
 }
 
 /**
@@ -153,15 +286,108 @@ export function scoreSession(
   submission: PracticeSubmission,
   options: { rung: Rung; threshold: number; lexicon?: Lexicon | undefined; now: Date },
 ): TargetSession {
-  const item = catalogueItem(catalogue, submission.code);
-  const score = targetScore(item, submission.attempts.map((s) => s.attempt), options.lexicon);
-  const base = { id: submission.sessionId, at: options.now.toISOString(), rung: options.rung, score };
-  if (item.measure === "hard") return { ...base, passed: score !== null && score >= options.threshold };
-  const indicator = indicatorSupports(catalogue, item.code, submission.attempts, options.threshold, options.lexicon);
-  const { selfAssessment, claudeAgrees } = submission;
+  const { code, attempts, sessionId: id } = submission;
+  const item = catalogueItem(catalogue, code);
+  return judge(item, {
+    id,
+    at: options.now.toISOString(),
+    rung: options.rung,
+    score: targetScore(item, attempts.map((s) => s.attempt), options.lexicon),
+    counts: itemCounts(catalogue, code, attempts, options.lexicon),
+    threshold: options.threshold,
+    evidence: submission,
+  });
+}
+
+function judge(
+  item: CatalogueItem,
+  session: Pick<TargetSession, "id" | "at" | "rung" | "score"> & {
+    counts: Counts;
+    threshold: number;
+    evidence: Pick<PracticeSubmission, "selfAssessment" | "claudeAgrees">;
+  },
+): TargetSession {
+  const { counts, threshold, evidence, ...base } = session;
+  if (item.measure === "hard") return { ...base, passed: base.score !== null && base.score >= threshold };
+  const indicator = supports(counts, threshold);
+  const { selfAssessment, claudeAgrees } = evidence;
   return {
     ...base,
     indicative: { selfAssessment, claudeAgrees, indicator },
     passed: selfAssessment === "good" && claudeAgrees === true && indicator,
   };
+}
+
+interface RoundContext {
+  catalogue: Catalogue;
+  settings: Settings;
+  lexicon?: Lexicon | undefined;
+  now: Date;
+}
+
+/** Where a quick round card or its assessment left the Targets; both null when it finished no session. */
+export interface RoundOutcome {
+  targets: Targets;
+  session: TargetSession | null;
+  promotion: Promotion;
+}
+
+/**
+ * Counts one quick round card towards its Target. The cards add up across
+ * rounds; as many as one practice session has make a session, scored like any
+ * other. An indicative Target's session waits for `assessRound` instead, because
+ * it needs the self-assessment. A card for a rung the Target has left, or one
+ * already counted, changes nothing. Pure.
+ */
+export function recordCard(targets: Targets, card: CardSubmission, context: RoundContext): RoundOutcome {
+  const unchanged = { targets, session: null, promotion: null };
+  const target = targets.active.find((t) => t.code === card.code);
+  if (!target || target.rung !== card.rung) return unchanged;
+  if (target.open?.lastCard === card.cardId || target.sessions.some((s) => s.id === card.cardId)) return unchanged;
+  const { catalogue, lexicon } = context;
+  const item = catalogueItem(catalogue, card.code);
+  const sounds = targetSounds(item, card.attempts.map((s) => s.attempt), lexicon);
+  const counts = itemCounts(catalogue, card.code, card.attempts, lexicon);
+  const before = target.open ?? { cards: 0, scoreSum: 0, scoreCount: 0, errors: 0, opportunities: 0 };
+  const open = {
+    cards: before.cards + 1,
+    lastCard: card.cardId,
+    scoreSum: before.scoreSum + sum(sounds),
+    scoreCount: before.scoreCount + sounds.length,
+    errors: before.errors + counts.errors,
+    opportunities: before.opportunities + counts.opportunities,
+  };
+  const counted = { ...targets, active: targets.active.map((t) => (t === target ? { ...t, open } : t)) };
+  if (item.measure === "indicative" || open.cards < SESSION_CARDS[target.rung]) return { targets: counted, session: null, promotion: null };
+  return closeSession(counted, card.code, card.cardId, { selfAssessment: null, claudeAgrees: null }, context);
+}
+
+/** Ends an indicative Target's session of quick round cards with its evidence; changes nothing before there are enough cards. Pure. */
+export function assessRound(targets: Targets, assessment: AssessmentSubmission, context: RoundContext): RoundOutcome {
+  const target = targets.active.find((t) => t.code === assessment.code);
+  if (!target?.open || target.open.cards < SESSION_CARDS[target.rung] || target.sessions.some((s) => s.id === assessment.sessionId)) {
+    return { targets, session: null, promotion: null };
+  }
+  return closeSession(targets, assessment.code, assessment.sessionId, assessment, context);
+}
+
+function closeSession(
+  targets: Targets,
+  code: string,
+  id: string,
+  evidence: Pick<PracticeSubmission, "selfAssessment" | "claudeAgrees">,
+  { catalogue, settings, now }: RoundContext,
+): RoundOutcome {
+  const { open, ...target } = targets.active.find((t) => t.code === code)!;
+  const session = judge(catalogueItem(catalogue, code), {
+    id,
+    at: now.toISOString(),
+    rung: target.rung,
+    score: open!.scoreCount === 0 ? null : average(open!.scoreSum, open!.scoreCount),
+    counts: open!,
+    threshold: thresholdFor(settings, code),
+    evidence,
+  });
+  const closed = { ...targets, active: targets.active.map((t) => (t.code === code ? target : t)) };
+  return { session, ...recordSession(closed, code, session, now) };
 }

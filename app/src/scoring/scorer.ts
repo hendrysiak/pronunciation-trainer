@@ -37,7 +37,7 @@ export interface Scored {
 /** A scoring engine for one read-aloud recording. Azure now; a local engine is possible later. */
 export interface Scorer {
   /** Records from the microphone until the speaker stops, then scores. Throws ScoreError. */
-  score(referenceText: string, signal: AbortSignal, options?: { withAudio?: boolean }): Promise<Scored>;
+  score(referenceText: string, signal: AbortSignal, options?: { withAudio?: boolean; /** Called once the microphone is on. */ onListening?: () => void }): Promise<Scored>;
   /**
    * Free speech in Azure's unscripted mode: records until `stop` fires or
    * `maxSeconds` pass, then returns one scored segment per phrase Azure

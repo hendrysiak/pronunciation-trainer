@@ -670,3 +670,15 @@ button.caught:disabled {
 .area summary span:first-child {
   flex: 1;
 }
+.speak {
+  flex: 1;
+  justify-content: center;
+  min-height: 4rem;
+  font-size: 1.25rem;
+}
+.round-score {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--band);
+}

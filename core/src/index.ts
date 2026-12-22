@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -77,19 +77,31 @@ export {
 export { loadWordList, type WordList, type WordListEntry, type WordTag } from "./content/word-list";
 export { loadLexicon, missingWords, pronunciations, trustedLexicon, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
-export { MIN_PAIRS_PER_HARD_ITEM, loadExerciseSets, type ExerciseSet, type ExerciseSets } from "./content/exercise-sets";
+export { MIN_LINES_PER_ITEM, MIN_PAIRS_PER_HARD_ITEM, MIN_PROMPTS_PER_ITEM, loadExerciseSets, type ExerciseSet, type ExerciseSets } from "./content/exercise-sets";
 export {
   CARDS_PER_SESSION,
+  assessRound,
+  cardScore,
   cardText,
   indicatorSupports,
+  parseAssessment,
+  parseCardSubmission,
   parsePracticeSubmission,
   practiceCards,
+  practiceSubmission,
+  recordCard,
+  RESPONSE_SECONDS,
+  SESSION_CARDS,
   scoreSession,
   sessionCards,
   targetScore,
+  type AssessmentSubmission,
+  type CardSubmission,
   type PracticeCard,
   type PracticeSubmission,
+  type RoundOutcome,
 } from "./practice";
+export { MAX_RETURNS, RETURN_AFTER, ROUND_CARDS, ROUND_PASS_SCORE, buildRound, nextCards, type RoundCard } from "./round";
 export { phonemeOpportunities } from "./detector";
 export {
   GAP,
@@ -236,6 +248,7 @@ export {
   targetViews,
   thresholdFor,
   type ActiveTarget,
+  type OpenSession,
   type ParkedTarget,
   type Promotion,
   type Rung,

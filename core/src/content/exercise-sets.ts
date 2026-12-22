@@ -1,29 +1,42 @@
 import type { Catalogue, MinimalPair } from "./catalogue";
 import { checkIpa } from "./catalogue";
 import { wordsOf } from "./lexicon";
+import { readChunk, type Chunk } from "./passage";
 import { Reader } from "./reader";
 
 /** Every hard catalogue item needs at least this many minimal pairs for a practice session. */
 export const MIN_PAIRS_PER_HARD_ITEM = 6;
 
+/** Every item needs at least this many sentences and shadowing lines (one session of each), and prompts. */
+export const MIN_LINES_PER_ITEM = 6;
+export const MIN_PROMPTS_PER_ITEM = 2;
+
+/** What each Exercise Ladder rung practises for one catalogue item. */
 export interface ExerciseSet {
-  /** Pairs read as one recording each (a, then b). */
+  /** Pairs read as one recording each (a, then b); empty for an item that has none. */
   minimalPairs: MinimalPair[];
+  /** Sentences full of the item, read aloud. */
+  sentences: Chunk[];
+  /** Short everyday lines, said along with the model voice or right after it. */
+  shadowing: Chunk[];
+  /** Free-response prompts that invite the item. */
+  prompts: string[];
 }
 
 export interface ExerciseSets {
   version: number;
   /** The Error Catalogue version whose codes the sets use. */
   catalogueVersion: number;
-  /** By catalogue code; items with no set practise with the catalogue's own pairs and examples. */
+  /** By catalogue code, every item. An item without pairs starts with the catalogue's own pairs and examples. */
   items: Readonly<Record<string, ExerciseSet>>;
 }
 
 /**
  * Reads and validates the exercise sets against the Error Catalogue. Throws a
  * ContentError listing every problem: unknown codes, IPA outside Azure's en-US
- * set, a pair of the same word, a word twice in one item, and a hard item with
- * fewer than MIN_PAIRS_PER_HARD_ITEM pairs.
+ * set, a pair of the same word, a word twice in one item, a hard item with
+ * fewer than MIN_PAIRS_PER_HARD_ITEM pairs, and an item short of sentences,
+ * shadowing lines or prompts.
  */
 export function loadExerciseSets(data: unknown, catalogue: Catalogue): ExerciseSets {
   const r = new Reader();
@@ -45,9 +58,9 @@ export function loadExerciseSets(data: unknown, catalogue: Catalogue): ExerciseS
     const path = `exerciseSets.items.${code}`;
     if (!codes.has(code)) r.fail(path, `${code} is not in Error Catalogue v${catalogue.version}`);
     const o = r.object(value, path);
-    r.noExtraKeys(o, ["minimalPairs"], path);
+    r.noExtraKeys(o, ["minimalPairs", "sentences", "shadowing", "prompts"], path);
     const seen = new Set<string>();
-    const minimalPairs = r.array(o.minimalPairs, `${path}.minimalPairs`, (v, p): MinimalPair => {
+    const minimalPairs = r.optionalArray(o.minimalPairs, `${path}.minimalPairs`, (v, p): MinimalPair => {
       const pair = r.object(v, p);
       r.noExtraKeys(pair, ["a", "b"], p);
       const a = transcribed(r, pair.a, `${p}.a`);
@@ -57,10 +70,18 @@ export function loadExerciseSets(data: unknown, catalogue: Catalogue): ExerciseS
       if (seen.has(key)) r.fail(p, `duplicate pair ${a.word}/${b.word}`);
       seen.add(key);
       return { a, b };
-    }, { minLength: 1 });
-    items[code] = { minimalPairs };
+    }) ?? [];
+    const lines = (key: "sentences" | "shadowing") =>
+      r.array(o[key], `${path}.${key}`, (v, p) => readChunk(r, v, p), { minLength: MIN_LINES_PER_ITEM });
+    items[code] = {
+      minimalPairs,
+      sentences: lines("sentences"),
+      shadowing: lines("shadowing"),
+      prompts: r.array(o.prompts, `${path}.prompts`, (v, p) => r.string(v, p), { minLength: MIN_PROMPTS_PER_ITEM }),
+    };
   }
   for (const item of catalogue.items) {
+    if (!items[item.code]) r.fail(`exerciseSets.items.${item.code}`, "is missing");
     if (item.measure !== "hard") continue;
     const count = items[item.code]?.minimalPairs.length ?? 0;
     if (count < MIN_PAIRS_PER_HARD_ITEM) {
