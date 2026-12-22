@@ -50,7 +50,7 @@ const START = new Date("2026-12-18T08:00:00Z");
 const LATER = new Date("2026-12-18T20:00:00Z");
 const NEXT_DAY = new Date("2026-12-19T08:00:00Z");
 
-const plan = planDiagnosis({ passage, fresh: null, wordList, topics, targets: noTargets(), completed: 0 });
+const plan = planDiagnosis({ passage, fresh: null, wordList, topics, targets: noTargets(), completed: 0, keepRecording: null });
 const fresh = () => newDiagnosis(plan, { id: "d1", learnerId: "learner-1", catalogueVersion: catalogue.version, now: START });
 const scored: Attempt = attemptFromAzure(realDeploy, "I think it takes three minutes to deploy.");
 const attemptOf = (text: string): Attempt => ({ ...scored, referenceText: text });
@@ -81,7 +81,7 @@ describe("planDiagnosis", () => {
   it("says only the active Targets' words later, with the next topic", () => {
     const code = wordList.words[0]!.codes[0]!;
     const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessions: [], practised: 0 }] };
-    const later = planDiagnosis({ passage, fresh: null, wordList, topics, targets, completed: 1 });
+    const later = planDiagnosis({ passage, fresh: null, wordList, topics, targets, completed: 1, keepRecording: null });
     const expected = wordList.words.filter((w) => w.codes.includes(code)).map((w) => w.word);
     expect(later.wordGroups.flat()).toEqual(expected);
     expect(expected.length).toBeLessThan(wordList.words.length);
@@ -250,7 +250,7 @@ describe("Targets in the derived state", () => {
     const parsed = parseState(stored, catalogue)!;
     expect(parsed.targets).toEqual(state.targets);
     expect(parsed.diagnoses).toEqual(state.diagnoses);
-    expect(parsed.settings).toEqual({ thresholds: { [code]: 75 } });
+    expect(parsed.settings).toEqual({ thresholds: { [code]: 75 }, keepRecordings: true });
     const rebuilt = deriveState("learner-1", [], catalogue, carriedFrom(stored, catalogue));
     expect(rebuilt.targets).toEqual(state.targets);
     expect(rebuilt.settings.thresholds[code]).toBe(75);

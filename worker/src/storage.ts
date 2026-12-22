@@ -32,7 +32,7 @@ export class WriteConflict extends Error {
   }
 }
 
-export interface GitHubStorageOptions {
+export interface GitHubOptions {
   /** Fine-grained token with Contents read and write on this repo only. */
   token: string;
   /** owner/name */
@@ -42,11 +42,10 @@ export interface GitHubStorageOptions {
 
 const API = "https://api.github.com";
 
-export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStorageOptions): Storage {
-  const base = `${API}/repos/${repo}`;
-
-  async function call(url: string, init: RequestInit = {}): Promise<Response> {
-    return fetchFn(url, {
+/** Calls the data repo's REST API; `path` is relative to the repo. */
+export function gitHubCaller({ token, repo, fetchFn = fetch }: GitHubOptions) {
+  return (path: string, init: RequestInit = {}): Promise<Response> =>
+    fetchFn(`${API}/repos/${repo}/${path}`, {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -56,33 +55,36 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
         ...(init.body ? { "Content-Type": "application/json" } : {}),
       },
     });
-  }
+}
+
+export function createGitHubStorage(options: GitHubOptions): Storage {
+  const call = gitHubCaller(options);
 
   /** GitHub answers the root's contents of an empty repo with 404 "This repository is empty." */
   async function isEmptyRepo(): Promise<boolean> {
-    const res = await call(`${base}/contents/`);
+    const res = await call("contents/");
     if (res.status !== 404) return false;
     const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
     return typeof body?.message === "string" && /empty/i.test(body.message);
   }
 
-  function contentsUrl(path: string): string {
-    return `${base}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+  function contentsPath(path: string): string {
+    return `contents/${path.split("/").map(encodeURIComponent).join("/")}`;
   }
 
   return {
     async read(path) {
-      const res = await call(contentsUrl(path));
+      const res = await call(contentsPath(path));
       if (res.status === 404) return null;
-      if (!res.ok) throw await failure("read", path, res);
+      if (!res.ok) throw await gitHubFailure("read", path, res);
       const body = (await res.json()) as { type?: string; sha?: string; content?: string; encoding?: string };
       if (body.type !== "file" || typeof body.sha !== "string") throw new Error(`GitHub read ${path}: not a file`);
       if (body.encoding === "base64" && typeof body.content === "string") {
         return { content: fromBase64(body.content), sha: body.sha };
       }
       // Files over 1 MB come without content: fetch the blob, which goes up to 100 MB.
-      const blob = await call(`${base}/git/blobs/${body.sha}`);
-      if (!blob.ok) throw await failure("read blob", path, blob);
+      const blob = await call(`git/blobs/${body.sha}`);
+      if (!blob.ok) throw await gitHubFailure("read blob", path, blob);
       const data = (await blob.json()) as { content?: string; encoding?: string };
       if (data.encoding !== "base64" || typeof data.content !== "string") {
         throw new Error(`GitHub read ${path}: unexpected blob encoding`);
@@ -91,13 +93,13 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
     },
 
     async write(path, content, sha, message) {
-      const res = await call(contentsUrl(path), {
+      const res = await call(contentsPath(path), {
         method: "PUT",
         body: JSON.stringify({ message, content: toBase64(content), ...(sha ? { sha } : {}) }),
       });
       // 409: the SHA is not the current one. 422 without a SHA: the file was created meanwhile.
       if (res.status === 409 || (res.status === 422 && sha === null)) throw new WriteConflict(path);
-      if (!res.ok) throw await failure("write", path, res);
+      if (!res.ok) throw await gitHubFailure("write", path, res);
       const body = (await res.json()) as { content?: { sha?: string } };
       const newSha = body.content?.sha;
       if (typeof newSha !== "string") throw new Error(`GitHub write ${path}: no SHA in the answer`);
@@ -107,11 +109,11 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
     async readFolder(folder) {
       // One archive of the default branch instead of a request per file: a
       // Worker on the free plan may make only 50 requests per call.
-      const res = await call(`${base}/tarball`);
+      const res = await call("tarball");
       // An empty repo has no archive; any other 404 (wrong repo, no access) is an error,
       // so a rebuild never replaces a good state with an empty one.
       if (res.status === 404 && (await isEmptyRepo())) return [];
-      if (!res.ok || !res.body) throw await failure("archive", folder, res);
+      if (!res.ok || !res.body) throw await gitHubFailure("archive", folder, res);
       const archive = new Uint8Array(
         await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),
       );
@@ -127,7 +129,7 @@ export function createGitHubStorage({ token, repo, fetchFn = fetch }: GitHubStor
 }
 
 /** Only the status and GitHub's message, never the token; visible in `wrangler tail`. */
-async function failure(action: string, path: string, res: Response): Promise<Error> {
+export async function gitHubFailure(action: string, path: string, res: Response): Promise<Error> {
   const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
   const message = typeof body?.message === "string" ? `: ${body.message.slice(0, 200)}` : "";
   return new Error(`GitHub ${action} ${path}: HTTP ${res.status}${message}`);
@@ -135,7 +137,10 @@ async function failure(action: string, path: string, res: Response): Promise<Err
 
 /** UTF-8 text to base64 (btoa alone only takes Latin-1). */
 export function toBase64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
+  return bytesToBase64(new TextEncoder().encode(text));
+}
+
+export function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

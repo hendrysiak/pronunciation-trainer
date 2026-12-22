@@ -13,6 +13,7 @@ import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
 import { TargetsView } from "./TargetsView";
+import { SettingsView } from "./SettingsView";
 import { Practice } from "./practice/Practice";
 import { browserModelVoice } from "./practice/model-voice";
 
@@ -98,7 +99,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis" | "practice" | "settings">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
@@ -138,6 +139,13 @@ function SignedIn(props: {
         <p>{strings.signedInAs(session.email)}</p>
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
+        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && (
+          <div class="actions">
+            <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
+              {strings.settings.open}
+            </button>
+          </div>
+        )}
       </section>
       {screen === "practice" && scorer && practising ? (
         <Practice
@@ -148,6 +156,16 @@ function SignedIn(props: {
           voice={voice}
           onDone={() => {
             setScreen("targets");
+            reload();
+          }}
+        />
+      ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
+        <SettingsView
+          keepRecordings={learner.keepRecordings}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          onBack={() => {
+            setScreen("profile");
             reload();
           }}
         />

@@ -46,6 +46,11 @@ export interface DataStore {
   readDiagnosis(id: string): Promise<{ record: DiagnosisRecord; sha: string } | null>;
   /** Writes a diagnosis over `sha` (null: a new one). Throws WriteConflict if it changed since. */
   writeDiagnosis(record: DiagnosisRecord, sha: string | null): Promise<string>;
+  /**
+   * Changes a stored diagnosis (read, change, write with the SHA, one retry on a
+   * conflict); null if there is none. An unchanged record is not written.
+   */
+  updateDiagnosis(id: string, change: (record: DiagnosisRecord) => DiagnosisRecord): Promise<DiagnosisRecord | null>;
   /** Fingerprints of every stored Fresh Passage, so none is served twice. */
   freshFingerprints(): Promise<Set<string>>;
   /** Stores a new Fresh Passage; it is never rewritten. */
@@ -224,6 +229,22 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       const file = await storage.read(diagnosisPath(id));
       const record = file ? parseDiagnosis(safeJson(file.content)) : null;
       return file && record ? { record, sha: file.sha } : null;
+    },
+
+    async updateDiagnosis(id, change) {
+      for (let tries = 1; ; tries++) {
+        const found = await this.readDiagnosis(id);
+        if (!found) return null;
+        const next = change(found.record);
+        if (next === found.record) return next;
+        try {
+          await this.writeDiagnosis(next, found.sha);
+          return next;
+        } catch (error) {
+          if (!(error instanceof WriteConflict) || tries >= 2) throw error;
+          await sleep(RETRY_DELAY_MS);
+        }
+      }
     },
 
     async freshFingerprints() {

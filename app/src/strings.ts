@@ -29,6 +29,28 @@ export const strings = {
   nav: { profile: "Error Profile", targets: "Targets", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
+  // Settings screen
+  settings: {
+    title: "Settings",
+    open: "Settings",
+    back: "Back",
+    recordingsTitle: "Recordings for a human rating",
+    recordingsBody:
+      "Your recordings are deleted after scoring. Two are kept in your private data repo: the new text from your first diagnosis and from the one after 6 months, so that a person can compare them without knowing which is which.",
+    on: "On: these two recordings are kept.",
+    optOut: "Delete them and stop keeping",
+    optOutConfirm: "Delete the kept recordings for good? This cannot be undone.",
+    optOutYes: "Yes, delete",
+    off: "No recordings are kept: you turned this off.",
+    optIn: "Keep recordings again",
+    saving: "Saving…",
+    failure: {
+      "signed-out": "Your sign-in has expired. Sign in again, then retry.",
+      unreachable: "The trainer's server did not answer. Nothing may have changed: try again.",
+      server: (status: number) => `The server answered with an error (${status}). Some recordings may remain: try again.`,
+    },
+  },
+
   // Error Profile screen
   profileTitle: "Error Profile",
   profileIntro: (from: string, to: string) =>
@@ -141,6 +163,9 @@ export const strings = {
     chunkHint: "Read it naturally, as you would in a meeting.",
     freshTitle: (n: number, count: number) => `Read a new text (${n} of ${count})`,
     freshHint: "A text you have never seen, so the result is not just practice with the first one. Read it without preparing.",
+    freshChecked: "This recording also goes through the trainer's server to Whisper, as an independent check. It is deleted right after.",
+    freshKept: "This recording also goes to Whisper as an independent check, and this time it is kept in your private data repo for an optional human rating. You can turn that off and delete it in Settings.",
+    unchecked: (n: number) => `${n === 1 ? "One recording" : `${n} recordings`} of the new text could not be checked by Whisper. The rest of the diagnosis is not affected.`,
     wordsTitle: (n: number, count: number) => `Say the words (${n} of ${count})`,
     wordsHint: "Say each word clearly, with a short pause between them.",
     freeTitle: "Speak freely for 1–2 minutes",
@@ -226,7 +251,7 @@ export const strings = {
   listening: "Listening… read the sentence aloud. Scoring starts when you stop talking.",
   micTitle: "The trainer needs your microphone",
   micBody:
-    "Your voice goes straight from this device to Azure for scoring and is not stored. The browser asks once; after that, recording starts with one tap.",
+    "Your voice goes straight from this device to Azure for scoring and is not stored; the new text in a diagnosis is the one exception, and it says so there. The browser asks once; after that, recording starts with one tap.",
   micAllow: "Allow microphone",
   scores: {
     pronunciation: "Pronunciation",

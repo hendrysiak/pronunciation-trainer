@@ -202,7 +202,7 @@ describe("PATCH /diagnoses/:id", () => {
     const after = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
     expect(after.openDiagnosis).toBeNull();
     expect(after.state.diagnoses).toEqual([
-      { id: diagnosis.id, createdAt: MORNING.toISOString(), completedAt: EVENING.toISOString(), passageVersion: 1 },
+      { id: diagnosis.id, createdAt: MORNING.toISOString(), completedAt: EVENING.toISOString(), passageVersion: 1, recording: null, whisper: null },
     ]);
     // The diagnosis's Attempts (free speech included) are in today's profile counts.
     expect(after.state.days["2026-12-18"]!.attempts).toBe(diagnosis.plan.chunkCount + diagnosis.plan.wordGroups.length + 2);

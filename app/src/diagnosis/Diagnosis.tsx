@@ -17,7 +17,7 @@ import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
-import { startDiagnosis, updateDiagnosis, type DiagnosisChange, type DiagnosisResult } from "./api";
+import { checkFreshChunk, startDiagnosis, updateDiagnosis, type DiagnosisChange, type DiagnosisResult } from "./api";
 
 type Problem = Exclude<DiagnosisResult, { kind: "ok" }>;
 
@@ -47,6 +47,8 @@ export function Diagnosis(props: {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   const [load, setLoad] = useState(0);
+  /** Fresh Passage parts Whisper could not check; they still count for everything else. */
+  const [unchecked, setUnchecked] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -61,15 +63,30 @@ export function Diagnosis(props: {
     };
   }, [apiUrl, load]);
 
-  async function change(c: DiagnosisChange) {
+  /** Saves a part; a Fresh Passage recording then goes to Whisper while the diagnosis continues. */
+  async function submit(part: DiagnosisPart, attempts: AttemptSubmission[], audio: Blob | undefined) {
+    const id = body!.diagnosis.id;
+    if (!(await change({ part, attempts })) || part.kind !== "fresh") return;
+    if (!audio || !(await checkFreshChunk(apiUrl, id, part.index, audio))) setUnchecked((n) => n + 1);
+  }
+
+  /** True when the change is stored. */
+  async function change(c: DiagnosisChange): Promise<boolean> {
     setBusy(true);
     setProblem(null);
     const r = await updateDiagnosis(apiUrl, body!.diagnosis.id, c).catch((): DiagnosisResult => ({ kind: "unreachable" }));
     setBusy(false);
-    if (r.kind === "ok") return setBody(r.body);
+    if (r.kind === "ok") {
+      setBody(r.body);
+      return true;
+    }
     // Saved by an earlier try whose answer was lost: read where the diagnosis stands.
-    if (r.kind === "error" && r.error === "already_done") return setLoad((n) => n + 1);
+    if (r.kind === "error" && r.error === "already_done") {
+      setLoad((n) => n + 1);
+      return true;
+    }
     setProblem(r);
+    return false;
   }
 
   const step = body && nextStep(body.diagnosis);
@@ -106,6 +123,7 @@ export function Diagnosis(props: {
       <progress max={progress.total} value={progress.done} aria-label={d.progressLabel} />
       <p class="muted small">{d.progress(progress.done, progress.total)} · {d.pauseHint}</p>
       {problem && <ProblemCard problem={problem} signIn={signIn} retry={() => setLoad((n) => n + 1)} />}
+      {unchecked > 0 && <p class="muted small" role="status">{d.unchecked(unchecked)}</p>}
 
       {step!.kind === "finish" ? (
         <p aria-busy="true">{d.finishing}</p>
@@ -121,7 +139,7 @@ export function Diagnosis(props: {
           scorer={scorer}
           signIn={signIn}
           busy={busy}
-          submit={(attempts) => void change({ part: step as DiagnosisPart, attempts })}
+          submit={(attempts, audio) => void submit(step as DiagnosisPart, attempts, audio)}
         />
       )}
     </section>
@@ -137,7 +155,7 @@ function Recorder(props: {
   scorer: Scorer;
   signIn: string;
   busy: boolean;
-  submit: (attempts: AttemptSubmission[]) => void;
+  submit: (attempts: AttemptSubmission[], audio: Blob | undefined) => void;
 }) {
   const { part, plan, chunks, freshChunks, scorer, signIn, busy, submit } = props;
   const d = strings.diagnosis;
@@ -189,7 +207,7 @@ function Recorder(props: {
         const controller = new AbortController();
         running.current = [controller];
         setPhase({ kind: "recording", controller });
-        const scored = await scorer.score(text, controller.signal);
+        const scored = await scorer.score(text, controller.signal, { withAudio: part.kind === "fresh" });
         if (live.current) setPhase({ kind: "scored", scored: [scored] });
       }
     } catch (error) {
@@ -227,6 +245,7 @@ function Recorder(props: {
     <div class="part">
       <h3>{title}</h3>
       <p class="muted small">{hint}</p>
+      {part.kind === "fresh" && <p class="muted small">{plan.keepRecording ? d.freshKept : d.freshChecked}</p>}
       {part.kind === "free-speech" ? (
         <p class="sentence topic" lang="en">{plan.topic.prompt}</p>
       ) : (
@@ -262,7 +281,7 @@ function Recorder(props: {
       ) : (
         <div class="actions">
           {phase.kind === "scored" && (
-            <button type="button" class="primary" disabled={busy} onClick={() => submit(attempts(phase.scored))}>
+            <button type="button" class="primary" disabled={busy} onClick={() => submit(attempts(phase.scored), phase.scored[0]?.audio)}>
               {busy ? d.submitting : d.submit}
             </button>
           )}

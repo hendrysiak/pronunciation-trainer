@@ -14,12 +14,16 @@ import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
 import { createAnthropicLlm } from "./llm";
 import { createAzureSpeechTokens } from "./speech-tokens";
+import { createGitHubRecordings } from "./recordings";
 import { createGitHubStorage } from "./storage";
+import { createWorkersAiTranscriber } from "./transcriber";
 
 export { DailyLimits } from "./limits";
 
 interface Bindings extends Env {
   LIMITS: DurableObjectNamespace<DailyLimits>;
+  /** Workers AI, for Whisper. */
+  AI?: Ai;
 }
 
 // Validated once per isolate; a broken catalogue fails loudly at the first request.
@@ -59,6 +63,21 @@ export default {
     const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
     const llm = config.anthropicApiKey ? createAnthropicLlm(config.anthropicApiKey) : null;
-    return handle(req, { verifier: verifier.value, config, catalogue, content, speechTokens, data, reading, books, limiter, llm });
+    const recordings = config.dataRepo && createGitHubRecordings(config.dataRepo);
+    const transcriber = env.AI ? createWorkersAiTranscriber(env.AI) : null;
+    return handle(req, {
+      verifier: verifier.value,
+      config,
+      catalogue,
+      content,
+      speechTokens,
+      data,
+      recordings,
+      transcriber,
+      reading,
+      books,
+      limiter,
+      llm,
+    });
   },
 } satisfies ExportedHandler<Bindings>;

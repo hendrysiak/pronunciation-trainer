@@ -27,6 +27,41 @@ export function updateDiagnosis(
   return send(apiUrl, `diagnoses/${encodeURIComponent(id)}`, "PATCH", change, fetchFn);
 }
 
+/** How long the second try waits: a busy Whisper is usually free again by then. */
+const RETRY_MS = 3000;
+
+/**
+ * Sends one Fresh Passage recording to Whisper through the Worker, twice at
+ * most. False if it could not be checked: the diagnosis goes on without it.
+ */
+export async function checkFreshChunk(
+  apiUrl: string,
+  id: string,
+  index: number,
+  wav: Blob,
+  { fetchFn = (...a) => fetch(...a), retryMs = RETRY_MS }: { fetchFn?: typeof fetch; retryMs?: number } = {},
+): Promise<boolean> {
+  const url = new URL("whisper", apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`);
+  url.search = new URLSearchParams({ diagnosis: id, chunk: String(index) }).toString();
+  for (let tries = 1; ; tries++) {
+    try {
+      const res = await fetchFn(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { Accept: "application/json", "Content-Type": "audio/wav" },
+        body: wav,
+      });
+      if (res.ok) return true;
+      // Refused as it is (signed out, limit reached, no Whisper): the same request would be refused again.
+      if (res.status < 500 || res.status === 503) return false;
+    } catch {
+      // Offline for a moment, perhaps.
+    }
+    if (tries >= 2) return false;
+    await new Promise((resolve) => setTimeout(resolve, retryMs));
+  }
+}
+
 async function send(
   apiUrl: string,
   path: string,

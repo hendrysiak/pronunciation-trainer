@@ -1,7 +1,13 @@
-import type { DiagnosisSummary, ErrorProfile, ProfileEntry, TargetView } from "@pronunciation-trainer/core";
+import type { DiagnosisSummary, ErrorProfile, ProfileEntry, StateResponse, TargetView } from "@pronunciation-trainer/core";
 
 export type ProfileState =
-  | { kind: "loaded"; profile: ErrorProfile; targets: TargetView[]; openDiagnosis: DiagnosisSummary | null }
+  | {
+      kind: "loaded";
+      profile: ErrorProfile;
+      targets: TargetView[];
+      openDiagnosis: DiagnosisSummary | null;
+      keepRecordings: boolean;
+    }
   | { kind: "signed-out" }
   | { kind: "unreachable" }
   /** e.g. storage_not_configured (503), storage_unavailable (502). */
@@ -27,7 +33,9 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
   const open = fields.openDiagnosis;
   const openDiagnosis =
     typeof open === "object" && open !== null && typeof (open as DiagnosisSummary).id === "string" ? (open as DiagnosisSummary) : null;
-  return { kind: "loaded", profile, targets: fields.targets as TargetView[], openDiagnosis };
+  // On by default, also with a server from before the setting existed.
+  const keepRecordings = (fields.state as StateResponse["state"] | undefined)?.settings?.keepRecordings ?? true;
+  return { kind: "loaded", profile, targets: fields.targets as TargetView[], openDiagnosis, keepRecordings };
 }
 
 function isProfile(value: unknown): value is ErrorProfile {
