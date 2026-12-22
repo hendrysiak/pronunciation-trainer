@@ -90,7 +90,7 @@ _Avoid_: confusing it with the **Grammar Catalogue**, which lists errors, or the
 How often the **Learner** had a chance to use each **Range Catalogue** item in conversations, and how often they did. Not using an item is not an error.
 
 **Focus Item**:
-A phrase or structure from the **Range Catalogue** that the **Learner** tries to use in this week's conversations; one or two at once.
+A phrase or structure from the **Range Catalogue** that the **Learner** tries to use in current conversations; how many at once is the **Range Pace**.
 _Avoid_: target (a **Target** is an error being removed)
 
 **Acquired Item**:
@@ -98,6 +98,19 @@ A **Focus Item** the **Learner** has used correctly in conversations on two diff
 
 **Range Suggestion**:
 A richer version of one of the **Learner**'s own sentences, using a **Focus Item**, shown after a conversation.
+
+**Range Pace**:
+How many **Focus Items** the **Learner** works on at once. It follows how quickly items become **Acquired Items**, and the **Learner** can set it.
+
+**Phrase Set**:
+Five phrasal verbs or collocations around one topic, recalled aloud in sentences and reviewed at growing intervals.
+_Avoid_: confusing its items with **Focus Items**, which are practised in conversations
+
+**Three Ways**:
+An exercise in register: one message said to a friend, a colleague and a client, with a comment on tone.
+
+**Retelling**:
+An exercise in fluency: the same story told again in less time, and once more about a week later.
 
 ## Practice
 

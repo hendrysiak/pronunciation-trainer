@@ -15,7 +15,7 @@ A personal tool for one **Learner**, aimed at **Intelligibility**, not at a nati
 - One "Start" button builds a daily session from the active Targets, due reviews and the time available, mixing three modes: a daily plan, quick card rounds and conversation first. Each mode can also be picked by hand.
 - Targets that climb the whole ladder become **Consolidating Targets** and then **Mastered Targets**, checked at growing intervals by **Target Checks**. The **Word List** and the **Vocabulary List** are reviewed with FSRS.
 - **Grammar practice** works the same way for typical Polish grammar errors: a **Grammar Catalogue**, a **Grammar Profile** built from what the Learner actually says and writes, and 1–2 **Grammar Targets** that climb the **Grammar Ladder** (recognise, correct, say, use freely). Grammar is a step of the daily plan and of "Start", next to pronunciation, which stays the main focus.
-- **Range practice** widens the English the Learner already speaks correctly but plainly: a **Range Catalogue** of B2/C1 phrases (*back and forth*, *here and there*) and structures (*would have*, mixed conditionals, past modals). 1–2 **Focus Items** a week are carried into conversations, and after each conversation Claude shows where they would have fitted the Learner's own sentences. Grammar practice fixes errors; Range practice works on what the Learner avoids.
+- **Range practice** widens the English the Learner already speaks correctly but plainly: a **Range Catalogue** of B2/C1 phrases (*back and forth*, *here and there*) and structures (*would have*, mixed conditionals, past modals). **Focus Items** are carried into conversations at a **Range Pace** that follows the Learner (two at once to begin with, up to six), and after each conversation Claude shows where they would have fitted the Learner's own sentences. Grammar practice fixes errors; Range practice works on what the Learner avoids. What does not fit a list of Focus Items has its own exercises: **Phrase Sets** (phrasal verbs and collocations), **Three Ways** (register) and **Retelling** (fluency).
 - A **Skills Audit** about every 3 months (the first one is the **Placement Test**) gives a CEFR level for seven skills, a report, new Targets and a verdict on the **Effectiveness Criterion**.
 - A **Reading Room** for English books with audio, word translation, reading aloud and a **Comprehension Check**.
 
@@ -184,7 +184,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 ### Range practice (richer phrases and structures)
 
 127. As the Learner, I want a catalogue of B2/C1 phrases and structures worth using at work and in everyday talk, so that I have something concrete to reach for beyond the plain English I already use.
-128. As the Learner, I want 1–2 Focus Items a week picked for me (when two, one phrase and one structure), so that I widen my language in small steps without planning.
+128. As the Learner, I want Focus Items picked for me, phrases and structures in balance, so that I widen my language without planning.
 129. As the Learner, I want to swap a Focus Item I do not find useful, so that I only practise language I would really use.
 130. As the Learner, I want a short card for a new Focus Item with its meaning and use explained in Polish, natural English examples with audio, and a note on register, so that I know when it fits and when it sounds odd.
 131. As the Learner, I want to say 2–3 sentences of my own with the Focus Item before I take it into a conversation, so that the first try is not under pressure.
@@ -195,11 +195,25 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 136. As the Learner, I want to say a suggested version aloud, so that it moves from the screen into my speech (with pronunciation scored as a bonus).
 137. As the Learner, I want a try with a wrong form shown with its correction and never counted against me, so that I am not punished for reaching for harder language.
 138. As the Learner, I want a Focus Item to become an Acquired Item once I have used it correctly in conversations on 2 different days, so that one lucky use does not finish it.
-139. As the Learner, I want a Focus Item I have not acquired after 2 weeks to go back to the queue, so that a stubborn item does not block new ones.
+139. As the Learner, I want a Focus Item I have not acquired after conversations on 4 different days that had room for it to go back to the queue, so that a stubborn item does not block new ones.
 140. As the Learner, I want an Acquired Item I have had chances to use but have not used for 8 weeks to return to the queue, so that it does not quietly disappear.
 141. As the Learner, I want structures I avoid (many chances, no uses) picked first, so that practice goes where my language is plainest.
 142. As the Learner, I want the daily plan and "Start" to bring Focus Items into the conversation step rather than add a step, so that sessions stay short and pronunciation stays the main focus.
 143. As the Learner, I want the progress screen to show my Focus Items and Acquired Items, each with my own sentence, so that I see my range grow.
+144. As the Learner, I want the number of Focus Items to grow when I acquire them quickly and shrink when I do not get to use them, so that the pace fits me and not an average learner.
+145. As the Learner, I want an Acquired Item replaced by the next one at once, so that I never wait for a new week.
+146. As the Learner, I want to set the pace myself (more, fewer, or one extra item now), so that I can do more when I have the time.
+147. As the Learner, I want to see my pace and why it changed, so that the change does not feel random.
+
+### Phrase Sets, Three Ways and Retelling
+
+148. As the Learner, I want phrasal verbs and collocations in sets of 5 around one topic, each shown as the plainer wording I would use and the more natural one, so that I learn what to replace.
+149. As the Learner, I want to recall each one aloud in a sentence, with a check that I used it correctly, and to meet it again at growing intervals, so that it stays with me.
+150. As the Learner, I want to choose how many new sets I take, with a suggested pace that depends on my backlog, so that I can go faster without drowning in reviews.
+151. As the Learner, I want to say one message to a friend, a colleague and a client, and get a comment in Polish on the tone of each with a natural version, so that I learn to match my style to the person.
+152. As the Learner, I want to tell a story again in less time, and once more about a week later, so that I speak more fluently.
+153. As the Learner, I want to see my pace of speech and my pauses compared with my earlier tellings of the same story, so that I hear and see the change.
+154. As the Learner, I want at most one of these exercises suggested in a session, after the conversation, and the rest available on demand, so that pronunciation stays the main focus.
 
 ## Implementation Decisions
 
@@ -229,11 +243,16 @@ The core owns the domain and is the main place logic lives. Its public interface
 - **Grammar**: the Grammar Catalogue model, the Grammar Profile (errors / opportunities per item from free speech and written answers in the last 4 weeks, at least about 5 opportunities, ordered by priority × frequency), Grammar Target selection (at most 2 active), the Grammar Ladder and its promotion rule (≥ 80% correct in two consecutive sessions). Grammar Targets reuse the Target lifecycle and Target Check schedule. Grammar does not count towards the Effectiveness Criterion, which stays about pronunciation.
 
 - **Range**: the Range Catalogue model and the **Range Profile** (per item: chances, correct uses and tries with a wrong form, from conversations, with the last date of each). It is separate from the Grammar Profile, because not using a structure is not an error.
-  - *Selection*: at most 2 Focus Items, reviewed weekly (an item not yet acquired may stay for a second week); when two, one phrase and one structure. Items with at least 3 chances and no correct use come first, then catalogue priority. An item whose related Grammar Catalogue item is an active Grammar Target waits until that Target leaves the active set, so the Learner does not get two views of the same form at once.
-  - *Lifecycle*: queued → focus → acquired (correct use in conversations on 2 different days) or back to queued after 2 weeks; acquired → queued after 8 weeks with chances but no use. A swapped item goes to the end of the queue. No Exercise Ladder, no Target Checks, no FSRS.
+  - *Pace*: the **Range Pace** is the number of Focus Items at once, from 1 to 6, starting at 2. Once a week, if there were conversations on at least 2 days, it goes up by 1 when at least half of the week's Focus Items were acquired, and down by 1 when none was used correctly although there were chances. The Learner can change it at any time, or take one extra item; the weekly rule then continues from the new value. Thresholds are constants, to be checked against real use.
+  - *Selection*: free places are filled at once, keeping phrases and structures in balance (at a pace of 2, one of each). Items with at least 3 chances and no correct use come first, then catalogue priority. An item whose related Grammar Catalogue item is an active Grammar Target waits until that Target leaves the active set, so the Learner does not get two views of the same form at once.
+  - *In a conversation*: at most 3 Focus Items are shown and passed to the partner, those carried least recently first, so that the talk stays natural at a higher pace.
+  - *Lifecycle*: queued → focus → acquired (correct use in conversations on 2 different days) or back to queued after being carried into conversations on 4 different days without being acquired; acquired → queued after 8 weeks with chances but no use. A swapped item goes to the end of the queue. No Exercise Ladder, no Target Checks, no FSRS.
   - *What counts*: only the Learner's own use in a conversation. The warm-up sentences (story 131) and repeating a suggestion aloud (story 136) do not count towards acquiring the item. A use with the Focus Items visible does count.
   - *Checking Haiku's output*: a use or suggestion is dropped when its quoted sentence is not in the transcript, or its item is not in the catalogue. For a phrase, a use must also match one of the forms listed with the item. At most 3 suggestions are kept.
   - Range does not count towards the Effectiveness Criterion.
+- **Phrase Sets**: phrasal verbs and collocations in sets of 5, reviewed with FSRS like the word lists. The Learner says a sentence; Haiku checks whether the item is used correctly and the core turns that into the FSRS grade. A new set is suggested when at most 10 reviews are due; the Learner can take more. Seeing an item in a set does not make it a Focus Item.
+- **Three Ways**: a situation from a list, said to a friend, a colleague and a client. Haiku comments on tone only (too direct, too stiff, fits), with one natural version for each. No score and no profile.
+- **Retelling**: about 2 minutes, again at once in about 1.5 minutes, and once more a week later. The core compares speech rate and pauses from Azure's word timings between tellings of the same story. Shown as a trend, never as a pass or fail.
 
 The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
 
@@ -254,6 +273,9 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
 - `POST /range/analyse`: given a finished conversation, Haiku marks chances, uses and tries with a wrong form for the Focus Items and Acquired Items, plus the structures still queued (chances and uses only, for selection), and suggests richer versions of the Learner's sentences for the Focus Items. The core checks the output and updates the Range Profile.
 - `POST /range/swap`: put a Focus Item at the end of the queue and pick the next one.
+- `POST /range/pace`: set the Range Pace or take one extra Focus Item now.
+- `POST /phrases/check`: Haiku checks a spoken sentence with a Phrase Set item; the core sets the FSRS grade.
+- `POST /register/comment`: Haiku comments on the tone of three versions of one message.
 - `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in the Skills Audit stage.
 - `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in the Reading Room stage.
 
@@ -305,7 +327,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 3. Haiku feedback, conversation, TTS, "Start".
 4. FSRS, Target Checks, progress screen.
 5. Grammar practice (catalogue, profile, ladder, step in the daily plan).
-6. Range practice (catalogue, Focus Items in conversations, suggestions, place in the daily plan). It needs only conversations from stage 3, so it can start before grammar practice.
+6. Range practice (catalogue, Focus Items in conversations, suggestions, place in the daily plan, then Phrase Sets, Three Ways and Retelling). It needs only conversations from stage 3, so it can start before grammar practice.
 7. Skills Audit with Sonnet's report and the Pro skill.
 8. Reading Room.
 
@@ -335,7 +357,7 @@ Each stage is usable on its own. Claude writes code, tests, content, prompts and
 - More than one learner, accounts, sign-up (only the cheap doors: learner id in records, adapters).
 - Monetisation and commercial use, including commercial licences for YouGlish and PlayPhrase.
 - Languages other than English; accents other than General American as the model.
-- Training reading, listening, vocabulary and writing in the app (the audit measures them; the report points elsewhere). The phrases of the Range Catalogue are the one exception, and only in speech.
+- Training reading, listening, vocabulary and writing in the app (the audit measures them; the report points elsewhere). The phrases of the Range Catalogue and the Phrase Sets are the exceptions, and only in speech.
 - Offline scoring or a local scoring engine (plan B only, behind the Scorer interface).
 - Embedding or caching clips from PlayPhrase, YouGlish or YouTube.
 - Simplified book editions.

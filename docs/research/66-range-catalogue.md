@@ -11,7 +11,7 @@ Numbers in brackets point to the source list at the end and to `references` in t
 - **What Łukasz named is in:** *here and there* (RP8), *back and forth* (RP7), conditionals including mixed ones (RS1, RS2, RS14), tenses (RS10, RS13, RS15, RS16), modals including past modals (RS3, RS4, RS5, RS6, RS11, RP5) and *would* (RS7, RS17, RS19, RS26).
 - **111 of 164 levels were found in the English Grammar Profile or the English Vocabulary Profile; the other 53 are estimates**, marked `unconfirmed`.
 - **What comes from sources and what does not.** Sources say which *kinds* of language grow between B2 and C1 and give most levels. Choosing the items within each kind, and rating how likely a Polish speaker is to avoid them, is mostly my judgment. The Range Profile replaces the avoidance rating with the Learner's own chances and uses.
-- **One or two items a week do not suit everything.** Phrasal verbs, collocations, fluency and matching the register need other practice (section 6). They are proposed there, not squeezed into the catalogue.
+- **A list of Focus Items does not suit everything.** Phrasal verbs, collocations, fluency and matching the register get their own exercises (section 6).
 
 ## 1. How this was studied
 
@@ -238,9 +238,9 @@ For an unconfirmed item, the source supports its rating or helped with the estim
 
 ## 6. What needs a different kind of practice
 
-These come up at C1 but do not fit one or two Focus Items a week. They are proposals for Łukasz; none is in the spec yet.
+These come up at C1 but do not fit a list of Focus Items. Łukasz chose to add all three exercises on 2026-12-22; the spec has them as Phrase Sets, Three Ways and Retelling.
 
-| What | Proposed practice | Why |
+| What | Practice | Why |
 |---|---|---|
 | Phrasal verbs and collocations | Sets of 5 around one topic, recalled aloud in a sentence and spaced with FSRS, like the word lists. A set starts from the Learner's own plainer wording (*postpone* → *put off*). | For deliberate learning of collocations, spaced practice (5 a session) beat massed practice: about 9 against 5 of 25 remembered three weeks later. The massed group studied all 25 at once, so set size may explain part of it [25]. |
 | Register | "Say it three ways": the same message to a friend, a colleague and a client, with a comment on tone. | Needs a comparison of versions, not a count of uses. |
