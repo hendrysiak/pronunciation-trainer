@@ -184,7 +184,7 @@ describe("GET /state", () => {
       // No diagnosis yet, so no Targets.
       diagnoses: [],
       targets: { active: [], demoted: [], consolidating: [], mastered: [] },
-      settings: { thresholds: {} },
+      settings: { thresholds: {}, keepRecordings: true },
     });
     expect(body.azureUsage).toEqual({ month: "2026-12", seconds: 9, limitSeconds: 18_000 });
   });

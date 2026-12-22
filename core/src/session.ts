@@ -1,7 +1,8 @@
-import type { DiagnosisRecord, DiagnosisSummary } from "./diagnosis";
+import type { DiagnosisRecord, DiagnosisSummary, FreshCheck } from "./diagnosis";
 import type { ErrorProfile } from "./error-profile";
 import type { AzureUsage, LearnerState } from "./records";
-import type { Promotion, TargetSession, TargetView } from "./targets";
+import type { NextDiagnosis, TrendSeries } from "./trend";
+import type { Promotion, Settings, TargetSession, TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
 export const SCHEMA_VERSION = 1;
@@ -23,6 +24,10 @@ export interface StateResponse {
   targets: TargetView[];
   /** Today's unfinished Pronunciation Diagnosis, which can be resumed; null if there is none. */
   openDiagnosis: DiagnosisSummary | null;
+  /** Which diagnosis comes next, and when it is due. */
+  nextDiagnosis: NextDiagnosis;
+  /** Completed diagnoses compared with their Baseline, one series per Diagnostic Passage version. */
+  trend: TrendSeries[];
 }
 
 /** Body of `POST /diagnoses` and `PATCH /diagnoses/:id`: the record and the passage text it is read from. */
@@ -31,6 +36,16 @@ export interface DiagnosisResponse {
   passage: { version: number; title: string; chunks: string[] };
   /** The Fresh Passage's text, if the diagnosis has one. */
   fresh: { title: string; chunks: string[] } | null;
+}
+
+/** Body of `POST /whisper`: what Whisper heard in one Fresh Passage chunk. */
+export interface WhisperResponse {
+  check: FreshCheck;
+}
+
+/** Body of `PATCH /settings`. */
+export interface SettingsResponse {
+  settings: Settings;
 }
 
 /** Body of `POST /practice`: how the session went and where the Targets stand now. */

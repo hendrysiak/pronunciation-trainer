@@ -30,6 +30,8 @@ npm run deploy:app   # builds app/ and force-pushes the build to the gh-pages br
 
 After sign-in the app opens on the **Error Profile** (from diagnoses and Free Practice in the last 4 weeks), with a **Reading Room** (books from Project Gutenberg or your own EPUBs, read aloud by an Azure voice with the current word highlighted) and a **scoring test**: read one sentence and see Azure's word and phoneme scores. Its "Raw Azure result" can be copied into `core/test/fixtures/` as a real fixture.
 
+The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **Settings** has the opt-out from the two recordings kept for a human rating.
+
 CI runs `npm run typecheck` and `npm test`; everything also runs locally without CI.
 
 ## Owner setup for the first deploy

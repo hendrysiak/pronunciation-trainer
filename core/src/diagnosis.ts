@@ -10,6 +10,8 @@ import type { Attempt } from "./attempt";
 import { InvalidSubmission, parseSubmissions, SUBMISSION_LIMITS, dayOf, type AttemptSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import type { Targets } from "./targets";
+import type { DiagnosisResults } from "./trend";
+import { freshWordErrors, type WordErrors } from "./whisper";
 
 /** "How often do people ask you to repeat?" */
 export const REPEAT_REQUESTS = ["never", "rarely", "sometimes", "often"] as const;
@@ -51,12 +53,25 @@ export function loadTopics(data: unknown): Topics {
   return { version, topics };
 }
 
+/** The two Fresh Passage recordings kept for the optional human rating. */
+export const RECORDING_SLOTS = ["baseline", "six-month"] as const;
+export type RecordingSlot = (typeof RECORDING_SLOTS)[number];
+
+/** Whisper's check of one Fresh Passage chunk. */
+export interface FreshCheck extends WordErrors {
+  /** The chunk. */
+  index: number;
+  transcript: string;
+}
+
 /** What one diagnosis asks for; fixed when it starts, so resuming shows the same parts. */
 export interface DiagnosisPlan {
   passageVersion: number;
   chunkCount: number;
   /** The Fresh Passage read after the Diagnostic Passage; null if none could be made. */
   fresh: { id: string; chunkCount: number } | null;
+  /** Which human-rating recording the Fresh Passage audio is kept for; null: the audio is discarded. */
+  keepRecording: RecordingSlot | null;
   wordListVersion: number;
   /** The Word List words said in each recording. Empty when there are none to say. */
   wordGroups: string[][];
@@ -80,6 +95,8 @@ export interface DiagnosisRecord {
   plan: DiagnosisPlan;
   /** Parts done. The Fresh Passage's chunks are kept apart from the Diagnostic Passage's. */
   done: { chunks: number[]; freshChunks: number[]; wordGroups: number[]; freeSpeech: boolean };
+  /** Whisper's checks of the Fresh Passage chunks, by chunk; a chunk whose check failed is missing. */
+  freshChecks: FreshCheck[];
   answers: DiagnosisAnswers | null;
   completedAt: string | null;
 }
@@ -90,6 +107,12 @@ export interface DiagnosisSummary {
   createdAt: string;
   completedAt: string | null;
   passageVersion: number;
+  recording: RecordingSlot | null;
+  /** Whisper's word errors on the Fresh Passage; null when it was not checked. */
+  whisper: WordErrors | null;
+  answers: DiagnosisAnswers | null;
+  /** What it measured, from its Attempts; null until it is completed. */
+  results: DiagnosisResults | null;
 }
 
 export type DiagnosisPart =
@@ -113,8 +136,10 @@ export function planDiagnosis(input: {
   targets: Targets;
   /** Diagnoses completed before this one. */
   completed: number;
+  /** From `recordingSlot`; without a Fresh Passage there is nothing to keep. */
+  keepRecording: RecordingSlot | null;
 }): DiagnosisPlan {
-  const { passage, fresh, wordList, topics, targets, completed } = input;
+  const { passage, fresh, wordList, topics, targets, completed, keepRecording } = input;
   const targetCodes = new Set(targets.active.map((t) => t.code));
   const words =
     completed === 0 || targetCodes.size === 0
@@ -128,6 +153,7 @@ export function planDiagnosis(input: {
     passageVersion: passage.version,
     chunkCount: passage.chunks.length,
     fresh: fresh && { id: fresh.id, chunkCount: fresh.chunks.length },
+    keepRecording: fresh && keepRecording,
     wordListVersion: wordList.version,
     wordGroups,
     topic: topics.topics[completed % topics.topics.length]!,
@@ -148,6 +174,7 @@ export function newDiagnosis(
     catalogueVersion: meta.catalogueVersion,
     plan,
     done: { chunks: [], freshChunks: [], wordGroups: [], freeSpeech: false },
+    freshChecks: [],
     answers: null,
     completedAt: null,
   };
@@ -247,12 +274,17 @@ function joinAttempts(attempts: readonly Attempt[]): Attempt {
   };
 }
 
-export function diagnosisSummary(record: DiagnosisRecord): DiagnosisSummary {
+/** `results` come from the diagnosis's Attempts (`diagnosisResults`) and count only once it is completed. */
+export function diagnosisSummary(record: DiagnosisRecord, results: DiagnosisResults | null): DiagnosisSummary {
   return {
     id: record.id,
     createdAt: record.createdAt,
     completedAt: record.completedAt,
     passageVersion: record.plan.passageVersion,
+    recording: record.plan.keepRecording,
+    whisper: freshWordErrors(record),
+    answers: record.answers,
+    results: record.completedAt === null ? null : results,
   };
 }
 
@@ -339,9 +371,9 @@ export function isDone(record: DiagnosisRecord, part: DiagnosisPart): boolean {
 /** Reads a stored diagnosis record; null if it is not one this version understands. */
 export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
   try {
-    const r = object(value, "diagnosis", ["id", "learnerId", "schemaVersion", "createdAt", "updatedAt", "catalogueVersion", "plan", "done", "answers", "completedAt"]);
+    const r = object(value, "diagnosis", ["id", "learnerId", "schemaVersion", "createdAt", "updatedAt", "catalogueVersion", "plan", "done", "answers", "completedAt"], ["freshChecks"]);
     if (r.schemaVersion !== SCHEMA_VERSION) return null;
-    const plan = object(r.plan, "plan", ["passageVersion", "chunkCount", "wordListVersion", "wordGroups", "topic"], ["fresh"]);
+    const plan = object(r.plan, "plan", ["passageVersion", "chunkCount", "wordListVersion", "wordGroups", "topic"], ["fresh", "keepRecording"]);
     const topic = object(plan.topic, "topic", ["id", "prompt"]);
     const fresh = plan.fresh === undefined || plan.fresh === null ? null : object(plan.fresh, "fresh", ["id", "chunkCount"]);
     const done = object(r.done, "done", ["chunks", "wordGroups", "freeSpeech"], ["freshChunks"]);
@@ -356,6 +388,7 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
         passageVersion: int(plan.passageVersion),
         chunkCount: int(plan.chunkCount),
         fresh: fresh && { id: str(fresh.id), chunkCount: int(fresh.chunkCount) },
+        keepRecording: slot(plan.keepRecording),
         wordListVersion: int(plan.wordListVersion),
         wordGroups: list(plan.wordGroups).map((g) => list(g).map(str)),
         topic: { id: str(topic.id), prompt: str(topic.prompt) },
@@ -366,6 +399,7 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
         wordGroups: list(done.wordGroups).map(int),
         freeSpeech: bool(done.freeSpeech),
       },
+      freshChecks: r.freshChecks === undefined ? [] : list(r.freshChecks).map(freshCheck),
       answers: r.answers === null ? null : parseAnswers(r.answers),
       completedAt: r.completedAt === null ? null : date(r.completedAt),
     };
@@ -378,16 +412,50 @@ export function parseDiagnosis(value: unknown): DiagnosisRecord | null {
 /** Reads a stored diagnosis summary; null if malformed. */
 export function parseDiagnosisSummary(value: unknown): DiagnosisSummary | null {
   try {
-    const r = object(value, "summary", ["id", "createdAt", "completedAt", "passageVersion"]);
+    const r = object(value, "summary", ["id", "createdAt", "completedAt", "passageVersion"], ["recording", "whisper", "answers", "results"]);
     return {
       id: str(r.id),
       createdAt: date(r.createdAt),
       completedAt: r.completedAt === null ? null : date(r.completedAt),
       passageVersion: int(r.passageVersion),
+      recording: slot(r.recording),
+      whisper: r.whisper === undefined || r.whisper === null ? null : wordErrorCounts(object(r.whisper, "whisper", ["errors", "words"])),
+      answers: r.answers === undefined || r.answers === null ? null : parseAnswers(r.answers),
+      results: r.results === undefined || r.results === null ? null : parseResults(r.results),
     };
   } catch {
     return null;
   }
+}
+
+/** Absent in records written before recordings could be kept. */
+function slot(value: unknown): RecordingSlot | null {
+  if (value === undefined || value === null) return null;
+  if (!(RECORDING_SLOTS as readonly unknown[]).includes(value)) throw new InvalidSubmission("recording", "is not a known slot");
+  return value as RecordingSlot;
+}
+
+function freshCheck(value: unknown): FreshCheck {
+  const r = object(value, "freshCheck", ["index", "transcript", "errors", "words"]);
+  return { index: int(r.index), transcript: str(r.transcript), ...wordErrorCounts(r) };
+}
+
+function wordErrorCounts(r: Record<string, unknown>): WordErrors {
+  return { errors: int(r.errors), words: int(r.words) };
+}
+
+function parseResults(value: unknown): DiagnosisResults {
+  const r = object(value, "results", ["items", "fresh"]);
+  const counts = (v: unknown) => {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) throw new InvalidSubmission("results", "is not an object");
+    return Object.fromEntries(
+      Object.entries(v).map(([code, c]) => {
+        const { errors, opportunities } = object(c, code, ["errors", "opportunities"]);
+        return [code, { errors: int(errors), opportunities: int(opportunities) }];
+      }),
+    );
+  };
+  return { items: counts(r.items), fresh: counts(r.fresh) };
 }
 
 function parsePart(value: unknown, plan: DiagnosisPlan): DiagnosisPart {

@@ -1,6 +1,7 @@
 import { attemptFromAzure, ScoringError, SUBMISSION_LIMITS } from "@pronunciation-trainer/core";
 import type { TokenSource } from "./azure-token";
 import { openMicrophone, stopStream } from "./microphone";
+import { recordStream } from "./recording";
 import { ScoreError, type Scored, type Scorer } from "./scorer";
 
 /** Phoneme alternatives Azure returns for each phoneme. */
@@ -47,7 +48,7 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
       recognizer.close();
       stopStream(mic.stream);
     };
-    return { sdk, recognizer, close };
+    return { sdk, recognizer, stream: mic.stream, close };
   }
 
   /** A cancelled recognition as a ScoreError; a refused token is forgotten, as it will not work next time either. */
@@ -58,8 +59,9 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
   }
 
   return {
-    async score(referenceText, signal) {
-      const { sdk, recognizer, close } = await open(referenceText, signal);
+    async score(referenceText, signal, { withAudio = false } = {}) {
+      const { sdk, recognizer, stream, close } = await open(referenceText, signal);
+      const recording = withAudio ? recordStream(stream) : null;
       // Azure bills the audio it receives: from now until the result.
       const started = Date.now();
       try {
@@ -84,7 +86,10 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
         }
 
         const raw = result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult) ?? "";
-        return { attempt: interpret(raw, referenceText), audioSeconds: secondsSince(started), raw } satisfies Scored;
+        const audioSeconds = secondsSince(started);
+        const attempt = interpret(raw, referenceText);
+        const audio = (await recording?.stop()) ?? undefined;
+        return { attempt, audioSeconds, raw, ...(audio ? { audio } : {}) } satisfies Scored;
       } finally {
         close();
       }

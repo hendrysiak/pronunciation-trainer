@@ -101,6 +101,7 @@ describe("a diagnosis with a Fresh Passage", () => {
     topics: loadTopics(topicsJson),
     targets: noTargets(),
     completed: 0,
+    keepRecording: null,
   });
 
   it("reads the Fresh Passage after the Diagnostic Passage, and keeps its chunks apart", () => {
