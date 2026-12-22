@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BROWSER_SLOW_RATE, createModelVoice, SLOW_RATE } from "../src/practice/model-voice";
+import { BROWSER_SLOW_RATE, createModelVoice, playThrough, SLOW_RATE, type ModelVoice } from "../src/practice/model-voice";
 
 function deps(azureWorks = true) {
   return {
@@ -53,5 +53,33 @@ describe("createModelVoice", () => {
     d.playAudio.mockRejectedValueOnce(new DOMException("interrupted", "AbortError"));
     await createModelVoice(d).play("ship", false);
     expect(d.speak).not.toHaveBeenCalled();
+  });
+});
+
+describe("playThrough", () => {
+  const voice = (play: ModelVoice["play"]): ModelVoice => ({ play });
+  const live = new AbortController().signal;
+
+  it("waits until the model has finished", async () => {
+    let end = () => {};
+    let over = false;
+    const played = playThrough(voice(async (_text, _slow, onEnd) => void (end = onEnd!)), "ship", live).then(() => (over = true));
+    await Promise.resolve();
+    expect(over).toBe(false);
+    end();
+    await played;
+    expect(over).toBe(true);
+  });
+
+  it("goes on when there is no voice, or one that never says it has finished", async () => {
+    await playThrough(voice(() => Promise.reject(new Error("no browser voice"))), "ship", live);
+    await playThrough(voice(async () => {}), "ship", live, 5);
+  });
+
+  it("stops waiting when the recording is cancelled", async () => {
+    const controller = new AbortController();
+    const played = playThrough(voice(async () => {}), "ship", controller.signal);
+    controller.abort();
+    await expect(played).rejects.toMatchObject({ name: "AbortError" });
   });
 });

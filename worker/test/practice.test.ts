@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  diagnosisResults,
   noTargets,
   parseRecord,
   type Attempt,
   type PracticeResponse,
   type RoundResponse,
+  type Rung,
   type StateResponse,
 } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
@@ -107,6 +109,29 @@ describe("POST /practice", () => {
     expect(again.status).toBe(200);
     expect(await body<PracticeResponse>(again)).toEqual({ ...first, session: expect.objectContaining({ id: "session-0002", passed: true }) });
     expect(storage.files.get(attemptsPath("2026-12-22"))!.content.trim().split("\n")).toHaveLength(2);
+  });
+
+  it("brings in the next Target from the profile when one finishes the ladder", async () => {
+    const { deps } = await setup();
+    const at = "2026-12-21T09:00:00.000Z";
+    const target = (code: string, rung: Rung) => ({ code, rung, since: at, demoted: false, sessions: [], practised: 0 });
+    // Three active Targets, and a fourth item in the profile waiting for a place.
+    await deps.data!.updateState((s) => ({
+      ...s,
+      targets: { ...noTargets(), active: [target("G3", "free-response"), target("G5", "shadowing"), target("G6", "minimal-pairs")] },
+      days: { "2026-12-21": { attempts: 1, audioSeconds: 5, lastAt: at, items: { G4: { errors: 6, opportunities: 12, examples: [] } } } },
+      diagnoses: [
+        { id: "diagnosis-1", createdAt: at, completedAt: at, passageVersion: 1, recording: null, whisper: null, answers: null, results: diagnosisResults([], catalogue) },
+      ],
+    }));
+    const session = async (n: number) =>
+      body<PracticeResponse>(await handle(send({ sessionId: `session-000${n}`, code: "G3", attempts: [practice(shipSheep(85, 90))] }), deps));
+    expect((await session(1)).targets.map((t) => t.code)).toEqual(["G3", "G5", "G6"]);
+
+    const last = await session(2);
+    expect(last.promotion).toEqual({ code: "G3", from: "free-response", to: "consolidating" });
+    expect(last.targets.map((t) => [t.code, t.rung])).toEqual([["G5", "shadowing"], ["G6", "minimal-pairs"], ["G4", "minimal-pairs"]]);
+    expect((await deps.data!.readState()).targets.consolidating).toMatchObject([{ code: "G3" }]);
   });
 
   it("is 409 for an item that is not an active Target, and 400 for a bad session", async () => {

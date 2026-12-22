@@ -1,6 +1,6 @@
 import {
   buildRound,
-  CARDS_PER_SESSION,
+  cardScore,
   catalogueItem,
   loadCatalogue,
   loadExerciseSets,
@@ -9,6 +9,7 @@ import {
   nextCards,
   ROUND_PASS_SCORE,
   SELF_ASSESSMENTS,
+  SESSION_CARDS,
   SUBMISSION_LIMITS,
   type AttemptSubmission,
   type CatalogueItem,
@@ -29,7 +30,7 @@ import { Tip } from "../feedback/Tip";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitAssessment, submitCard } from "./api";
-import { Model, recordCard, scoreOf, WordScores } from "./Card";
+import { Model, recordCard, stagePrompt, WordScores, type Stage } from "./Card";
 import type { ModelVoice } from "./model-voice";
 import { RecorderControls, useRecorder } from "./recorder";
 
@@ -169,7 +170,7 @@ function OneRound(
       view: targets.find((t) => t.code === code),
     };
   });
-  const toAssess = groups.find((g) => g.view?.measure === "indicative" && g.view.roundCards >= CARDS_PER_SESSION);
+  const toAssess = groups.find((g) => g.view?.measure === "indicative" && g.view.roundCards >= SESSION_CARDS[g.view.rung]);
 
   return (
     <section class="card practice">
@@ -179,7 +180,7 @@ function OneRound(
           <li key={g.code ?? "words"} class={`entry ${g.average === null ? "" : g.average >= ROUND_PASS_SCORE ? "good" : "fair"}`}>
             <strong>{g.title}</strong>
             <p class="small">{r.average(g.average, g.cards.length)}</p>
-            {g.view && g.view.roundCards > 0 && <p class="muted small">{r.towards(Math.min(g.view.roundCards, CARDS_PER_SESSION), CARDS_PER_SESSION)}</p>}
+            {g.view && g.view.roundCards > 0 && <p class="muted small">{r.towards(Math.min(g.view.roundCards, SESSION_CARDS[g.view.rung]), SESSION_CARDS[g.view.rung])}</p>}
           </li>
         ))}
       </ul>
@@ -216,15 +217,16 @@ function QuickCard(
   const r = strings.round;
   const item: CatalogueItem | null = current.target && catalogueItem(catalogue, current.target.code);
   const [scored, setScored] = useState<{ submission: AttemptSubmission; score: number | null } | null>(null);
+  const [stage, setStage] = useState<Stage>("say");
   const [why, setWhy] = useState(false);
   const recorder = useRecorder(
     async (signal) => {
-      const submission = await recordCard(scorer, current.card, signal);
+      const submission = await recordCard({ scorer, voice, card: current.card, item, signal, onStage: setStage });
       // A Word List word is a review of that word, not practice of a Target.
       return item ? submission : { ...submission, activity: "word-review" as const };
     },
     (submission) => {
-      const score = scoreOf(submission.attempt, item);
+      const score = cardScore(item, [submission.attempt]);
       keep(submission, score);
       setScored({ submission, score });
     },
@@ -242,7 +244,7 @@ function QuickCard(
       <p class="muted small">{item ? item.title : r.words}</p>
       <Model card={current.card} voice={voice} />
       {!scored ? (
-        <RecorderControls recorder={recorder} signIn={signIn}>
+        <RecorderControls recorder={recorder} signIn={signIn} prompt={stagePrompt(current.card, stage)}>
           <button type="button" class="primary speak" onClick={() => void recorder.start()}>{r.speak}</button>
           <button type="button" onClick={skip}>{r.skip}</button>
         </RecorderControls>

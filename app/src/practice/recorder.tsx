@@ -79,9 +79,11 @@ export function RecorderControls(props: {
   signIn: string;
   /** What the Learner should do now, while recording. */
   prompt?: string;
+  /** Shown before Cancel while recording, e.g. a button that ends free speech. */
+  whileRecording?: preact.ComponentChildren;
   children: preact.ComponentChildren;
 }) {
-  const { recorder, signIn, prompt = strings.listening, children } = props;
+  const { recorder, signIn, prompt = strings.listening, whileRecording, children } = props;
   const { phase } = recorder;
   if (phase.kind === "explain-mic") {
     return (
@@ -100,6 +102,7 @@ export function RecorderControls(props: {
       <div class="notice" aria-live="polite">
         <p class="listening">{prompt}</p>
         <div class="actions">
+          {whileRecording}
           <button type="button" onClick={recorder.cancel}>{strings.cancel}</button>
         </div>
       </div>

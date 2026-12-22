@@ -1,23 +1,23 @@
 import {
+  cardScore,
   cardText,
-  targetScore,
+  practiceSubmission,
   weakPhonemes,
+  type Annotation,
   type Attempt,
   type AttemptSubmission,
   type CatalogueItem,
   type PracticeCard,
 } from "@pronunciation-trainer/core";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Tip } from "../feedback/Tip";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
-import type { ModelVoice } from "./model-voice";
+import { playThrough, type ModelVoice } from "./model-voice";
 import { RecorderControls, useRecorder } from "./recorder";
 
-/** The item's own sounds, or the whole recording where there is no item. */
-export function scoreOf(attempt: Attempt, item: CatalogueItem | null): number | null {
-  return item ? targetScore(item, [attempt]) : Math.round(attempt.scores.accuracy);
-}
+/** Shadowing: say the line after the model, or together with it. */
+type Shadow = "after" | "along";
 
 /** One card: hear the model (normal or slow), record, see the scores and Claude's tip, then Repeat or Next. */
 export function Card(props: {
@@ -38,10 +38,13 @@ export function Card(props: {
   const { card, title, nextLabel, item, apiUrl, scorer, voice, signIn, keep, next } = props;
   const p = strings.practice;
   const [submission, setSubmission] = useState<AttemptSubmission | null>(null);
+  /** While shadowing: the model is playing, or it is the Learner's turn. */
+  const [stage, setStage] = useState<Stage>("say");
+  const how = useRef<Shadow>("after");
   const recorder = useRecorder(
     async (signal) => {
       setSubmission(null);
-      return recordCard(scorer, card, signal);
+      return recordCard({ scorer, voice, card, item, signal, along: how.current === "along", onStage: setStage });
     },
     (scored) => {
       keep(scored);
@@ -49,26 +52,35 @@ export function Card(props: {
     },
   );
 
-  const cardScore = submission && scoreOf(submission.attempt, item);
+  const record = (shadow: Shadow = how.current) => {
+    how.current = shadow;
+    void recorder.start();
+  };
+  const score = submission && cardScore(item, [submission.attempt]);
 
   return (
     <div class="part">
       <h3>{title}</h3>
-      <p class="muted small">{card.kind === "pair" ? p.pairHint : p.phraseHint}</p>
+      <p class="muted small">{card.kind === "pair" ? p.pairHint : card.kind === "shadow" ? p.shadowHint : card.annotations ? p.sentenceHint : p.phraseHint}</p>
       <Model card={card} voice={voice} />
-      <RecorderControls recorder={recorder} signIn={signIn}>
+      <RecorderControls recorder={recorder} signIn={signIn} prompt={stagePrompt(card, stage)}>
         {submission ? (
           <>
             <button type="button" class="primary" onClick={next}>{nextLabel}</button>
-            <button type="button" onClick={() => void recorder.start()}>{p.repeat}</button>
+            <button type="button" onClick={() => record()}>{p.repeat}</button>
+          </>
+        ) : card.kind === "shadow" ? (
+          <>
+            <button type="button" class="primary" onClick={() => record("after")}>{p.shadowAfter}</button>
+            <button type="button" onClick={() => record("along")}>{p.shadowAlong}</button>
           </>
         ) : (
-          <button type="button" class="primary" onClick={() => void recorder.start()}>{p.record}</button>
+          <button type="button" class="primary" onClick={() => record()}>{p.record}</button>
         )}
       </RecorderControls>
       {submission && (
         <div class="result" aria-live="polite">
-          <p class={cardScore === null ? "muted" : ""}>{cardScore === null ? p.noCardScore : item ? p.cardScore(cardScore) : p.wordScore(cardScore)}</p>
+          <p class={score === null ? "muted" : ""}>{scoreText(score, item)}</p>
           <p class="muted" lang="en">{strings.heard(submission.attempt.recognizedText)}</p>
           <WordScores attempt={submission.attempt} />
           <Tip apiUrl={apiUrl} item={item} submission={submission} />
@@ -78,21 +90,59 @@ export function Card(props: {
   );
 }
 
-/** Records and scores one card, read aloud. */
-export async function recordCard(scorer: Scorer, card: PracticeCard, signal: AbortSignal): Promise<AttemptSubmission> {
-  const { audioSeconds, attempt } = await scorer.score(cardText(card), signal);
-  return { activity: "targeted-practice", audioSeconds, attempt };
+/** A card's score in words; only a sound item's score is about "this sound". */
+export function scoreText(score: number | null, item: CatalogueItem | null): string {
+  const p = strings.practice;
+  if (score === null) return p.noCardScore;
+  return item?.detector.kind === "phoneme" ? p.cardScore(score) : p.wordScore(score);
+}
+
+/** listen: the model voice is playing. say: the microphone is on, or about to be. */
+export type Stage = "listen" | "say" | "along";
+
+/** What the Learner should do at this moment of a recording. */
+export function stagePrompt(card: PracticeCard, stage: Stage): string {
+  if (card.kind !== "shadow") return strings.listening;
+  return strings.practice.stages[stage] ?? strings.listening;
+}
+
+/**
+ * Records and scores one card. A shadowing line is heard first, and the
+ * microphone opens when it ends; `along` opens the microphone at once and plays
+ * the model into the Learner's headphones meanwhile.
+ */
+export async function recordCard(input: {
+  scorer: Scorer;
+  voice: ModelVoice;
+  card: PracticeCard;
+  item: CatalogueItem | null;
+  signal: AbortSignal;
+  along?: boolean;
+  onStage: (stage: Stage) => void;
+}): Promise<AttemptSubmission> {
+  const { scorer, voice, card, item, signal, along = false, onStage } = input;
+  if (card.kind === "shadow") {
+    onStage(along ? "along" : "listen");
+    if (!along) {
+      await playThrough(voice, card.text, signal);
+      onStage("say");
+    }
+  }
+  const onListening = card.kind === "shadow" && along ? () => void voice.play(card.text, false).catch(() => {}) : undefined;
+  const scored = await scorer.score(cardText(card), signal, onListening ? { onListening } : {});
+  return practiceSubmission(item, scored, card.kind === "pair" ? [] : card.annotations);
 }
 
 /** What to say, with the model voice at normal and slow speed. */
 export function Model({ card, voice }: { card: PracticeCard; voice: ModelVoice }) {
   const p = strings.practice;
-  const words = card.kind === "pair" ? [card.a, card.b] : [{ word: card.text, ipa: card.ipa }];
+  const words = card.kind === "pair" ? [card.a, card.b] : [{ word: card.text, ipa: card.kind === "phrase" ? card.ipa : undefined }];
+  const annotations = card.kind === "pair" ? [] : (card.annotations ?? []);
   return (
     <div class={card.kind === "pair" ? "pair" : ""}>
       {words.map((w) => (
         <div key={w.word} class="model">
-          <p class="sentence" lang="en">{w.word}</p>
+          <p class="sentence" lang="en">{withStress(w.word, annotations)}</p>
           {w.ipa && <p class="ipa muted">/{w.ipa}/</p>}
           <div class="actions">
             <button type="button" aria-label={p.listenLabel(w.word)} onClick={() => void voice.play(w.word, false)}>▶ {p.listen}</button>
@@ -100,8 +150,18 @@ export function Model({ card, voice }: { card: PracticeCard; voice: ModelVoice }
           </div>
         </div>
       ))}
+      {annotations[0] && <p class="muted small">{p.melody[annotations[0].type]}</p>}
     </div>
   );
+}
+
+/** The text with the stressed words in bold; other annotations are about the whole sentence. */
+function withStress(text: string, annotations: readonly Annotation[]) {
+  const stress = annotations.find((a) => a.type === "nuclear-stress" || a.type === "contrastive-stress");
+  const at = stress ? text.toLowerCase().search(new RegExp(`\\b${stress.at.toLowerCase()}\\b`)) : -1;
+  if (!stress || at < 0) return text;
+  const end = at + stress.at.length;
+  return <>{text.slice(0, at)}<strong>{text.slice(at, end)}</strong>{text.slice(end)}</>;
 }
 
 /** Each word's phonemes with their scores; weak ones highlighted. */

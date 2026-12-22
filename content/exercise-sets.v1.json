@@ -3,7 +3,7 @@
   "title": "Exercise sets for Targeted Practice",
   "catalogueVersion": 1,
   "phonemeSet": "azure-en-us-ipa",
-  "note": "Minimal pairs per Error Catalogue item for the first Exercise Ladder rung. Each pair is read as one recording (a then b); the item's phonemes in both words are scored. Items without pairs here practise with the catalogue's own pairs and examples.",
+  "note": "What each Exercise Ladder rung practises, per Error Catalogue item. minimalPairs: each pair is read as one recording (a then b); items without pairs practise with the catalogue's own pairs and examples. sentences are read aloud, shadowing lines are repeated after the model voice, prompts invite the item in free speech. Annotations mark where the prosodic items (I1, I2) are to be heard.",
   "items": {
     "G1": {
       "minimalPairs": [
@@ -15,6 +15,32 @@
         {"a": {"word": "tie", "ipa": "taɪ"}, "b": {"word": "die", "ipa": "daɪ"}},
         {"a": {"word": "cold", "ipa": "koʊld"}, "b": {"word": "gold", "ipa": "goʊld"}},
         {"a": {"word": "pack", "ipa": "pæk"}, "b": {"word": "back", "ipa": "bæk"}}
+      ],
+      "sentences": [
+        {"text": "The team took two days to test the payment page."},
+        {"text": "Can you push the patch to production tonight?"},
+        {"text": "Peter keeps a copy of every ticket."},
+        {"text": "We put the parcel on the top step."},
+        {"text": "Could you turn the kettle on and pour the tea?"},
+        {"text": "The company cut the cost of parking."},
+        {"text": "Two people came to pick up the tools."},
+        {"text": "Pass me the pen from the table, please."}
+      ],
+      "shadowing": [
+        {"text": "Take your time, please."},
+        {"text": "Keep an eye on the process."},
+        {"text": "Put it on the table for now."},
+        {"text": "Come and take a look."},
+        {"text": "I'll pay for the coffee."},
+        {"text": "Turn it off and turn it on again."},
+        {"text": "Talk to the people on the team."},
+        {"text": "Could you copy the top part?"}
+      ],
+      "prompts": [
+        "Describe the last time you took a trip and what you packed.",
+        "Talk about a tool your team can't work without, and what it costs you when it fails.",
+        "Tell the story of a problem that took too much time to fix.",
+        "Compare paying by card with paying in cash."
       ]
     },
     "G2": {
@@ -27,6 +53,32 @@
         {"a": {"word": "bag", "ipa": "bæg"}, "b": {"word": "back", "ipa": "bæk"}},
         {"a": {"word": "prize", "ipa": "pɹaɪz"}, "b": {"word": "price", "ipa": "pɹaɪs"}},
         {"a": {"word": "rib", "ipa": "ɹɪb"}, "b": {"word": "rip", "ipa": "ɹɪp"}}
+      ],
+      "sentences": [
+        {"text": "He said the code was good, but the build failed."},
+        {"text": "I have a big bag full of old cables."},
+        {"text": "Dave drove his kids to the beach."},
+        {"text": "The page will load once the job has finished."},
+        {"text": "We need to move the red badge to the left side."},
+        {"text": "She always leaves her keys on the fridge."},
+        {"text": "The food was cold, so we had bread instead."},
+        {"text": "He's proud of the changes he made."}
+      ],
+      "shadowing": [
+        {"text": "It's a good idea."},
+        {"text": "He said he was tired."},
+        {"text": "Leave it on the side."},
+        {"text": "I had a bad day."},
+        {"text": "These are the rules."},
+        {"text": "We've had enough food."},
+        {"text": "Close the big window."},
+        {"text": "Is that a bug or a feature?"}
+      ],
+      "prompts": [
+        "Describe what you did last weekend, from start to end.",
+        "Talk about the best advice you have ever had.",
+        "Tell the story of a bug that made you laugh.",
+        "Describe the road you used to take to school as a kid."
       ]
     },
     "G3": {
@@ -39,6 +91,32 @@
         {"a": {"word": "sit", "ipa": "sɪt"}, "b": {"word": "seat", "ipa": "sit"}},
         {"a": {"word": "hill", "ipa": "hɪl"}, "b": {"word": "heel", "ipa": "hil"}},
         {"a": {"word": "chip", "ipa": "tʃɪp"}, "b": {"word": "cheap", "ipa": "tʃip"}}
+      ],
+      "sentences": [
+        {"text": "Did you ship it this week or leave it until spring?"},
+        {"text": "We need six people in this meeting."},
+        {"text": "It's easy to miss a bit of the detail."},
+        {"text": "The list is still in the old system."},
+        {"text": "Please fill in the field before you leave."},
+        {"text": "He's sitting in the seat next to me."},
+        {"text": "This team needs a bigger office."},
+        {"text": "I think the cheap ticket is still available."}
+      ],
+      "shadowing": [
+        {"text": "Is it still in the list?"},
+        {"text": "Let's keep it simple."},
+        {"text": "I didn't see it."},
+        {"text": "Give me a minute, please."},
+        {"text": "We eat dinner at six."},
+        {"text": "It means a lot to me."},
+        {"text": "This is the easy bit."},
+        {"text": "Fill it in and leave it here."}
+      ],
+      "prompts": [
+        "Describe the last feature your team shipped this year.",
+        "Talk about three things you need to feel at ease at a meeting.",
+        "Explain what you eat in a typical week.",
+        "Describe a city you'd like to visit and what you'd like to see."
       ]
     },
     "G4": {
@@ -51,6 +129,32 @@
         {"a": {"word": "had", "ipa": "hæd"}, "b": {"word": "head", "ipa": "hɛd"}},
         {"a": {"word": "mat", "ipa": "mæt"}, "b": {"word": "met", "ipa": "mɛt"}},
         {"a": {"word": "sat", "ipa": "sæt"}, "b": {"word": "set", "ipa": "sɛt"}}
+      ],
+      "sentences": [
+        {"text": "The bad patch crashed the app last Saturday."},
+        {"text": "Can you add the tag back to the package?"},
+        {"text": "Sam had a sandwich and an apple."},
+        {"text": "The manager asked for a plan that matches the budget."},
+        {"text": "We ran the task in the back-end."},
+        {"text": "I can't stand traffic jams after work."},
+        {"text": "The black jacket has a map in the back pocket."},
+        {"text": "That magazine had a bad ad on the back."}
+      ],
+      "shadowing": [
+        {"text": "That's not that bad."},
+        {"text": "I'll add it to the backlog."},
+        {"text": "Thanks for asking."},
+        {"text": "Can I have that back?"},
+        {"text": "It happened last Saturday."},
+        {"text": "Pack your bag and catch the tram."},
+        {"text": "The cache is empty again."},
+        {"text": "Hand me the black jacket."}
+      ],
+      "prompts": [
+        "Describe a bad crash at work and how you handled it.",
+        "Talk about your plans for the next family gathering.",
+        "Describe a man or a woman you admire.",
+        "What happened on the last Saturday you had to yourself?"
       ]
     },
     "G5": {
@@ -63,6 +167,32 @@
         {"a": {"word": "hurt", "ipa": "hɝt"}, "b": {"word": "heart", "ipa": "hɑɹt"}},
         {"a": {"word": "shirt", "ipa": "ʃɝt"}, "b": {"word": "short", "ipa": "ʃɔɹt"}},
         {"a": {"word": "bird", "ipa": "bɝd"}, "b": {"word": "board", "ipa": "bɔɹd"}}
+      ],
+      "sentences": [
+        {"text": "The first version of the server was worse."},
+        {"text": "Her birthday is on the third of September."},
+        {"text": "The nurse heard the news earlier than the doctor."},
+        {"text": "We were certain the search service would work."},
+        {"text": "The user never confirmed the order."},
+        {"text": "My sister works for a larger firm."},
+        {"text": "I'd prefer to learn it in person."},
+        {"text": "Remember to turn off the computer."}
+      ],
+      "shadowing": [
+        {"text": "It works on the server."},
+        {"text": "Better late than never."},
+        {"text": "Were you at work on Thursday?"},
+        {"text": "Let me confirm it first."},
+        {"text": "I heard it was worse."},
+        {"text": "Turn right at the corner."},
+        {"text": "He's the third person to ask."},
+        {"text": "It's never too late to learn."}
+      ],
+      "prompts": [
+        "Describe your first day at work.",
+        "Talk about something you learned later than other people.",
+        "Describe a person who has taught you a lot.",
+        "Compare working from home with working in an office."
       ]
     },
     "G6": {
@@ -75,6 +205,60 @@
         {"a": {"word": "so", "ipa": "soʊ"}, "b": {"word": "saw", "ipa": "sɔ"}},
         {"a": {"word": "note", "ipa": "noʊt"}, "b": {"word": "not", "ipa": "nɑt"}},
         {"a": {"word": "road", "ipa": "ɹoʊd"}, "b": {"word": "rod", "ipa": "ɹɑd"}}
+      ],
+      "sentences": [
+        {"text": "I don't know who wrote the old code."},
+        {"text": "We talked about the cost of the whole project."},
+        {"text": "He bought a small coffee and walked home."},
+        {"text": "The office is closed, so go to the front door."},
+        {"text": "I thought the problem was the login screen."},
+        {"text": "Nobody saw the coat on the sofa."},
+        {"text": "Hold on, the box won't open."},
+        {"text": "The boss called a short stop."}
+      ],
+      "shadowing": [
+        {"text": "I don't think so."},
+        {"text": "Hold on, I'm almost home."},
+        {"text": "Go slowly, it's cold."},
+        {"text": "We talked on the phone."},
+        {"text": "It's not my job."},
+        {"text": "I saw it on the clock."},
+        {"text": "Let's go for a coffee."},
+        {"text": "I thought you wanted to go."}
+      ],
+      "prompts": [
+        "Describe the home you grew up in.",
+        "Talk about a job you wanted but didn't get.",
+        "Describe a problem you solved on your own.",
+        "Explain how to cook something you often make at home."
+      ]
+    },
+    "I1": {
+      "sentences": [
+        {"text": "I said the test server, not production.", "annotations": [{"type": "contrastive-stress", "at": "test"}]},
+        {"text": "It's not a bug, it's a feature.", "annotations": [{"type": "contrastive-stress", "at": "feature"}]},
+        {"text": "We need it today, not tomorrow.", "annotations": [{"type": "contrastive-stress", "at": "today"}]},
+        {"text": "I ordered tea, not coffee.", "annotations": [{"type": "contrastive-stress", "at": "tea"}]},
+        {"text": "The front door is locked, but the back one is open.", "annotations": [{"type": "contrastive-stress", "at": "back"}]},
+        {"text": "I finally finished the report.", "annotations": [{"type": "nuclear-stress", "at": "report"}]},
+        {"text": "Anna wrote the code, and Mark tested it.", "annotations": [{"type": "contrastive-stress", "at": "Mark"}]},
+        {"text": "She lives in the old town, not the new one.", "annotations": [{"type": "contrastive-stress", "at": "old"}]}
+      ],
+      "shadowing": [
+        {"text": "I don't know.", "annotations": [{"type": "nuclear-stress", "at": "know"}]},
+        {"text": "That's exactly what I meant.", "annotations": [{"type": "nuclear-stress", "at": "meant"}]},
+        {"text": "I did send it.", "annotations": [{"type": "contrastive-stress", "at": "did"}]},
+        {"text": "It's your turn, not mine.", "annotations": [{"type": "contrastive-stress", "at": "your"}]},
+        {"text": "Let's talk about it tomorrow.", "annotations": [{"type": "nuclear-stress", "at": "tomorrow"}]},
+        {"text": "I'd love to, but I can't.", "annotations": [{"type": "contrastive-stress", "at": "can't"}]},
+        {"text": "He's the one who called.", "annotations": [{"type": "contrastive-stress", "at": "he's"}]},
+        {"text": "Not this week, next week.", "annotations": [{"type": "contrastive-stress", "at": "next"}]}
+      ],
+      "prompts": [
+        "Correct a colleague who has mixed up three facts about your project: say what is right and what is not.",
+        "Compare two phones and make clear which one you would buy and why.",
+        "Explain a common misunderstanding about your job.",
+        "Describe how your life now differs from your life ten years ago."
       ]
     },
     "G7": {
@@ -87,6 +271,32 @@
         {"a": {"word": "much", "ipa": "mʌtʃ"}, "b": {"word": "match", "ipa": "mætʃ"}},
         {"a": {"word": "cut", "ipa": "kʌt"}, "b": {"word": "cat", "ipa": "kæt"}},
         {"a": {"word": "fun", "ipa": "fʌn"}, "b": {"word": "fan", "ipa": "fæn"}}
+      ],
+      "sentences": [
+        {"text": "The bug was stuck in the production run."},
+        {"text": "My brother comes from another country."},
+        {"text": "We had lunch and discussed the budget."},
+        {"text": "Nothing much has come up this month."},
+        {"text": "Some of the money went on the bus."},
+        {"text": "The other function does just one thing."},
+        {"text": "It was a tough month, but we had fun."},
+        {"text": "Double the number and subtract one."}
+      ],
+      "shadowing": [
+        {"text": "Just one more month."},
+        {"text": "Nothing much, really."},
+        {"text": "Come on, hurry up."},
+        {"text": "I'm stuck on the bus."},
+        {"text": "What a lovely color."},
+        {"text": "It's enough for the two of us."},
+        {"text": "Trust me, it's worth the money."},
+        {"text": "My son loves the summer."}
+      ],
+      "prompts": [
+        "Describe a bug that was fun to fix.",
+        "Talk about another country you would love to live in.",
+        "Tell the story of how your brother, sister or cousin once surprised you.",
+        "What would you do with a month off and enough money?"
       ]
     },
     "G8": {
@@ -99,6 +309,32 @@
         {"a": {"word": "kin", "ipa": "kɪn"}, "b": {"word": "king", "ipa": "kɪŋ"}},
         {"a": {"word": "sun", "ipa": "sʌn"}, "b": {"word": "sung", "ipa": "sʌŋ"}},
         {"a": {"word": "ton", "ipa": "tʌn"}, "b": {"word": "tongue", "ipa": "tʌŋ"}}
+      ],
+      "sentences": [
+        {"text": "The meeting is running long this morning."},
+        {"text": "I'm bringing something interesting to the building."},
+        {"text": "He's sending a string that is wrong."},
+        {"text": "She was singing along to a long song."},
+        {"text": "We're planning to stop using the logging tool."},
+        {"text": "The king is wearing a ring."},
+        {"text": "Testing is boring, but nothing else is working."},
+        {"text": "They're building a parking lot in the spring."}
+      ],
+      "shadowing": [
+        {"text": "I'm looking into it."},
+        {"text": "Nothing is working this morning."},
+        {"text": "How long are you staying?"},
+        {"text": "Something is going on."},
+        {"text": "I'm working on the wrong thing."},
+        {"text": "Bring it to the meeting."},
+        {"text": "Stop worrying and start living."},
+        {"text": "We're thinking of moving."}
+      ],
+      "prompts": [
+        "Describe what you are working on these days and what is going well.",
+        "Talk about what people around you are doing on a typical morning.",
+        "Describe something you enjoy doing in the evening.",
+        "Explain what is changing in your company or your city."
       ]
     },
     "G9": {
@@ -111,6 +347,32 @@
         {"a": {"word": "wail", "ipa": "weɪl"}, "b": {"word": "veil", "ipa": "veɪl"}},
         {"a": {"word": "wow", "ipa": "waʊ"}, "b": {"word": "vow", "ipa": "vaʊ"}},
         {"a": {"word": "while", "ipa": "waɪl"}, "b": {"word": "vile", "ipa": "vaɪl"}}
+      ],
+      "sentences": [
+        {"text": "We've never had a wider review."},
+        {"text": "The new version will have a very good view."},
+        {"text": "Why was every value wrong last week?"},
+        {"text": "I would vote for the wooden one."},
+        {"text": "We were waiting for the video to work."},
+        {"text": "Vera went to the village with a heavy suitcase."},
+        {"text": "The wine in this valley is very well known."},
+        {"text": "Whenever I travel, I walk a lot."}
+      ],
+      "shadowing": [
+        {"text": "Well, it's worth a visit."},
+        {"text": "We'll have to wait and see."},
+        {"text": "It was a very long week."},
+        {"text": "Which version do we want?"},
+        {"text": "I've always wanted to live there."},
+        {"text": "What would you have said?"},
+        {"text": "We went over it twice."},
+        {"text": "Wait, I have one more view."}
+      ],
+      "prompts": [
+        "Describe the view from your window and what is within walking distance.",
+        "Talk about the worst weather you have ever travelled in.",
+        "Explain what you value most in the people you work with.",
+        "Describe what you would do with a very long weekend."
       ]
     },
     "G10": {
@@ -123,6 +385,88 @@
         {"a": {"word": "politics", "ipa": "ˈpɑlətɪks"}, "b": {"word": "political", "ipa": "pəˈlɪtəkəl"}},
         {"a": {"word": "history", "ipa": "ˈhɪstɚi"}, "b": {"word": "historical", "ipa": "hɪsˈtɔɹɪkəl"}},
         {"a": {"word": "economy", "ipa": "ɪˈkɑnəmi"}, "b": {"word": "economic", "ipa": "ɛkəˈnɑmɪk"}}
+      ],
+      "sentences": [
+        {"text": "The problem was a parameter in the application."},
+        {"text": "I can develop an alternative solution."},
+        {"text": "Our company is about to open a second location."},
+        {"text": "A lot of the documentation is about the database."},
+        {"text": "The woman ordered a banana and a lemonade."},
+        {"text": "It's an important element of the agreement."},
+        {"text": "The method accepts a collection of arguments."},
+        {"text": "We had an amazing breakfast at the station."}
+      ],
+      "shadowing": [
+        {"text": "It's about a week away."},
+        {"text": "A cup of tea and a banana."},
+        {"text": "The problem is the connection."},
+        {"text": "I was about to call the police."},
+        {"text": "It's a matter of opinion."},
+        {"text": "There's a lot of information."},
+        {"text": "As a matter of fact, I agree."},
+        {"text": "It's a complicated situation."}
+      ],
+      "prompts": [
+        "Explain a complicated problem from your work to a person who knows nothing about it.",
+        "Talk about the most important decision you made last year.",
+        "Describe a famous person and their accomplishments.",
+        "Give your opinion about online education."
+      ]
+    },
+    "A1": {
+      "sentences": [
+        {"text": "The developer had to analyze the performance report."},
+        {"text": "We need to develop an alternative component."},
+        {"text": "My colleague is responsible for the architecture."},
+        {"text": "The photographer prefers natural photography."},
+        {"text": "They decided to increase the monthly budget."},
+        {"text": "The hotel offers a comfortable environment."},
+        {"text": "The analysis was more complicated than expected."},
+        {"text": "I received an invitation to the conference."}
+      ],
+      "shadowing": [
+        {"text": "It's a very interesting analysis."},
+        {"text": "I completely understand."},
+        {"text": "That's an excellent opportunity."},
+        {"text": "We're developing a new component."},
+        {"text": "It depends on the situation."},
+        {"text": "The deadline is unrealistic."},
+        {"text": "Economics is a complicated subject."},
+        {"text": "Remember to update the calendar."}
+      ],
+      "prompts": [
+        "Describe the architecture of a system you know well.",
+        "Talk about your education and how it prepared you for your career.",
+        "Describe a comfortable place where you can concentrate.",
+        "Explain what makes a good developer or a good manager."
+      ]
+    },
+    "M1": {
+      "sentences": [
+        {"text": "Check it out and let us know in an hour."},
+        {"text": "I found out about it in April."},
+        {"text": "Pick it up on our way out."},
+        {"text": "She works in an old office on Oak Avenue."},
+        {"text": "Turn it off and open it again."},
+        {"text": "Hang on a minute, I've got an idea."},
+        {"text": "Log in and look at all of our orders."},
+        {"text": "We ran out of eggs and olive oil."}
+      ],
+      "shadowing": [
+        {"text": "Pick it up."},
+        {"text": "Hold on a second."},
+        {"text": "It's an open issue."},
+        {"text": "Find out about it."},
+        {"text": "Come in and sit down."},
+        {"text": "An hour and a half."},
+        {"text": "Take it or leave it."},
+        {"text": "Think about it again."}
+      ],
+      "prompts": [
+        "Describe an evening out with friends that you still think about.",
+        "Explain step by step how to set up an account in an app you use.",
+        "Talk about an old item you keep and can't imagine giving away.",
+        "Tell the story of an accident or an awkward situation."
       ]
     },
     "G11": {
@@ -135,6 +479,88 @@
         {"a": {"word": "faith", "ipa": "feɪθ"}, "b": {"word": "face", "ipa": "feɪs"}},
         {"a": {"word": "mouth", "ipa": "maʊθ"}, "b": {"word": "mouse", "ipa": "maʊs"}},
         {"a": {"word": "then", "ipa": "ðɛn"}, "b": {"word": "den", "ipa": "dɛn"}}
+      ],
+      "sentences": [
+        {"text": "I think the third method is the best of the three."},
+        {"text": "They thought about the other threads this month."},
+        {"text": "My mother and father were both there on Thursday."},
+        {"text": "The weather in the north is worse than this."},
+        {"text": "Is there anything else worth mentioning?"},
+        {"text": "Both brothers have the same birthday this month."},
+        {"text": "The author gathered everything in the theater."},
+        {"text": "They'd rather take the path on the left."}
+      ],
+      "shadowing": [
+        {"text": "Thanks for everything."},
+        {"text": "I think that's the one."},
+        {"text": "The other day I thought of this."},
+        {"text": "Is there anything there?"},
+        {"text": "It's on the third of the month."},
+        {"text": "They're both there."},
+        {"text": "I'd rather do something else."},
+        {"text": "That's the truth."}
+      ],
+      "prompts": [
+        "Describe three things you are thankful for.",
+        "Talk about something you thought was true but was not.",
+        "Compare the weather this month with the weather last month.",
+        "Describe what your mother or father taught you."
+      ]
+    },
+    "R2": {
+      "sentences": [
+        {"text": "I want to go to the shop for some bread and milk."},
+        {"text": "We can meet at the office at ten."},
+        {"text": "This is one of the best books for a trip."},
+        {"text": "She was at home for a couple of days."},
+        {"text": "I have to send them a list of the changes."},
+        {"text": "It's faster than the old one, but not as stable."},
+        {"text": "He came from the airport and went to the hotel."},
+        {"text": "There was a lot of work for all of them."}
+      ],
+      "shadowing": [
+        {"text": "A cup of tea and a biscuit."},
+        {"text": "I was at the office."},
+        {"text": "We can do it for them."},
+        {"text": "It's as good as new."},
+        {"text": "From time to time."},
+        {"text": "I'd have to ask them."},
+        {"text": "Some of them were late."},
+        {"text": "It's better than a taxi."}
+      ],
+      "prompts": [
+        "Describe what you have to do before a trip.",
+        "Tell the story of the last film you watched, from the beginning to the end.",
+        "Talk about some of the things you bought and what they were for.",
+        "Explain how to get from your home to the nearest station."
+      ]
+    },
+    "I2": {
+      "sentences": [
+        {"text": "Is it ready for the demo?", "annotations": [{"type": "yes-no-question", "at": "Is it ready for the demo"}]},
+        {"text": "When is the next release?", "annotations": [{"type": "wh-question", "at": "When is the next release"}]},
+        {"text": "We support English, Polish, German and French.", "annotations": [{"type": "list", "at": "English, Polish, German and French"}]},
+        {"text": "Did you have a good weekend?", "annotations": [{"type": "yes-no-question", "at": "Did you have a good weekend"}]},
+        {"text": "Who are you waiting for?", "annotations": [{"type": "wh-question", "at": "Who are you waiting for"}]},
+        {"text": "I bought apples, bread, cheese and a cake.", "annotations": [{"type": "list", "at": "apples, bread, cheese and a cake"}]},
+        {"text": "Would you like something to drink?", "annotations": [{"type": "yes-no-question", "at": "Would you like something to drink"}]},
+        {"text": "Why didn't you tell me earlier?", "annotations": [{"type": "wh-question", "at": "Why didn't you tell me earlier"}]}
+      ],
+      "shadowing": [
+        {"text": "Are you sure?", "annotations": [{"type": "yes-no-question", "at": "Are you sure"}]},
+        {"text": "What do you mean?", "annotations": [{"type": "wh-question", "at": "What do you mean"}]},
+        {"text": "Red, green, blue and yellow.", "annotations": [{"type": "list", "at": "Red, green, blue and yellow"}]},
+        {"text": "Can I ask you something?", "annotations": [{"type": "yes-no-question", "at": "Can I ask you something"}]},
+        {"text": "Where have you been?", "annotations": [{"type": "wh-question", "at": "Where have you been"}]},
+        {"text": "Have you seen my keys?", "annotations": [{"type": "yes-no-question", "at": "Have you seen my keys"}]},
+        {"text": "How was your trip?", "annotations": [{"type": "wh-question", "at": "How was your trip"}]},
+        {"text": "Monday, Tuesday or Wednesday.", "annotations": [{"type": "list", "at": "Monday, Tuesday or Wednesday"}]}
+      ],
+      "prompts": [
+        "Tell an exciting story from your holidays as if to a child.",
+        "Ask an imaginary guest at least five questions about their life and work.",
+        "List what you like and what you hate about your city, and show how you feel.",
+        "Describe the best news you have ever had and how you reacted."
       ]
     },
     "G12": {
@@ -146,6 +572,116 @@
         {"a": {"word": "would", "ipa": "wʊd"}, "b": {"word": "wooed", "ipa": "wud"}},
         {"a": {"word": "stood", "ipa": "stʊd"}, "b": {"word": "stewed", "ipa": "stud"}},
         {"a": {"word": "soot", "ipa": "sʊt"}, "b": {"word": "suit", "ipa": "sut"}}
+      ],
+      "sentences": [
+        {"text": "You should put the new book in the blue room."},
+        {"text": "We took a good look at the group."},
+        {"text": "The food at school was full of sugar."},
+        {"text": "Could you push the fix through this afternoon?"},
+        {"text": "The cook moved the pudding to the cool room."},
+        {"text": "Two foxes stood in the woods by the pool."},
+        {"text": "I would choose the blue boots."},
+        {"text": "The input is too short to be useful."}
+      ],
+      "shadowing": [
+        {"text": "It could be true."},
+        {"text": "Take a good look."},
+        {"text": "I'd put it in the room."},
+        {"text": "You should do it soon."},
+        {"text": "It's too good to be true."},
+        {"text": "The pool is full."},
+        {"text": "Push it through by noon."},
+        {"text": "Who took my book?"}
+      ],
+      "prompts": [
+        "Describe a good book you would recommend.",
+        "Talk about the food you ate at school.",
+        "Describe what you should do more often and why you don't.",
+        "Explain how you would improve a room at home."
+      ]
+    },
+    "R1": {
+      "sentences": [
+        {"text": "The weather was better than we had expected."},
+        {"text": "I'm going to call you as soon as I'm finished."},
+        {"text": "It's hard to explain what happened at the meeting."},
+        {"text": "We've been waiting for the bus for an hour."},
+        {"text": "He should have told me about it before."},
+        {"text": "There's nothing we can do about it now."},
+        {"text": "The dog was asleep at the end of the garden."},
+        {"text": "I'd rather stay at home and read a book."}
+      ],
+      "shadowing": [
+        {"text": "What do you want to do?"},
+        {"text": "I'll send it to you later."},
+        {"text": "It's the best thing to do."},
+        {"text": "Tell me what you think about it."},
+        {"text": "We can talk about it later."},
+        {"text": "I was going to ask you that."},
+        {"text": "Let me know if you need a hand."},
+        {"text": "It doesn't matter to me at all."}
+      ],
+      "prompts": [
+        "Tell a story about a day when nothing went as planned.",
+        "Explain what your company does to someone you have just met.",
+        "Describe a typical working day from morning to evening.",
+        "Talk about a film or a series and why you would recommend it."
+      ]
+    },
+    "M2": {
+      "sentences": [
+        {"text": "Did you send that message last night?"},
+        {"text": "I don't know what you want me to do next week."},
+        {"text": "Would you let me know about your plans?"},
+        {"text": "Last month we moved the old data to the cloud."},
+        {"text": "Can't you just stop the first process?"},
+        {"text": "We must get back to the client next Monday."},
+        {"text": "He told you that he could help with it."},
+        {"text": "Ten people sat down on the front bench."}
+      ],
+      "shadowing": [
+        {"text": "Did you see that?"},
+        {"text": "Next day delivery."},
+        {"text": "What did you say?"},
+        {"text": "Would you mind waiting?"},
+        {"text": "I must go now."},
+        {"text": "Last but not least."},
+        {"text": "It was the best part."},
+        {"text": "Don't you think so?"}
+      ],
+      "prompts": [
+        "Tell me what you did last week, day by day.",
+        "Describe a request you had to refuse and what you said.",
+        "Talk about what you must do next month.",
+        "Give advice to someone who has just moved to your city."
+      ]
+    },
+    "G13": {
+      "sentences": [
+        {"text": "The red car is around the corner."},
+        {"text": "She should check the whole schedule."},
+        {"text": "The new channel is really useful for children."},
+        {"text": "Tell Helen that the oil bill is wrong."},
+        {"text": "A large church stood behind the old bridge."},
+        {"text": "He usually shares the full results in January."},
+        {"text": "Our English teacher has a cold."},
+        {"text": "The whole room fell silent when he arrived."}
+      ],
+      "shadowing": [
+        {"text": "Shall we change the channel?"},
+        {"text": "He's really helpful."},
+        {"text": "All right, tell him."},
+        {"text": "I'm sure she's here."},
+        {"text": "The hall is full."},
+        {"text": "Which hotel is cheaper?"},
+        {"text": "Read the whole thing."},
+        {"text": "Children should rest."}
+      ],
+      "prompts": [
+        "Describe a place where you used to play as a child.",
+        "Talk about a change that really helped your health.",
+        "Describe your home town to a visitor.",
+        "Tell the story of a train or a car journey you remember well."
       ]
     }
   }

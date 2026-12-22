@@ -32,6 +32,8 @@ After sign-in the app opens on the **Error Profile** (from diagnoses and Free Pr
 
 **Conversation** is a talk with Claude in a work or everyday scenario (one of 30 built in, one from your own topic, or one Claude suggests): every utterance is scored and counts as Free Practice, weak words are underlined and can be practised on the spot or in a round at the end. After a recording with a weak sound Claude gives a short tip in Polish, with links to the word in YouGlish and PlayPhrase.
 
+**Targets** shows the errors being worked on; practice follows the Exercise Ladder: minimal pairs, sentences read aloud, shadowing (after the model voice, or along with it in headphones) and free response to a topic.
+
 **Quick round** mixes cards of the active Targets with Word List words: one tap records, a weak card comes back three cards later, and every card counts towards promotion even if the round stops early.
 
 The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **Settings** has the opt-out from the two recordings kept for a human rating.

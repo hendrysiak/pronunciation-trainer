@@ -59,7 +59,7 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
   }
 
   return {
-    async score(referenceText, signal, { withAudio = false } = {}) {
+    async score(referenceText, signal, { withAudio = false, onListening } = {}) {
       const { sdk, recognizer, stream, close } = await open(referenceText, signal);
       const recording = withAudio ? recordStream(stream) : null;
       // Azure bills the audio it receives: from now until the result.
@@ -73,6 +73,7 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
             recognizer.recognizeOnceAsync(resolve, (details) =>
               reject(new ScoreError({ kind: "azure", code: "error", details: String(details) })),
             );
+            onListening?.();
           },
         );
 

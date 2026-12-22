@@ -4,6 +4,7 @@ import {
   loadExerciseSets,
   practiceCards,
   SELF_ASSESSMENTS,
+  SESSION_CARDS,
   sessionCards,
   SUBMISSION_LIMITS,
   type AttemptSubmission,
@@ -20,6 +21,7 @@ import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitPractice, type PracticeResult } from "./api";
 import { Card } from "./Card";
+import { FreeResponse } from "./FreeResponse";
 import type { ModelVoice } from "./model-voice";
 
 const catalogue = loadCatalogue(catalogueJson);
@@ -33,8 +35,8 @@ type Stage =
   | { kind: "done"; body: PracticeResponse };
 
 /**
- * One Targeted Practice session on the minimal-pairs rung: a few cards, each
- * heard from the model voice (normal or slow), recorded and scored on the
+ * One Targeted Practice session on the Target's rung: a few pairs, sentences or
+ * lines to shadow, or topics to speak about, each recorded and scored on the
  * Target's sounds, with a tip from Claude. At the end the session is sent once;
  * the server scores it again and may move the Target up.
  */
@@ -49,7 +51,15 @@ export function Practice(props: {
   const { target, apiUrl, signIn, scorer, voice, onDone } = props;
   const p = strings.practice;
   const item = catalogueItem(catalogue, target.code);
-  const cards = useMemo(() => sessionCards(practiceCards(catalogue, sets, target.code), target.sessionCount), [target.code, target.sessionCount]);
+  // On the last rung a session is a few topics to speak about instead of cards.
+  const { cards, prompts } = useMemo(() => {
+    const part = <T,>(all: readonly T[]) => sessionCards(all, target.sessionCount, SESSION_CARDS[target.rung]);
+    return {
+      cards: part(practiceCards(catalogue, sets, target.code, target.rung)),
+      prompts: target.rung === "free-response" ? part(sets.items[target.code]?.prompts ?? []) : [],
+    };
+  }, [target.code, target.rung, target.sessionCount]);
+  const count = cards.length + prompts.length;
   const sessionId = useMemo(() => crypto.randomUUID(), []);
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>({ kind: "cards" });
@@ -79,21 +89,37 @@ export function Practice(props: {
   }
 
   function next() {
-    if (index + 1 < cards.length) return setIndex(index + 1);
+    if (index + 1 < count) return setIndex(index + 1);
     if (attempts.current.length === 0) return onDone();
     if (item.measure === "indicative") return setStage({ kind: "self" });
     void send(null);
   }
 
+  const nextLabel = index + 1 === count ? p.finish : p.next;
+
   return (
     <section class="card practice">
       <h2>{p.title(target.title)}</h2>
+      {stage.kind === "cards" && prompts[index] && (
+        <FreeResponse
+          key={index}
+          prompt={prompts[index]!}
+          title={p.prompt(index + 1, count)}
+          nextLabel={nextLabel}
+          item={item}
+          apiUrl={apiUrl}
+          scorer={scorer}
+          signIn={signIn}
+          keep={(submissions) => attempts.current.push(...submissions)}
+          next={next}
+        />
+      )}
       {stage.kind === "cards" && cards[index] && (
         <Card
           key={index}
           card={cards[index]!}
-          title={p.card(index + 1, cards.length)}
-          nextLabel={index + 1 === cards.length ? p.finish : p.next}
+          title={p.card(index + 1, count)}
+          nextLabel={nextLabel}
           item={item}
           apiUrl={apiUrl}
           scorer={scorer}

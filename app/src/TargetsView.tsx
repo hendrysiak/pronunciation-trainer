@@ -1,4 +1,4 @@
-import { CARDS_PER_SESSION, type TargetView } from "@pronunciation-trainer/core";
+import { SESSION_CARDS, type TargetView } from "@pronunciation-trainer/core";
 import { strings } from "./strings";
 
 /** The active Targets: each one's rung on the Exercise Ladder and its last score against the threshold. */
@@ -33,17 +33,13 @@ export function TargetsView({ targets, practise }: { targets: TargetView[]; prac
                 </>
               )}
               {target.passedInARow > 0 && <p class="small">{t.inARow(target.passedInARow)}</p>}
-              {target.roundCards > 0 && <p class="small">{t.roundCards(target.roundCards, CARDS_PER_SESSION)}</p>}
+              {target.roundCards > 0 && <p class="small">{t.roundCards(Math.min(target.roundCards, SESSION_CARDS[target.rung]), SESSION_CARDS[target.rung])}</p>}
               {target.measure === "indicative" && <p class="muted small">{t.indicativeRule}</p>}
               <p class="muted small">{target.code}</p>
-              {target.rung === "minimal-pairs" ? (
-                practise && (
-                  <div class="actions">
-                    <button type="button" class="primary" onClick={() => practise(target)}>{t.practise}</button>
-                  </div>
-                )
-              ) : (
-                <p class="muted small">{t.practiseLater}</p>
+              {practise && (
+                <div class="actions">
+                  <button type="button" class="primary" onClick={() => practise(target)}>{t.practise}</button>
+                </div>
               )}
             </li>
           ))}

@@ -16,6 +16,7 @@ import {
   recordCard,
   ROUND_CARDS,
   SCHEMA_VERSION,
+  SESSION_CARDS,
   targetViews,
   type AttemptSubmission,
   type RoundCard,
@@ -34,7 +35,7 @@ const NOW = new Date("2026-12-22T10:00:00Z");
 const context = { catalogue, settings: defaultSettings(), lexicon: loadLexicon(lexiconJson), now: NOW };
 
 const word = (text: string): RoundCard => ({ card: { kind: "phrase", text }, target: null, returns: 0 });
-const texts = (queue: RoundCard[]) => queue.map((c) => (c.card.kind === "phrase" ? c.card.text : `${c.card.a.word}/${c.card.b.word}`));
+const texts = (queue: RoundCard[]) => queue.map((c) => (c.card.kind === "pair" ? `${c.card.a.word}/${c.card.b.word}` : c.card.text));
 
 describe("buildRound", () => {
   const build = (targets: { code: string; rung: Rung }[]) => buildRound({ catalogue, sets, wordList, targets, random: () => 0.3 });
@@ -44,6 +45,12 @@ describe("buildRound", () => {
     expect(round).toHaveLength(ROUND_CARDS);
     expect(round.slice(0, 6).map((c) => c.target?.code ?? "word")).toEqual(["G3", "G4", "word", "G3", "G4", "word"]);
     expect(new Set(texts(round)).size).toBe(ROUND_CARDS);
+  });
+
+  it("takes the cards of the Target's rung, and leaves out one on free response", () => {
+    const round = build([{ code: "G3", rung: "shadowing" }, { code: "G4", rung: "free-response" }]);
+    expect(round.filter((c) => c.target).every((c) => c.card.kind === "shadow" && c.target!.code === "G3")).toBe(true);
+    expect(round.slice(0, 2).map((c) => c.target?.code ?? "word")).toEqual(["G3", "word"]);
   });
 
   it("holds only words when there are no Targets yet", () => {
@@ -132,6 +139,14 @@ describe("recordCard", () => {
     expect(promotion).toEqual({ code: "G3", from: "minimal-pairs", to: "reading-aloud" });
     const late = cards(targets, "G3", 50, 50, 90);
     expect(late.targets).toBe(targets);
+  });
+
+  it("needs as many cards as a session has on the rung", () => {
+    let targets = active("G3", "reading-aloud");
+    for (let n = 1; n <= SESSION_CARDS["reading-aloud"]; n++) {
+      ({ targets } = recordCard(targets, { cardId: `round-0001-${n}`, code: "G3", rung: "reading-aloud", attempts: [said("G3", 90)] }, context));
+    }
+    expect(targets.active[0]).toMatchObject({ practised: 1, sessions: [{ rung: "reading-aloud", passed: true }] });
   });
 
   it("counts a card sent again once, also the one that finished a session", () => {
