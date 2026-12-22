@@ -457,7 +457,6 @@
         }
       ],
       "rationale": "Usefulness medium: incident reports and stories. Avoidance high: Polish has no perfect and marks the order by context or already. Not found in the parts of the English Grammar Profile that could be read; Exam English puts it at B2, so B2 is an estimate.",
-      "grammarCode": "GR2",
       "sources": [
         8,
         10
@@ -474,7 +473,7 @@
       "priority": "medium-high",
       "register": "neutral",
       "registerNote": "Neutralne; be likely to pasuje też do raportów, bound to częściej słychać w rozmowie.",
-      "explanation": "Prognoza w jednym czasowniku. \"It's bound to fail\" = na pewno się nie uda, to nieuniknione. \"It's likely to take longer\" = prawdopodobnie potrwa dłużej. Zastępują \"for sure\" i \"probably\", których Polacy używają prawie zawsze. Podmiotem jest rzecz lub osoba, nie \"it\": \"They're likely to say no\".",
+      "explanation": "Prognoza w jednym czasowniku. \"It's bound to fail\" = na pewno się nie uda, to nieuniknione. \"It's likely to take longer\" = prawdopodobnie potrwa dłużej. Zastępują \"for sure\" i \"probably\", których Polacy używają prawie zawsze. Podmiotem może być osoba, rzecz albo it, a dalej idzie od razu to + czasownik: \"They're likely to say no\", nie \"It is bound that they…\".",
       "examples": [
         "Something's bound to go wrong on a Friday release.",
         "It's likely to take longer than we think.",
@@ -638,7 +637,6 @@
         }
       ],
       "rationale": "Usefulness high: it opens a topic in any conversation. Avoidance medium: jeśli chodzi o is so common in Polish that learners look for something, but often pick in case of or about. English Vocabulary Profile: C1 [3].",
-      "grammarCode": "GR11",
       "sources": [
         3
       ]
@@ -887,6 +885,10 @@
         {
           "text": "now and again",
           "variant": true
+        },
+        {
+          "text": "every so often",
+          "variant": true
         }
       ],
       "fits": "The Learner says how often something happens, irregularly and not often, usually with sometimes or from time to time.",
@@ -946,6 +948,22 @@
         {
           "text": "taken for granted",
           "variant": true
+        },
+        {
+          "text": "take for granted",
+          "variant": true
+        },
+        {
+          "text": "takes for granted",
+          "variant": true
+        },
+        {
+          "text": "took for granted",
+          "variant": true
+        },
+        {
+          "text": "taking for granted",
+          "variant": true
         }
       ],
       "fits": "The Learner talks about something people do not appreciate until it is gone, or an assumption nobody checked.",
@@ -1004,6 +1022,10 @@
         },
         {
           "text": "off the top of their heads",
+          "variant": true
+        },
+        {
+          "text": "off the top of our heads",
           "variant": true
         }
       ],
@@ -1141,7 +1163,6 @@
         }
       ],
       "rationale": "Usefulness medium: deadlines come up often, but the simple future usually does the job. Avoidance medium: nothing in Polish asks for it, though the form is taught. English Grammar Profile: B2 [1].",
-      "grammarCode": "GR14",
       "sources": [
         1
       ]
@@ -1346,6 +1367,30 @@
         },
         {
           "text": "as far as I can see"
+        },
+        {
+          "text": "as far as I could tell",
+          "variant": true
+        },
+        {
+          "text": "as far as I could see",
+          "variant": true
+        },
+        {
+          "text": "as far as we can tell",
+          "variant": true
+        },
+        {
+          "text": "as far as we can see",
+          "variant": true
+        },
+        {
+          "text": "as far as we could tell",
+          "variant": true
+        },
+        {
+          "text": "as far as we could see",
+          "variant": true
         }
       ],
       "fits": "The Learner reports a finding or a conclusion with some doubt, often with I think, it seems or in my opinion about a fact.",
@@ -1610,6 +1655,10 @@
         },
         {
           "text": "gets the hang of",
+          "variant": true
+        },
+        {
+          "text": "gotten the hang of",
           "variant": true
         }
       ],

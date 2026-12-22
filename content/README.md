@@ -73,7 +73,7 @@ Each item is a `phrase` (code `RP` plus a number) or a `structure` (`RS` plus a 
 
 - `explanation` and `registerNote` are in Polish, shown on the item's card; the rest is in English.
 - `cefr` is mostly B2 or C1 (research note 66 explains the B1 and C2 items), and `levelBasis` says where it was found: `english-grammar-profile`, `english-vocabulary-profile`, or `unconfirmed` for an estimate.
-- `forms` (phrases only) are the wordings that count as a use. The core's `containsForm` looks for one as whole words, ignoring case, punctuation and quote style; `…` stands for one to six words (`take … for granted`). A form must appear in one of the examples unless it has `"variant": true`.
+- `forms` (phrases only) are the wordings that count as a use. The core's `containsForm` looks for one as whole words within one sentence, ignoring case, punctuation and quote style; `…` stands for one to six words (`take … for granted`). A form must appear in one of the examples unless it has `"variant": true`.
 - `fits` says where in a conversation the item fits, for the model that finds chances.
 - `grammarCode` links to the Grammar Catalogue item that covers errors in the same form. The item waits while that one is an active Grammar Target, so link only when both are about the same form.
 

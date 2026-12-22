@@ -54,12 +54,12 @@ Level basis: EGP, EVP, or *unconfirmed* (an estimate).
 | RS7 | Would to soften: I'd say, I would strongly recommend | C1 | EGP | high | medium | medium–high | neutral | — | [2][7] |
 | RS8 | Commenting which-clause: …, which means… | B2 | EGP | high | medium | medium–high | neutral | — | [1][7] |
 | RS9 | Rather than + -ing | B2 | EGP | high | medium | medium–high | neutral | — | [1] |
-| RS10 | Past perfect continuous: had been doing | B2 | *unconfirmed* | medium | high | medium–high | neutral | GR2 | [8][10] |
+| RS10 | Past perfect continuous: had been doing | B2 | *unconfirmed* | medium | high | medium–high | neutral | — | [8][10] |
 | RS11 | Be bound to / be likely to | B2 | EGP | medium | high | medium–high | neutral | — | [1] |
 | RS12 | As if / as though + clause | B2 | EGP | medium | high | medium–high | neutral | — | [1] |
 | RS13 | Was about to / was supposed to | B2 | EGP | high | medium | medium–high | neutral | — | [1] |
 | RS14 | Alternatives to if: unless, as long as, provided, otherwise | B2 | EGP | high | medium | medium–high | neutral | GR14 | [1] |
-| RP3 | When it comes to… | C1 | EVP | high | medium | medium–high | neutral | GR11 | [3] |
+| RP3 | When it comes to… | C1 | EVP | high | medium | medium–high | neutral | — | [3] |
 | RP4 | Come up with | B2 | EVP | high | medium | medium–high | neutral | — | [4][5] |
 | RP5 | Might as well | B2 | EVP | high | medium | medium–high | neutral | — | [1][4] |
 | RP6 | The other way around | B2 | EVP | high | medium | medium–high | neutral | — | [4][6] |
@@ -70,7 +70,7 @@ Level basis: EGP, EVP, or *unconfirmed* (an estimate).
 | RP11 | Off the top of my head | C1 | *unconfirmed* | medium | high | medium–high | informal | — | [7] |
 | RP12 | Boil down to | C1 | *unconfirmed* | medium | high | medium–high | neutral | — | [5] |
 | RP13 | Let alone | C1 | EVP | medium | high | medium–high | neutral | — | [4] |
-| RS15 | Future perfect: will have done by… | B2 | EGP | medium | medium | medium | neutral | GR14 | [1] |
+| RS15 | Future perfect: will have done by… | B2 | EGP | medium | medium | medium | neutral | — | [1] |
 | RS16 | Future continuous to ask politely: Will you be joining us? | B2 | EGP | medium | medium | medium | neutral | — | [1] |
 | RS17 | Would for past habits | B2 | EGP | medium | medium | medium | neutral | — | [2] |
 | RS18 | The more…, the more… | B2 | EVP | medium | medium | medium | neutral | — | [4] |

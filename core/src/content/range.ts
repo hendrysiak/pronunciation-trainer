@@ -89,9 +89,16 @@ function tokens(text: string): string[] {
   return text.toLowerCase().replace(/[’‘]/g, "'").match(/…|[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
 }
 
-/** Whether `sentence` contains the form as whole words, ignoring case, punctuation and quote style. */
-export function containsForm(sentence: string, form: string): boolean {
+/**
+ * Whether `text` contains the form as whole words within one sentence, ignoring
+ * case, punctuation and quote style.
+ */
+export function containsForm(text: string, form: string): boolean {
   const wanted = tokens(form);
+  return wanted.length > 0 && text.split(/[.!?]+(?=["'”’)]*(?:\s|$))/).some((sentence) => sentenceContains(sentence, wanted));
+}
+
+function sentenceContains(sentence: string, wanted: readonly string[]): boolean {
   // The slot mark has a meaning only in the form: a transcript may use it for a pause.
   const words = tokens(sentence).filter((w) => w !== SLOT);
   const matchesAt = (w: number, f: number): boolean => {
@@ -102,7 +109,7 @@ export function containsForm(sentence: string, form: string): boolean {
     }
     return false;
   };
-  return wanted.length > 0 && words.some((_, start) => matchesAt(start, 0));
+  return words.some((_, start) => matchesAt(start, 0));
 }
 
 /**

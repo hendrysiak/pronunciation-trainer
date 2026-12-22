@@ -94,6 +94,12 @@ describe("containsForm", () => {
     expect(containsForm("I took one two three four five six seven for granted.", "took … for granted")).toBe(false);
   });
 
+  it("does not match across the end of a sentence", () => {
+    expect(containsForm("Is it safe? No. Wonder why.", "no wonder")).toBe(false);
+    expect(containsForm("I take it. Later we paid for granted.", "take … for granted")).toBe(false);
+    expect(containsForm("It crashed. No wonder! It was version 2.0 again.", "no wonder")).toBe(true);
+  });
+
   it("skips a pause the transcript marks with an ellipsis", () => {
     expect(containsForm("It went back … and forth.", "back and forth")).toBe(true);
   });
