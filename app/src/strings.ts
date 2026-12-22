@@ -26,7 +26,7 @@ export const strings = {
   usageUnknown: "Azure usage this month is not available.",
 
   // Navigation
-  nav: { profile: "Error Profile", reading: "Reading Room", test: "Scoring test" },
+  nav: { profile: "Error Profile", targets: "Targets", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Error Profile screen
@@ -64,6 +64,69 @@ export const strings = {
     server: (status: number) => `The server answered with an error (${status}).`,
   },
   reload: "Reload",
+
+  // Targets screen
+  targets: {
+    title: "Targets",
+    intro: "The errors you are working on now, picked from your Error Profile: most important first, at most one indicative.",
+    empty: "No Targets yet. They are picked from your Error Profile after your first Pronunciation Diagnosis.",
+    rung: (n: number, count: number, name: string) => `Step ${n} of ${count}: ${name}`,
+    rungs: {
+      "minimal-pairs": "minimal pairs",
+      "reading-aloud": "reading aloud",
+      shadowing: "shadowing",
+      "free-response": "free response",
+    } as Record<string, string>,
+    score: (score: number, threshold: number) => `Last session: ${Math.round(score)} (moves up at ${threshold})`,
+    noScore: (threshold: number) => `No practice yet. Moves up at ${threshold} in two sessions in a row.`,
+    scoreLabel: "Last session score against the threshold",
+    demoted: "back after a check",
+  },
+
+  // Pronunciation Diagnosis
+  diagnosis: {
+    cardTitle: "Pronunciation Diagnosis",
+    cardBody: "About 10 minutes: read a short text, say some words, speak freely and answer two questions. You can pause and continue later today.",
+    start: "Start diagnosis",
+    resume: "Continue today's diagnosis",
+    loading: "Preparing your diagnosis…",
+    progress: (done: number, total: number) => `${done} of ${total} parts done`,
+    progressLabel: "Diagnosis progress",
+    pause: "Pause",
+    pauseHint: "Paused parts are kept. Continue any time today.",
+    chunkTitle: (n: number, count: number) => `Read aloud (${n} of ${count})`,
+    chunkHint: "Read it naturally, as you would in a meeting.",
+    wordsTitle: (n: number, count: number) => `Say the words (${n} of ${count})`,
+    wordsHint: "Say each word clearly, with a short pause between them.",
+    freeTitle: "Speak freely for 1–2 minutes",
+    freeHint: (min: number, max: number) =>
+      `Talk about the topic below. Keep going for at least ${min / 60} minute; recording stops by itself after ${max / 60} minutes.`,
+    freeStart: "Start speaking",
+    freeStop: "I'm done",
+    freeElapsed: (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`,
+    freeTooShort: "Try to speak for at least a minute.",
+    freeHeard: "Azure heard",
+    record: "Record",
+    recordAgain: "Record again",
+    submit: "Use this recording",
+    submitting: "Saving…",
+    scoreLine: (score: number) => `Pronunciation ${Math.round(score)}`,
+    questionsTitle: "Two questions",
+    repeatQuestion: "How often do people ask you to repeat what you said?",
+    repeatOptions: { never: "Never", rarely: "Rarely", sometimes: "Sometimes", often: "Often" } as Record<string, string>,
+    confidenceQuestion: "How confident do you feel speaking English? (1 = not at all, 5 = very)",
+    saveAnswers: "Save answers",
+    finishing: "Updating your Error Profile…",
+    failure: {
+      "signed-out": "Your sign-in has expired. Sign in again, then continue.",
+      unreachable: "The trainer's server did not answer. Check your connection and try again.",
+      expired: "This diagnosis was started on another day and cannot be continued. Start a new one.",
+      daily_limit: "Today's limit for the diagnosis is reached. Continue tomorrow.",
+      storage_not_configured: "The server has no data repo set up yet, so a diagnosis cannot be stored.",
+      server: (status: number) => `The server answered with an error (${status}).`,
+    },
+    back: "Back",
+  },
 
   // Reading Room
   reading: {

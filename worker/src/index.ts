@@ -1,7 +1,10 @@
-import { loadCatalogue } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadTopics, loadWordList } from "@pronunciation-trainer/core";
 import catalogueJson from "../../content/error-catalogue.v1.json";
+import passageJson from "../../content/diagnostic-passage.v1.json";
+import topicsJson from "../../content/free-speech-topics.v1.json";
+import wordListJson from "../../content/word-list.v1.json";
 import { createAccessVerifier, type AccessVerifier } from "./access";
-import { handle, notConfigured } from "./app";
+import { handle, notConfigured, type Deps } from "./app";
 import { readConfig, type Env } from "./config";
 import { createGutenbergCatalogue } from "./book-catalogue";
 import { createDataStore } from "./data-store";
@@ -18,6 +21,7 @@ interface Bindings extends Env {
 
 // Validated once per isolate; a broken catalogue fails loudly at the first request.
 let catalogue: ReturnType<typeof loadCatalogue> | undefined;
+let content: Deps["content"] | undefined;
 
 // One verifier per isolate, so the Access keys are cached between requests.
 let verifier: { key: string; value: AccessVerifier } | undefined;
@@ -38,11 +42,16 @@ export default {
     }
     const speechTokens = config.azureSpeech && createAzureSpeechTokens(config.azureSpeech);
     catalogue ??= loadCatalogue(catalogueJson);
+    content ??= {
+      passage: loadPassage(passageJson, catalogue),
+      wordList: loadWordList(wordListJson, catalogue),
+      topics: loadTopics(topicsJson),
+    };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });
     const reading = storage && createReadingStore(storage);
     const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
-    return handle(req, { verifier: verifier.value, config, catalogue, speechTokens, data, reading, books, limiter });
+    return handle(req, { verifier: verifier.value, config, catalogue, content, speechTokens, data, reading, books, limiter });
   },
 } satisfies ExportedHandler<Bindings>;

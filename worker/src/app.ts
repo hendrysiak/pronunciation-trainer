@@ -1,7 +1,16 @@
 import {
+  applyDiagnosisUpdate,
   azureUsage,
+  DiagnosisConflict,
+  diagnosisSummary,
   errorProfile,
   InvalidSubmission,
+  isResumable,
+  newDiagnosis,
+  parseDiagnosisUpdate,
+  planDiagnosis,
+  targetViews,
+  withDiagnosis,
   parseSubmissions,
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
@@ -10,7 +19,12 @@ import {
   toRecord,
   type AzureUsage,
   type Catalogue,
+  type DiagnosisRecord,
+  type DiagnosisResponse,
   type LearnerState,
+  type Passage,
+  type Topics,
+  type WordList,
   type StateResponse,
   type SessionInfo,
 } from "@pronunciation-trainer/core";
@@ -18,6 +32,7 @@ import type { AccessVerifier } from "./access";
 import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
+import { WriteConflict } from "./storage";
 import type { Limiter } from "./limits";
 import type { ReadingStore } from "./reading-store";
 import type { SpeechTokens } from "./speech-tokens";
@@ -27,6 +42,8 @@ export interface Deps {
   config: Config;
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
+  /** What a Pronunciation Diagnosis is made of. */
+  content: { passage: Passage; wordList: WordList; topics: Topics };
   /** Null when the Azure key or region is not set. */
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
@@ -81,9 +98,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         throw error;
       }
       const createdAt = now(deps);
-      const records = submissions.map((s) =>
-        toRecord(s, { id: (deps.newId ?? (() => crypto.randomUUID()))(), learnerId: deps.config.learnerId, createdAt }),
-      );
+      const records = submissions.map((s) => toRecord(s, { id: newId(deps), learnerId: deps.config.learnerId, createdAt }));
       let state;
       try {
         ({ state } = await deps.data.appendAttempts(records));
@@ -124,6 +139,98 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         return json({ error: "storage_unavailable" }, 502);
       }
     },
+  },
+  "/diagnoses": {
+    // Resumes today's unfinished diagnosis (200) or starts a new one (201).
+    POST: (_req, { deps }) =>
+      withData(deps, "diagnosis not started", async (data) => {
+        const at = now(deps);
+        const { passage, wordList, topics } = deps.content;
+        const state = await data.readState();
+        const open = [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passage.version);
+        const found = open && (await data.readDiagnosis(open.id));
+        if (found && isResumable(found.record, at)) return json(diagnosisBody(found.record, deps));
+
+        const completed = state.diagnoses.filter((d) => d.completedAt !== null).length;
+        const plan = planDiagnosis({ passage, wordList, topics, targets: state.targets, completed });
+        const record = newDiagnosis(plan, {
+          id: newId(deps),
+          learnerId: deps.config.learnerId,
+          catalogueVersion: deps.catalogue.version,
+          now: at,
+        });
+        // Listed in the state first, so a diagnosis that exists can always be found to resume.
+        // (A listed one whose record failed to write is not found, and the next start makes a new one.)
+        await data.updateState((s) => withDiagnosis(s, diagnosisSummary(record)));
+        await data.writeDiagnosis(record, null);
+        return json(diagnosisBody(record, deps), 201);
+      }),
+  },
+  "/diagnoses/:id": {
+    PATCH: (req, { deps, params }) =>
+      withData(deps, "diagnosis not updated", async (data) => {
+        const found = await data.readDiagnosis(params.id!);
+        if (!found) return json({ error: "not_found" }, 404);
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const { passage } = deps.content;
+        if (found.record.plan.passageVersion !== passage.version) return json({ error: "expired" }, 409);
+        let update;
+        try {
+          update = parseDiagnosisUpdate(body.value, found.record, passage);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_update", details: error.message }, 400);
+          throw error;
+        }
+
+        // Completed before, but the state may have missed it (its write failed): list it again.
+        if (update.kind === "complete" && found.record.completedAt !== null) {
+          const done = found.record;
+          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
+          return json(diagnosisBody(done, deps));
+        }
+
+        const at = now(deps);
+        let next: DiagnosisRecord;
+        try {
+          next = applyDiagnosisUpdate(found.record, update, at);
+        } catch (error) {
+          if (error instanceof DiagnosisConflict) return json({ error: error.reason }, 409);
+          throw error;
+        }
+
+        if (update.kind === "part") {
+          // The Attempts first: a part marked done must never lack its Attempts. Their ids
+          // name the part, so a retry after a failed record write does not store them twice.
+          const part = update.part;
+          const key = part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
+          const records = update.attempts.map((s, i) =>
+            toRecord(s, { id: `${found.record.id}-${key}-${i}`, learnerId: deps.config.learnerId, createdAt: at, diagnosisId: found.record.id }),
+          );
+          await data.appendAttempts(records);
+        }
+        try {
+          await data.writeDiagnosis(next, found.sha);
+        } catch (error) {
+          if (!(error instanceof WriteConflict)) throw error;
+          // Another device changed it: apply the update to the newer record once.
+          const again = await data.readDiagnosis(found.record.id);
+          if (!again) throw error;
+          try {
+            next = applyDiagnosisUpdate(again.record, update, at);
+          } catch (conflict) {
+            if (conflict instanceof DiagnosisConflict) return json({ error: conflict.reason }, 409);
+            throw conflict;
+          }
+          await data.writeDiagnosis(next, again.sha);
+        }
+
+        if (update.kind === "complete") {
+          const done = next;
+          await data.updateState((s) => withDiagnosis(s, diagnosisSummary(done)));
+        }
+        return json(diagnosisBody(next, deps));
+      }),
   },
   "/reading/search": {
     GET: async (req, { deps }) => {
@@ -204,7 +311,30 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 /** Body of `GET /state`: the stored state and what is derived from it at this moment. */
 function stateBody(state: LearnerState, deps: Deps): StateResponse {
   const at = now(deps);
-  return { state, azureUsage: azureUsage(state, at), errorProfile: errorProfile(deps.catalogue, state, at) };
+  const passageVersion = deps.content.passage.version;
+  return {
+    state,
+    azureUsage: azureUsage(state, at),
+    errorProfile: errorProfile(deps.catalogue, state, at),
+    targets: targetViews(deps.catalogue, state.targets, state.settings),
+    openDiagnosis: [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passageVersion) ?? null,
+  };
+}
+
+function diagnosisBody(diagnosis: DiagnosisRecord, deps: Deps): DiagnosisResponse {
+  const { passage } = deps.content;
+  return { diagnosis, passage: { version: passage.version, title: passage.title, chunks: passage.chunks.map((c) => c.text) } };
+}
+
+/** Runs a handler that needs the data repo; storage failures are a 502. */
+async function withData(deps: Deps, what: string, run: (data: DataStore) => Promise<Response>): Promise<Response> {
+  if (!deps.data) return json({ error: "storage_not_configured" }, 503);
+  try {
+    return await run(deps.data);
+  } catch (error) {
+    console.warn(`data: ${what}`, String(error));
+    return json({ error: "storage_unavailable" }, 502);
+  }
 }
 
 /** Runs a Reading Room handler with its store; storage failures are a 502, as for Attempts. */
@@ -247,6 +377,10 @@ function matchRoute(pathname: string): { pattern: string; params: Record<string,
 
 function now(deps: Deps): Date {
   return deps.now?.() ?? new Date();
+}
+
+function newId(deps: Deps): string {
+  return (deps.newId ?? (() => crypto.randomUUID()))();
 }
 
 /** This month's Azure usage, or null when the data repo is not set up or not reachable. */

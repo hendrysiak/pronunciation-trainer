@@ -1,13 +1,13 @@
-import type { ErrorProfile, ProfileEntry } from "@pronunciation-trainer/core";
+import type { DiagnosisSummary, ErrorProfile, ProfileEntry, TargetView } from "@pronunciation-trainer/core";
 
 export type ProfileState =
-  | { kind: "loaded"; profile: ErrorProfile }
+  | { kind: "loaded"; profile: ErrorProfile; targets: TargetView[]; openDiagnosis: DiagnosisSummary | null }
   | { kind: "signed-out" }
   | { kind: "unreachable" }
   /** e.g. storage_not_configured (503), storage_unavailable (502). */
   | { kind: "error"; status: number; error: string | null };
 
-/** Reads the current Error Profile from `GET /state`. */
+/** Reads the current Error Profile, the active Targets and today's open diagnosis from `GET /state`. */
 export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...args) => fetch(...args)): Promise<ProfileState> {
   let res: Response;
   try {
@@ -23,8 +23,11 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
   const fields = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
   if (!res.ok) return { kind: "error", status: res.status, error: typeof fields.error === "string" ? fields.error : null };
   const profile = fields.errorProfile;
-  if (!isProfile(profile)) return { kind: "error", status: res.status, error: "unreadable" };
-  return { kind: "loaded", profile };
+  if (!isProfile(profile) || !Array.isArray(fields.targets)) return { kind: "error", status: res.status, error: "unreadable" };
+  const open = fields.openDiagnosis;
+  const openDiagnosis =
+    typeof open === "object" && open !== null && typeof (open as DiagnosisSummary).id === "string" ? (open as DiagnosisSummary) : null;
+  return { kind: "loaded", profile, targets: fields.targets as TargetView[], openDiagnosis };
 }
 
 function isProfile(value: unknown): value is ErrorProfile {

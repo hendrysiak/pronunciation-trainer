@@ -1,5 +1,7 @@
+import type { DiagnosisRecord, DiagnosisSummary } from "./diagnosis";
 import type { ErrorProfile } from "./error-profile";
 import type { AzureUsage, LearnerState } from "./records";
+import type { TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
 export const SCHEMA_VERSION = 1;
@@ -17,4 +19,14 @@ export interface StateResponse {
   state: LearnerState;
   azureUsage: AzureUsage;
   errorProfile: ErrorProfile;
+  /** The active Targets as the Targets screen shows them. */
+  targets: TargetView[];
+  /** Today's unfinished Pronunciation Diagnosis, which can be resumed; null if there is none. */
+  openDiagnosis: DiagnosisSummary | null;
+}
+
+/** Body of `POST /diagnoses` and `PATCH /diagnoses/:id`: the record and the passage text it is read from. */
+export interface DiagnosisResponse {
+  diagnosis: DiagnosisRecord;
+  passage: { version: number; title: string; chunks: string[] };
 }

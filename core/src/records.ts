@@ -3,7 +3,9 @@
 import type { Attempt, AttemptScores, PhonemeAlternative, PhonemeScore, WordErrorType, WordScore } from "./attempt";
 import { PASSAGE_ANNOTATIONS, type Catalogue, type PassageAnnotation } from "./content/catalogue";
 import { addDetections, detectErrors, MAX_EXAMPLES, type Detections } from "./detection";
+import { parseDiagnosisSummary, type DiagnosisSummary } from "./diagnosis";
 import { SCHEMA_VERSION } from "./session";
+import { defaultSettings, noTargets, parseSettings, parseTargets, type Settings, type Targets } from "./targets";
 
 /** Where an Attempt was recorded. Only natural speech (diagnosis, free practice) will feed the Error Profile. */
 export const ACTIVITIES = [
@@ -39,6 +41,8 @@ export interface AttemptRecord extends AttemptSubmission {
   schemaVersion: typeof SCHEMA_VERSION;
   /** ISO 8601, UTC, set by the Worker. */
   createdAt: string;
+  /** The Pronunciation Diagnosis the Attempt was recorded in, if any; set by the Worker. */
+  diagnosisId?: string;
 }
 
 /** Azure Speech F0: 5 hours of audio a month. */
@@ -83,7 +87,7 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     value,
     path,
     ["id", "learnerId", "schemaVersion", "createdAt", "activity", "audioSeconds", "attempt"],
-    ["annotations"],
+    ["annotations", "diagnosisId"],
   );
   if (raw.schemaVersion !== SCHEMA_VERSION) throw new InvalidSubmission(`${path}.schemaVersion`, "is not supported");
   const createdAt = text(raw.createdAt, `${path}.createdAt`, SUBMISSION_LIMITS.tokenLength);
@@ -106,13 +110,16 @@ export function parseRecord(value: unknown, path = "record"): AttemptRecord {
     audioSeconds,
     attempt,
     ...(annotations === undefined ? {} : { annotations }),
+    ...(raw.diagnosisId === undefined
+      ? {}
+      : { diagnosisId: text(raw.diagnosisId, `${path}.diagnosisId`, SUBMISSION_LIMITS.tokenLength) }),
   };
 }
 
 /** A submission made into a record; the caller supplies the id and the time. */
 export function toRecord(
   submission: AttemptSubmission,
-  meta: { id: string; learnerId: string; createdAt: Date },
+  meta: { id: string; learnerId: string; createdAt: Date; diagnosisId?: string },
 ): AttemptRecord {
   return {
     id: meta.id,
@@ -120,6 +127,7 @@ export function toRecord(
     schemaVersion: SCHEMA_VERSION,
     createdAt: meta.createdAt.toISOString(),
     ...submission,
+    ...(meta.diagnosisId === undefined ? {} : { diagnosisId: meta.diagnosisId }),
   };
 }
 
@@ -151,7 +159,9 @@ export interface DaySummary {
  * and always rebuildable from the records with `deriveState`. Each day is
  * summarised from its whole day file, so summarising a day again never counts
  * a record twice. The Error Profile is computed from the days' item counts
- * (`errorProfile`). Later tickets add Targets and schedules.
+ * (`errorProfile`). Diagnoses are listed from their own records; Targets
+ * and settings are carried over on a rebuild, since they are decisions made
+ * over time. Later tickets add schedules.
  */
 export interface LearnerState {
   learnerId: string;
@@ -160,7 +170,14 @@ export interface LearnerState {
   catalogueVersion: number;
   /** By UTC day, `YYYY-MM-DD`. */
   days: Record<string, DaySummary>;
+  /** Every Pronunciation Diagnosis, oldest first. */
+  diagnoses: DiagnosisSummary[];
+  targets: Targets;
+  settings: Settings;
 }
+
+/** What a rebuild keeps besides the Attempts: it cannot be recomputed from them. */
+export type CarriedState = Partial<Pick<LearnerState, "diagnoses" | "targets" | "settings">>;
 
 export interface AzureUsage {
   month: string;
@@ -169,7 +186,15 @@ export interface AzureUsage {
 }
 
 export function emptyState(learnerId: string, catalogue: Catalogue): LearnerState {
-  return { learnerId, schemaVersion: SCHEMA_VERSION, catalogueVersion: catalogue.version, days: {} };
+  return {
+    learnerId,
+    schemaVersion: SCHEMA_VERSION,
+    catalogueVersion: catalogue.version,
+    days: {},
+    diagnoses: [],
+    targets: noTargets(),
+    settings: defaultSettings(),
+  };
 }
 
 /** A day summarised from all of its records. */
@@ -208,18 +233,33 @@ export function withDay(
   return { ...state, days };
 }
 
-/** The state rebuilt from every stored record, in any order. */
-export function deriveState(learnerId: string, records: readonly AttemptRecord[], catalogue: Catalogue): LearnerState {
+/** The state rebuilt from every stored record, in any order, with what the rebuild carries over. */
+export function deriveState(
+  learnerId: string,
+  records: readonly AttemptRecord[],
+  catalogue: Catalogue,
+  carried: CarriedState = {},
+): LearnerState {
   const byDay = new Map<string, AttemptRecord[]>();
   for (const record of records) {
     const day = dayOf(record.createdAt);
     byDay.set(day, [...(byDay.get(day) ?? []), record]);
   }
-  let state = emptyState(learnerId, catalogue);
+  let state: LearnerState = { ...emptyState(learnerId, catalogue), ...carried };
+  state.diagnoses = sortDiagnoses(state.diagnoses);
   for (const [day, dayRecords] of [...byDay].sort(([a], [b]) => a.localeCompare(b))) {
     state = withDay(state, day, dayRecords, catalogue);
   }
   return state;
+}
+
+/** The state with this diagnosis added or replaced (by id). Pure. */
+export function withDiagnosis(state: LearnerState, summary: DiagnosisSummary): LearnerState {
+  return { ...state, diagnoses: sortDiagnoses([...state.diagnoses.filter((d) => d.id !== summary.id), summary]) };
+}
+
+function sortDiagnoses(list: readonly DiagnosisSummary[]): DiagnosisSummary[] {
+  return [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
 /** All stored Attempts. */
@@ -252,7 +292,28 @@ export function parseState(value: unknown, catalogue: Catalogue): LearnerState |
     if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
     if (!isDetections(d.items, codes)) return null;
   }
-  return { learnerId: v.learnerId, schemaVersion: SCHEMA_VERSION, catalogueVersion: catalogue.version, days: v.days };
+  return {
+    learnerId: v.learnerId,
+    schemaVersion: SCHEMA_VERSION,
+    catalogueVersion: catalogue.version,
+    days: v.days,
+    ...carriedFrom(value, catalogue),
+  } as LearnerState;
+}
+
+/**
+ * Diagnoses, Targets and settings from a stored state document. A state written
+ * before they existed has none: they start empty. A part that does not read is
+ * dropped (a diagnosis entry) or set to its default rather than losing the whole state.
+ */
+export function carriedFrom(value: unknown, catalogue: Catalogue): Required<CarriedState> {
+  const v = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  const diagnoses = Array.isArray(v.diagnoses) ? v.diagnoses.flatMap((d) => parseDiagnosisSummary(d) ?? []) : [];
+  return {
+    diagnoses: sortDiagnoses(diagnoses),
+    targets: (v.targets !== undefined && parseTargets(v.targets, catalogue)) || noTargets(),
+    settings: (v.settings !== undefined && parseSettings(v.settings, catalogue)) || defaultSettings(),
+  };
 }
 
 function isDetections(value: unknown, codes: ReadonlySet<string>): value is Detections {

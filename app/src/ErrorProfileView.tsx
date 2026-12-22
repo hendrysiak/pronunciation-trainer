@@ -5,30 +5,15 @@ import {
   type ErrorExample,
   type ProfileEntry,
 } from "@pronunciation-trainer/core";
-import { useEffect, useState } from "preact/hooks";
 import catalogueJson from "../../content/error-catalogue.v1.json";
-import { loadProfile, splitByData, type ProfileState } from "./profile";
+import { splitByData, type ProfileState } from "./profile";
 import { strings } from "./strings";
 
 const catalogue = loadCatalogue(catalogueJson);
 
 /** The Error Profile screen: what the Learner gets wrong, from the derived state. */
-export function ErrorProfileView({ apiUrl, signIn }: { apiUrl: string; signIn: string }) {
-  const [state, setState] = useState<ProfileState | "loading">("loading");
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let live = true;
-    setState("loading");
-    loadProfile(apiUrl)
-      .catch((): ProfileState => ({ kind: "unreachable" }))
-      .then((s) => live && setState(s));
-    return () => {
-      live = false;
-    };
-  }, [apiUrl, attempt]);
-
-  const reload = () => setAttempt((n) => n + 1);
+export function ErrorProfileView(props: { state: ProfileState | "loading"; reload: () => void; signIn: string }) {
+  const { state, reload, signIn } = props;
   if (state === "loading") return <p aria-busy="true">{strings.profileLoading}</p>;
   if (state.kind !== "loaded") return <Failure state={state} signIn={signIn} reload={reload} />;
 

@@ -2,7 +2,9 @@ import type { Activity, AzureUsage } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { saveAttempt, usageShare, type SaveResult } from "./attempts";
+import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
+import { loadProfile, type ProfileState } from "./profile";
 import { ReadingRoom } from "./reading/ReadingRoom";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
@@ -10,6 +12,7 @@ import { createTokenSource, type TokenSource } from "./scoring/azure-token";
 import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { strings } from "./strings";
+import { TargetsView } from "./TargetsView";
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
   const [state, setState] = useState<SessionState | "loading">("loading");
@@ -93,7 +96,27 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "reading" | "test">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "reading" | "test" | "diagnosis">("profile");
+  const [learner, setLearner] = useState<ProfileState | "loading">("loading");
+  const [load, setLoad] = useState(0);
+  const reload = () => setLoad((n) => n + 1);
+
+  // GET /state feeds the profile, the Targets and the diagnosis card.
+  useEffect(() => {
+    let live = true;
+    setLearner("loading");
+    loadProfile(apiUrl)
+      .catch((): ProfileState => ({ kind: "unreachable" }))
+      .then((s) => live && setLearner(s));
+    return () => {
+      live = false;
+    };
+  }, [apiUrl, load]);
+
+  function leaveDiagnosis() {
+    setScreen("profile");
+    reload();
+  }
 
   async function save(scored: Scored, activity: Activity): Promise<SaveResult> {
     const result = await saveAttempt(apiUrl, {
@@ -112,17 +135,62 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
       </section>
-      <nav class="tabs" aria-label={strings.navLabel}>
-        {(["profile", "reading", "test"] as const).map((s) => (
-          <button key={s} type="button" aria-current={screen === s ? "page" : undefined} onClick={() => setScreen(s)}>
-            {strings.nav[s]}
-          </button>
-        ))}
-      </nav>
-      {screen === "profile" && <ErrorProfileView apiUrl={apiUrl} signIn={signIn} />}
-      {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
-      {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
+      {screen === "diagnosis" && scorer ? (
+        <Diagnosis
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          onDone={() => leaveDiagnosis()}
+          onPause={() => leaveDiagnosis()}
+        />
+      ) : (
+        <>
+          <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} />
+          <nav class="tabs" aria-label={strings.navLabel}>
+            {(["profile", "targets", "reading", "test"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-current={screen === s ? "page" : undefined}
+                onClick={() => {
+                  // The state may have changed since (practice, Reading Room): read it again.
+                  if (s === "profile" || s === "targets") reload();
+                  setScreen(s);
+                }}
+              >
+                {strings.nav[s]}
+              </button>
+            ))}
+          </nav>
+          {screen === "profile" && <ErrorProfileView state={learner} reload={reload} signIn={signIn} />}
+          {screen === "targets" &&
+            (learner !== "loading" && learner.kind === "loaded" ? (
+              <TargetsView targets={learner.targets} />
+            ) : (
+              <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
+            ))}
+          {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
+          {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
+        </>
+      )}
     </>
+  );
+}
+
+/** The home screen's way into a Pronunciation Diagnosis: start one, or continue today's. */
+function DiagnosisCard({ learner, start }: { learner: ProfileState | "loading"; start: () => void }) {
+  const d = strings.diagnosis;
+  const open = learner !== "loading" && learner.kind === "loaded" ? learner.openDiagnosis : null;
+  return (
+    <section class="card diagnosis-card">
+      <h2>{d.cardTitle}</h2>
+      <p class="muted small">{d.cardBody}</p>
+      <div class="actions">
+        <button type="button" class="primary" disabled={learner === "loading"} onClick={start}>
+          {open ? d.resume : d.start}
+        </button>
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,8 @@
-import { loadCatalogue } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadPassage, loadTopics, loadWordList } from "@pronunciation-trainer/core";
 import catalogueJson from "../../content/error-catalogue.v1.json";
+import passageJson from "../../content/diagnostic-passage.v1.json";
+import topicsJson from "../../content/free-speech-topics.v1.json";
+import wordListJson from "../../content/word-list.v1.json";
 import type { AccessVerifier } from "../src/access";
 import type { Deps } from "../src/app";
 import type { Config } from "../src/config";
@@ -20,6 +23,13 @@ export const API = "https://api.example.com";
 
 /** The shipped Error Catalogue, as the Worker loads it. */
 export const catalogue = loadCatalogue(catalogueJson);
+
+/** The shipped diagnosis content. */
+export const content: Deps["content"] = {
+  passage: loadPassage(passageJson, catalogue),
+  wordList: loadWordList(wordListJson, catalogue),
+  topics: loadTopics(topicsJson),
+};
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */
 export const fakeVerifier: AccessVerifier = {
@@ -48,7 +58,7 @@ export const noLimits: Limiter = {
 };
 
 /** Deps with no Azure and no data repo; tests add what they need. */
-export const baseDeps: Deps = { verifier: fakeVerifier, config, catalogue, speechTokens: null, data: null, limiter: noLimits };
+export const baseDeps: Deps = { verifier: fakeVerifier, config, catalogue, content, speechTokens: null, data: null, limiter: noLimits };
 
 /** The in-memory Storage fake: files with SHAs, conflicts like GitHub's. */
 export class MemoryStorage implements Storage {

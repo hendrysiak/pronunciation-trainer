@@ -1,0 +1,357 @@
+import {
+  diagnosisProgress,
+  FREE_SPEECH_SECONDS,
+  freeSpeechSubmissions,
+  nextStep,
+  REPEAT_REQUESTS,
+  weakPhonemes,
+  type AttemptSubmission,
+  type DiagnosisPart,
+  type DiagnosisPlan,
+  type DiagnosisResponse,
+  type RepeatRequests,
+} from "@pronunciation-trainer/core";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { Failure } from "../ScoreTest";
+import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
+import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "../scoring/scorer";
+import { strings } from "../strings";
+import { startDiagnosis, updateDiagnosis, type DiagnosisChange, type DiagnosisResult } from "./api";
+
+type Problem = Exclude<DiagnosisResult, { kind: "ok" }>;
+
+type Phase =
+  | { kind: "idle" }
+  | { kind: "explain-mic" }
+  | { kind: "recording"; controller: AbortController }
+  | { kind: "speaking"; stop: AbortController; cancel: AbortController; startedAt: number; phrases: string[] }
+  | { kind: "scored"; scored: Scored[] }
+  | { kind: "failed"; failure: ScoreFailure };
+
+/**
+ * A Pronunciation Diagnosis from start to end. The server keeps every part as
+ * it is submitted, so closing the app is a pause: starting again the same day
+ * continues at the next unfinished part.
+ */
+export function Diagnosis(props: {
+  apiUrl: string;
+  signIn: string;
+  scorer: Scorer;
+  /** The diagnosis is completed: show the updated Error Profile. */
+  onDone: () => void;
+  onPause: () => void;
+}) {
+  const { apiUrl, signIn, scorer, onDone, onPause } = props;
+  const [body, setBody] = useState<DiagnosisResponse | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [load, setLoad] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    setProblem(null);
+    void startDiagnosis(apiUrl).then((r) => {
+      if (!live) return;
+      if (r.kind === "ok") setBody(r.body);
+      else setProblem(r);
+    });
+    return () => {
+      live = false;
+    };
+  }, [apiUrl, load]);
+
+  async function change(c: DiagnosisChange) {
+    setBusy(true);
+    setProblem(null);
+    const r = await updateDiagnosis(apiUrl, body!.diagnosis.id, c).catch((): DiagnosisResult => ({ kind: "unreachable" }));
+    setBusy(false);
+    if (r.kind === "ok") return setBody(r.body);
+    // Saved by an earlier try whose answer was lost: read where the diagnosis stands.
+    if (r.kind === "error" && r.error === "already_done") return setLoad((n) => n + 1);
+    setProblem(r);
+  }
+
+  const step = body && nextStep(body.diagnosis);
+  // Every part and both answers are in: complete it and show the profile.
+  useEffect(() => {
+    if (!body || step?.kind !== "finish" || busy || problem) return;
+    void (async () => {
+      setBusy(true);
+      const r = await updateDiagnosis(apiUrl, body.diagnosis.id, { complete: true }).catch(
+        (): DiagnosisResult => ({ kind: "unreachable" }),
+      );
+      setBusy(false);
+      if (r.kind === "ok" || (r.kind === "error" && r.error === "completed")) onDone();
+      else setProblem(r);
+    })();
+  }, [body, step?.kind, busy, problem]);
+
+  if (!body) {
+    return problem ? (
+      <ProblemCard problem={problem} signIn={signIn} retry={() => setLoad((n) => n + 1)} back={onPause} />
+    ) : (
+      <p aria-busy="true">{strings.diagnosis.loading}</p>
+    );
+  }
+
+  const d = strings.diagnosis;
+  const progress = diagnosisProgress(body.diagnosis);
+  return (
+    <section class="card diagnosis">
+      <div class="diagnosis-head">
+        <h2>{d.cardTitle}</h2>
+        <button type="button" onClick={onPause} disabled={busy}>{d.pause}</button>
+      </div>
+      <progress max={progress.total} value={progress.done} aria-label={d.progressLabel} />
+      <p class="muted small">{d.progress(progress.done, progress.total)} · {d.pauseHint}</p>
+      {problem && <ProblemCard problem={problem} signIn={signIn} retry={() => setLoad((n) => n + 1)} />}
+
+      {step!.kind === "finish" ? (
+        <p aria-busy="true">{d.finishing}</p>
+      ) : step!.kind === "questions" ? (
+        <Questions busy={busy} save={(answers) => void change({ answers })} />
+      ) : (
+        <Recorder
+          key={partKey(step!)}
+          part={step!}
+          plan={body.diagnosis.plan}
+          chunks={body.passage.chunks}
+          scorer={scorer}
+          signIn={signIn}
+          busy={busy}
+          submit={(attempts) => void change({ part: step as DiagnosisPart, attempts })}
+        />
+      )}
+    </section>
+  );
+}
+
+function partKey(part: DiagnosisPart): string {
+  return part.kind === "free-speech" ? part.kind : `${part.kind}-${part.index}`;
+}
+
+/** One part: record (again as often as needed), then submit. */
+function Recorder(props: {
+  part: DiagnosisPart;
+  plan: DiagnosisPlan;
+  chunks: string[];
+  scorer: Scorer;
+  signIn: string;
+  busy: boolean;
+  submit: (attempts: AttemptSubmission[]) => void;
+}) {
+  const { part, plan, chunks, scorer, signIn, busy, submit } = props;
+  const d = strings.diagnosis;
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [now, setNow] = useState(Date.now());
+  const live = useRef(true);
+  const running = useRef<AbortController[]>([]);
+
+  useEffect(
+    () => () => {
+      live.current = false;
+      // Leaving the part (or the screen) stops the microphone and keeps nothing.
+      running.current.forEach((c) => c.abort());
+    },
+    [],
+  );
+  useEffect(() => {
+    if (phase.kind !== "speaking") return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [phase.kind]);
+
+  const text =
+    part.kind === "chunk" ? chunks[part.index]! : part.kind === "words" ? `${plan.wordGroups[part.index]!.join(", ")}.` : "";
+
+  async function record(micAllowed?: boolean) {
+    if (!(micAllowed ?? (await micPermission()) === "granted")) return setPhase({ kind: "explain-mic" });
+    try {
+      if (part.kind === "free-speech") {
+        const stop = new AbortController();
+        const cancel = new AbortController();
+        running.current = [stop, cancel];
+        const phrases: string[] = [];
+        setPhase({ kind: "speaking", stop, cancel, startedAt: Date.now(), phrases });
+        const scored = await scorer.scoreFreeSpeech({
+          stop: stop.signal,
+          cancel: cancel.signal,
+          maxSeconds: FREE_SPEECH_SECONDS.max,
+          onPhrase: (p) => live.current && setPhase((s) => (s.kind === "speaking" ? { ...s, phrases: [...s.phrases, p] } : s)),
+        });
+        if (live.current) setPhase({ kind: "scored", scored });
+      } else {
+        const controller = new AbortController();
+        running.current = [controller];
+        setPhase({ kind: "recording", controller });
+        const scored = await scorer.score(text, controller.signal);
+        if (live.current) setPhase({ kind: "scored", scored: [scored] });
+      }
+    } catch (error) {
+      if (!live.current) return;
+      if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
+      setPhase({ kind: "failed", failure: error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) } });
+    }
+  }
+
+  async function allowMic() {
+    const result = await openMicrophone();
+    if (!result.ok) return setPhase({ kind: "failed", failure: { kind: result.reason } });
+    stopStream(result.stream);
+    await record(true);
+  }
+
+  function attempts(scored: Scored[]): AttemptSubmission[] {
+    if (part.kind === "free-speech") return freeSpeechSubmissions(scored);
+    const [one] = scored;
+    return [{ activity: "diagnosis", audioSeconds: one!.audioSeconds, attempt: one!.attempt }];
+  }
+
+  const title =
+    part.kind === "chunk"
+      ? d.chunkTitle(part.index + 1, plan.chunkCount)
+      : part.kind === "words"
+        ? d.wordsTitle(part.index + 1, plan.wordGroups.length)
+        : d.freeTitle;
+  const hint =
+    part.kind === "chunk" ? d.chunkHint : part.kind === "words" ? d.wordsHint : d.freeHint(FREE_SPEECH_SECONDS.min, FREE_SPEECH_SECONDS.max);
+
+  return (
+    <div class="part">
+      <h3>{title}</h3>
+      <p class="muted small">{hint}</p>
+      {part.kind === "free-speech" ? (
+        <p class="sentence topic" lang="en">{plan.topic.prompt}</p>
+      ) : (
+        <p class="sentence" lang="en">{text}</p>
+      )}
+
+      {phase.kind === "explain-mic" ? (
+        <div class="notice">
+          <h3>{strings.micTitle}</h3>
+          <p>{strings.micBody}</p>
+          <div class="actions">
+            <button type="button" class="primary" onClick={() => void allowMic()}>{strings.micAllow}</button>
+            <button type="button" onClick={() => setPhase({ kind: "idle" })}>{strings.cancel}</button>
+          </div>
+        </div>
+      ) : phase.kind === "recording" ? (
+        <div class="notice" aria-live="polite">
+          <p class="listening">{strings.listening}</p>
+          <div class="actions">
+            <button type="button" onClick={() => phase.controller.abort()}>{strings.cancel}</button>
+          </div>
+        </div>
+      ) : phase.kind === "speaking" ? (
+        <div class="notice" aria-live="polite">
+          <p class="listening">{d.freeElapsed((now - phase.startedAt) / 1000)}</p>
+          {(now - phase.startedAt) / 1000 < FREE_SPEECH_SECONDS.min && <p class="muted small">{d.freeTooShort}</p>}
+          {phase.phrases.length > 0 && <p class="muted small" lang="en">… {phase.phrases.at(-1)}</p>}
+          <div class="actions">
+            <button type="button" class="primary" onClick={() => phase.stop.abort()}>{d.freeStop}</button>
+            <button type="button" onClick={() => phase.cancel.abort()}>{strings.cancel}</button>
+          </div>
+        </div>
+      ) : (
+        <div class="actions">
+          {phase.kind === "scored" && (
+            <button type="button" class="primary" disabled={busy} onClick={() => submit(attempts(phase.scored))}>
+              {busy ? d.submitting : d.submit}
+            </button>
+          )}
+          <button type="button" class={phase.kind === "scored" ? "" : "primary"} disabled={busy} onClick={() => void record()}>
+            {phase.kind === "scored" ? d.recordAgain : part.kind === "free-speech" ? d.freeStart : d.record}
+          </button>
+        </div>
+      )}
+
+      {phase.kind === "failed" && <Failure failure={phase.failure} signIn={signIn} />}
+      {phase.kind === "scored" && <Summary scored={phase.scored} free={part.kind === "free-speech"} />}
+    </div>
+  );
+}
+
+/** A short look at the recording before it is used: the score, weak sounds, and for free speech the transcript. */
+function Summary({ scored, free }: { scored: Scored[]; free: boolean }) {
+  const d = strings.diagnosis;
+  const words = scored.reduce((n, s) => n + s.attempt.words.length, 0);
+  const score = scored.reduce((n, s) => n + s.attempt.scores.pronunciation * s.attempt.words.length, 0) / Math.max(1, words);
+  const weak = scored.flatMap((s) => weakPhonemes(s.attempt));
+  return (
+    <div class="result">
+      <p>{d.scoreLine(score)}</p>
+      {free ? (
+        <p class="muted" lang="en">{d.freeHeard}: “{scored.map((s) => s.attempt.recognizedText).join(" ")}”</p>
+      ) : (
+        <p class="muted" lang="en">{strings.heard(scored[0]!.attempt.recognizedText)}</p>
+      )}
+      {weak.length > 0 && (
+        <p class="small">
+          {strings.weakTitle}:{" "}
+          {weak.slice(0, 8).map(({ word, phoneme }, i) => (
+            <span key={i} class="ipa weak">/{phoneme.phoneme}/ <span lang="en">{word.word}</span>{" "}</span>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Questions({ busy, save }: { busy: boolean; save: (answers: { repeatRequests: RepeatRequests; confidence: number }) => void }) {
+  const d = strings.diagnosis;
+  const [repeat, setRepeat] = useState<RepeatRequests | null>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
+  return (
+    <div class="part questions">
+      <h3>{d.questionsTitle}</h3>
+      <fieldset>
+        <legend>{d.repeatQuestion}</legend>
+        {REPEAT_REQUESTS.map((r) => (
+          <label key={r} class="check">
+            <input type="radio" name="repeat" checked={repeat === r} onChange={() => setRepeat(r)} />
+            <span>{d.repeatOptions[r]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>{d.confidenceQuestion}</legend>
+        <div class="scale">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-pressed={confidence === n} onClick={() => setConfidence(n)}>{n}</button>
+          ))}
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button
+          type="button"
+          class="primary"
+          disabled={busy || repeat === null || confidence === null}
+          onClick={() => save({ repeatRequests: repeat!, confidence: confidence! })}
+        >
+          {busy ? d.submitting : d.saveAnswers}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ProblemCard(props: { problem: Problem; signIn: string; retry: () => void; back?: () => void }) {
+  const { problem, signIn, retry, back } = props;
+  const f = strings.diagnosis.failure;
+  const message =
+    problem.kind === "error"
+      ? problem.error && problem.error in f && problem.error !== "server"
+        ? (f[problem.error as keyof typeof f] as string)
+        : f.server(problem.status)
+      : f[problem.kind];
+  return (
+    <div class="problem notice" role="alert">
+      <p>{message}</p>
+      <div class="actions">
+        {problem.kind === "signed-out" && <a class="button" href={signIn}>{strings.signIn}</a>}
+        <button type="button" onClick={retry}>{strings.retry}</button>
+        {back && <button type="button" onClick={back}>{strings.diagnosis.back}</button>}
+      </div>
+    </div>
+  );
+}
