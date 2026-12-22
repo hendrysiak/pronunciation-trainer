@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadRangeCatalogue`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +10,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
 | `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
 | `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
+| `range-catalogue.v1.json` | Range Catalogue v1: the phrases and structures of research note 66 in priority order, each with a Polish explanation, examples and, for phrases, the forms that count as a use |
 | `free-speech-topics.v1.json` | Topics for the 1–2 minutes of free speech in a Pronunciation Diagnosis, one per diagnosis in turn |
 | `scenarios.v1.json` | Conversation scenarios: what the Learner does (`brief`), who Claude plays (`partner`) and the partner's first line (`opening`) |
 | `exercise-sets.v1.json` | Exercise sets for Targeted Practice: minimal pairs per Error Catalogue item (at least 6 for every hard item, schwa included), each pair read as one recording. IPA is checked against the lexicon |
@@ -66,6 +67,16 @@ Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` 
 | `prompt` | use | a free-response `prompt`, no answer |
 
 `accept` lists other correct answers; `guidance` tells the generating model what to vary. Answers are matched exactly as written, with straight apostrophes (`haven't`); the scorer should normalise case, spaces and curly quotes from phone keyboards before comparing. The core's `exerciseItemProblems` checks an item against its pattern: it runs on every sample when the catalogue loads, and on generated items before they are shown.
+
+## Range Catalogue
+
+Each item is a `phrase` (code `RP` plus a number) or a `structure` (`RS` plus a number); codes never change meaning, and a dropped item's code is not used again. Its `priority` must follow from `usefulness` × `avoidance` (how likely a Polish speaker is to say something plainer), on the Grammar Catalogue's scale, and items must be in priority order. To drop an item, delete it from the file: nothing else depends on the number of items.
+
+- `explanation` and `registerNote` are in Polish, shown on the item's card; the rest is in English.
+- `cefr` is mostly B2 or C1 (research note 66 explains the B1 and C2 items), and `levelBasis` says where it was found: `english-grammar-profile`, `english-vocabulary-profile`, or `unconfirmed` for an estimate.
+- `forms` (phrases only) are the wordings that count as a use. The core's `containsForm` looks for one as whole words within one sentence, ignoring case, punctuation and quote style; `…` stands for one to six words (`take … for granted`). A form must appear in one of the examples unless it has `"variant": true`.
+- `fits` says where in a conversation the item fits, for the model that finds chances.
+- `grammarCode` links to the Grammar Catalogue item that covers errors in the same form. The item waits while that one is an active Grammar Target, so link only when both are about the same form.
 
 ## Rebuilding the lexicon
 
