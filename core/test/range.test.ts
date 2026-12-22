@@ -63,7 +63,7 @@ describe("Range Catalogue v1", () => {
   it("finds an item by code and refuses an unknown one", () => {
     const { code } = catalogue.items[0]!;
     expect(rangeItem(catalogue, code)).toBe(catalogue.items[0]);
-    expect(() => rangeItem(catalogue, "RP99")).toThrow("No item RP99 in Range Catalogue v1");
+    expect(() => rangeItem(catalogue, "RP9999")).toThrow("No item RP9999 in Range Catalogue v1");
   });
 });
 

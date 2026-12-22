@@ -8,7 +8,7 @@
   },
   "references": {
     "1": {
-      "citation": "English Grammar Profile Online (Cambridge University Press & Assessment); read in part: adverbs to clauses, future, and modality up to must and ought",
+      "citation": "English Grammar Profile Online (Cambridge University Press & Assessment); read in part: some adjectives and determiners, adverbs to clauses, future, and modality up to must and ought",
       "url": "https://languageresearch.cambridge.org/english-grammar-profile/egp-online"
     },
     "2": {
@@ -50,6 +50,78 @@
     "11": {
       "citation": "The Oxford Phrase List, 750 phrases from A1 to C1 (Oxford University Press)",
       "url": "https://www.oxfordlearnersdictionaries.com/external/pdf/wordlists/oxford-phrase-list/Oxford%20Phrase%20List.pdf"
+    },
+    "12": {
+      "citation": "Martinez and Schmitt 2012, A Phrasal Expressions List (the PHRASE List), Applied Linguistics 33(3); the 505 items by frequency band",
+      "url": "https://www.lextutor.ca/freq/lists_download/phrase_list_martinez.htm"
+    },
+    "13": {
+      "citation": "Council of Europe, CEFR Companion Volume, chapter 5: communicative language competences",
+      "url": "https://rm.coe.int/chapter-5-communicative-language-competences/1680a084c3"
+    },
+    "14": {
+      "citation": "Council of Europe, CEFR Table 3: qualitative aspects of spoken language use",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-3-cefr-3.3-common-reference-levels-qualitative-aspects-of-spoken-language-use"
+    },
+    "15": {
+      "citation": "Neary-Sundquist 2014, The use of pragmatic markers across proficiency levels in second language speech, Studies in Second Language Learning and Teaching 4(4)",
+      "url": "https://files.eric.ed.gov/fulltext/EJ1135119.pdf"
+    },
+    "16": {
+      "citation": "Jendryczka-Wierszycka 2007, Vagueness tags in Polglish and Polish (slides, PLM2007)",
+      "url": "http://wa.amu.edu.pl/plm_old/2007/files/Presentations/PLM2007_Presentation_JendryczkaWierszycka.pdf"
+    },
+    "17": {
+      "citation": "Chałupnik, Realisation of requests and criticisms in Polish and British English, Working with English 7",
+      "url": "https://nottingham.ac.uk/english/documents/working-with-english/volume-7/chalupnik-realisation-of-requests-and-criticisms-in-polish-and-british-english.pdf"
+    },
+    "18": {
+      "citation": "Strońska 2014, L1 influence on correct speech production of Polish EFL learners of English: verb-noun and adjective-noun collocations (MA thesis, University of Malta; abstract)",
+      "url": "https://www.um.edu.mt/library/oar/handle/123456789/2749"
+    },
+    "19": {
+      "citation": "Boers et al. 2006, Formulaic sequences and perceived oral proficiency, Language Teaching Research (abstract)",
+      "url": "https://ersearch2.cvtisr.sk/vufind/SummonRecord/FETCH-LOGICAL-c459t-b8541d38e0755f6bd2d5db45834f6af24946a834b346ec994d2f8e83cf83835c3?lng=en"
+    },
+    "20": {
+      "citation": "Jones, Waller and others, Spoken lexical chunks used by successful learners at B2 level",
+      "url": "https://web.aou.edu.lb/research/Documents/6-article%201.pdf"
+    },
+    "21": {
+      "citation": "Chen and Baker 2016, Investigating criterial discourse features across second language development: lexical bundles at B1, B2 and C1, Applied Linguistics 37(6)",
+      "url": "https://academic.oup.com/applij/article/37/6/849/2622436"
+    },
+    "22": {
+      "citation": "Developmental trends in requests rendered by EFL speakers in Poland, Konińskie Studia Językowe 4(4), 2016 (abstract)",
+      "url": "https://repozytorium.amu.edu.pl/items/86e06b13-d54c-4a92-8504-3c49ac68afbf"
+    },
+    "23": {
+      "citation": "Test-English, grammar points by level (teacher site)",
+      "url": "https://test-english.com/grammar-points/contents/"
+    },
+    "24": {
+      "citation": "Huang, Lin and Gráf, Development of the use of discourse markers across different fluency levels of CEFR, Pragmatics",
+      "url": "https://benjamins.com/online/prag/articles/prag.21016.hua"
+    },
+    "25": {
+      "citation": "Macis, Sonbul and Alharbi 2021, The effect of spacing on incidental and deliberate learning of L2 collocations, System",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0346251X21002037"
+    },
+    "26": {
+      "citation": "Bui, Ahmadian and Hunter 2019, Spacing effects on repeated L2 task performance, System",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/139941/2/System_FinalV.pdf"
+    },
+    "27": {
+      "citation": "Salamoura and Saville 2010, Exemplifying the CEFR: criterial features of written learner English, EUROSLA Monographs 1",
+      "url": "http://eurosla.org/monographs/EM01/101-132Salamoura_Saville.pdf"
+    },
+    "28": {
+      "citation": "English Grammar Profile, slides on growth across levels (Gothenburg, April 2023)",
+      "url": "https://spraakbanken.gu.se/sites/default/files/2023/Geraldine_grammar_GothenburgApril2023_2.pdf"
+    },
+    "29": {
+      "citation": "Garnier and Schmitt 2015, The PHaVE List, Language Teaching Research 19(6) (abstract)",
+      "url": "https://nottingham-repository.worktribe.com/output/762398"
     }
   },
   "items": [
@@ -698,6 +770,1048 @@
       "sources": [
         4,
         5
+      ]
+    },
+    {
+      "code": "RP42",
+      "kind": "phrase",
+      "title": "The thing is, …",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "informal",
+      "registerNote": "Potoczne, typowe dla mowy; dobre też na luźnym spotkaniu. W mailu formalnym pomiń.",
+      "explanation": "Zapowiadasz sedno, zwykle problem albo wymówkę: \"The thing is, we don't have access yet\". Najbliżej polskiego \"rzecz w tym, że\" albo \"chodzi o to, że\". W mowie po is robisz krótką pauzę, a that zwykle znika.",
+      "examples": [
+        "I'd love to help. The thing is, I'm away next week.",
+        "The thing is, nobody told us about the change.",
+        "It's a nice flat, but the thing is, it's an hour from the office."
+      ],
+      "forms": [
+        {
+          "text": "the thing is"
+        }
+      ],
+      "fits": "The Learner explains the real problem or gives an excuse, often with but the problem is that, because or I must say that.",
+      "misuses": [
+        {
+          "wrong": "The thing is in that we have no access.",
+          "right": "The thing is, we have no access.",
+          "note": "No in: a word-for-word version of rzecz w tym, że."
+        }
+      ],
+      "rationale": "Usefulness high: refusals and explanations at work and at home. Avoidance high: the Polish phrase leads to the problem is that. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP43",
+      "kind": "phrase",
+      "title": "Having said that / that said",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; świetne w dyskusji i na spotkaniu. That said jest krótsze i równie naturalne.",
+      "explanation": "Powiedziałeś jedno, a teraz dodajesz coś, co to osłabia: \"The app is slow. Having said that, users love it\". Po polsku: \"ale z drugiej strony\", \"co nie zmienia faktu, że\". Brzmi spokojniej niż but i pokazuje, że widzisz obie strony.",
+      "examples": [
+        "The app is slow. Having said that, users love it.",
+        "I don't like running. That said, I always feel better afterwards.",
+        "It was an expensive trip. Having said that, I'd do it again."
+      ],
+      "forms": [
+        {
+          "text": "having said that"
+        },
+        {
+          "text": "that said"
+        }
+      ],
+      "fits": "The Learner gives one side and then the other, often with but, however or on the other hand.",
+      "misuses": [
+        {
+          "wrong": "Having said that the app is slow, users love it.",
+          "right": "The app is slow. Having said that, users love it.",
+          "note": "That points back to what you have just said."
+        }
+      ],
+      "rationale": "Usefulness high: balanced opinions in any discussion. Avoidance high: but is always at hand, and lower-level learners misuse on the other hand (seen in Chinese learners' essays [21]). No level in the English Vocabulary Profile; C1 is an estimate.",
+      "sources": [
+        4,
+        21
+      ]
+    },
+    {
+      "code": "RP46",
+      "kind": "phrase",
+      "title": "Let me put it another way",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; ratuje rozmowę, gdy druga strona nie nadąża. How shall I put it zapowiada coś delikatnego.",
+      "explanation": "Put znaczy tu \"ująć w słowa\". Gdy pierwsza próba nie wyszła, mówisz \"Let me put it another way\" (ujmę to inaczej) i zaczynasz od nowa. Gdy szukasz delikatnych słów: \"How shall I put it?\" (jak by to ująć). Obie formy dają ci też chwilę na myślenie.",
+      "examples": [
+        "Let me put it another way: would you pay for this yourself?",
+        "The design is, how shall I put it, a bit brave.",
+        "OK, let me put it this way. We can have it fast or we can have it cheap."
+      ],
+      "forms": [
+        {
+          "text": "let me put it another way"
+        },
+        {
+          "text": "how shall I put it"
+        },
+        {
+          "text": "let me put it this way"
+        },
+        {
+          "text": "how can I put it",
+          "variant": true
+        },
+        {
+          "text": "how should I put it",
+          "variant": true
+        },
+        {
+          "text": "to put it another way",
+          "variant": true
+        },
+        {
+          "text": "put it another way",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner starts an explanation again, looks for words, or is about to say something delicate; often with I mean, how to say it or a long pause.",
+      "misuses": [
+        {
+          "wrong": "How to say it?",
+          "right": "How shall I put it?",
+          "note": "How to say it is not a question in English."
+        },
+        {
+          "wrong": "Let me say it in other way.",
+          "right": "Let me put it another way."
+        }
+      ],
+      "rationale": "Usefulness high: rephrasing without losing the thread is part of C1 in the CEFR (repair, holding the floor) [13][14]. Avoidance high: jak to powiedzieć leads to how to say it. The Oxford Phrase List has how shall I put it at C1 [11]; no level in the English Vocabulary Profile.",
+      "sources": [
+        11,
+        13,
+        14
+      ]
+    },
+    {
+      "code": "RP47",
+      "kind": "phrase",
+      "title": "Going back to what you said about…",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; na spotkaniu pokazuje, że słuchasz. W luźnej rozmowie wystarczy \"you know what you said about…\".",
+      "explanation": "Wracasz do czyjejś wcześniejszej myśli, zamiast zaczynać od zera: \"Going back to what you said about the budget, …\" (wracając do tego, co mówiłaś o budżecie). Na poziomie C1 oczekuje się właśnie tego: że wiążesz swoje wypowiedzi z cudzymi.",
+      "examples": [
+        "Going back to what you said about the budget, could we split it?",
+        "Just going back to what Marta said, I think the deadline is the real issue.",
+        "Going back to your point about testing, we did try that last year."
+      ],
+      "forms": [
+        {
+          "text": "going back to what … said"
+        },
+        {
+          "text": "going back to your point"
+        },
+        {
+          "text": "going back to what … were saying",
+          "variant": true
+        },
+        {
+          "text": "coming back to what … said",
+          "variant": true
+        },
+        {
+          "text": "to go back to what … said",
+          "variant": true
+        },
+        {
+          "text": "going back to … point",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner returns to an earlier topic or answers something the other person said a while ago, often with a sudden change of subject or about the budget.",
+      "misuses": [
+        {
+          "wrong": "Coming back to this what you said, …",
+          "right": "Going back to what you said, …",
+          "note": "No this before what."
+        }
+      ],
+      "rationale": "Usefulness high: every meeting. Avoidance high: learners start a new topic without linking it. Relating one's own contribution to other speakers' is the C1 step in the CEFR interaction scale [14]. The level is an estimate.",
+      "sources": [
+        14
+      ]
+    },
+    {
+      "code": "RP49",
+      "kind": "phrase",
+      "title": "Fair enough",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "informal",
+      "registerNote": "Potoczne, ale normalne także w pracy. Od powiedzenia tego z westchnieniem robi się \"no dobra, niech ci będzie\".",
+      "explanation": "Przyjmujesz czyjś argument lub decyzję, nawet jeśli wolałbyś inaczej: \"I'd rather not work on Sunday.\" \"Fair enough.\" Po polsku: \"w porządku, rozumiem\", \"słusznie\". Bardzo częsta krótka reakcja, która zastępuje samo ok.",
+      "examples": [
+        "You'd rather not work on Sunday? Fair enough.",
+        "If you don't want to talk about it, fair enough.",
+        "Fair enough, let's do it your way this time."
+      ],
+      "forms": [
+        {
+          "text": "fair enough"
+        }
+      ],
+      "fits": "The Learner accepts a refusal, an explanation or a decision, often with ok, ok I understand or no problem.",
+      "misuses": [
+        {
+          "wrong": "It's fair enough for me.",
+          "right": "Fair enough.",
+          "note": "The reaction stands alone."
+        }
+      ],
+      "rationale": "Usefulness high: a reaction needed many times a day. Avoidance high: Polish has no single matching phrase, so everything becomes ok. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP54",
+      "kind": "phrase",
+      "title": "To be fair",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne, bardzo częste w brytyjskiej rozmowie; w pracy dobre, gdy bronisz kogoś nieobecnego.",
+      "explanation": "Dodajesz coś na czyjąś obronę: \"To be fair, he only had two days\" (trzeba przyznać, że…; gwoli sprawiedliwości). Nie myl z to be honest, czyli \"szczerze mówiąc\", które mówi o twojej szczerości.",
+      "examples": [
+        "The report is weak, but to be fair, he only had two days.",
+        "To be fair, we never told them about the deadline.",
+        "She was angry. To be fair to her, she had every right to be."
+      ],
+      "forms": [
+        {
+          "text": "to be fair"
+        }
+      ],
+      "fits": "The Learner defends somebody or admits a fact in the other side's favour, often with but, I must admit or it's true that.",
+      "misuses": [
+        {
+          "wrong": "To be fair, I don't like coffee.",
+          "right": "To be honest, I don't like coffee.",
+          "note": "To be fair is about being just, not about being sincere."
+        }
+      ],
+      "rationale": "Usefulness high: a balanced judgment about people and work. Avoidance high: trzeba przyznać leads to I must admit. No level in the English Vocabulary Profile; B2 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP61",
+      "kind": "phrase",
+      "title": "Tend to",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy łagodzi uogólnienia i krytykę.",
+      "explanation": "Mówisz, że coś zwykle się zdarza, ale nie zawsze: \"Users tend to skip the tutorial\" (zwykle pomijają, mają tendencję). Dzięki temu uogólnienie brzmi rozsądnie. Krytyka też łagodnieje: \"You tend to interrupt people\" zamiast \"You always interrupt\". Przeczenie: tend not to.",
+      "examples": [
+        "Users tend to skip the tutorial.",
+        "I tend to work better in the morning.",
+        "People here tend not to complain.",
+        "Prices tended to go up every autumn."
+      ],
+      "forms": [
+        {
+          "text": "tend to"
+        },
+        {
+          "text": "tend not to"
+        },
+        {
+          "text": "tended to"
+        },
+        {
+          "text": "tends to",
+          "variant": true
+        },
+        {
+          "text": "tends not to",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner generalises about people, habits or systems, often with usually, always, often or people do.",
+      "misuses": [
+        {
+          "wrong": "Users have a tendency to skipping it.",
+          "right": "Users tend to skip it."
+        },
+        {
+          "wrong": "I am tending to forget names.",
+          "right": "I tend to forget names."
+        }
+      ],
+      "rationale": "Usefulness high: every general statement. Avoidance high: Polish zwykle leads to usually. Qualifying a claim is what the CEFR adds at C1 (propositional precision) [13]. English Vocabulary Profile: B2 [4]; PHRASE List, 2,000 band [12].",
+      "sources": [
+        4,
+        12,
+        13
+      ]
+    },
+    {
+      "code": "RP62",
+      "kind": "phrase",
+      "title": "Sort of / kind of",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "informal",
+      "registerNote": "Potoczne, tylko w mowie. Raz na kilka zdań wystarczy; w nadmiarze brzmisz niepewnie.",
+      "explanation": "Osłabiasz słowo, które nie do końca pasuje: \"It's sort of finished\" (jakby skończone), \"I kind of like it\" (w sumie mi się podoba). Stoi tuż przed słowem, które łagodzi. Nie chodzi tu o rodzaj czegoś, jak w \"a kind of cheese\".",
+      "examples": [
+        "It's sort of finished, but not tested.",
+        "I kind of like the old version better.",
+        "He sort of agreed, but he didn't look happy."
+      ],
+      "forms": [
+        {
+          "text": "it's sort of"
+        },
+        {
+          "text": "I kind of"
+        },
+        {
+          "text": "he sort of"
+        },
+        {
+          "text": "it's kind of",
+          "variant": true
+        },
+        {
+          "text": "I sort of",
+          "variant": true
+        },
+        {
+          "text": "he kind of",
+          "variant": true
+        },
+        {
+          "text": "she sort of",
+          "variant": true
+        },
+        {
+          "text": "she kind of",
+          "variant": true
+        },
+        {
+          "text": "we sort of",
+          "variant": true
+        },
+        {
+          "text": "we kind of",
+          "variant": true
+        },
+        {
+          "text": "they sort of",
+          "variant": true
+        },
+        {
+          "text": "they kind of",
+          "variant": true
+        },
+        {
+          "text": "you sort of",
+          "variant": true
+        },
+        {
+          "text": "you kind of",
+          "variant": true
+        },
+        {
+          "text": "I'm sort of",
+          "variant": true
+        },
+        {
+          "text": "I'm kind of",
+          "variant": true
+        },
+        {
+          "text": "was sort of",
+          "variant": true
+        },
+        {
+          "text": "was kind of",
+          "variant": true
+        },
+        {
+          "text": "is sort of",
+          "variant": true
+        },
+        {
+          "text": "is kind of",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner describes something approximately, is not fully sure, or searches for a word (not when naming a type, as in what kind of music); often with maybe, something like, a little or a pause.",
+      "misuses": [
+        {
+          "wrong": "It's a sort of finished.",
+          "right": "It's sort of finished.",
+          "note": "No article when it softens an adjective or verb."
+        }
+      ],
+      "rationale": "Usefulness high: everyday talk is full of approximate statements. Avoidance high, with evidence: compared with native speakers, Polish learners in recorded interviews underuse vague language, and sort of is the most underused item; kind of appears, but mostly in the literal sense (kind of cheese) [16]. English Vocabulary Profile: sort of at B1 [4].",
+      "sources": [
+        4,
+        16
+      ]
+    },
+    {
+      "code": "RP64",
+      "kind": "phrase",
+      "title": "Apparently",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne. Sugeruje, że nie ręczysz głową za tę informację.",
+      "explanation": "Przekazujesz coś, co słyszałeś lub przeczytałeś: \"Apparently, they're closing the Kraków office\" (podobno). Zastępuje całe \"I heard that…\" albo \"They say that…\". To nie jest \"najwyraźniej\" w sensie pewnego wniosku.",
+      "examples": [
+        "Apparently, they're closing the Kraków office.",
+        "The train's late again, apparently.",
+        "He's apparently quite famous in Japan."
+      ],
+      "forms": [
+        {
+          "text": "apparently"
+        }
+      ],
+      "fits": "The Learner passes on news or gossip from a third party, often with I heard that, they say that or maybe.",
+      "misuses": [
+        {
+          "wrong": "Apparently I am tired after the trip.",
+          "right": "I'm obviously tired after the trip.",
+          "note": "Not for what you know yourself."
+        },
+        {
+          "wrong": "It is said that he is famous, my friend told me.",
+          "right": "Apparently, he's famous."
+        }
+      ],
+      "rationale": "Usefulness high: news at work and in small talk. Avoidance high: podobno has no taught one-word match, so learners build I heard that. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP70",
+      "kind": "phrase",
+      "title": "At some point",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; pasuje do planów i do wspomnień.",
+      "explanation": "\"W którymś momencie\", \"kiedyś\", bez podawania kiedy: \"We'll have to rewrite this at some point\". O przeszłości: \"At some point, everybody stopped replying\". Nie obiecujesz terminu, ale zaznaczasz, że to nastąpi.",
+      "examples": [
+        "We'll have to rewrite this at some point.",
+        "At some point, everybody stopped replying.",
+        "Could we talk at some point this week?"
+      ],
+      "forms": [
+        {
+          "text": "at some point"
+        }
+      ],
+      "fits": "The Learner mentions an unspecified time, often with some day, one day, sometime or in some moment.",
+      "misuses": [
+        {
+          "wrong": "In some moment, everybody stopped replying.",
+          "right": "At some point, everybody stopped replying.",
+          "note": "A word-for-word version of w pewnym momencie."
+        }
+      ],
+      "rationale": "Usefulness high: plans and stories. Avoidance high: w pewnym momencie leads to in some moment. The Oxford Phrase List has it at B2 [11].",
+      "sources": [
+        11
+      ]
+    },
+    {
+      "code": "RP74",
+      "kind": "phrase",
+      "title": "Given that / given + noun",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; idealne w pracy, w luźnej rozmowie raczej \"considering\".",
+      "explanation": "\"Biorąc pod uwagę, że\", \"zważywszy na\": \"Given that we only had a week, it's not bad\". Z rzeczownikiem bez that: \"Given the weather, let's stay in\". Jedno słowo zamiast długiego taking into consideration.",
+      "examples": [
+        "Given that we only had a week, it's not bad.",
+        "Given the weather, let's stay in.",
+        "It makes sense, given that nobody asked the users."
+      ],
+      "forms": [
+        {
+          "text": "given that"
+        },
+        {
+          "text": "given the weather"
+        },
+        {
+          "text": "given the fact",
+          "variant": true
+        },
+        {
+          "text": "given the circumstances",
+          "variant": true
+        },
+        {
+          "text": "given the situation",
+          "variant": true
+        },
+        {
+          "text": "given the time",
+          "variant": true
+        },
+        {
+          "text": "given the cost",
+          "variant": true
+        },
+        {
+          "text": "given the size",
+          "variant": true
+        },
+        {
+          "text": "given the number",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner gives circumstances that explain a judgment or decision, often with because, taking into consideration that or if we think about.",
+      "misuses": [
+        {
+          "wrong": "Giving that we had a week, it's not bad.",
+          "right": "Given that we had a week, it's not bad."
+        },
+        {
+          "wrong": "Given to the weather, let's stay in.",
+          "right": "Given the weather, let's stay in."
+        }
+      ],
+      "rationale": "Usefulness high: reasons behind a decision. Avoidance high: biorąc pod uwagę leads to taking into consideration. Oxford Phrase List: C1 [11]; not found in the English Vocabulary Profile.",
+      "sources": [
+        11
+      ]
+    },
+    {
+      "code": "RP84",
+      "kind": "phrase",
+      "title": "Get around to (doing something)",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "informal",
+      "registerNote": "Potoczne i bardzo częste. Brytyjczycy mówią też get round to.",
+      "explanation": "W końcu się za coś zabrać, znaleźć na coś czas: \"I never got around to reading it\" (nie zebrałem się, żeby przeczytać). Najczęściej w przeczeniach i z finally. Po to zawsze -ing.",
+      "examples": [
+        "I never got around to reading your report.",
+        "We finally got around to painting the kitchen.",
+        "I'll get around to it this weekend, I promise."
+      ],
+      "forms": [
+        {
+          "text": "got around to"
+        },
+        {
+          "text": "get around to"
+        },
+        {
+          "text": "get round to",
+          "variant": true
+        },
+        {
+          "text": "got round to",
+          "variant": true
+        },
+        {
+          "text": "getting around to",
+          "variant": true
+        },
+        {
+          "text": "getting round to",
+          "variant": true
+        },
+        {
+          "text": "gotten around to",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about something they keep delaying or have finally done, often with I didn't have time to, I still haven't or finally.",
+      "misuses": [
+        {
+          "wrong": "I never got around to read it.",
+          "right": "I never got around to reading it."
+        }
+      ],
+      "rationale": "Usefulness high: unfinished tasks at work and home. Avoidance high: zebrać się has no taught match, so learners say I didn't have time. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4,
+        5
+      ]
+    },
+    {
+      "code": "RP85",
+      "kind": "phrase",
+      "title": "Could do with",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "informal",
+      "registerNote": "Potoczne, głównie brytyjskie. Amerykanin powie raczej \"I could use a coffee\".",
+      "explanation": "\"Przydałoby mi się\": \"I could do with a coffee\". Nie chodzi o możliwość ani o robienie. O rzeczach: \"This room could do with some paint\" (przydałoby się pomalować), czyli bardzo delikatna krytyka.",
+      "examples": [
+        "I could do with a coffee.",
+        "This room could do with some paint.",
+        "We could do with another developer on the team."
+      ],
+      "forms": [
+        {
+          "text": "could do with"
+        },
+        {
+          "text": "could use a",
+          "variant": true
+        },
+        {
+          "text": "could use some",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner says that something would be welcome or needed, often with I need, I would like or it would be nice to have.",
+      "misuses": [
+        {
+          "wrong": "I could do with to sleep.",
+          "right": "I could do with some sleep.",
+          "note": "Followed by a noun."
+        }
+      ],
+      "rationale": "Usefulness high: needs at work and home. Avoidance high: przydałoby się has no taught match. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP97",
+      "kind": "phrase",
+      "title": "At short notice",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w amerykańskim zwykle \"on short notice\".",
+      "explanation": "Z małym wyprzedzeniem: \"Thanks for meeting me at short notice\" (że tak nagle, z dnia na dzień). Sam rzeczownik notice to uprzedzenie: \"They gave us two weeks' notice\".",
+      "examples": [
+        "Thanks for meeting me at such short notice.",
+        "I can't get a babysitter at short notice.",
+        "They cancelled at short notice, so we lost the deposit."
+      ],
+      "forms": [
+        {
+          "text": "at short notice"
+        },
+        {
+          "text": "at such short notice"
+        },
+        {
+          "text": "on short notice",
+          "variant": true
+        },
+        {
+          "text": "on such short notice",
+          "variant": true
+        },
+        {
+          "text": "at very short notice",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about something arranged or changed suddenly, often with suddenly, in the last moment or so quickly.",
+      "misuses": [
+        {
+          "wrong": "They cancelled in the last moment.",
+          "right": "They cancelled at short notice.",
+          "note": "For the very last minute say at the last minute."
+        },
+        {
+          "wrong": "Thanks for meeting me so suddenly.",
+          "right": "Thanks for meeting me at such short notice."
+        }
+      ],
+      "rationale": "Usefulness high: meetings and plans change all the time. Avoidance high: no Polish wording leads to it. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS38",
+      "kind": "structure",
+      "title": "Negative questions: Wouldn't it be easier to…?",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne i uprzejme jako propozycja; z ostrym tonem robi się wyrzut (\"Didn't you read it?\").",
+      "explanation": "Proponujesz coś lub szukasz zgody pytaniem z przeczeniem: \"Wouldn't it be easier to call them?\", \"Shouldn't we ask Marta?\", \"Isn't it a bit early?\". Po polsku robisz to samo przez \"czy nie…\". Rozmówca słyszy sugestię, a nie rozkaz ani krytykę.",
+      "examples": [
+        "Wouldn't it be easier to call them?",
+        "Shouldn't we ask Marta first?",
+        "Isn't it a bit early to celebrate?",
+        "Don't you think we need one more test?"
+      ],
+      "fits": "The Learner suggests a better way, doubts a plan or expects agreement, often with I think it's better to, maybe we should or in my opinion.",
+      "misuses": [
+        {
+          "wrong": "Would not it be easier to call them?",
+          "right": "Wouldn't it be easier to call them?",
+          "note": "Use the short form in speech."
+        },
+        {
+          "wrong": "Will it not be easier if we will call them?",
+          "right": "Wouldn't it be easier to call them?"
+        }
+      ],
+      "rationale": "Usefulness high: suggestions in every meeting. Avoidance high: Polish has the pattern, but forming it in English means a negative auxiliary at the front, so learners make a flat statement. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "grammarCode": "GR4",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS39",
+      "kind": "structure",
+      "title": "Would you mind + -ing? Do you think you could…?",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne i uprzejme. Między bliskimi współpracownikami wystarczy \"Can you…?\".",
+      "explanation": "Prosisz tak, żeby łatwo było odmówić: \"Would you mind sending it again?\", \"Do you think you could look at this today?\". Po would you mind daj -ing, a zgodą jest no albo not at all (\"nie mam nic przeciwko\").",
+      "examples": [
+        "Would you mind sending it again?",
+        "Do you think you could look at this today?",
+        "Would you mind if I opened the window?",
+        "Do you mind if I join you?"
+      ],
+      "fits": "The Learner asks for a favour or permission, often with please send me, can you or I want you to.",
+      "misuses": [
+        {
+          "wrong": "Would you mind to send it again?",
+          "right": "Would you mind sending it again?"
+        },
+        {
+          "wrong": "Would you mind helping me? Yes, of course.",
+          "right": "Would you mind helping me? No, not at all.",
+          "note": "Yes would mean that you do mind."
+        }
+      ],
+      "rationale": "Usefulness high: favours every day. Avoidance high: in role-plays in their own language Polish speakers used direct requests more often than British speakers (34% against 22%) [17], and Polish students of English still struggle with the wording of requests in their third year [22]. English Vocabulary Profile: do you mind at B1 [4].",
+      "sources": [
+        4,
+        17,
+        22
+      ]
+    },
+    {
+      "code": "RS40",
+      "kind": "structure",
+      "title": "Moving the not: I don't think it's…",
+      "cefr": "B1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne. Wersja z not w drugiej części brzmi ostro albo po prostu obco.",
+      "explanation": "Po polsku mówisz \"myślę, że to nie zadziała\". Po angielsku przeczenie przechodzi do think: \"I don't think it'll work\". Tak samo z believe, suppose, expect i seem: \"I don't suppose you've seen my keys?\", \"It doesn't seem to help\".",
+      "examples": [
+        "I don't think it'll work.",
+        "I don't suppose you've seen my keys?",
+        "It doesn't seem to help.",
+        "I don't expect he'll agree."
+      ],
+      "fits": "The Learner gives a negative opinion or expectation, often with I think it won't, I think that it isn't or in my opinion it's not.",
+      "misuses": [
+        {
+          "wrong": "I think it won't work.",
+          "right": "I don't think it'll work.",
+          "note": "Not wrong, but it sounds more blunt."
+        },
+        {
+          "wrong": "I think no.",
+          "right": "I don't think so."
+        }
+      ],
+      "rationale": "Usefulness high: negative opinions every day. Avoidance high: Polish keeps the negation in the second clause. The form is easy, the habit is not. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS42",
+      "kind": "structure",
+      "title": "Keep + -ing: He keeps calling",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; często z nutą irytacji, tak jak polskie \"ciągle\".",
+      "explanation": "Coś się powtarza albo trwa: \"The app keeps crashing\" (ciągle się wysypuje), \"Keep going\" (nie przestawaj). Zamiast \"The app is crashing all the time\". On można dodać dla podkreślenia uporu: \"He kept on talking\".",
+      "examples": [
+        "The app keeps crashing on my phone.",
+        "I keep forgetting to buy milk.",
+        "Sorry I kept you waiting. I kept getting calls.",
+        "Keep trying, it's worth it."
+      ],
+      "fits": "The Learner complains about or describes something that repeats, often with all the time, still, constantly or again and again.",
+      "misuses": [
+        {
+          "wrong": "The app keeps to crash.",
+          "right": "The app keeps crashing."
+        },
+        {
+          "wrong": "The app still crashes all the time again.",
+          "right": "The app keeps crashing."
+        }
+      ],
+      "rationale": "Usefulness high: bug reports and small annoyances. Avoidance high: ciągle leads to all the time or still. English Vocabulary Profile: B1 [4]; included because it is avoided.",
+      "grammarCode": "GR11",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS45",
+      "kind": "structure",
+      "title": "Leaving out the obvious: I'd love to, I meant to",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne, właśnie tak brzmi płynna rozmowa. Pełne powtórzenie brzmi jak ćwiczenie z podręcznika.",
+      "explanation": "Nie powtarzaj czasownika, który już padł: zatrzymaj się na to albo na czasowniku posiłkowym. \"Do you want to come?\" \"I'd love to.\" \"Did you call him?\" \"I meant to, but I forgot.\" \"Has she finished?\" \"I think she has.\"",
+      "examples": [
+        "Do you want to join us? I'd love to.",
+        "Did you call him? I meant to, but I forgot.",
+        "I don't run as much as I used to.",
+        "He said he'd help, but he didn't."
+      ],
+      "fits": "The Learner answers or refers back to an action just mentioned, repeating the whole verb phrase or stopping without to.",
+      "misuses": [
+        {
+          "wrong": "Do you want to join us? I'd love.",
+          "right": "Do you want to join us? I'd love to.",
+          "note": "Keep the to."
+        },
+        {
+          "wrong": "Did you call him? I wanted, but I forgot.",
+          "right": "Did you call him? I meant to, but I forgot."
+        }
+      ],
+      "rationale": "Usefulness high: short answers all day. Avoidance high: Polish drops the whole verb (chciałem, ale), so learners either lose the to or repeat everything. The level is an estimate; Test-English teaches reduced infinitives and ellipsis at B2 [23].",
+      "sources": [
+        23
+      ]
+    },
+    {
+      "code": "RS48",
+      "kind": "structure",
+      "title": "Comparing precisely: far better, slightly cheaper, nowhere near as…",
+      "cefr": "B2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; nowhere near jest bardziej potoczne i mocniejsze niż not nearly.",
+      "explanation": "Powiedz, o ile coś jest inne: far / much / a lot better (dużo), slightly / a bit cheaper (trochę), \"nowhere near as good as\" (ani trochę tak dobre). Very nigdy nie stoi przed better. Z rzeczownikiem policzalnym: \"many more users\".",
+      "examples": [
+        "This version is far better than the last one.",
+        "The train is slightly cheaper, but much slower.",
+        "It's nowhere near as hard as people say.",
+        "It's not nearly as warm as yesterday."
+      ],
+      "fits": "The Learner compares two things, often with more good, better, very better or not so good like.",
+      "misuses": [
+        {
+          "wrong": "It's very better than the last one.",
+          "right": "It's much better than the last one."
+        },
+        {
+          "wrong": "It's not so hard like people say.",
+          "right": "It's not as hard as people say."
+        }
+      ],
+      "rationale": "Usefulness high: comparing options at work. Avoidance high: learners stay with better and more. English Grammar Profile: comparatives with a lot, much and slightly at B2, with no and not that much at C2 [1]; English Vocabulary Profile: nowhere near at C1 [4].",
+      "sources": [
+        1,
+        4
+      ]
+    },
+    {
+      "code": "RS54",
+      "kind": "structure",
+      "title": "Seem to / there seems to be",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy ratuje przed oskarżeniem: \"There seems to be a mistake\".",
+      "explanation": "Mówisz, jak coś wygląda, nie twierdząc, że tak jest: \"There seems to be a problem with the invoice\" (chyba jest problem). Z przeszłością: \"I seem to have lost my card\" (chyba zgubiłem). Uprzejmiejsze niż \"You made a mistake\".",
+      "examples": [
+        "There seems to be a problem with the invoice.",
+        "I seem to have lost my card.",
+        "He seems to know everybody here.",
+        "It doesn't seem to be working."
+      ],
+      "fits": "The Learner reports a problem or an impression without being sure, often with I think, probably, maybe or a direct statement that somebody made a mistake.",
+      "misuses": [
+        {
+          "wrong": "It seems to be a problem with the invoice.",
+          "right": "There seems to be a problem with the invoice."
+        },
+        {
+          "wrong": "I seem that I lost my card.",
+          "right": "I seem to have lost my card."
+        }
+      ],
+      "rationale": "Usefulness high: polite problem reports. Avoidance high: chyba leads to maybe and I think, and learners at lower levels lean on I think for every shade of certainty [15]. English Vocabulary Profile: seem at B1 [4]; the frames with there and to have are later.",
+      "grammarCode": "GR9",
+      "sources": [
+        4,
+        15
+      ]
+    },
+    {
+      "code": "RS55",
+      "kind": "structure",
+      "title": "You might want to…",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; bardzo typowe w anglojęzycznych zespołach. To grzeczna rada, a nie pytanie o chęci.",
+      "explanation": "Rada podana jak sugestia: \"You might want to save a copy first\" (lepiej najpierw zapisz kopię). Nie dosłownie \"może chcesz\". Ta sama funkcja: \"It might be worth asking Marta\" (warto by zapytać).",
+      "examples": [
+        "You might want to save a copy first.",
+        "You may want to call them before you go.",
+        "It might be worth asking Marta.",
+        "You might not want to say that in front of the client."
+      ],
+      "fits": "The Learner gives advice or a warning, often with you should, you must, you have to or I recommend you to.",
+      "misuses": [
+        {
+          "wrong": "Maybe you want to save a copy.",
+          "right": "You might want to save a copy.",
+          "note": "Maybe you want asks about a wish."
+        },
+        {
+          "wrong": "You should to save a copy.",
+          "right": "You might want to save a copy."
+        }
+      ],
+      "rationale": "Usefulness high: feedback and code review. Avoidance high: Polish uses powinieneś or lepiej, and Polish speakers are on average a little more direct in requests and criticism [17]. English Vocabulary Profile: might for polite suggestions at C1 [4].",
+      "sources": [
+        4,
+        17
+      ]
+    },
+    {
+      "code": "RS57",
+      "kind": "structure",
+      "title": "It's not that…, it's just that…",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "high",
+      "priority": "high",
+      "register": "neutral",
+      "registerNote": "Neutralne; świetne, gdy odmawiasz lub krytykujesz i nie chcesz urazić.",
+      "explanation": "Odrzucasz domysł i podajesz prawdziwy powód: \"It's not that I don't like it, it's just that it's too expensive\" (nie chodzi o to, że…, tylko…). Po polsku używasz chodzi, po angielsku zwykłego it's.",
+      "examples": [
+        "It's not that I don't like it, it's just that it's too expensive.",
+        "It's not that he's lazy. He's just new.",
+        "I'd love to come. It's just that I'm exhausted."
+      ],
+      "fits": "The Learner corrects a possible wrong impression and gives the real reason, often with it's not about that, I like it but or not because.",
+      "misuses": [
+        {
+          "wrong": "It's not about that I don't like it.",
+          "right": "It's not that I don't like it."
+        },
+        {
+          "wrong": "It doesn't go about money.",
+          "right": "It's not about the money."
+        }
+      ],
+      "rationale": "Usefulness high: refusals and criticism. Avoidance high: nie chodzi o to leads to it's not about that. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "sources": [
+        1
       ]
     },
     {
@@ -2019,6 +3133,1778 @@
       ]
     },
     {
+      "code": "RP44",
+      "kind": "phrase",
+      "title": "Mind you, …",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne i raczej brytyjskie. W rozmowie z Amerykanami lepsze będzie \"then again\".",
+      "explanation": "Dorzucasz myśl, która łagodzi to, co przed chwilą powiedziałeś: \"He's always late. Mind you, he lives two hours away\". Po polsku: \"inna sprawa, że\", \"choć trzeba przyznać\". Stoi na początku albo na końcu zdania.",
+      "examples": [
+        "He's always late. Mind you, he lives two hours away.",
+        "The food was great. Mind you, I was starving.",
+        "It's a lot of money. It's a good school, mind you."
+      ],
+      "forms": [
+        {
+          "text": "mind you"
+        }
+      ],
+      "fits": "The Learner adds an afterthought that softens or explains a statement, often with but or although.",
+      "misuses": [
+        {
+          "wrong": "Mind you that he lives far away.",
+          "right": "Mind you, he lives far away.",
+          "note": "It stands alone; no that after it."
+        }
+      ],
+      "rationale": "Usefulness medium: personal talk more than work. Avoidance high: no Polish wording leads to it. English Vocabulary Profile: C2 [4]; the PHRASE List has it among the 4,000 most frequent items [12].",
+      "sources": [
+        4,
+        12
+      ]
+    },
+    {
+      "code": "RP45",
+      "kind": "phrase",
+      "title": "In other words",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; pasuje wszędzie, od rozmowy po prezentację.",
+      "explanation": "Mówisz to samo prościej albo podajesz wniosek: \"The budget is frozen. In other words, no new laptops\". Po polsku \"innymi słowy\", \"czyli\". Przydaje się też do sprawdzenia, czy dobrze rozumiesz: \"So in other words, we start again?\"",
+      "examples": [
+        "The budget is frozen. In other words, no new laptops.",
+        "So, in other words, we have to start again?",
+        "He said it needs more thought. In other words, no."
+      ],
+      "forms": [
+        {
+          "text": "in other words"
+        }
+      ],
+      "fits": "The Learner explains something again more simply, or checks what somebody meant, often with so, it means that or I mean.",
+      "misuses": [
+        {
+          "wrong": "With other words, no new laptops.",
+          "right": "In other words, no new laptops."
+        }
+      ],
+      "rationale": "Usefulness high: explaining technical things to non-technical people. Avoidance medium: Polish has a close match, but czyli usually comes out as so or it means. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP48",
+      "kind": "phrase",
+      "title": "I see your point, but…",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne i uprzejme; dobre w pracy. Samo \"I see your point\" bez dalszego ciągu też działa.",
+      "explanation": "Najpierw pokazujesz, że rozumiesz argument, potem się nie zgadzasz: \"I see your point, but it's too risky\". Mocniejsza wersja, gdy ktoś ma rację: \"You've got a point there\" (coś w tym jest). Brzmi dużo łagodniej niż \"I don't agree\".",
+      "examples": [
+        "I see your point, but it's too risky this month.",
+        "You've got a point there. I hadn't thought of the cost.",
+        "I see your point about the price, but quality matters more here."
+      ],
+      "forms": [
+        {
+          "text": "I see your point"
+        },
+        {
+          "text": "you've got a point"
+        },
+        {
+          "text": "you have a point",
+          "variant": true
+        },
+        {
+          "text": "I take your point",
+          "variant": true
+        },
+        {
+          "text": "I can see your point",
+          "variant": true
+        },
+        {
+          "text": "she's got a point",
+          "variant": true
+        },
+        {
+          "text": "he's got a point",
+          "variant": true
+        },
+        {
+          "text": "they've got a point",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner disagrees or admits that somebody is right, often with I don't agree, you are right or yes, but.",
+      "misuses": [
+        {
+          "wrong": "I understand your point of view, but no.",
+          "right": "I see your point, but I don't think it would work.",
+          "note": "Give a reason or soften the no."
+        },
+        {
+          "wrong": "You have right.",
+          "right": "You've got a point.",
+          "note": "A word-for-word version of masz rację."
+        }
+      ],
+      "rationale": "Usefulness high: disagreement at work. Avoidance medium: known from school, replaced by I don't agree. In role-plays Polish speakers criticised directly more often than British speakers (37% against 25%) [17]; that is Polish, not their English. English Vocabulary Profile: B1 for this sense of point [4].",
+      "sources": [
+        4,
+        17
+      ]
+    },
+    {
+      "code": "RP50",
+      "kind": "phrase",
+      "title": "That makes sense",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; działa wszędzie, od rozmowy z szefem po czat.",
+      "explanation": "Pokazujesz, że coś rozumiesz i że jest logiczne: \"Ah, that makes sense now\". Pytasz też, czy ktoś nadąża: \"Does that make sense?\", co brzmi uprzejmiej niż \"Do you understand?\". Polskie \"to ma sens\" dosłownie dałoby has sense, a po angielsku sens się robi: make.",
+      "examples": [
+        "So that's why it's slow. That makes sense.",
+        "We deploy on Tuesdays only. Does that make sense?",
+        "It makes sense to wait until the prices drop."
+      ],
+      "forms": [
+        {
+          "text": "that makes sense"
+        },
+        {
+          "text": "does that make sense"
+        },
+        {
+          "text": "it makes sense"
+        },
+        {
+          "text": "makes sense",
+          "variant": true
+        },
+        {
+          "text": "make sense",
+          "variant": true
+        },
+        {
+          "text": "made sense",
+          "variant": true
+        },
+        {
+          "text": "making sense",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner reacts to an explanation, checks understanding or calls something reasonable, often with I understand, do you understand, or it is logical.",
+      "misuses": [
+        {
+          "wrong": "It has sense.",
+          "right": "It makes sense."
+        },
+        {
+          "wrong": "It doesn't have a sense.",
+          "right": "It doesn't make sense."
+        }
+      ],
+      "rationale": "Usefulness high: explanations at work all day. Avoidance medium: Polish mieć sens is close, but its verb pulls to has sense. The PHRASE List has make sense among the 4,000 most frequent items [12]; no level in the parts of the English Vocabulary Profile that were read.",
+      "sources": [
+        12
+      ]
+    },
+    {
+      "code": "RP51",
+      "kind": "phrase",
+      "title": "Speaking of…",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, w rozmowie bardzo naturalne. Brytyjczycy mówią też Talking of….",
+      "explanation": "Łapiesz słowo, które właśnie padło, i zmieniasz temat bez zgrzytu: \"Speaking of holidays, have you booked yours?\" (skoro mowa o wakacjach). By the way zmienia temat na dowolny; speaking of wymaga, żeby temat już się pojawił.",
+      "examples": [
+        "Speaking of holidays, have you booked yours yet?",
+        "I need a coffee. Speaking of coffee, the machine's broken again.",
+        "Speaking of which, did you call the landlord?"
+      ],
+      "forms": [
+        {
+          "text": "speaking of"
+        },
+        {
+          "text": "talking of",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner moves to a related topic, often with by the way, and or a sudden question.",
+      "misuses": [
+        {
+          "wrong": "Speaking about holidays, have you booked yours?",
+          "right": "Speaking of holidays, have you booked yours?",
+          "note": "The fixed phrase takes of."
+        }
+      ],
+      "rationale": "Usefulness medium: small talk and informal meetings. Avoidance high: by the way is known and covers it. No level in the English Vocabulary Profile; B2 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP55",
+      "kind": "phrase",
+      "title": "Don't get me wrong",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne, dobre także na luźnym spotkaniu, zanim skrytykujesz czyjś pomysł.",
+      "explanation": "Uprzedzasz nieporozumienie: \"Don't get me wrong, I like the idea, but…\" (nie zrozum mnie źle). Po polsku użyłbyś zrozumieć, a po angielsku jest get, nie understand.",
+      "examples": [
+        "Don't get me wrong, I like the idea, but who's going to maintain it?",
+        "Don't get me wrong, she's a great manager. She's just very busy.",
+        "I love my kids, don't get me wrong, but I needed that weekend."
+      ],
+      "forms": [
+        {
+          "text": "don't get me wrong"
+        }
+      ],
+      "fits": "The Learner is about to criticise something and wants to protect the relationship, often with I like it but or don't understand me badly.",
+      "misuses": [
+        {
+          "wrong": "Don't understand me wrong, I like it.",
+          "right": "Don't get me wrong, I like it."
+        }
+      ],
+      "rationale": "Usefulness medium: criticism softened in advance. Avoidance high: the Polish phrase needs another verb in English. English Vocabulary Profile: C2 [4]; common in speech all the same.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP57",
+      "kind": "phrase",
+      "title": "Not that I know of",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; ostrożna i uprzejmiejsza niż samo \"No\".",
+      "explanation": "Odpowiadasz \"nie, o ile wiem\" i zostawiasz sobie furtkę, gdybyś się mylił: \"Is the office closed on Friday?\" \"Not that I know of.\" Podobnie: not that I remember, not that I'm aware of.",
+      "examples": [
+        "Has anybody complained? Not that I know of.",
+        "Are there any other costs? Not that I know of, but I'll check.",
+        "Did he call? Not that I remember."
+      ],
+      "forms": [
+        {
+          "text": "not that I know of"
+        },
+        {
+          "text": "not that I remember"
+        },
+        {
+          "text": "not that I'm aware of",
+          "variant": true
+        },
+        {
+          "text": "not that I am aware of",
+          "variant": true
+        },
+        {
+          "text": "not that I recall",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner answers no but is not fully certain, often with I don't know, I think no or no, as I know.",
+      "misuses": [
+        {
+          "wrong": "Not what I know.",
+          "right": "Not that I know of.",
+          "note": "Of stays at the end."
+        },
+        {
+          "wrong": "As I know, no.",
+          "right": "Not that I know of."
+        }
+      ],
+      "rationale": "Usefulness medium: short answers at work. Avoidance high: o ile wiem leads to as I know. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP58",
+      "kind": "phrase",
+      "title": "Come to think of it",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne, dla żywej rozmowy; w piśmie brzmi dziwnie.",
+      "explanation": "Coś przychodzi ci do głowy w trakcie mówienia: \"Come to think of it, I haven't seen him since Monday\" (jak tak teraz myślę, właściwie to…). Brzmi naturalnie i daje chwilę na myślenie.",
+      "examples": [
+        "Come to think of it, I haven't seen him since Monday.",
+        "I did get an email about that, come to think of it.",
+        "Come to think of it, why don't we just ask her?"
+      ],
+      "forms": [
+        {
+          "text": "come to think of it"
+        }
+      ],
+      "fits": "The Learner realises something while speaking, often with actually, now I think that or wait.",
+      "misuses": [
+        {
+          "wrong": "When I come to think about it, I haven't seen him.",
+          "right": "Come to think of it, I haven't seen him.",
+          "note": "A fixed phrase: no subject."
+        }
+      ],
+      "rationale": "Usefulness medium: spontaneous talk. Avoidance high: no Polish wording leads to it. No level in the English Vocabulary Profile; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP63",
+      "kind": "phrase",
+      "title": "…and stuff like that",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne. W pracy lepiej użyj neutralnego \"and things like that\" albo \"and so on\".",
+      "explanation": "Kończysz listę, nie wyliczając wszystkiego: \"I do the invoices, contracts and stuff like that\" (i takie tam, i tym podobne). \"Or something\" działa podobnie, gdy nie jesteś pewien: \"He's a lawyer or something\" (czy coś takiego).",
+      "examples": [
+        "I do the invoices, the contracts and stuff like that.",
+        "We talked about work, kids and things like that.",
+        "He's a lawyer or something."
+      ],
+      "forms": [
+        {
+          "text": "and stuff like that"
+        },
+        {
+          "text": "and things like that"
+        },
+        {
+          "text": "or something"
+        },
+        {
+          "text": "and stuff",
+          "variant": true
+        },
+        {
+          "text": "or something like that",
+          "variant": true
+        },
+        {
+          "text": "and that sort of thing",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner ends a list or names something without being sure, often with etc., and so on or a list that stops suddenly.",
+      "misuses": [
+        {
+          "wrong": "I like hiking, cycling, etcetera, etcetera.",
+          "right": "I like hiking, cycling and stuff like that.",
+          "note": "Etcetera sounds bookish in conversation."
+        },
+        {
+          "wrong": "He's a lawyer or what.",
+          "right": "He's a lawyer or something."
+        }
+      ],
+      "rationale": "Usefulness medium: relaxed talk about work and free time. Avoidance high: Polish learners underuse vague tags of this kind in interviews [16]. The English Vocabulary Profile has or something at A2 [4], but and stuff like that without a level; B2 is an estimate for the group.",
+      "sources": [
+        4,
+        16
+      ]
+    },
+    {
+      "code": "RP65",
+      "kind": "phrase",
+      "title": "Presumably",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, trochę bardziej eleganckie niż probably; dobre w pracy.",
+      "explanation": "Zakładasz coś, bo to logiczne, choć tego nie sprawdziłeś: \"Presumably, they'll send an invoice\" (zakładam, że). Probably mówi o szansach, presumably o rozsądnym założeniu. W pytaniach zachęca do potwierdzenia: \"You've presumably told him?\"",
+      "examples": [
+        "Presumably, they'll send us an invoice.",
+        "You've presumably told him about the change?",
+        "The meeting's still on, presumably."
+      ],
+      "forms": [
+        {
+          "text": "presumably"
+        }
+      ],
+      "fits": "The Learner assumes something that has not been checked, often with probably, I think or I guess.",
+      "misuses": [
+        {
+          "wrong": "I presumably that they know.",
+          "right": "Presumably, they know.",
+          "note": "It is an adverb, not a verb."
+        }
+      ],
+      "rationale": "Usefulness medium: planning and clarifying. Avoidance high: probably is always at hand. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP66",
+      "kind": "phrase",
+      "title": "Not necessarily",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; uprzejmy sposób, żeby się nie zgodzić.",
+      "explanation": "\"Niekoniecznie\": podważasz uogólnienie bez mówienia no: \"Expensive doesn't necessarily mean better\". Działa jako cała odpowiedź: \"So it's his fault?\" \"Not necessarily.\"",
+      "examples": [
+        "So it's a bug? Not necessarily.",
+        "Expensive doesn't necessarily mean better.",
+        "That's not necessarily a bad thing."
+      ],
+      "forms": [
+        {
+          "text": "not necessarily"
+        },
+        {
+          "text": "doesn't necessarily"
+        },
+        {
+          "text": "don't necessarily",
+          "variant": true
+        },
+        {
+          "text": "didn't necessarily",
+          "variant": true
+        },
+        {
+          "text": "isn't necessarily",
+          "variant": true
+        },
+        {
+          "text": "aren't necessarily",
+          "variant": true
+        },
+        {
+          "text": "wouldn't necessarily",
+          "variant": true
+        },
+        {
+          "text": "won't necessarily",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner disagrees with a general claim or leaves another possibility open, often with no, not always or I don't think so.",
+      "misuses": [
+        {
+          "wrong": "It must not be a bug.",
+          "right": "It's not necessarily a bug.",
+          "note": "Must not means it is forbidden."
+        },
+        {
+          "wrong": "Not necessary.",
+          "right": "Not necessarily.",
+          "note": "Necessary means needed."
+        }
+      ],
+      "rationale": "Usefulness high: a polite no in discussions. Avoidance medium: niekoniecznie is a close match, but learners say no or not always. English Vocabulary Profile: necessarily in negatives at B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP67",
+      "kind": "phrase",
+      "title": "In a way / in a sense",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; in a sense jest odrobinę bardziej uporządkowane, dobre w argumentacji.",
+      "explanation": "\"W pewnym sensie\", \"poniekąd\": zgadzasz się częściowo albo podajesz nieoczywiste spojrzenie: \"In a way, the outage helped us\". Dajesz znać, że to jedna z perspektyw, a nie cała prawda.",
+      "examples": [
+        "In a way, the outage helped us.",
+        "I miss the office, in a way.",
+        "In a sense, we're all beginners with this tool."
+      ],
+      "forms": [
+        {
+          "text": "in a way"
+        },
+        {
+          "text": "in a sense"
+        }
+      ],
+      "fits": "The Learner says something is partly true or offers an unusual view, often with maybe, a little or it can be said that. Not in a way that…, which describes how something is done.",
+      "misuses": [
+        {
+          "wrong": "In some way, the outage helped us.",
+          "right": "In a way, the outage helped us.",
+          "note": "In some way means by some unknown method."
+        },
+        {
+          "wrong": "In a one sense, it helped us.",
+          "right": "In a sense, it helped us."
+        }
+      ],
+      "rationale": "Usefulness high: nuanced opinions. Avoidance medium: Polish has close matches, but they come out as in some sense. PHRASE List: in a way in the 3,000 band, in a sense in the 5,000 band [12]. The Cambridge Dictionary gives no level.",
+      "sources": [
+        4,
+        12
+      ]
+    },
+    {
+      "code": "RP68",
+      "kind": "phrase",
+      "title": "If anything",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; precyzyjne i zwięzłe, robi wrażenie w dyskusji.",
+      "explanation": "Mówisz, że jest raczej odwrotnie: \"It isn't faster. If anything, it's slower\" (jeśli już, to wolniejsze). Najpierw przeczenie, potem if anything z tym, co bliższe prawdy.",
+      "examples": [
+        "The new version isn't faster. If anything, it's slower.",
+        "I'm not angry. If anything, I'm relieved.",
+        "If anything, we've hired too many people."
+      ],
+      "forms": [
+        {
+          "text": "if anything"
+        }
+      ],
+      "fits": "The Learner denies something and says the opposite is closer to the truth, often with no, on the contrary or even.",
+      "misuses": [
+        {
+          "wrong": "If something, it's slower.",
+          "right": "If anything, it's slower."
+        }
+      ],
+      "rationale": "Usefulness medium: correcting an assumption. Avoidance high: jeśli już has no obvious translation. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP69",
+      "kind": "phrase",
+      "title": "Roughly / or so",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; or so brzmi swobodniej, roughly pasuje też do raportu.",
+      "explanation": "\"Mniej więcej\", \"jakieś\": \"It'll take roughly two days\" albo \"It'll take two days or so\". Roughly stoi przed liczbą, or so po niej. Urozmaica wieczne about.",
+      "examples": [
+        "It'll take roughly two days.",
+        "There were fifty people or so.",
+        "We're roughly halfway through the project."
+      ],
+      "forms": [
+        {
+          "text": "roughly"
+        },
+        {
+          "text": "or so"
+        }
+      ],
+      "fits": "The Learner estimates a number, time or amount, often with about, more or less, maybe or around.",
+      "misuses": [
+        {
+          "wrong": "It will take two or so days.",
+          "right": "It'll take two days or so.",
+          "note": "Or so follows the whole amount."
+        }
+      ],
+      "rationale": "Usefulness high: estimates at work. Avoidance medium: about is known and always works. English Vocabulary Profile: roughly at B2, or so at B1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP73",
+      "kind": "phrase",
+      "title": "As opposed to",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, raczej do pracy niż do pogawędki. Prostsze jest \"rather than\" albo \"not\".",
+      "explanation": "Ustawiasz kontrast, żeby było jasne, o którą opcję chodzi: \"We need a fix, as opposed to a workaround\" (w odróżnieniu od, a nie). Akcent pada na oba przeciwstawione słowa.",
+      "examples": [
+        "We need a real fix, as opposed to a workaround.",
+        "I'd like to live in the city, as opposed to near it.",
+        "That's a cost per user, as opposed to a fixed price."
+      ],
+      "forms": [
+        {
+          "text": "as opposed to"
+        }
+      ],
+      "fits": "The Learner separates two options or terms, often with not, and not or in opposite to.",
+      "misuses": [
+        {
+          "wrong": "In opposite to last year, we have a budget.",
+          "right": "As opposed to last year, we have a budget."
+        },
+        {
+          "wrong": "In the opposition to a workaround, …",
+          "right": "As opposed to a workaround, …"
+        }
+      ],
+      "rationale": "Usefulness medium: definitions at work. Avoidance high: w przeciwieństwie do leads to in opposite to. English Vocabulary Profile: C2 [4]; Oxford Phrase List: C1 [11].",
+      "sources": [
+        4,
+        11
+      ]
+    },
+    {
+      "code": "RP75",
+      "kind": "phrase",
+      "title": "Even so",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w mowie i piśmie.",
+      "explanation": "\"Mimo to\", \"a jednak\": \"It was raining. Even so, hundreds of people came\". Odnosi się do całego poprzedniego zdania. Nie myl z even though (chociaż), które łączy dwie części jednego zdania.",
+      "examples": [
+        "It was raining. Even so, hundreds of people came.",
+        "I know it's only a test. Even so, I'm nervous.",
+        "He apologised, but even so, I don't trust him."
+      ],
+      "forms": [
+        {
+          "text": "even so"
+        }
+      ],
+      "fits": "The Learner states a surprising contrast, often with but, anyway, however or in spite of this.",
+      "misuses": [
+        {
+          "wrong": "Even so it was raining, people came.",
+          "right": "Even though it was raining, people came.",
+          "note": "Even so does not join two clauses."
+        }
+      ],
+      "rationale": "Usefulness medium. Avoidance high: but is enough, and mimo to leads to in spite of this. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP76",
+      "kind": "phrase",
+      "title": "In the first place",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, w pytaniach bywa pretensją: \"Why did you agree in the first place?\"",
+      "explanation": "Cofasz się do początku sprawy: \"Why did we buy it in the first place?\" (w ogóle, od początku). Zwykle na końcu zdania. To nie jest \"po pierwsze\" przy wyliczaniu; tam mówisz first albo firstly.",
+      "examples": [
+        "Why did we buy it in the first place?",
+        "I shouldn't have gone there in the first place.",
+        "The easiest fix is not to break it in the first place."
+      ],
+      "forms": [
+        {
+          "text": "in the first place"
+        }
+      ],
+      "fits": "The Learner questions the original decision or cause, often with at all, from the beginning or at first.",
+      "misuses": [
+        {
+          "wrong": "In the first place, open the file. Then click Save.",
+          "right": "First, open the file. Then click Save.",
+          "note": "Not for steps."
+        },
+        {
+          "wrong": "Why did we buy it on the first place?",
+          "right": "Why did we buy it in the first place?"
+        }
+      ],
+      "rationale": "Usefulness medium: retrospectives and complaints. Avoidance high: w ogóle leads to at all or generally. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP78",
+      "kind": "phrase",
+      "title": "Bear in mind / keep in mind",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; bear in mind jest typowo brytyjskie, keep in mind częstsze w USA.",
+      "explanation": "\"Miej na uwadze\", \"pamiętaj, że\": \"Bear in mind that they're an hour ahead\". Uprzejmiejsze niż remember, bo przypominasz o okolicznościach, a nie strofujesz. Przeszłość: bore in mind, w praktyce rzadka.",
+      "examples": [
+        "Bear in mind that they're an hour ahead of us.",
+        "Keep in mind that this is only a draft.",
+        "I'll keep that in mind."
+      ],
+      "forms": [
+        {
+          "text": "bear in mind"
+        },
+        {
+          "text": "keep in mind"
+        },
+        {
+          "text": "keep that in mind"
+        },
+        {
+          "text": "bear … in mind",
+          "variant": true
+        },
+        {
+          "text": "keep … in mind",
+          "variant": true
+        },
+        {
+          "text": "bearing in mind",
+          "variant": true
+        },
+        {
+          "text": "keeping in mind",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner reminds somebody of a circumstance or promises to remember it, often with remember that, don't forget or I will remember.",
+      "misuses": [
+        {
+          "wrong": "Have in mind that it's a draft.",
+          "right": "Keep in mind that it's a draft.",
+          "note": "A word-for-word version of miej na uwadze."
+        },
+        {
+          "wrong": "Bare in mind that it's late.",
+          "right": "Bear in mind that it's late."
+        }
+      ],
+      "rationale": "Usefulness high: instructions and caveats at work. Avoidance medium: remember is at hand. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP79",
+      "kind": "phrase",
+      "title": "In hindsight",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; pasuje do retrospektywy i do prywatnej rozmowy, także w środku zdania.",
+      "explanation": "\"Z perspektywy czasu\", \"teraz to widzę\": oceniasz decyzję po fakcie: \"In hindsight, we should have started earlier\". Świetnie łączy się z should have i would have.",
+      "examples": [
+        "In hindsight, we should have started earlier.",
+        "It was, in hindsight, a terrible idea.",
+        "In hindsight, the signs were there."
+      ],
+      "forms": [
+        {
+          "text": "in hindsight"
+        },
+        {
+          "text": "with hindsight",
+          "variant": true
+        },
+        {
+          "text": "with the benefit of hindsight",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner judges a past decision with what they know now, often with now I know that, from today's perspective or looking back.",
+      "misuses": [
+        {
+          "wrong": "From the perspective of time, it was a mistake.",
+          "right": "In hindsight, it was a mistake.",
+          "note": "A word-for-word version of z perspektywy czasu."
+        }
+      ],
+      "rationale": "Usefulness medium: retrospectives, life choices. Avoidance high: the Polish phrase gives a calque. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP80",
+      "kind": "phrase",
+      "title": "In the meantime",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; pasuje do planów i maili. Meanwhile jest bardziej książkowe w mowie.",
+      "explanation": "\"W międzyczasie\", \"tymczasem\": co robić, zanim coś innego się stanie: \"The new laptop comes on Monday. In the meantime, use mine\".",
+      "examples": [
+        "The new laptop comes on Monday. In the meantime, you can use mine.",
+        "I'll ask legal. In the meantime, don't sign anything.",
+        "They promised a fix, but what do we do in the meantime?"
+      ],
+      "forms": [
+        {
+          "text": "in the meantime"
+        }
+      ],
+      "fits": "The Learner says what happens while waiting, often with until then, now or during this time.",
+      "misuses": [
+        {
+          "wrong": "In a meantime, use mine.",
+          "right": "In the meantime, use mine."
+        },
+        {
+          "wrong": "In the between time, use mine.",
+          "right": "In the meantime, use mine."
+        }
+      ],
+      "rationale": "Usefulness high: workarounds and waiting. Avoidance medium: w międzyczasie matches closely. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP82",
+      "kind": "phrase",
+      "title": "Far from (being)",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; samo \"Far from it!\" to żywa reakcja w rozmowie.",
+      "explanation": "\"Wcale nie\", \"daleko temu do\": \"The project is far from finished\", \"He's far from stupid\". Jako odpowiedź: \"Are you angry?\" \"Far from it.\" (skądże).",
+      "examples": [
+        "The project is far from finished.",
+        "Is it easy? Far from it.",
+        "Far from being a problem, it saved us a week."
+      ],
+      "forms": [
+        {
+          "text": "far from finished"
+        },
+        {
+          "text": "far from it"
+        },
+        {
+          "text": "far from being"
+        },
+        {
+          "text": "far from perfect",
+          "variant": true
+        },
+        {
+          "text": "far from easy",
+          "variant": true
+        },
+        {
+          "text": "far from ideal",
+          "variant": true
+        },
+        {
+          "text": "far from ready",
+          "variant": true
+        },
+        {
+          "text": "far from over",
+          "variant": true
+        },
+        {
+          "text": "far from done",
+          "variant": true
+        },
+        {
+          "text": "far from clear",
+          "variant": true
+        },
+        {
+          "text": "far from certain",
+          "variant": true
+        },
+        {
+          "text": "far from obvious",
+          "variant": true
+        },
+        {
+          "text": "far from simple",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner strongly denies a quality or corrects an expectation, often with not at all, not really or it is not true.",
+      "misuses": [
+        {
+          "wrong": "The project is far away from finished.",
+          "right": "The project is far from finished.",
+          "note": "Far away is distance on a map."
+        }
+      ],
+      "rationale": "Usefulness medium. Avoidance high: wcale nie leads to not at all. English Vocabulary Profile: C1, and C2 with -ing [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP86",
+      "kind": "phrase",
+      "title": "Keep an eye on",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; równie częste w pracy i w domu.",
+      "explanation": "\"Mieć na oku\", \"pilnować\", \"obserwować\": \"Keep an eye on the logs tonight\". Jedno oko, więc an eye. W przeszłości: kept an eye on.",
+      "examples": [
+        "Could you keep an eye on the logs tonight?",
+        "I'm keeping an eye on flight prices.",
+        "She kept an eye on the kids while we cooked."
+      ],
+      "forms": [
+        {
+          "text": "keep an eye on"
+        },
+        {
+          "text": "keeping an eye on"
+        },
+        {
+          "text": "kept an eye on"
+        },
+        {
+          "text": "keeps an eye on",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner asks for or describes watching something over time, often with watch, control, check or observe.",
+      "misuses": [
+        {
+          "wrong": "Have an eye on the logs.",
+          "right": "Keep an eye on the logs."
+        },
+        {
+          "wrong": "Control the logs tonight, please.",
+          "right": "Keep an eye on the logs tonight, please.",
+          "note": "Control means to steer, not to check."
+        }
+      ],
+      "rationale": "Usefulness high: monitoring things is daily work. Avoidance medium: mieć na oku is close, but kontrolować pulls to control. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP87",
+      "kind": "phrase",
+      "title": "It's up to you",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; uwaga na ton: rzucone krótko potrafi brzmieć jak \"wszystko mi jedno\".",
+      "explanation": "\"To zależy od ciebie\", \"ty decydujesz\": \"It's up to you\". Z innymi osobami: \"That's up to the client\". It depends on you znaczy coś innego: wynik zależy od ciebie, a nie wybór.",
+      "examples": [
+        "Tea or coffee? It's up to you.",
+        "Whether we launch in May is up to the client.",
+        "It's up to you to tell him."
+      ],
+      "forms": [
+        {
+          "text": "it's up to"
+        },
+        {
+          "text": "is up to"
+        },
+        {
+          "text": "that's up to",
+          "variant": true
+        },
+        {
+          "text": "it was up to",
+          "variant": true
+        },
+        {
+          "text": "it is up to",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner leaves a decision to somebody, often with it depends on you, you decide or how you want.",
+      "misuses": [
+        {
+          "wrong": "It depends from you.",
+          "right": "It's up to you."
+        },
+        {
+          "wrong": "How you want.",
+          "right": "It's up to you."
+        }
+      ],
+      "rationale": "Usefulness high: decisions every day. Avoidance medium: to zależy od ciebie leads to it depends on you. English Vocabulary Profile: B1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP88",
+      "kind": "phrase",
+      "title": "On the same page",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne biurowe; na spotkaniu zupełnie normalne, choć trochę wyświechtane.",
+      "explanation": "Wszyscy tak samo rozumieją sprawę: \"Let's make sure we're on the same page\" (upewnijmy się, że myślimy o tym samym). Chodzi o wspólne rozumienie, nie o sympatię.",
+      "examples": [
+        "Let's make sure we're on the same page before we start.",
+        "We weren't on the same page about the deadline.",
+        "Just to check we're all on the same page: the launch is on Friday?"
+      ],
+      "forms": [
+        {
+          "text": "on the same page"
+        }
+      ],
+      "fits": "The Learner checks that people understand a plan the same way, often with we understand the same or do we all agree.",
+      "misuses": [
+        {
+          "wrong": "We are on the same side about the deadline.",
+          "right": "We're on the same page about the deadline.",
+          "note": "On the same side means allies."
+        }
+      ],
+      "rationale": "Usefulness high: meetings. Avoidance medium: heard often at work, rarely said. The Cambridge Dictionary gives no level; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP90",
+      "kind": "phrase",
+      "title": "On second thoughts",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne w brytyjskim; w amerykańskim bez s: \"on second thought\".",
+      "explanation": "Zmieniasz zdanie w trakcie: \"I'll have tea. On second thoughts, make it a coffee\" (albo nie; po namyśle). Pokrewne: have second thoughts, czyli zaczynać mieć wątpliwości.",
+      "examples": [
+        "I'll have tea. On second thoughts, make it a coffee.",
+        "On second thoughts, let's not tell him yet.",
+        "I accepted the offer, but now I'm having second thoughts."
+      ],
+      "forms": [
+        {
+          "text": "on second thoughts"
+        },
+        {
+          "text": "having second thoughts"
+        },
+        {
+          "text": "on second thought",
+          "variant": true
+        },
+        {
+          "text": "have second thoughts",
+          "variant": true
+        },
+        {
+          "text": "had second thoughts",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner changes their mind while talking or begins to doubt a decision, often with or no, wait, or I changed my mind.",
+      "misuses": [
+        {
+          "wrong": "After thinking again, let's not go.",
+          "right": "On second thoughts, let's not go."
+        }
+      ],
+      "rationale": "Usefulness medium: small everyday choices. Avoidance high: albo nie leads to or no. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP92",
+      "kind": "phrase",
+      "title": "Play it by ear",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne; pasuje do planów prywatnych i luźnych ustaleń w pracy.",
+      "explanation": "Bez planu, zobaczymy na bieżąco: \"Let's play it by ear\" (zdecydujemy na miejscu). Pochodzi od grania ze słuchu. Zawsze z it.",
+      "examples": [
+        "We don't need a reservation. Let's play it by ear.",
+        "I'm not sure when I'll finish, so let's play it by ear.",
+        "We had no plan. We just played it by ear."
+      ],
+      "forms": [
+        {
+          "text": "play it by ear"
+        },
+        {
+          "text": "played it by ear"
+        },
+        {
+          "text": "playing it by ear",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner leaves a plan open, often with we will see, let's see or without a plan.",
+      "misuses": [
+        {
+          "wrong": "Let's play by the ear.",
+          "right": "Let's play it by ear."
+        }
+      ],
+      "rationale": "Usefulness medium: arrangements with friends and colleagues. Avoidance high: zobaczymy leads to we will see. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP93",
+      "kind": "phrase",
+      "title": "A rule of thumb",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; często słychać je w rozmowach technicznych.",
+      "explanation": "Praktyczna, przybliżona reguła: \"As a rule of thumb, double your first estimate\" (na oko, z doświadczenia). To nie jest ścisła zasada, tylko coś, co zwykle działa.",
+      "examples": [
+        "As a rule of thumb, double your first estimate.",
+        "A good rule of thumb is one meeting a day.",
+        "My rule of thumb: if it takes two minutes, do it now."
+      ],
+      "forms": [
+        {
+          "text": "rule of thumb"
+        },
+        {
+          "text": "rules of thumb",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner gives practical advice based on experience, often with usually, normally or the rule is.",
+      "misuses": [
+        {
+          "wrong": "As a rule of the thumb, double it.",
+          "right": "As a rule of thumb, double it."
+        }
+      ],
+      "rationale": "Usefulness medium: technical and practical advice. Avoidance high: no Polish wording leads to it. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP94",
+      "kind": "phrase",
+      "title": "On track",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; stały element rozmów o projektach.",
+      "explanation": "Idzie zgodnie z planem: \"We're on track to finish in May\". Gdy coś się posypało: \"get back on track\" (wrócić na właściwe tory).",
+      "examples": [
+        "We're on track to finish in May.",
+        "Is the project still on track?",
+        "I was ill for a month, but I'm back on track now."
+      ],
+      "forms": [
+        {
+          "text": "on track"
+        }
+      ],
+      "fits": "The Learner reports progress against a plan, often with according to plan, on time or it goes well.",
+      "misuses": [
+        {
+          "wrong": "We are on a good way to finish in May.",
+          "right": "We're on track to finish in May.",
+          "note": "A word-for-word version of na dobrej drodze."
+        }
+      ],
+      "rationale": "Usefulness high: every status meeting. Avoidance medium: heard often at work, replaced by it goes well. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP100",
+      "kind": "phrase",
+      "title": "Call it a day",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne, ale na koniec pracy lub spotkania całkiem w porządku.",
+      "explanation": "Kończymy na dziś: \"Let's call it a day\" (na dziś wystarczy, fajrant). Można też o końcu kariery: \"After thirty years, he called it a day\".",
+      "examples": [
+        "It's six already. Let's call it a day.",
+        "We fixed the main bug and called it a day.",
+        "If nobody has any questions, we can call it a day."
+      ],
+      "forms": [
+        {
+          "text": "call it a day"
+        },
+        {
+          "text": "called it a day"
+        },
+        {
+          "text": "calling it a day",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner ends work or a meeting, often with it's enough for today or let's finish.",
+      "misuses": [
+        {
+          "wrong": "Let's call a day.",
+          "right": "Let's call it a day."
+        }
+      ],
+      "rationale": "Usefulness medium: the end of a working session. Avoidance high: na dziś wystarczy leads to it's enough for today. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP101",
+      "kind": "phrase",
+      "title": "Be in two minds about",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne, brytyjskie. W amerykańskim: \"of two minds\".",
+      "explanation": "Wahasz się między dwiema opcjami: \"I'm in two minds about the offer\" (biję się z myślami). Lepsze niż ogólne I don't know, bo pokazuje, że widzisz argumenty z obu stron.",
+      "examples": [
+        "I'm in two minds about the offer.",
+        "She was in two minds about moving abroad.",
+        "We're in two minds whether to repair it or replace it."
+      ],
+      "forms": [
+        {
+          "text": "in two minds"
+        },
+        {
+          "text": "of two minds",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner cannot decide between two options, often with I don't know, I'm not sure or I hesitate.",
+      "misuses": [
+        {
+          "wrong": "I have two minds about it.",
+          "right": "I'm in two minds about it."
+        }
+      ],
+      "rationale": "Usefulness medium: decisions. Avoidance high: no Polish wording leads to it. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP103",
+      "kind": "phrase",
+      "title": "Strike a balance",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; dobre w pracy i w poważniejszej rozmowie.",
+      "explanation": "Znaleźć złoty środek: \"We need to strike a balance between speed and quality\". Czasownikiem jest strike albo find, nie make. Przeszłość: struck.",
+      "examples": [
+        "We need to strike a balance between speed and quality.",
+        "It's hard to strike a balance between work and family.",
+        "I think we've struck the right balance."
+      ],
+      "forms": [
+        {
+          "text": "strike a balance"
+        },
+        {
+          "text": "struck the right balance"
+        },
+        {
+          "text": "strike the right balance",
+          "variant": true
+        },
+        {
+          "text": "struck a balance",
+          "variant": true
+        },
+        {
+          "text": "striking a balance",
+          "variant": true
+        },
+        {
+          "text": "find a balance",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner weighs two needs against each other, often with something between, a compromise or both are important.",
+      "misuses": [
+        {
+          "wrong": "We need to make a balance between speed and quality.",
+          "right": "We need to strike a balance between speed and quality."
+        }
+      ],
+      "rationale": "Usefulness medium: trade-offs at work. Avoidance high: znaleźć złoty środek leads to find a golden middle. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS41",
+      "kind": "structure",
+      "title": "There's no point (in) + -ing",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; wprost, więc przy cudzym pomyśle dodaj \"I'm not sure there's any point\".",
+      "explanation": "\"Nie ma sensu\": \"There's no point in waiting\". Po point zawsze -ing, in można pominąć. Pytanie: \"What's the point of having two tools?\" (jaki sens ma…).",
+      "examples": [
+        "There's no point in waiting any longer.",
+        "There's no point arguing with him.",
+        "What's the point of having two tools for one job?",
+        "I didn't see any point in going back."
+      ],
+      "fits": "The Learner says something is not worth doing, often with it has no sense, it's not worth or it's stupid to.",
+      "misuses": [
+        {
+          "wrong": "There is no sense to wait.",
+          "right": "There's no point in waiting."
+        },
+        {
+          "wrong": "It hasn't a point to wait.",
+          "right": "There's no point in waiting."
+        }
+      ],
+      "rationale": "Usefulness high: decisions and complaints. Avoidance medium: nie ma sensu gives no sense or doesn't make sense to. English Vocabulary Profile: point as purpose or usefulness at B2 [4].",
+      "grammarCode": "GR11",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS43",
+      "kind": "structure",
+      "title": "Get + past participle: got promoted, got stuck",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne i bardzo częste w mowie; w oficjalnym piśmie lepiej be.",
+      "explanation": "Get zamiast be mówi, że coś komuś się przytrafiło lub się zmieniło: \"She got promoted\", \"We got stuck in traffic\", \"My phone got stolen\". Be promoted też jest poprawne, ale w opowieści get brzmi żywiej.",
+      "examples": [
+        "She got promoted last month.",
+        "We got stuck in traffic for two hours.",
+        "My bag got stolen on the train.",
+        "The meeting got moved to Friday."
+      ],
+      "fits": "The Learner tells what happened to somebody or something, often with they stole, somebody moved or was plus a participle.",
+      "misuses": [
+        {
+          "wrong": "I got steal my phone.",
+          "right": "My phone got stolen."
+        },
+        {
+          "wrong": "She became promoted.",
+          "right": "She got promoted."
+        }
+      ],
+      "rationale": "Usefulness high: news and stories. Avoidance medium: Polish uses a verb with no subject (ukradli mi), so learners say they stole or somebody stole. English Vocabulary Profile: get for the passive at B1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS44",
+      "kind": "structure",
+      "title": "In case + present/past simple",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy i w podróży. Samo \"just in case\" zamyka zdanie.",
+      "explanation": "\"Na wypadek gdyby\": \"Take an umbrella in case it rains\". Robisz to zawczasu, niezależnie od tego, czy zacznie padać. If znaczy co innego: \"Take an umbrella if it rains\" (dopiero jak zacznie). Po in case nie ma will.",
+      "examples": [
+        "Take an umbrella in case it rains.",
+        "I saved a copy just in case.",
+        "I wrote it down in case I forgot.",
+        "Here's my number in case you need anything."
+      ],
+      "fits": "The Learner explains a precaution, often with if, because maybe or for the situation when.",
+      "misuses": [
+        {
+          "wrong": "Take an umbrella in case it will rain.",
+          "right": "Take an umbrella in case it rains."
+        },
+        {
+          "wrong": "In case of you need help, call me.",
+          "right": "If you need help, call me.",
+          "note": "In case of takes a noun: in case of fire."
+        }
+      ],
+      "rationale": "Usefulness high: backups, travel, planning. Avoidance medium: just in case is known, the full clause is replaced by if or maybe. English Vocabulary Profile: B1 [4].",
+      "grammarCode": "GR14",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS46",
+      "kind": "structure",
+      "title": "I hope so, I doubt it, I'm afraid not",
+      "cefr": "B1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; I'm afraid so/not łagodzi złą wiadomość, dobre w pracy.",
+      "explanation": "Krótkie odpowiedzi na całe zdanie: \"Will it be ready?\" \"I hope so\" (mam nadzieję). Przeczenia są nieregularne: I hope not, I'm afraid not, I guess not, ale I don't think so. Z wątpliwością: \"I doubt it\", a nie I doubt so.",
+      "examples": [
+        "Will it be ready on Friday? I hope so.",
+        "Is there any cake left? I'm afraid not.",
+        "Will he agree? I doubt it.",
+        "Is it going to rain? I hope not."
+      ],
+      "fits": "The Learner answers a yes/no question with a hope, doubt or regret, often with yes, I hope or maybe no.",
+      "misuses": [
+        {
+          "wrong": "Yes, I hope.",
+          "right": "I hope so."
+        },
+        {
+          "wrong": "I don't hope so.",
+          "right": "I hope not."
+        }
+      ],
+      "rationale": "Usefulness high. Avoidance medium: known, but mam nadzieję pulls to I hope without so, and I doubt it is rarely said. The level is an estimate; the English Vocabulary Profile lists doubt as a verb at B1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS49",
+      "kind": "structure",
+      "title": "It's more of a … than a …",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; dobre, gdy chcesz kogoś delikatnie poprawić: \"It's more of a suggestion\".",
+      "explanation": "Dobierasz trafniejsze słowo: \"It's more of a workaround than a solution\" (to raczej obejście niż rozwiązanie). Druga część może zniknąć: \"I'm more of a tea person\" (wolę herbatę).",
+      "examples": [
+        "It's more of a workaround than a solution.",
+        "I'm more of a tea person.",
+        "It was more of a chat than an interview."
+      ],
+      "fits": "The Learner corrects a label or describes taste, often with rather, it's not really or I prefer.",
+      "misuses": [
+        {
+          "wrong": "It's rather workaround than solution.",
+          "right": "It's more of a workaround than a solution."
+        },
+        {
+          "wrong": "It's more a of workaround.",
+          "right": "It's more of a workaround."
+        }
+      ],
+      "rationale": "Usefulness medium: precise descriptions. Avoidance high: raczej leads to rather. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS50",
+      "kind": "structure",
+      "title": "Happen to: Do you happen to know…?",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pytaniach bardzo uprzejme i niezobowiązujące.",
+      "explanation": "\"Przypadkiem\", \"akurat\": \"Do you happen to know his number?\" (nie wiesz przypadkiem…), \"I happened to be there\" (akurat tam byłem). Podmiotem jest osoba, a nie sytuacja.",
+      "examples": [
+        "Do you happen to know his number?",
+        "I happened to be there when it broke.",
+        "If you happen to see Marta, tell her I called."
+      ],
+      "fits": "The Learner asks for information casually or tells about a coincidence, often with maybe you know, accidentally or by accident.",
+      "misuses": [
+        {
+          "wrong": "Do you know accidentally his number?",
+          "right": "Do you happen to know his number?",
+          "note": "Accidentally means not on purpose."
+        },
+        {
+          "wrong": "It happened to me to be there.",
+          "right": "I happened to be there."
+        }
+      ],
+      "rationale": "Usefulness medium: polite questions and stories. Avoidance high: przypadkiem leads to accidentally or maybe. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS51",
+      "kind": "structure",
+      "title": "Can't help + -ing",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; częste \"I couldn't help noticing…\" uprzejmie otwiera niezręczny temat.",
+      "explanation": "Nie możesz się powstrzymać: \"I can't help laughing\". Nie ma tu nic o pomaganiu. \"I can't help it\" znaczy \"nic na to nie poradzę\".",
+      "examples": [
+        "I can't help laughing when he does that.",
+        "I couldn't help noticing the empty desk.",
+        "I know I worry too much, but I can't help it."
+      ],
+      "fits": "The Learner describes something done against their will, often with I can't stop, I must or I'm not able to not.",
+      "misuses": [
+        {
+          "wrong": "I can't help to laugh.",
+          "right": "I can't help laughing."
+        },
+        {
+          "wrong": "I can't stop myself from to laugh.",
+          "right": "I can't help laughing."
+        }
+      ],
+      "rationale": "Usefulness medium: feelings and small confessions. Avoidance high: the meaning of help is hidden. English Vocabulary Profile: B1 [4]; included because it is avoided.",
+      "grammarCode": "GR11",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS53",
+      "kind": "structure",
+      "title": "Be always + -ing: He's always losing his keys",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "informal",
+      "registerNote": "Potoczne; o sobie brzmi żartobliwie, o kimś z irytacją albo czułością.",
+      "explanation": "Always z czasem ciągłym komentuje nawyk: \"He's always losing his keys\" (wiecznie gubi). Zwykłe \"He always loses his keys\" tylko stwierdza fakt. Podobnie działa constantly.",
+      "examples": [
+        "He's always losing his keys.",
+        "My neighbour is always complaining about something.",
+        "She was always telling us stories.",
+        "I'm constantly forgetting passwords."
+      ],
+      "fits": "The Learner comments on somebody's annoying or typical habit, often with always plus the present simple or all the time.",
+      "misuses": [
+        {
+          "wrong": "He is always lose his keys.",
+          "right": "He's always losing his keys."
+        }
+      ],
+      "rationale": "Usefulness medium: talk about people. Avoidance high: school teaches always mainly with the present simple. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "grammarCode": "GR10",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "code": "RS59",
+      "kind": "structure",
+      "title": "It wasn't until … that…",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "high",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; w opowieści podkreśla, że coś stało się późno. W codziennej mowie krócej: \"not until\".",
+      "explanation": "\"Dopiero gdy\", \"dopiero w\": \"It wasn't until Friday that we noticed\" (dopiero w piątek zauważyliśmy). Krócej: \"We didn't notice until Friday\", \"Not until next week\". Polskie dopiero nie ma jednego odpowiednika.",
+      "examples": [
+        "It wasn't until Friday that we noticed the bug.",
+        "I didn't realise it was hers until I got home.",
+        "Is it open? Not until ten."
+      ],
+      "fits": "The Learner says something happened or will happen later than expected, often with only, only on Friday, just or first.",
+      "misuses": [
+        {
+          "wrong": "Only on Friday we noticed the bug.",
+          "right": "We didn't notice the bug until Friday."
+        },
+        {
+          "wrong": "It wasn't until Friday when we noticed.",
+          "right": "It wasn't until Friday that we noticed."
+        }
+      ],
+      "rationale": "Usefulness medium: stories and timelines. Avoidance high: dopiero leads to only or just. English Vocabulary Profile: not until at B1 [4]; the frame with that has no level there, so B2 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS60",
+      "kind": "structure",
+      "title": "By the time + clause",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; częste w opowiadaniu o spóźnieniach i awariach.",
+      "explanation": "\"Zanim\", \"gdy już\": \"By the time I got there, they had left\" (zanim dotarłem, już wyszli). Druga część mówi, co było już skończone. O przyszłości bez will po by the time: \"By the time you read this, I'll be on a plane\".",
+      "examples": [
+        "By the time I got there, they had left.",
+        "By the time you read this, I'll be on a plane.",
+        "By the time we noticed, it was too late."
+      ],
+      "fits": "The Learner says something was already finished when something else happened, often with when, before or and it was already.",
+      "misuses": [
+        {
+          "wrong": "By the time I will arrive, they will have left.",
+          "right": "By the time I arrive, they'll have left."
+        },
+        {
+          "wrong": "Until I got there, they had left.",
+          "right": "By the time I got there, they had left.",
+          "note": "Until means up to that moment."
+        }
+      ],
+      "rationale": "Usefulness high: incident stories and plans. Avoidance medium: zanim leads to before. The PHRASE List has it in the 3,000 band [12]; the level is an estimate.",
+      "sources": [
+        12
+      ]
+    },
+    {
+      "code": "RS61",
+      "kind": "structure",
+      "title": "What if…? Suppose…",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "high",
+      "avoidance": "medium",
+      "priority": "medium-high",
+      "register": "neutral",
+      "registerNote": "Neutralne; na burzy mózgów i przy szukaniu ryzyka.",
+      "explanation": "Rzucasz hipotezę bez budowania całego zdania z if: \"What if the server goes down?\" (a co, jeśli). Z czasem przeszłym brzmi mniej pewnie i uprzejmiej: \"What if we started on Monday?\", \"Suppose we lost the data. What then?\"",
+      "examples": [
+        "What if the server goes down at night?",
+        "What if we started on Monday instead?",
+        "Suppose we lost all the data. What would we do?"
+      ],
+      "fits": "The Learner raises a risk or an idea, often with and if, maybe we can or imagine that.",
+      "misuses": [
+        {
+          "wrong": "What will be if the server goes down?",
+          "right": "What if the server goes down?",
+          "note": "A word-for-word version of co będzie, jeśli."
+        }
+      ],
+      "rationale": "Usefulness high: planning and risk. Avoidance medium: known, but co będzie, jeśli pulls to what will be if. English Vocabulary Profile: what if at B1, suppose at C1 [4].",
+      "grammarCode": "GR14",
+      "sources": [
+        4
+      ]
+    },
+    {
       "code": "RS15",
       "kind": "structure",
       "title": "Future perfect: will have done by…",
@@ -2893,6 +5779,519 @@
       ]
     },
     {
+      "code": "RP52",
+      "kind": "phrase",
+      "title": "At the end of the day",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "informal",
+      "registerNote": "Potoczne. Wielu osobom kojarzy się z biurowym banałem, więc używaj z umiarem.",
+      "explanation": "Podsumowujesz tym, co najważniejsze: \"At the end of the day, it's your decision\" (koniec końców, ostatecznie). Może też znaczyć dosłownie \"na koniec dnia\", co widać z kontekstu.",
+      "examples": [
+        "At the end of the day, it's your decision.",
+        "At the end of the day, users don't care which database we use.",
+        "We can argue all week, but at the end of the day somebody has to pay for it."
+      ],
+      "forms": [
+        {
+          "text": "at the end of the day"
+        }
+      ],
+      "fits": "The Learner names what finally matters after weighing things up, often with the most important is, finally or in the end.",
+      "misuses": [
+        {
+          "wrong": "On the end of the day, it's your decision.",
+          "right": "At the end of the day, it's your decision."
+        },
+        {
+          "wrong": "At the end of the day we lost the match, unexpectedly.",
+          "right": "In the end, we lost the match.",
+          "note": "For how a story finished use in the end."
+        }
+      ],
+      "rationale": "Usefulness medium: common, but easily overused. Avoidance medium: koniec końców is close. The Oxford Phrase List has it at B2 [11].",
+      "sources": [
+        11
+      ]
+    },
+    {
+      "code": "RP53",
+      "kind": "phrase",
+      "title": "As far as I'm concerned",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, ale stanowcze: mówisz, że to twoje zdanie i jesteś go pewien.",
+      "explanation": "\"Jeśli o mnie chodzi\": \"As far as I'm concerned, the case is closed\". To mocniejsze niż I think. Tym samym wzorem ograniczasz temat: \"as far as the budget is concerned\" (jeśli chodzi o budżet).",
+      "examples": [
+        "As far as I'm concerned, we're finished here.",
+        "You can start whenever you like, as far as I'm concerned.",
+        "As far as the budget is concerned, nothing has changed."
+      ],
+      "forms": [
+        {
+          "text": "as far as I'm concerned"
+        },
+        {
+          "text": "as far as … is concerned"
+        },
+        {
+          "text": "as far as I am concerned",
+          "variant": true
+        },
+        {
+          "text": "as far as … are concerned",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner states a firm opinion, gives a go-ahead or limits a topic, often with for me, I think or if we talk about.",
+      "misuses": [
+        {
+          "wrong": "As far as I concern, we're finished.",
+          "right": "As far as I'm concerned, we're finished."
+        },
+        {
+          "wrong": "For me, we're finished here.",
+          "right": "As far as I'm concerned, we're finished here.",
+          "note": "For me is a common Polish habit (dla mnie)."
+        }
+      ],
+      "rationale": "Usefulness medium: a stronger opinion than I'd say. Avoidance medium: taught at school, but for me and I think come first. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP56",
+      "kind": "phrase",
+      "title": "Correct me if I'm wrong",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; uprzejme na spotkaniu, gdy sprawdzasz fakt. Z ironią potrafi brzmieć zaczepnie.",
+      "explanation": "Sprawdzasz, czy dobrze pamiętasz lub rozumiesz: \"Correct me if I'm wrong, but didn't we agree on Friday?\" (popraw mnie, jeśli się mylę). Dajesz drugiej stronie łatwe wyjście, zamiast mówić wprost \"You said Friday\".",
+      "examples": [
+        "Correct me if I'm wrong, but didn't we agree on Friday?",
+        "Correct me if I'm wrong, but this looks like last year's version.",
+        "That was in 2019, correct me if I'm wrong."
+      ],
+      "forms": [
+        {
+          "text": "correct me if I'm wrong"
+        }
+      ],
+      "fits": "The Learner checks a fact they are fairly sure about or corrects somebody politely, often with I think that or are you sure.",
+      "misuses": [
+        {
+          "wrong": "Correct me if I don't have right, but…",
+          "right": "Correct me if I'm wrong, but…"
+        }
+      ],
+      "rationale": "Usefulness medium: meetings. Avoidance medium: Polish has the same phrase, but learners tend to state the fact flatly. The Cambridge Dictionary has it without a level [4]; B2 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP59",
+      "kind": "phrase",
+      "title": "Long story short",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "informal",
+      "registerNote": "Potoczne; świetne przy opowiadaniu. Pełna wersja to \"to cut a long story short\".",
+      "explanation": "Skracasz opowieść do wyniku: \"Long story short, we missed the flight\" (krótko mówiąc, w skrócie). Mówisz to, gdy szczegółów jest dużo, a liczy się koniec.",
+      "examples": [
+        "Long story short, we missed the flight.",
+        "We had three meetings about it and, long story short, nothing changed.",
+        "To cut a long story short, they gave us our money back."
+      ],
+      "forms": [
+        {
+          "text": "long story short"
+        },
+        {
+          "text": "make a long story short",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner skips details to get to the result, often with in short, so finally or it's a long story.",
+      "misuses": [
+        {
+          "wrong": "In short words, we missed the flight.",
+          "right": "Long story short, we missed the flight."
+        }
+      ],
+      "rationale": "Usefulness medium: stories and status updates. Avoidance medium: krótko mówiąc usually comes out as shortly or in short words. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP71",
+      "kind": "phrase",
+      "title": "On the whole",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; dobre, gdy coś podsumowujesz lub oceniasz.",
+      "explanation": "Ogólna ocena mimo wyjątków: \"On the whole, the trip was a success\" (ogólnie rzecz biorąc, w sumie). Zapowiada, że były drobne minusy, o których wiesz.",
+      "examples": [
+        "On the whole, the trip was a success.",
+        "On the whole, I'm happy with my team.",
+        "The feedback was positive, on the whole."
+      ],
+      "forms": [
+        {
+          "text": "on the whole"
+        }
+      ],
+      "fits": "The Learner sums up an experience with some exceptions, often with generally, in general or it was good but.",
+      "misuses": [
+        {
+          "wrong": "In the whole, it was a success.",
+          "right": "On the whole, it was a success."
+        }
+      ],
+      "rationale": "Usefulness medium: reviews and summaries. Avoidance medium: in general is close to Polish and comes first. English Vocabulary Profile: B1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP72",
+      "kind": "phrase",
+      "title": "Not to mention",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, z lekkim naciskiem; w mowie i piśmie.",
+      "explanation": "Dokładasz najmocniejszy argument, udając, że go pomijasz: \"It's slow, not to mention expensive\" (nie mówiąc już o cenie, a do tego). Po nim rzeczownik, przymiotnik albo -ing.",
+      "examples": [
+        "It's slow, not to mention expensive.",
+        "I've got two reports to finish, not to mention the presentation.",
+        "The flat is small and dark, not to mention the noise."
+      ],
+      "forms": [
+        {
+          "text": "not to mention"
+        }
+      ],
+      "fits": "The Learner adds one more, stronger reason, often with and also, moreover or and what is more.",
+      "misuses": [
+        {
+          "wrong": "It's slow, not mentioning the price.",
+          "right": "It's slow, not to mention the price."
+        }
+      ],
+      "rationale": "Usefulness medium: arguing and complaining. Avoidance medium: nie mówiąc o leads to not speaking about. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP95",
+      "kind": "phrase",
+      "title": "Up in the air",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, lekko potoczne; w pracy też brzmi dobrze i swobodnie, więc używaj śmiało.",
+      "explanation": "Jeszcze nic nie wiadomo: \"Our holiday plans are still up in the air\". Polskie \"wisi w powietrzu\" znaczy co innego (coś się zaraz wydarzy), więc uważaj.",
+      "examples": [
+        "Our holiday plans are still up in the air.",
+        "The budget's still up in the air, so we can't hire yet.",
+        "Everything was up in the air until the last minute."
+      ],
+      "forms": [
+        {
+          "text": "up in the air"
+        }
+      ],
+      "fits": "The Learner says something is not decided, often with we don't know yet or it isn't sure.",
+      "misuses": [
+        {
+          "wrong": "It isn't sure if we go.",
+          "right": "It's still up in the air.",
+          "note": "A person is sure; a plan is not certain or up in the air."
+        }
+      ],
+      "rationale": "Usefulness medium: plans. Avoidance medium: not decided yet always works. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP96",
+      "kind": "phrase",
+      "title": "Get to the bottom of",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; w pracy świetne przy awariach i reklamacjach.",
+      "explanation": "Dojść do prawdziwej przyczyny: \"We need to get to the bottom of this\" (dojść do sedna, wyjaśnić sprawę do końca). O problemie lub tajemnicy, nie o zwykłym pytaniu.",
+      "examples": [
+        "We need to get to the bottom of this before the next release.",
+        "It took two days, but we got to the bottom of it.",
+        "I never got to the bottom of who sent that email."
+      ],
+      "forms": [
+        {
+          "text": "get to the bottom of"
+        },
+        {
+          "text": "got to the bottom of"
+        },
+        {
+          "text": "getting to the bottom of",
+          "variant": true
+        },
+        {
+          "text": "gets to the bottom of",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner talks about finding the real cause of a problem, often with find the reason, find out why or explain.",
+      "misuses": [
+        {
+          "wrong": "We need to come to the bottom of this.",
+          "right": "We need to get to the bottom of this."
+        }
+      ],
+      "rationale": "Usefulness medium: incidents. Avoidance medium: find out why is enough. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP99",
+      "kind": "phrase",
+      "title": "Ring a bell",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "informal",
+      "registerNote": "Potoczne; neutralne na tyle, że w pracy też ujdzie.",
+      "explanation": "Brzmi znajomo: \"The name rings a bell\" (coś mi mówi). W przeczeniu: \"It doesn't ring a bell\". Podmiotem jest nazwa lub nazwisko, nie ty.",
+      "examples": [
+        "The name rings a bell, but I can't place it.",
+        "Does the word Selenium ring a bell?",
+        "Kowalski? No, it doesn't ring a bell."
+      ],
+      "forms": [
+        {
+          "text": "rings a bell"
+        },
+        {
+          "text": "ring a bell"
+        },
+        {
+          "text": "rang a bell",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner half-remembers a name or a place, often with I think I heard it or it sounds familiar.",
+      "misuses": [
+        {
+          "wrong": "I ring a bell with this name.",
+          "right": "This name rings a bell."
+        }
+      ],
+      "rationale": "Usefulness medium: names, tools, places. Avoidance medium: sounds familiar works too. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP102",
+      "kind": "phrase",
+      "title": "Cross my mind",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; w przeczeniu brzmi szczerze i często służy za przeprosiny: \"It never crossed my mind\".",
+      "explanation": "Przyjść do głowy na chwilę: \"It never crossed my mind that he was joking\" (przez myśl mi nie przeszło). Podmiotem jest myśl, zwykle it.",
+      "examples": [
+        "It never crossed my mind that he was joking.",
+        "The thought did cross my mind.",
+        "Did it cross your mind to call us?"
+      ],
+      "forms": [
+        {
+          "text": "crossed my mind"
+        },
+        {
+          "text": "cross my mind"
+        },
+        {
+          "text": "cross your mind"
+        },
+        {
+          "text": "crossed your mind",
+          "variant": true
+        },
+        {
+          "text": "crossed his mind",
+          "variant": true
+        },
+        {
+          "text": "crossed her mind",
+          "variant": true
+        },
+        {
+          "text": "crosses my mind",
+          "variant": true
+        }
+      ],
+      "fits": "The Learner says they did or did not think of something, often with I didn't think about it or it came to my head.",
+      "misuses": [
+        {
+          "wrong": "It didn't come to my head.",
+          "right": "It didn't cross my mind."
+        },
+        {
+          "wrong": "I crossed my mind that he was joking.",
+          "right": "It crossed my mind that he was joking."
+        }
+      ],
+      "rationale": "Usefulness medium: explaining an oversight. Avoidance medium: Polish has the same picture, yet I didn't think about it comes first. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS47",
+      "kind": "structure",
+      "title": "No matter how/what/who…",
+      "cefr": "B2",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, ale mocne: dobre, gdy się skarżysz albo coś obiecujesz.",
+      "explanation": "\"Nieważne, jak bardzo\", \"choćby nie wiem co\": \"No matter how hard I try, it doesn't work\". Dalej zwykły szyk zdania i czas teraźniejszy, także o przyszłości: \"No matter what happens, call me\". Pokrewne: however hard I try.",
+      "examples": [
+        "No matter how hard I try, I can't remember his name.",
+        "No matter what happens, call me.",
+        "He's always late, no matter when we meet."
+      ],
+      "fits": "The Learner says a result stays the same whatever changes, often with even if, always or it doesn't matter.",
+      "misuses": [
+        {
+          "wrong": "No matter how hard do I try, I can't remember.",
+          "right": "No matter how hard I try, I can't remember.",
+          "note": "No question order."
+        },
+        {
+          "wrong": "No matter what will happen, call me.",
+          "right": "No matter what happens, call me."
+        }
+      ],
+      "rationale": "Usefulness medium: complaints and promises. Avoidance medium: even if usually does the job. Oxford Phrase List: no matter at B2 [11].",
+      "sources": [
+        11
+      ]
+    },
+    {
+      "code": "RS52",
+      "kind": "structure",
+      "title": "Be used to / get used to + -ing",
+      "cefr": "B1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; w każdej rozmowie o zmianach i przeprowadzkach.",
+      "explanation": "Be used to: jesteś przyzwyczajony; get used to: przyzwyczajasz się. Po to rzeczownik albo -ing: \"I'm used to working from home\", \"You'll get used to it\". Nie myl z used to + bezokolicznik (\"kiedyś\"): \"I used to work there\".",
+      "examples": [
+        "I'm used to working from home.",
+        "You'll get used to it.",
+        "It took me a year to get used to driving on the left.",
+        "We weren't used to so much noise."
+      ],
+      "fits": "The Learner talks about adapting to something new or being familiar with it, often with it's normal for me or I accustomed.",
+      "misuses": [
+        {
+          "wrong": "I'm used to work from home.",
+          "right": "I'm used to working from home."
+        },
+        {
+          "wrong": "I used to working from home.",
+          "right": "I'm used to working from home."
+        }
+      ],
+      "rationale": "Usefulness medium: changes in work and life. Avoidance medium: known, but easily confused with used to, so replaced by it's normal for me. English Vocabulary Profile: B1 [4].",
+      "grammarCode": "GR11",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS58",
+      "kind": "structure",
+      "title": "The fact that…",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "medium",
+      "avoidance": "medium",
+      "priority": "medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; pomaga budować dłuższe zdania w dyskusji.",
+      "explanation": "Zamieniasz całe zdanie w podmiot lub dopełnienie: \"The fact that it works doesn't mean it's good\" (to, że działa, nie znaczy…). Przydatne po przyimku, gdzie zwykłe that nie może stać: \"despite the fact that\", \"because of the fact that\".",
+      "examples": [
+        "The fact that it works doesn't mean it's good.",
+        "I like the fact that nobody shouts here.",
+        "We won despite the fact that half the team was ill."
+      ],
+      "fits": "The Learner comments on a whole situation, often starting with this that, it that or two short sentences.",
+      "misuses": [
+        {
+          "wrong": "This that it works doesn't mean it's good.",
+          "right": "The fact that it works doesn't mean it's good.",
+          "note": "A word-for-word version of to, że."
+        },
+        {
+          "wrong": "I like that what he did.",
+          "right": "I like what he did."
+        }
+      ],
+      "rationale": "Usefulness medium: arguments. Avoidance medium: to, że gives this that, and learners tend to split the sentence. The level is an estimate: not found in the parts of the English Grammar Profile that were read [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
       "code": "RS20",
       "kind": "structure",
       "title": "Not only did…, but also…",
@@ -3063,6 +6462,175 @@
       ]
     },
     {
+      "code": "RP60",
+      "kind": "phrase",
+      "title": "By all means",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, uprzejme i lekko oficjalne. Wśród znajomych prostsze \"go ahead\" wystarczy.",
+      "explanation": "Chętnie na coś pozwalasz: \"Can I bring a colleague?\" \"By all means.\" (ależ proszę, oczywiście). Uwaga: by no means znaczy coś zupełnie innego, \"bynajmniej\".",
+      "examples": [
+        "Can you bring a colleague? By all means.",
+        "By all means call me if anything is unclear.",
+        "If you've got a better idea, by all means share it."
+      ],
+      "forms": [
+        {
+          "text": "by all means"
+        }
+      ],
+      "fits": "The Learner gives permission or encourages somebody, often with yes, of course, you can.",
+      "misuses": [
+        {
+          "wrong": "By all means we must finish today.",
+          "right": "We must finish today, whatever it takes.",
+          "note": "It gives permission; it does not mean at any cost."
+        }
+      ],
+      "rationale": "Usefulness low: of course does the same job in most cases. Avoidance high: no Polish match, and its look suggests za wszelką cenę. English Vocabulary Profile: C2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP77",
+      "kind": "phrase",
+      "title": "For the sake of",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "neutral",
+      "registerNote": "Neutralne; częste jest też \"for God's sake\", ale to już wyraz irytacji.",
+      "explanation": "\"Ze względu na\", \"dla dobra\": \"For the sake of simplicity, let's use one currency\". Z osobą: \"They stayed together for the sake of the kids\". Po polsku pasuje też \"dla świętego spokoju\": for the sake of peace.",
+      "examples": [
+        "For the sake of simplicity, let's use one currency.",
+        "They stayed together for the sake of the kids.",
+        "I agreed for the sake of peace."
+      ],
+      "forms": [
+        {
+          "text": "for the sake of"
+        }
+      ],
+      "fits": "The Learner names the reason or the person something is done for, often with because of, for or to make it simple.",
+      "misuses": [
+        {
+          "wrong": "For the simplicity, let's use one currency.",
+          "right": "For the sake of simplicity, let's use one currency."
+        }
+      ],
+      "rationale": "Usefulness low: a few settings, such as simplicity and argument. Avoidance high: ze względu na leads to because of. English Vocabulary Profile: B2 with a person [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP81",
+      "kind": "phrase",
+      "title": "All the more",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "neutral",
+      "registerNote": "Neutralne, trochę podniosłe; w mowie najczęściej w \"all the more reason to…\".",
+      "explanation": "\"Tym bardziej\": \"It's risky, which is all the more reason to test it\" (tym bardziej trzeba przetestować). Z przymiotnikiem: \"The result is all the more surprising because nobody trained\".",
+      "examples": [
+        "It's risky, which is all the more reason to test it.",
+        "You're tired? All the more reason to go home.",
+        "The win was all the more surprising because half the team was ill."
+      ],
+      "forms": [
+        {
+          "text": "all the more"
+        }
+      ],
+      "fits": "The Learner says a circumstance makes something even more true, often with so even more, especially that or that's why.",
+      "misuses": [
+        {
+          "wrong": "Especially that it's risky, we should test it.",
+          "right": "It's risky, which is all the more reason to test it.",
+          "note": "Especially that is a common version of tym bardziej że."
+        }
+      ],
+      "rationale": "Usefulness low in everyday talk. Avoidance high: tym bardziej że gives especially that. Oxford Phrase List: C1 [11].",
+      "sources": [
+        11
+      ]
+    },
+    {
+      "code": "RP98",
+      "kind": "phrase",
+      "title": "A no-brainer",
+      "cefr": "C1",
+      "levelBasis": "unconfirmed",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "informal",
+      "registerNote": "Potoczne; w luźnej pracy ok, w oficjalnej prezentacji raczej nie.",
+      "explanation": "Decyzja tak oczywista, że nie trzeba myśleć: \"It's half the price, so it's a no-brainer\". Mówi o łatwym wyborze, nie o głupiej osobie.",
+      "examples": [
+        "It's half the price, so it's a no-brainer.",
+        "Moving closer to work was a no-brainer.",
+        "Free training? That's a no-brainer."
+      ],
+      "forms": [
+        {
+          "text": "no brainer"
+        }
+      ],
+      "fits": "The Learner says a choice is obvious, often with it's obvious, of course or I don't have to think.",
+      "misuses": [
+        {
+          "wrong": "He is a no-brainer.",
+          "right": "He isn't very bright.",
+          "note": "A no-brainer is a decision, not a person."
+        }
+      ],
+      "rationale": "Usefulness low: easily replaced. Avoidance high: no Polish wording leads to it. The Cambridge Dictionary has it without a level [4]; C1 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RS56",
+      "kind": "structure",
+      "title": "Storytelling this: So there's this guy…",
+      "cefr": "C2",
+      "levelBasis": "english-grammar-profile",
+      "usefulness": "low",
+      "avoidance": "high",
+      "priority": "low-medium",
+      "register": "informal",
+      "registerNote": "Bardzo potoczne; tylko dla opowieści wśród znajomych.",
+      "explanation": "W opowieści this zamiast a wprowadza nową postać lub rzecz: \"So there's this guy at work who…\" (jest taki jeden gość). Często z czasem teraźniejszym o przeszłości: \"I'm standing there, and this woman comes up to me…\".",
+      "examples": [
+        "So there's this guy at work who never says hello.",
+        "I'm standing in the queue, and this woman comes up to me.",
+        "We found this amazing little café by the river."
+      ],
+      "fits": "The Learner introduces a person or thing in an anecdote, often with there was one man, some guy or a.",
+      "misuses": [
+        {
+          "wrong": "There was one guy at work who never says hello.",
+          "right": "There's this guy at work who never says hello.",
+          "note": "One guy counts him; this guy starts a story."
+        }
+      ],
+      "rationale": "Usefulness low: anecdotes only. Avoidance high: taki jeden leads to one. English Grammar Profile: this in narratives at C2 [1].",
+      "sources": [
+        1
+      ]
+    },
+    {
       "code": "RP36",
       "kind": "phrase",
       "title": "Day in, day out",
@@ -3105,6 +6673,112 @@
         }
       ],
       "rationale": "Usefulness low: only for tiring routines. Avoidance medium: every single day works. The Cambridge Dictionary has the phrase without a level [4]; B2 is an estimate.",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP83",
+      "kind": "phrase",
+      "title": "It goes without saying",
+      "cefr": "B2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "low",
+      "avoidance": "medium",
+      "priority": "low",
+      "register": "neutral",
+      "registerNote": "Neutralne, trochę oficjalne; dobre na spotkaniu i w przemowie.",
+      "explanation": "\"To się rozumie samo przez się\": \"It goes without saying that this stays between us\". Paradoksalnie mówisz to, co niby oczywiste, żeby to podkreślić.",
+      "examples": [
+        "It goes without saying that this stays between us.",
+        "It goes without saying that we'll pay for the taxi.",
+        "You're invited too, that goes without saying."
+      ],
+      "forms": [
+        {
+          "text": "it goes without saying"
+        },
+        {
+          "text": "that goes without saying"
+        }
+      ],
+      "fits": "The Learner stresses something obvious, often with of course, obviously or it's clear that.",
+      "misuses": [
+        {
+          "wrong": "It goes without the saying that you're invited.",
+          "right": "It goes without saying that you're invited."
+        }
+      ],
+      "rationale": "Usefulness low: of course is enough most of the time. Avoidance medium: a close Polish idea. English Vocabulary Profile: B2 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP89",
+      "kind": "phrase",
+      "title": "Easier said than done",
+      "cefr": "C1",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "low",
+      "priority": "low",
+      "register": "neutral",
+      "registerNote": "Neutralne; często jako samodzielna reakcja.",
+      "explanation": "\"Łatwo powiedzieć\": \"Just relax.\" \"Easier said than done.\" Zwykle bez it's, jako komentarz do czyjejś rady.",
+      "examples": [
+        "Just switch it off? Easier said than done.",
+        "Finding a good plumber is easier said than done.",
+        "Sleep more, they say. That's easier said than done."
+      ],
+      "forms": [
+        {
+          "text": "easier said than done"
+        }
+      ],
+      "fits": "The Learner reacts to advice that is hard to follow, often with it's not so easy or easy to say.",
+      "misuses": [
+        {
+          "wrong": "Easy to say.",
+          "right": "Easier said than done.",
+          "note": "Easy to say is a word-for-word version of łatwo powiedzieć."
+        }
+      ],
+      "rationale": "Usefulness medium: reacting to advice. Avoidance low: łatwiej powiedzieć, niż zrobić matches closely. English Vocabulary Profile: C1 [4].",
+      "sources": [
+        4
+      ]
+    },
+    {
+      "code": "RP91",
+      "kind": "phrase",
+      "title": "So far, so good",
+      "cefr": "C2",
+      "levelBasis": "english-vocabulary-profile",
+      "usefulness": "medium",
+      "avoidance": "low",
+      "priority": "low",
+      "register": "informal",
+      "registerNote": "Potoczne, ale w pracy całkiem zwyczajne jako odpowiedź o postępach.",
+      "explanation": "\"Jak na razie dobrze\": odpowiedź na pytanie, jak idzie: \"How's the new job?\" \"So far, so good.\" Sugeruje, że nie zapeszasz.",
+      "examples": [
+        "How's the new job? So far, so good.",
+        "We moved the first ten users yesterday. So far, so good.",
+        "So far, so good, but the hard part starts tomorrow."
+      ],
+      "forms": [
+        {
+          "text": "so far so good"
+        }
+      ],
+      "fits": "The Learner reports that something in progress is going well, often with for now it's ok or until now it's good.",
+      "misuses": [
+        {
+          "wrong": "For now good.",
+          "right": "So far, so good."
+        }
+      ],
+      "rationale": "Usefulness medium: status updates. Avoidance low: easy and widely heard. English Vocabulary Profile: C2 [4].",
       "sources": [
         4
       ]
