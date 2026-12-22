@@ -85,7 +85,7 @@ export function rangePriority(usefulness: Level, avoidance: Level): Priority {
 }
 
 /** Lower-case words without punctuation; a hyphen separates words, an apostrophe does not. */
-function tokens(text: string): string[] {
+export function tokens(text: string): string[] {
   return text.toLowerCase().replace(/[’‘]/g, "'").match(/…|[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
 }
 
@@ -239,7 +239,7 @@ function readForm(r: Reader, value: unknown, path: string, examples: readonly st
   return { text, ...(variant === undefined ? {} : { variant }) };
 }
 
-function readMisuse(r: Reader, value: unknown, path: string): Misuse {
+export function readMisuse(r: Reader, value: unknown, path: string): Misuse {
   const o = r.object(value, path);
   r.noExtraKeys(o, ["wrong", "right", "note"], path);
   const wrong = r.string(o.wrong, `${path}.wrong`);
@@ -249,7 +249,7 @@ function readMisuse(r: Reader, value: unknown, path: string): Misuse {
   return { wrong, right, ...(note === undefined ? {} : { note }) };
 }
 
-function readPolish(r: Reader, value: unknown, path: string): string {
+export function readPolish(r: Reader, value: unknown, path: string): string {
   const text = r.string(value, path);
   if (text && !/[ąćęłńóśźż]/i.test(text)) r.fail(path, "must be in Polish (no Polish diacritics found)");
   return text;
