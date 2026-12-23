@@ -18,6 +18,10 @@ import {
   introduceFocusItem,
   parseFocusCodes,
   parsePaceRequest,
+  parseRangeText,
+  rangeFeedback,
+  rangeQuestion,
+  recordRangeUse,
   rangeView,
   refreshRange,
   setRangePace,
@@ -26,7 +30,9 @@ import {
   type LearnerRange,
   type PickContext,
   type RangeCatalogue,
+  type RangeAnalysisResponse,
   type RangeItem,
+  type RangeTextRequest,
   type RangeResponse,
   libraryView,
   parseTopic,
@@ -98,6 +104,7 @@ import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-p
 import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { analyseGrammar } from "./grammar";
+import { analyseRange } from "./range";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
 import type { RecordingStore } from "./recordings";
@@ -113,7 +120,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; rangePrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -606,7 +613,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       }),
   },
   "/range": {
-    // The Range Pace and the Focus Items; items that had their week are replaced on the way.
+    // The Range Pace and the Focus Items; the weekly look at the pace happens on the way.
     GET: (_req, { deps }) => withData(deps, "range not read", (data) => changeRange(deps, data, (r) => r)),
   },
   "/range/pace": {
@@ -632,6 +639,59 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/range/introduced": {
     // The Learner has finished a new Focus Item's card.
     POST: (req, { deps }) => focusItemRoute(req, deps, "item not marked as introduced", (r, code, { now }) => introduceFocusItem(r, code, now)),
+  },
+  "/range/analyse": {
+    // Haiku marks where the items fitted, were used or tried in a finished conversation, and suggests
+    // richer versions of the Learner's sentences. The app chooses the id: a conversation sent again
+    // is not analysed or counted twice.
+    POST: (req, { deps }) =>
+      withData(deps, "range analysis not stored", async (data) => {
+        const { llm } = deps;
+        if (!llm) return json({ error: "llm_not_configured" }, 503);
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const { range: catalogue, rangePrompt } = deps.content;
+        let talk: RangeTextRequest;
+        try {
+          talk = parseRangeText(body.value, catalogue, now(deps));
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_text", details: error.message }, 400);
+          throw error;
+        }
+        const known = await data.findRangeRecord(talk.id, dayOf(talk.at));
+        let record = known;
+        if (!record) {
+          const question = rangeQuestion(await data.readRange(), talk.focusItems, catalogue);
+          try {
+            const analysis = await analyseRange({ llm, prompt: rangePrompt, lines: talk.lines, question, signal: AbortSignal.timeout(ANALYSIS_DEADLINE_MS) });
+            record = {
+              id: talk.id,
+              learnerId: deps.config.learnerId,
+              schemaVersion: SCHEMA_VERSION,
+              createdAt: talk.at,
+              catalogueVersion: catalogue.version,
+              promptVersion: rangePrompt.version,
+              model: rangePrompt.model,
+              carried: talk.focusItems,
+              practised: [...question.focus, ...question.acquired].map((i) => i.code),
+              ...analysis,
+            };
+          } catch (error) {
+            return llmFailure(error, "range analysis");
+          }
+          await data.saveRangeRecord(record);
+        }
+        // Also when it is known: the earlier try may have failed before it was counted.
+        const counted = record;
+        const context = pickContext(deps);
+        await data.updateRange((r) => refreshRange(recordRangeUse(refreshRange(r, context), counted), context));
+        return json({ feedback: rangeFeedback(record, catalogue) } satisfies RangeAnalysisResponse, known ? 200 : 201);
+      }),
+  },
+  "/range/rebuild": {
+    // Counts the Range Profile again from the records.
+    POST: (_req, { deps }) =>
+      withData(deps, "range not rebuilt", async (data) => json({ range: rangeView(await data.rebuildRange(), deps.content.range) } satisfies RangeResponse)),
   },
   "/grammar": {
     // The Grammar Profile of the last 4 weeks.
@@ -678,7 +738,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         if (!analysis) {
           const { grammar, grammarPrompt } = deps.content;
           try {
-            const items = await analyseGrammar({ llm, prompt: grammarPrompt, lines: text.lines, catalogue: grammar, signal: AbortSignal.timeout(GRAMMAR_DEADLINE_MS) });
+            const items = await analyseGrammar({ llm, prompt: grammarPrompt, lines: text.lines, catalogue: grammar, signal: AbortSignal.timeout(ANALYSIS_DEADLINE_MS) });
             analysis = { ...meta, source: text.source, promptVersion: grammarPrompt.version, model: grammarPrompt.model, items };
           } catch (error) {
             return llmFailure(error, "grammar analysis");
@@ -913,11 +973,14 @@ type RangeChange = (range: LearnerRange, context: PickContext) => LearnerRange;
 
 /** Applies a change to the Learner's range, fills free places and answers with what the app shows. */
 async function changeRange(deps: Deps, data: DataStore, change: RangeChange): Promise<Response> {
-  const catalogue = deps.content.range;
-  // No activeGrammar yet: the state has no Grammar Targets.
-  const context: PickContext = { catalogue, now: now(deps) };
+  const context = pickContext(deps);
   const range = await data.updateRange((r) => refreshRange(change(r, context), context));
-  return json({ range: rangeView(range, catalogue) } satisfies RangeResponse);
+  return json({ range: rangeView(range, context.catalogue) } satisfies RangeResponse);
+}
+
+/** No activeGrammar yet: the state has no Grammar Targets. */
+function pickContext(deps: Deps): PickContext {
+  return { catalogue: deps.content.range, now: now(deps) };
 }
 
 /** A change to one Focus Item: `{ code }`. One that has left the focus meanwhile changes nothing. */
@@ -947,8 +1010,8 @@ function scenarioWriter(deps: Deps, llm: Llm) {
 /** How long the Learner waits for a short answer from Claude. */
 const LLM_DEADLINE_MS = 20_000;
 
-/** A whole conversation takes longer to go through, and the Learner does not wait for it. */
-const GRAMMAR_DEADLINE_MS = 60_000;
+/** A whole conversation takes longer to go through, and the Learner can go on meanwhile. */
+const ANALYSIS_DEADLINE_MS = 60_000;
 
 /** How long starting a diagnosis waits for its Fresh Passage before going on without one. */
 const FRESH_PASSAGE_DEADLINE_MS = 25_000;

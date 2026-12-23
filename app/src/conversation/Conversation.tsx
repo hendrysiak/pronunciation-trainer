@@ -24,6 +24,7 @@ import { Card } from "../practice/Card";
 import type { ModelVoice } from "../practice/model-voice";
 import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
+import { TalkFeedback, useTalkAnalysis, type TalkQueue } from "../range/TalkFeedback";
 import { ScoreError, type ScoreFailure, type Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { nextLine, recordTalk, type AnyScenario } from "./api";
@@ -65,12 +66,14 @@ export function Conversation(props: {
   save: (batch: Batch) => Promise<SaveResult>;
   /** Has Claude check the grammar of the whole conversation. */
   analyse: (text: GrammarTextRequest) => void;
+  /** Takes the finished conversation to the analysis of phrases and structures. */
+  talks: TalkQueue;
   /** True as a step of the daily plan: leaving goes on with the plan. */
   inPlan?: boolean;
   /** Called with whether the Learner said anything. */
   onDone: (spoke: boolean) => void;
 }) {
-  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, analyse, inPlan = false, onDone } = props;
+  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, analyse, talks, inPlan = false, onDone } = props;
   const t = strings.talk;
   const leaveLabel = inPlan ? strings.plan.continue : t.leave;
   const id = useMemo(() => crypto.randomUUID(), []);
@@ -81,6 +84,7 @@ export function Conversation(props: {
   const [listening, setListening] = useState(prefersListening);
   const [now, setNow] = useState(Date.now());
   const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
+  const phrases = useTalkAnalysis(talks);
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
   const focusCodes = focusItems.map((i) => i.code);
@@ -182,7 +186,9 @@ export function Conversation(props: {
   function end() {
     voice.stop();
     if (utterances === 0) return onDone(false);
-    analyse({ id, source: "conversation", lines: lines.map(({ speaker, text }) => ({ speaker, text })) });
+    const said = lines.map(({ speaker, text }) => ({ speaker, text }));
+    phrases.start({ id, at: new Date().toISOString(), lines: said, focusItems: focusCodes });
+    analyse({ id, source: "conversation", lines: said });
     setStage("end");
   }
 
@@ -206,6 +212,7 @@ export function Conversation(props: {
           <>
             <p class="notice good">{t.roundDone}</p>
             {saved}
+            <TalkFeedback analysis={phrases} {...exercise} />
           </>
         )}
         <div class="actions">
@@ -227,6 +234,7 @@ export function Conversation(props: {
             <ul class="caught-list" lang="en">{round.map((c) => <li key={c.word}>{c.word}</li>)}</ul>
           </>
         )}
+        <TalkFeedback analysis={phrases} {...exercise} />
         <p class="muted small">{t.grammarNote}</p>
         {saved}
         <div class="actions">

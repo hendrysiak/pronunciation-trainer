@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { RangeResponse, ScenarioLibraryView } from "@pronunciation-trainer/core";
+import { attemptFromAzure, type LearnerRange, type RangeAnalysisResponse, type RangeRecord, type RangeResponse, type ScenarioLibraryView } from "@pronunciation-trainer/core";
+import hello from "../../core/test/fixtures/azure-hello.json";
 import { handle, type Deps } from "../src/app";
-import { createDataStore, RANGE } from "../src/data-store";
+import { createDataStore, RANGE, rangePath } from "../src/data-store";
+import { dailyLimit, DEFAULT_DAILY_LIMIT } from "../src/limits";
+import { LlmError } from "../src/llm";
 import { asOwner, baseDeps, catalogue, config, content, fakeLlm, get, MemoryStorage, postJson } from "./helpers";
 
-function setup() {
+function setup(answers: unknown[] = [{ line: "And then what happened?" }]) {
   const storage = new MemoryStorage();
-  const llm = fakeLlm([{ line: "And then what happened?" }]);
+  const llm = fakeLlm(answers);
   let time = new Date("2027-01-04T09:00:00.000Z");
   const deps: Deps = {
     ...baseDeps,
@@ -38,15 +41,13 @@ describe("GET /range", () => {
     expect(storage.files.get(RANGE)!.sha).toBe(sha);
   });
 
-  it("replaces the items a conversation carried after a week", async () => {
-    const { call, focus, travel } = setup();
+  it("gives the items a conversation carried their turn after the others", async () => {
+    const { call } = setup();
     await call(range());
     const talk = { id: "talk-1", scenarioId: "stand-up", focusItems: ["RS1"] };
     expect((await call(postJson("/scenarios/talks", talk))).status).toBe(201);
     expect((await call<ScenarioLibraryView>(get("/scenarios", asOwner()))).body.talkCounts).toEqual({ "stand-up": 1 });
     expect((await call(range())).body.range.conversation).toEqual(["RP2", "RS1"]);
-    travel("2027-01-11T08:00:00.000Z");
-    expect(await focus(range())).toEqual(["RP2", "RS2"]);
   });
 
   it("never replaces a stored range it cannot read", async () => {
@@ -116,5 +117,149 @@ describe("a conversation with Focus Items", () => {
     const { llm, call } = setup();
     for (const bad of [["RP999"], ["RS1", "RS1"], ["RS1", "RS2", "RS3", "RS4"], "RS1"]) expect((await call(turn(bad))).status).toBe(400);
     expect(llm.requests).toHaveLength(0);
+  });
+});
+
+describe("POST /range/analyse", () => {
+  const TALK = {
+    id: "talk-0001",
+    at: "2027-01-04T08:55:00.000Z",
+    lines: [
+      { speaker: "partner", text: "So what happened?" },
+      { speaker: "learner", text: "We didn't test it. So we didn't catch the bug. It turned out that the backup was empty." },
+    ],
+    focusItems: ["RS1", "RP2"],
+  };
+  const SUGGESTION = {
+    code: "RS1",
+    sentence: "We didn't test it. So we didn't catch the bug.",
+    richer: "If we'd tested it, we would have caught the bug.",
+    note: "Jedno zdanie łączy przyczynę ze skutkiem.",
+  };
+  /** As Haiku answers, with an invented quote and an unknown item. */
+  const ANSWER = {
+    items: [
+      { code: "RP2", uses: ["It turned out that the backup was empty."], tries: [], chances: ["we had no idea"] },
+      { code: "RS1", uses: ["If I had known, I would have come."], tries: [], chances: ["We didn't test it"] },
+      { code: "RS3", uses: [], tries: [], chances: ["we didn't catch the bug"] },
+      { code: "RP999", uses: [], tries: [], chances: ["We didn't test it"] },
+    ],
+    suggestions: [{ ...SUGGESTION, sentence: "We never test anything." }, { ...SUGGESTION, code: "RP999" }, SUGGESTION],
+  };
+  const FEEDBACK = {
+    uses: [{ title: "It turns out / it turned out", sentence: "It turned out that the backup was empty." }],
+    tries: [],
+    suggestions: [
+      { title: "Third conditional: if + had done, would have done", sentence: SUGGESTION.sentence, richer: SUGGESTION.richer, note: SUGGESTION.note },
+    ],
+  };
+
+  function analysing(answers: unknown[] = [ANSWER]) {
+    const s = setup(answers);
+    const analyse = (talk: object = {}) => s.call<RangeAnalysisResponse>(postJson("/range/analyse", { ...TALK, ...talk }));
+    const stored = () => JSON.parse(s.storage.files.get(RANGE)!.content) as LearnerRange;
+    return { ...s, analyse, stored };
+  }
+
+  it("stores the checked analysis with the prompt version, counts it and answers with what to show", async () => {
+    const { storage, llm, call, analyse, stored } = analysing();
+    await call(range());
+    expect(await analyse()).toEqual({ status: 201, body: { feedback: FEEDBACK } });
+    const record = JSON.parse(storage.files.get(rangePath("2027-01-04"))!.content) as RangeRecord;
+    expect(record).toEqual({
+      id: "talk-0001",
+      learnerId: "learner-1",
+      schemaVersion: 1,
+      createdAt: TALK.at,
+      catalogueVersion: 1,
+      promptVersion: 1,
+      model: "claude-haiku-5-5",
+      carried: ["RS1", "RP2"],
+      practised: ["RS1", "RP2"],
+      items: {
+        RP2: { chances: 1, uses: ["It turned out that the backup was empty."], tries: [] },
+        RS1: { chances: 1, uses: [], tries: [] },
+        RS3: { chances: 1, uses: [], tries: [] },
+      },
+      suggestions: [SUGGESTION],
+    });
+    expect(stored().profile.items.RP2).toMatchObject({ chances: 1, uses: 1, lastUse: "2027-01-04" });
+    expect(stored().focus.map((f) => [f.code, f.usedOn])).toEqual([["RS1", []], ["RP2", ["2027-01-04"]]]);
+
+    const [request] = llm.requests;
+    expect(request!.purpose).toBe("range");
+    const [practised, watched] = request!.prompt.split("Only watched:");
+    expect(practised).toContain("RP2, It turns out / it turned out (wording: turned out, turns out");
+    expect(practised).not.toContain("- RS3,");
+    expect(watched).toContain("- RS3,");
+    expect(watched).toContain("Learner: We didn't test it.");
+  });
+
+  it("acquires an item used on 2 different days and picks the next one at once", async () => {
+    const { call, analyse, focus, stored, travel } = analysing();
+    await call(range());
+    await analyse();
+    travel("2027-01-05T09:00:00.000Z");
+    await analyse({ id: "talk-0002", at: "2027-01-05T08:55:00.000Z" });
+    expect(stored().acquired).toEqual([{ code: "RP2", since: "2027-01-05" }]);
+    expect(await focus(range())).toEqual(["RS1", "RP23"]);
+  });
+
+  it("does not count warm-up sentences or a suggestion said aloud", async () => {
+    const { storage, call, stored } = analysing();
+    await call(range());
+    const before = stored();
+    const attempt = { ...attemptFromAzure(hello, "Hello"), recognizedText: "It turned out fine." };
+    for (const activity of ["free-practice", "targeted-practice"]) {
+      expect((await call(postJson("/attempts", { attempts: [{ activity, audioSeconds: 2, attempt }] }))).status).toBe(201);
+    }
+    await call(postJson("/range/introduced", { code: "RP2" }));
+    expect(stored().profile).toEqual(before.profile);
+    expect(stored().focus.flatMap((f) => f.usedOn)).toEqual([]);
+    expect([...storage.files.keys()].some((p) => p.startsWith("range/"))).toBe(false);
+  });
+
+  it("asks Haiku and counts once when the conversation is sent again, also on another day", async () => {
+    const { storage, llm, analyse, stored, travel } = analysing();
+    storage.beforeWrite = (path) => {
+      if (path === RANGE) throw new Error("GitHub is down");
+    };
+    expect((await analyse()).status).toBe(502);
+    storage.beforeWrite = undefined;
+    travel("2027-01-06T09:00:00.000Z");
+    for (let i = 0; i < 2; i++) expect(await analyse()).toEqual({ status: 200, body: { feedback: FEEDBACK } });
+    expect(llm.requests).toHaveLength(1);
+    expect(stored().profile.items.RP2!.uses).toBe(1);
+  });
+
+  it("is empty when nothing would have fitted", async () => {
+    const { analyse } = analysing([{ items: [], suggestions: [] }]);
+    expect((await analyse()).body.feedback).toEqual({ uses: [], tries: [], suggestions: [] });
+  });
+
+  it("rebuilds the Range Profile from the records and keeps the Focus Items", async () => {
+    const { storage, call, analyse, stored } = analysing();
+    await call(range());
+    await analyse();
+    const before = stored();
+    storage.put(RANGE, JSON.stringify({ ...before, profile: { items: {}, counted: [] } }));
+    storage.put(rangePath("2027-01-03"), "not a record\n");
+    expect((await call(postJson("/range/rebuild", {}))).status).toBe(200);
+    expect(stored()).toEqual(before);
+  });
+
+  it("is 400 for a bad request, 502 when Claude fails or answers badly, 503 without the key", async () => {
+    const { storage, llm, analyse } = analysing([{ items: "none" }, new LlmError("unavailable", "529")]);
+    expect((await analyse({ lines: [] })).status).toBe(400);
+    expect((await analyse({ focusItems: ["RP999"] })).status).toBe(400);
+    expect(llm.requests).toHaveLength(0);
+    expect(await analyse()).toEqual({ status: 502, body: { error: "llm_unavailable" } });
+    expect(await analyse()).toEqual({ status: 502, body: { error: "llm_unavailable" } });
+    expect(storage.files.size).toBe(0);
+    expect((await handle(postJson("/range/analyse", TALK), { ...baseDeps, data: createDataStore(storage, "x", { catalogue }) })).status).toBe(503);
+  });
+
+  it("has its own daily limit", () => {
+    expect(dailyLimit("POST /range/analyse")).toBeLessThan(DEFAULT_DAILY_LIMIT);
   });
 });

@@ -4,6 +4,7 @@ import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
+import rangePromptJson from "../../skill/prompts/range-analysis.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
@@ -76,6 +77,7 @@ export default {
       // Read only when a check comes in: it is taken once in a while.
       grammarCheck: () => loadGrammarCheck(grammarCheckJson, trustedGrammarCatalogue(grammarJson)),
       grammarPrompt: grammarPromptJson,
+      rangePrompt: rangePromptJson,
     };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });

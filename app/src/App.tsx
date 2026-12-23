@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage, NextDiagnosis, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ClaudeSpendView } from "./ClaudeSpendView";
@@ -9,6 +9,7 @@ import { ScenarioPicker } from "./conversation/ScenarioPicker";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
 import { loadProfile, type ProfileState } from "./profile";
+import { analyseTalk } from "./range/api";
 import { FocusPanel } from "./range/FocusPanel";
 import { FocusStart } from "./range/FocusStart";
 import { useRange } from "./range/use-range";
@@ -24,6 +25,7 @@ import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { day, strings } from "./strings";
 import { DailyPlan } from "./plan/DailyPlan";
+import { createTextQueue } from "./text-queue";
 import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
@@ -120,6 +122,10 @@ function SignedIn(props: {
   const range = useRange(apiUrl, screen === "talk" || screen === "plan");
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
+  const talks = useMemo(
+    () => createTextQueue<RangeTextRequest, RangeFeedback>({ key: "range-queue", isText: ({ lines }) => Array.isArray(lines), send: (talk) => analyseTalk(apiUrl, talk) }),
+    [apiUrl],
+  );
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
@@ -140,7 +146,8 @@ function SignedIn(props: {
   useEffect(() => {
     setUnchecked(grammar.waiting());
     void grammar.flush();
-  }, [grammar]);
+    void talks.flush();
+  }, [grammar, talks]);
 
   function leaveDiagnosis() {
     setScreen("profile");
@@ -187,6 +194,7 @@ function SignedIn(props: {
           voice={voice}
           save={saveBatch}
           analyse={grammar.add}
+          talks={talks}
           onDone={() => {
             setScreen("profile");
             reload();
@@ -228,6 +236,7 @@ function SignedIn(props: {
           voice={voice}
           save={saveBatch}
           analyse={grammar.add}
+          talks={talks}
           onDone={() => setScreen("talk")}
         />
       ) : screen === "grammar-check" ? (
