@@ -35,12 +35,15 @@ import { createPracticeDay, usePracticeTimer } from "./progress/practice-day";
 import { ProgressView } from "./progress/ProgressView";
 import { Practice } from "./practice/Practice";
 import { Round } from "./practice/Round";
+import { PhraseRound } from "./phrases/PhraseRound";
+import { dueTask, PhrasesView, type PhraseTask } from "./phrases/PhrasesView";
+import { usePhrases } from "./phrases/use-phrases";
 import { useWords } from "./words/use-words";
 import { WordsView } from "./words/WordsView";
 import { browserModelVoice } from "./practice/model-voice";
 
 /** Screens to look at or choose from. On every other one the Learner exercises, and the time counts for the streak. */
-const NOT_EXERCISES: readonly string[] = ["progress", "profile", "targets", "words", "grammar", "talk", "test", "settings", "trend"];
+const NOT_EXERCISES: readonly string[] = ["progress", "profile", "targets", "words", "grammar", "phrases", "talk", "test", "settings", "trend"];
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
   const [state, setState] = useState<SessionState | "loading">("loading");
@@ -124,12 +127,14 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
+  const [phraseTask, setPhraseTask] = useState<{ task: PhraseTask; round: number } | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const range = useRange(apiUrl, screen === "talk" || screen === "plan");
+  const phrases = usePhrases(apiUrl, screen === "phrases");
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const talks = useMemo(
@@ -185,6 +190,11 @@ function SignedIn(props: {
     return counted(await saveAttempts(apiUrl, batch));
   }
 
+  function startPhrases(task: PhraseTask) {
+    setPhraseTask((old) => ({ task, round: (old?.round ?? 0) + 1 }));
+    setScreen("phrase-round");
+  }
+
   function reviewed(next: LearnerWords, azureUsage: AzureUsage | null) {
     words.set(next);
     if (azureUsage) setUsage(azureUsage);
@@ -203,7 +213,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && (
+        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -279,6 +289,20 @@ function SignedIn(props: {
         <GrammarCheck apiUrl={apiUrl} signIn={signIn} onDone={() => setScreen("grammar")} />
       ) : screen === "grammar-practice" && scorer && grammarTask ? (
         <GrammarPractice task={grammarTask} apiUrl={apiUrl} signIn={signIn} scorer={scorer} voice={voice} save={saveBatch} onDone={() => setScreen("grammar")} />
+      ) : screen === "phrase-round" && scorer && phraseTask ? (
+        <PhraseRound
+          key={phraseTask.round}
+          task={phraseTask.task}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          save={saveBatch}
+          onReview={phrases.set}
+          onRound={practice.roundDone}
+          more={phrases.stats.due > 0 ? () => startPhrases(dueTask(phrases.listed)) : null}
+          onDone={() => setScreen("phrases")}
+        />
       ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
         <SettingsView
           keepRecordings={learner.keepRecordings}
@@ -320,7 +344,7 @@ function SignedIn(props: {
             </div>
           </section>
           <nav class="tabs" aria-label={strings.navLabel}>
-            {(["progress", "profile", "targets", "words", "grammar", "talk", "reading", "test"] as const).map((s) => (
+            {(["progress", "profile", "targets", "words", "grammar", "phrases", "talk", "reading", "test"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -380,6 +404,7 @@ function SignedIn(props: {
               }}
             />
           )}
+          {screen === "phrases" && <PhrasesView apiUrl={apiUrl} signIn={signIn} state={phrases} voice={voice} start={scorer ? startPhrases : null} />}
           {screen === "talk" && (
             <>
               <FocusPanel apiUrl={apiUrl} state={range} voice={voice} />

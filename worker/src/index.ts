@@ -1,10 +1,11 @@
-import { loadCatalogue, loadGrammarCheck, loadPassage, loadScenarios, loadTopics, loadWordList, trustedGrammarCatalogue, trustedLexicon, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadGrammarCheck, loadPassage, loadScenarios, loadTopics, loadWordList, trustedGrammarCatalogue, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
 import rangePromptJson from "../../skill/prompts/range-analysis.v1.json";
+import phrasePromptJson from "../../skill/prompts/phrase-check.v1.json";
 import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v2.json";
 import grammarQuestionsPromptJson from "../../skill/prompts/grammar-questions.v1.json";
 import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v2.json";
@@ -14,6 +15,7 @@ import catalogueJson from "../../content/error-catalogue.v1.json";
 import grammarJson from "../../content/grammar-catalogue.v1.json";
 import grammarCheckJson from "../../content/grammar-check.v1.json";
 import rangeJson from "../../content/range-catalogue.v1.json";
+import phraseSetsJson from "../../content/phrase-sets.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
 import wordListJson from "../../content/word-list.v1.json";
@@ -61,6 +63,8 @@ const content: Deps["content"] = {
   grammarCheck: () => loadGrammarCheck(grammarCheckJson, trustedGrammarCatalogue(grammarJson)),
   grammarPrompt: grammarPromptJson,
   rangePrompt: rangePromptJson,
+  phraseSets: trustedPhraseSets(phraseSetsJson),
+  phrasePrompt: phrasePromptJson,
   grammarItemsPrompt: grammarItemsPromptJson,
   grammarQuestionsPrompt: grammarQuestionsPromptJson,
   grammarAnswerPrompt: grammarAnswerPromptJson,

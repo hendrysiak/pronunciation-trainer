@@ -98,6 +98,14 @@ export function loadPhraseSets(data: unknown, range: RangeCatalogue): PhraseSets
   return phraseSets;
 }
 
+/**
+ * The sets read without checking them, for the Worker, as with
+ * `trustedRangeCatalogue`. The content tests validate the shipped file.
+ */
+export function trustedPhraseSets(data: unknown): PhraseSets {
+  return data as PhraseSets;
+}
+
 /** The item with this code; throws if no set has it. */
 export function phraseSetItem(phraseSets: PhraseSets, code: string): PhraseSetItem {
   const item = phraseSets.sets.flatMap((s) => s.items).find((i) => i.code === code);

@@ -864,6 +864,36 @@ button.caught:disabled {
   margin-top: 0.75rem;
 }
 
+/* Phrase Sets */
+.phrases-card > .rule {
+  margin-top: 0.5rem;
+}
+.next-set {
+  margin-top: 1rem;
+}
+.phrase {
+  padding-left: 1rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.phrase summary {
+  padding: 0.25rem 0;
+}
+.new-phrase {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.new-phrase h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.hint {
+  letter-spacing: 0.08em;
+}
+button.hint-button {
+  min-height: 2.75rem;
+}
+
 /* Progress */
 .hidden {
   position: absolute;

@@ -28,7 +28,7 @@ export const strings = {
   // Claude's cost this month
   claudeSpend: {
     total: (usd: string) => `Claude this month: ${usd}`,
-    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts", grammar: "Grammar", range: "Phrases in conversations" },
+    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts", grammar: "Grammar", range: "Phrases in conversations", phrases: "Phrase Sets" },
     calls: (n: number) => (n === 1 ? "1 answer" : `${n} answers`),
     since: (date: string) => `Counted since ${date}.`,
     estimate: "Estimated from list prices. The exact bill is in the Claude Console.",
@@ -36,7 +36,7 @@ export const strings = {
   },
 
   // Navigation
-  nav: { progress: "Progress", profile: "Error Profile", targets: "Targets", words: "Words", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
+  nav: { progress: "Progress", profile: "Error Profile", targets: "Targets", words: "Words", grammar: "Grammar", phrases: "Phrases", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Settings screen
@@ -361,6 +361,52 @@ export const strings = {
       unreachable: "The trainer's server did not answer. Nothing may have changed: try again.",
       server: (status: number) => `The list could not be changed (error ${status}). Try again.`,
     },
+  },
+
+  // Phrase Sets
+  phrases: {
+    title: "Phrase Sets",
+    intro: "Phrasal verbs and collocations in sets of five. You see a plain wording, say the natural one in a sentence of your own, and Claude checks it. Each phrase comes back just before you would forget it.",
+    loading: "Loading your phrases…",
+    loadFailed: "Your phrases could not be loaded. Your sign-in may have expired.",
+    stats: (total: number, due: number) => `${total} phrases · ${due} due`,
+    review: (n: number) => (n === 0 ? "No phrases due" : n === 1 ? "Review 1 phrase" : `Review ${n} phrases`),
+    kinds: { "phrasal-verb": "5 phrasal verbs", collocation: "5 collocations (words that go together)" },
+    next: (topic: string) => `Next set: ${topic}`,
+    take: "Take",
+    taking: "Saving…",
+    takeLabel: (topic: string) => `Take the set “${topic}”`,
+    takeFailed: "The set was not taken.",
+    canWait: "Review what is due first. You can still take a new set below.",
+    others: (n: number) => (n === 1 ? "Choose a set yourself (1)" : `Choose a set yourself (${n})`),
+    allTaken: "You have taken every set.",
+    yours: "Your sets",
+    isNew: "not said yet",
+    dueNow: "due now",
+    dueOn: (date: string) => `next on ${date}`,
+    learnIntro: "Read them, listen to the examples, and then say each one in a sentence of your own.",
+    insteadOf: (plainer: string) => `Instead of: ${plainer}`,
+    learnDone: "Say them",
+    later: "Later",
+    progressLabel: "Round progress",
+    ask: "Say this in a more natural way, in a sentence of your own:",
+    askAgain: "Once more. This try is for practice:",
+    hint: "Show the first letters",
+    hintLabel: "First letters:",
+    forgotten: "I don't remember",
+    checking: "Claude is checking your sentence…",
+    checkFailed: "This sentence is not checked yet.",
+    skip: "Skip this phrase",
+    results: { correct: "Right", almost: "Almost", missing: "Not this time" },
+    shown: "Here it is",
+    about: "About this phrase",
+    returns: "It comes back at the end of this round.",
+    comesBack: (date: string) => `It comes back on ${date}.`,
+    stop: "Stop for now",
+    nothing: "No phrases this time",
+    doneTitle: (right: number, count: number) => `${right} of ${count} right at the first try`,
+    back: "Back to Phrase Sets",
+    another: "Review more",
   },
 
   // Claude's tip on a recording, and the word in real recordings
