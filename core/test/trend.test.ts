@@ -5,6 +5,7 @@ import {
   diagnosisResults,
   diagnosisTrend,
   emptyState,
+  hardErrorTrend,
   loadCatalogue,
   nextDiagnosis,
   noiseBand,
@@ -182,5 +183,25 @@ describe("a stored state from before results were kept", () => {
     expect(parseState({ ...state, diagnoses: [old] }, catalogue)).toBeNull();
     expect(parseState({ ...state, diagnoses: [{ ...old, completedAt: null }] }, catalogue)).not.toBeNull();
     expect(parseState({ ...state, diagnoses: [diagnosis("2026-12-20", { [G1]: c(1, 5) })] }, catalogue)).not.toBeNull();
+  });
+});
+
+describe("hardErrorTrend", () => {
+  it("adds the hard items up and compares them with the Baseline, without the indicative ones", () => {
+    const [series] = diagnosisTrend(catalogue, [
+      diagnosis("2026-01-01", { [G1]: c(40, 100), [G2]: c(20, 100), [indicative]: c(90, 100) }),
+      diagnosis("2026-01-02", { [G1]: c(35, 100), [G2]: c(25, 100) }),
+      diagnosis("2026-01-30", { [G1]: c(10, 100), [G2]: c(10, 100), [indicative]: c(90, 100) }),
+    ]);
+    const row = hardErrorTrend(series!);
+    expect(row.band!.rate).toBeCloseTo(0.3);
+    expect(row.points.map((p) => [p!.errors, p!.opportunities, p!.change])).toEqual([[60, 200, null], [60, 200, null], [20, 200, "better"]]);
+  });
+
+  it("has no Baseline after one diagnosis, and no point for one without hard items", () => {
+    const [series] = diagnosisTrend(catalogue, [diagnosis("2026-01-01", { [G1]: c(4, 20) }), diagnosis("2026-01-01", { [indicative]: c(1, 20) }, { createdAt: "2026-01-01T10:00:00.000Z" })]);
+    const row = hardErrorTrend(series!);
+    expect(row.band).toBeNull();
+    expect(row.points).toEqual([{ errors: 4, opportunities: 20, rate: 0.2, change: null }, null]);
   });
 });

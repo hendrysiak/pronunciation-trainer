@@ -140,6 +140,9 @@ The same conversation again after feedback, compared with the first.
 The session that 'Start' builds for the time the **Learner** has: a warm-up of cards, the active **Targets** on their rungs and a conversation. Its steps are the ordinary exercises, so each one can be skipped or done on its own instead.
 _Avoid_: learning plan (that comes from a **Skills Audit**)
 
+**Day Streak**:
+Days in a row on which the **Learner** finished a round of cards or exercised for 5 minutes. One day off a week, Monday to Sunday, does not break it and does not add to it.
+
 **Targeted Practice**:
 Exercises on the active **Targets**.
 

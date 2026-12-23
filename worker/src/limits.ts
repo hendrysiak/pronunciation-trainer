@@ -27,6 +27,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /practice/assessment": 60,
   // One per Word List card in a quick round, returns included.
   "POST /words/reviews": 300,
+  // One a day per device, plus retries.
+  "POST /practice-days": 20,
   "POST /words": 60,
   "POST /words/remove": 60,
   // One Haiku call per recording with a weak sound, and one per indicative session: ~50 on a long practice day.

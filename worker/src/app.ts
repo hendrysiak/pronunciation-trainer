@@ -83,6 +83,9 @@ import {
   parseCheckSubmission,
   recordTargetCheck,
   scoreCheck,
+  addPracticeDay,
+  parsePracticeDay,
+  type PracticeDaysResponse,
   addWord,
   lexiconIpa,
   parseNewWord,
@@ -554,6 +557,26 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           return { ...s, targets: recorded.targets };
         });
         return check ? answer(check, next, 201) : json({ error: "not_due" }, 409);
+      }),
+  },
+  "/practice-days": {
+    // The days that count for the streak. The app decides when one does (a round, or 5 minutes of any
+    // exercise), because time without a recording is known only there; it also works out the streak.
+    GET: (_req, { deps }) =>
+      withData(deps, "practice days not read", async (data) => json({ days: (await data.readPracticeDays()).days } satisfies PracticeDaysResponse)),
+    POST: (req, { deps }) =>
+      withData(deps, "practice day not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let day: string;
+        try {
+          day = parsePracticeDay(body.value, now(deps));
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_day", details: error.message }, 400);
+          throw error;
+        }
+        const { days } = await data.updatePracticeDays((d) => addPracticeDay(d, day));
+        return json({ days } satisfies PracticeDaysResponse, 201);
       }),
   },
   "/words": {

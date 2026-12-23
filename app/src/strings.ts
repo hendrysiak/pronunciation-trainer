@@ -36,7 +36,7 @@ export const strings = {
   },
 
   // Navigation
-  nav: { profile: "Error Profile", targets: "Targets", words: "Words", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
+  nav: { progress: "Progress", profile: "Error Profile", targets: "Targets", words: "Words", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Settings screen
@@ -88,6 +88,40 @@ export const strings = {
     answersTitle: "Your two answers",
     repeat: "Asked to repeat",
     confidence: "Confidence (1–5)",
+  },
+
+  // Progress screen
+  progress: {
+    streakTitle: "Day streak",
+    streakLoading: "Loading your streak…",
+    streakFailed: "Your streak could not be loaded.",
+    days: (n: number) => (n === 1 ? "1 day" : `${n} days`),
+    week: "This week",
+    weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    dayStates: { done: "practised", off: "day off", open: "today, not yet", ahead: "to come", none: "no practice" },
+    todayDone: "Today counts.",
+    todayOpen: "Today does not count yet.",
+    endsToday: "You have had this week's day off, so practise today to keep your streak.",
+    streakRule: "A day counts after one round of cards or 5 minutes of any exercise. One day off a week (Monday to Sunday) does not break the streak.",
+    dueTitle: "Due today",
+    nothingDue: "Nothing is due today.",
+    words: "Words to review",
+    wordsFailed: "Your words could not be loaded.",
+    wordsForStart: (n: number) => (n === 0 ? "'Start' has given today's words; the rest wait." : `'Start' gives ${n} of them today; the rest wait.`),
+    checks: "Target Checks",
+    diagnosis: "Pronunciation Diagnosis",
+    due: "due",
+    targetsTitle: "Active Targets",
+    trendTitle: "Errors in your diagnoses",
+    trendIntro: "How often you make the errors that Azure measures reliably, all together. Lower is better.",
+    noDiagnosis: "No finished diagnosis yet. Your first one starts the trend.",
+    baselineLine: (rate: string, noise: number) => `The line marks your Baseline: ${rate}, with changes up to ${noise} points counted as noise.`,
+    baselineWas: (rate: string) => `Baseline ${rate}`,
+    changes: (better: number, same: number, worse: number) => `Error by error since your Baseline: ${better} better, ${same} no change, ${worse} worse.`,
+    fullTrend: "See every error",
+    indicativeIntro: "Hints, not scores: Azure does not measure these reliably.",
+    levelsTitle: "CEFR levels",
+    noAudit: "No levels yet. They come from your first Skills Audit, which the app cannot do yet.",
   },
 
   // Error Profile screen

@@ -20,9 +20,13 @@ import { audioUrl, synthesize } from "./tts";
 const s = strings.reading;
 
 /** The Reading Room: a library of imported books and a reader with TTS audio. */
-export function ReadingRoom(props: { apiUrl: string; signIn: string; tokens: TokenSource }) {
+export function ReadingRoom(props: { apiUrl: string; signIn: string; tokens: TokenSource; /** Told when a book is opened and closed. */ onReading: (open: boolean) => void }) {
   const api = useMemo(() => readingApi(props.apiUrl), [props.apiUrl]);
   const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    props.onReading(open !== null);
+    return () => props.onReading(false);
+  }, [open]);
   return open ? (
     <Reader api={api} id={open} tokens={props.tokens} close={() => setOpen(null)} />
   ) : (
