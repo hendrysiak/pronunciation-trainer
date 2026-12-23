@@ -4,6 +4,7 @@ import {
   noTargets,
   parseRecord,
   type Attempt,
+  type CheckResponse,
   type PracticeResponse,
   type RoundResponse,
   type Rung,
@@ -11,7 +12,7 @@ import {
 } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
 import { attemptsPath, createDataStore, type DataStore } from "../src/data-store";
-import { API, asOwner, baseDeps, catalogue, config, get, MemoryStorage } from "./helpers";
+import { API, asOwner, baseDeps, catalogue, config, get, MemoryStorage, postJson } from "./helpers";
 
 const DAY = new Date("2026-12-22T09:00:00.000Z");
 
@@ -195,5 +196,77 @@ describe("quick round cards", () => {
     const res = await handle(post("/practice/cards", bad), deps);
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ error: "invalid_session" });
+  });
+});
+
+describe("POST /practice/checks", () => {
+  const WEEK_AGO = "2026-12-15T09:00:00.000Z";
+  const check = (attempt: Attempt, checkId = "check-0001") =>
+    postJson("/practice/checks", { checkId, code: "G3", attempts: [{ ...practice(attempt), activity: "target-check" }] });
+
+  /** G3 consolidating since a week ago, so its first check is due, with a completed diagnosis. */
+  async function consolidating() {
+    const { storage, deps } = await setup();
+    await deps.data!.updateState((s) => ({
+      ...s,
+      targets: { ...noTargets(), consolidating: [{ code: "G3", since: WEEK_AGO, passed: 0 }] },
+      diagnoses: [
+        { id: "diagnosis-1", createdAt: WEEK_AGO, completedAt: WEEK_AGO, passageVersion: 1, recording: null, whisper: null, answers: null, results: diagnosisResults([], catalogue) },
+      ],
+    }));
+    return { storage, deps };
+  }
+
+  it("moves a passed Target to its next interval and stores the Attempts apart from the Error Profile", async () => {
+    const { storage, deps } = await consolidating();
+    const before = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
+    expect(before.parkedTargets.due).toMatchObject([{ code: "G3", status: "consolidating" }]);
+
+    const res = await handle(check(shipSheep(85, 90)), deps);
+    expect(res.status).toBe(201);
+    expect((await body<CheckResponse>(res)).check).toMatchObject({ code: "G3", score: 88, passed: true, to: "consolidating" });
+    expect(storage.files.get(attemptsPath("2026-12-22"))!.content).toContain('"activity":"target-check"');
+
+    const state = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
+    expect(state.parkedTargets).toMatchObject({ due: [], consolidating: [{ code: "G3", checksPassed: 1, nextCheckOn: "2027-01-05" }] });
+    expect(state.errorProfile.hard.find((e) => e.code === "G3")!.opportunities).toBe(0);
+  });
+
+  it("brings a failed Target back at reading aloud", async () => {
+    const { deps } = await consolidating();
+    const result = await body<CheckResponse>(await handle(check(shipSheep(50, 60)), deps));
+    expect(result.check).toMatchObject({ passed: false, to: "active" });
+    expect(result.targets).toMatchObject([{ code: "G3", rung: "reading-aloud", demoted: true }]);
+  });
+
+  it("answers a resent check as before and counts it once", async () => {
+    const { storage, deps } = await consolidating();
+    const first = await body<CheckResponse>(await handle(check(shipSheep(50, 60)), deps));
+    const again = await handle(check(shipSheep(50, 60)), deps);
+    expect(again.status).toBe(200);
+    expect(await body<CheckResponse>(again)).toEqual(first);
+    expect(storage.files.get(attemptsPath("2026-12-22"))!.content.trim().split("\n")).toHaveLength(1);
+  });
+
+  it("is 409 for a check that is not due, e.g. done on another device", async () => {
+    const { deps } = await consolidating();
+    await handle(check(shipSheep(85, 90)), deps);
+    const res = await handle(check(shipSheep(50, 60), "check-0002"), deps);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "not_due" });
+  });
+
+  it("changes nothing when the sound was not heard", async () => {
+    const { deps } = await consolidating();
+    const res = await handle(check({ ...shipSheep(85, 90), words: [] }), deps);
+    expect(await body<CheckResponse>(res)).toEqual({ check: null, targets: [] });
+    const { parkedTargets } = await body<StateResponse>(await handle(get("/state", asOwner()), deps));
+    expect(parkedTargets.due).toHaveLength(1);
+  });
+
+  it("is 400 for Attempts recorded as something else", async () => {
+    const { deps } = await consolidating();
+    const res = await handle(postJson("/practice/checks", { checkId: "check-0001", code: "G3", attempts: [practice(shipSheep(85, 90))] }), deps);
+    expect(res.status).toBe(400);
   });
 });

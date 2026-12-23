@@ -1,4 +1,4 @@
-import type { ActiveTarget, DiagnosisSummary, ErrorProfile, NextDiagnosis, ProfileEntry, StateResponse, TargetView, TrendSeries } from "@pronunciation-trainer/core";
+import type { ActiveTarget, DiagnosisSummary, ErrorProfile, NextDiagnosis, ParkedTargets, ProfileEntry, StateResponse, TargetView, TrendSeries } from "@pronunciation-trainer/core";
 
 export type ProfileState =
   | {
@@ -7,6 +7,8 @@ export type ProfileState =
       targets: TargetView[];
       /** The same Targets as stored, with their latest sessions: what the daily plan is built from. */
       active: ActiveTarget[];
+      /** The Targets outside the active ones, and the Target Checks due now. */
+      parked: ParkedTargets;
       openDiagnosis: DiagnosisSummary | null;
       keepRecordings: boolean;
       /** Null from a server from before the reminder existed. */
@@ -46,6 +48,8 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
     profile,
     targets: fields.targets as TargetView[],
     active: state?.targets?.active ?? [],
+    // None from a server from before Target Checks existed.
+    parked: (fields.parkedTargets as ParkedTargets | undefined) ?? { waiting: [], consolidating: [], mastered: [], due: [] },
     openDiagnosis,
     keepRecordings,
     nextDiagnosis: (fields.nextDiagnosis as NextDiagnosis | undefined) ?? null,

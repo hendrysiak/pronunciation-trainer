@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type CheckResponse, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -103,6 +103,7 @@ export {
 } from "./practice";
 export {
   buildPlan,
+  CHECK_MINUTES,
   DEFAULT_PLAN_MINUTES,
   PLAN_MINUTES,
   planProgress,
@@ -314,6 +315,7 @@ export {
   EXERCISE_LADDER,
   MAX_ACTIVE_TARGETS,
   MAX_INDICATIVE_TARGETS,
+  MAX_KEPT_CHECKS,
   MAX_TARGET_SESSIONS,
   PROMOTION_SESSIONS,
   SELF_ASSESSMENTS,
@@ -328,16 +330,37 @@ export {
   targetViews,
   thresholdFor,
   type ActiveTarget,
+  type ConsolidatingTarget,
+  type MasteredTarget,
   type OpenSession,
   type ParkedTarget,
   type Promotion,
   type Rung,
   type SelfAssessment,
+  type TargetCheck,
   type TargetSession,
   type Settings,
   type TargetView,
   type Targets,
 } from "./targets";
+export {
+  CHECK_CARDS,
+  CHECK_WEEKS,
+  MASTERED_CHECK_DAYS,
+  MAX_SESSION_CHECKS,
+  checkCards,
+  dueChecks,
+  errorIsRising,
+  nextCheckOn,
+  parkedTargets,
+  parseCheckSubmission,
+  recordTargetCheck,
+  scoreCheck,
+  type CheckSubmission,
+  type DueCheck,
+  type ParkedTargets,
+  type ParkedView,
+} from "./target-checks";
 export {
   CONFIDENCE_RANGE,
   DiagnosisConflict,

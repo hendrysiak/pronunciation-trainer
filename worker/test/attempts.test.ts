@@ -183,7 +183,7 @@ describe("GET /state", () => {
       days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString(), items: {} } },
       // No diagnosis yet, so no Targets.
       diagnoses: [],
-      targets: { active: [], demoted: [], consolidating: [], mastered: [] },
+      targets: { active: [], demoted: [], consolidating: [], mastered: [], checks: [] },
       settings: { thresholds: {}, keepRecordings: true },
     });
     expect(body.azureUsage).toEqual({ month: "2026-12", seconds: 9, limitSeconds: 18_000 });

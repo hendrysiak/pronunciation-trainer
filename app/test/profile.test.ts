@@ -1,4 +1,4 @@
-import { deriveState, diagnosisTrend, errorProfile, loadCatalogue, nextDiagnosis } from "@pronunciation-trainer/core";
+import { deriveState, diagnosisTrend, errorProfile, loadCatalogue, nextDiagnosis, parkedTargets } from "@pronunciation-trainer/core";
 import { describe, expect, it } from "vitest";
 import catalogueJson from "../../content/error-catalogue.v1.json";
 import { loadProfile, splitByData } from "../src/profile";
@@ -15,14 +15,15 @@ describe("loadProfile", () => {
     const openDiagnosis = { id: "d1", createdAt: "2026-12-18T08:00:00.000Z", completedAt: null, passageVersion: 1 };
     const next = nextDiagnosis([], 1, new Date("2026-12-18T10:00:00Z"));
     const trend = diagnosisTrend(catalogue, []);
-    const body = { state, azureUsage: { month: "2026-12", seconds: 0, limitSeconds: 18_000 }, errorProfile: profile, targets: [], openDiagnosis, nextDiagnosis: next, trend };
-    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile, targets: [], active: [], openDiagnosis, keepRecordings: true, nextDiagnosis: next, trend });
+    const parked = parkedTargets(state, catalogue, new Date("2026-12-18T10:00:00Z"));
+    const body = { state, azureUsage: { month: "2026-12", seconds: 0, limitSeconds: 18_000 }, errorProfile: profile, targets: [], openDiagnosis, nextDiagnosis: next, trend, parkedTargets: parked };
+    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile, targets: [], active: [], openDiagnosis, keepRecordings: true, nextDiagnosis: next, trend, parked });
   });
 
   it("still reads a server from before the trend and the settings existed", async () => {
     const body = { state: {}, errorProfile: profile, targets: [], openDiagnosis: null };
     expect(await loadProfile(API, respond(() => Response.json(body)))).toMatchObject({
-      kind: "loaded", keepRecordings: true, nextDiagnosis: null, trend: [],
+      kind: "loaded", keepRecordings: true, nextDiagnosis: null, trend: [], parked: { due: [] },
     });
   });
 

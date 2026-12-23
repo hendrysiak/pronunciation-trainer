@@ -4,7 +4,8 @@ import type { AzureUsage, LearnerState } from "./records";
 import type { TipRecord } from "./feedback";
 import type { RangeView } from "./focus";
 import type { NextDiagnosis, TrendSeries } from "./trend";
-import type { Promotion, Settings, TargetSession, TargetView } from "./targets";
+import type { ParkedTargets } from "./target-checks";
+import type { Promotion, Settings, TargetCheck, TargetSession, TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
 export const SCHEMA_VERSION = 1;
@@ -24,6 +25,8 @@ export interface StateResponse {
   errorProfile: ErrorProfile;
   /** The active Targets as the Targets screen shows them. */
   targets: TargetView[];
+  /** The Targets outside the active ones, and the Target Checks due now. */
+  parkedTargets: ParkedTargets;
   /** Today's unfinished Pronunciation Diagnosis, which can be resumed; null if there is none. */
   openDiagnosis: DiagnosisSummary | null;
   /** Which diagnosis comes next, and when it is due. */
@@ -55,6 +58,14 @@ export interface PracticeResponse {
   session: TargetSession;
   /** Where the session moved its Target; null when it stayed on its rung. */
   promotion: Promotion;
+  targets: TargetView[];
+}
+
+/** Body of `POST /practice/checks`: what the check changed. */
+export interface CheckResponse {
+  /** Null when the recordings said nothing about the Target: the check stays due. */
+  check: TargetCheck | null;
+  /** The active Targets, one that failed its check among them if there was a free place. */
   targets: TargetView[];
 }
 

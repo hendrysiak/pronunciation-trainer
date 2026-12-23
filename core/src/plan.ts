@@ -4,6 +4,7 @@
 import type { Scenario } from "./content/scenarios";
 import { ROUND_CARDS } from "./round";
 import type { OwnScenario, ScenarioLibraryView } from "./scenario-library";
+import { MAX_SESSION_CHECKS, type DueCheck } from "./target-checks";
 import type { ActiveTarget, TargetView } from "./targets";
 
 /** The times 'Start' offers, in minutes; the first one is the "I have 5 min" shortcut. */
@@ -14,26 +15,38 @@ export const DEFAULT_PLAN_MINUTES = 15;
 const CARDS_PER_MINUTE = 4;
 /** One Targeted Practice session, on any rung. */
 export const TARGET_MINUTES = 4;
+/** One Target Check: three cards. */
+export const CHECK_MINUTES = 1;
 /** A conversation shorter than this hardly starts; one longer than this crowds out the rest of the day. */
 export const TALK_MINUTES = { min: 4, max: 10 } as const;
 
 export type PlanStep =
   /** A quick round: Word List words and cards of the Targets that have no step of their own. */
   | { kind: "warm-up"; minutes: number; cards: number; targets: string[] }
+  /** A Target Check of a Consolidating or Mastered Target. */
+  | { kind: "check"; minutes: number; check: DueCheck }
   /** One Targeted Practice session of an active Target, on whatever rung it is by then. */
   | { kind: "target"; minutes: number; code: string }
   | { kind: "conversation"; minutes: number };
 
 /**
- * The steps for the time available, in order: a warm-up, the active Targets
- * (the one practised longest ago first), a conversation. When time is short a
- * Target comes before the conversation, and the conversation before a second
- * Target. The steps never add up to more than `minutes`. Pure.
+ * The steps for the time available, in order: a warm-up, Target Checks, the
+ * active Targets (the one practised longest ago first), a conversation. When
+ * time is short a Target comes before the conversation, and the conversation
+ * before a second Target. Due checks (the most overdue first, at most
+ * MAX_SESSION_CHECKS) take spare time, then time from the warm-up, never from a
+ * Target; one that does not fit stays due for the next session. The steps
+ * never add up to more than `minutes`. Pure.
  */
-export function buildPlan(input: { targets: readonly Pick<ActiveTarget, "code" | "sessions">[]; minutes: number }): PlanStep[] {
-  const { targets, minutes } = input;
+export function buildPlan(input: {
+  targets: readonly Pick<ActiveTarget, "code" | "sessions">[];
+  /** As `dueChecks` gives them. */
+  checks?: readonly DueCheck[];
+  minutes: number;
+}): PlanStep[] {
+  const { targets, checks = [], minutes } = input;
   const waiting = [...targets].sort((a, b) => lastPractised(a).localeCompare(lastPractised(b)));
-  const warmUp = minutes < 10 ? 1 : minutes < 20 ? 2 : 3;
+  let warmUp = minutes < 10 ? 1 : minutes < 20 ? 2 : 3;
   let left = minutes - warmUp;
   const chosen: string[] = [];
   const takeTarget = () => {
@@ -47,12 +60,23 @@ export function buildPlan(input: { targets: readonly Pick<ActiveTarget, "code" |
   const talks = left >= TALK_MINUTES.min;
   if (talks) left -= TALK_MINUTES.min;
   while (takeTarget());
+
+  const dueNow: DueCheck[] = [];
+  for (const check of checks.slice(0, MAX_SESSION_CHECKS)) {
+    // Only the shortest session goes without a warm-up.
+    if (left >= CHECK_MINUTES) left -= CHECK_MINUTES;
+    else if (warmUp - CHECK_MINUTES >= (minutes < 10 ? 0 : 1)) warmUp -= CHECK_MINUTES;
+    else break;
+    dueNow.push(check);
+  }
   const talk = talks ? Math.min(TALK_MINUTES.max, TALK_MINUTES.min + left) : 0;
   // With nothing else to fit, the round has all the time.
-  const round = chosen.length === 0 && !talks ? minutes : warmUp;
+  const round = chosen.length === 0 && !talks ? warmUp + left : warmUp;
+  const cards = Math.max(1, Math.min(ROUND_CARDS, Math.floor(round * CARDS_PER_MINUTE)));
 
   return [
-    { kind: "warm-up", minutes: round, cards: Math.max(1, Math.min(ROUND_CARDS, Math.floor(round * CARDS_PER_MINUTE))), targets: waiting.map((t) => t.code) },
+    ...(round > 0 ? [{ kind: "warm-up", minutes: round, cards, targets: waiting.map((t) => t.code) } as const] : []),
+    ...dueNow.map((check): PlanStep => ({ kind: "check", minutes: CHECK_MINUTES, check })),
     ...chosen.map((code): PlanStep => ({ kind: "target", minutes: TARGET_MINUTES, code })),
     ...(talks ? [{ kind: "conversation", minutes: talk } as const] : []),
   ];
@@ -66,8 +90,8 @@ function lastPractised({ sessions }: Pick<ActiveTarget, "sessions">): string {
 export interface TargetProgress {
   /** As it stands now; as it was before for a Target that left the active ones. */
   target: TargetView;
-  /** What the plan changed; "started" is a Target that took a place freed meanwhile. */
-  change: "none" | "practised" | "moved-up" | "finished" | "started";
+  /** What the plan changed; "started" is a Target that took a free place, "returned" one that failed its check. */
+  change: "none" | "practised" | "moved-up" | "finished" | "started" | "returned";
 }
 
 /** What a plan did to the active Targets, for its end screen: those from before in their order, then new ones. Pure. */
@@ -80,7 +104,7 @@ export function planProgress(before: readonly TargetView[], after: readonly Targ
     return { target: now, change: now.sessionCount > old.sessionCount || now.roundCards !== old.roundCards ? "practised" : "none" };
   });
   const started = after.filter((t) => !before.some((old) => old.code === t.code));
-  return [...known, ...started.map((target): TargetProgress => ({ target, change: "started" }))];
+  return [...known, ...started.map((target): TargetProgress => ({ target, change: target.demoted ? "returned" : "started" }))];
 }
 
 /**

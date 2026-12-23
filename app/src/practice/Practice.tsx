@@ -17,6 +17,7 @@ import {
 import { useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
+import type { ApiProblem } from "../api";
 import { requestFeedback } from "../feedback/api";
 import { answerLines } from "../grammar/queue";
 import type { Scorer } from "../scoring/scorer";
@@ -71,6 +72,7 @@ export function Practice(props: {
   const sessionId = useMemo(() => crypto.randomUUID(), []);
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>({ kind: "cards" });
+  /** Kept for a retry. */
   const [selfAssessment, setSelfAssessment] = useState<SelfAssessment | null>(null);
   const attempts = useRef<AttemptSubmission[]>([]);
   /** The latest answer to the current topic: repeats say the same thing again, so only one is checked for grammar. */
@@ -151,22 +153,10 @@ export function Practice(props: {
         </div>
       )}
       {stage.kind === "self" && (
-        <div class="part">
-          <h3>{p.selfTitle}</h3>
-          <p class="muted small">{p.selfHint}</p>
-          <div class="scale">
-            {SELF_ASSESSMENTS.map((s) => (
-              <button key={s} type="button" aria-pressed={selfAssessment === s} onClick={() => setSelfAssessment(s)}>
-                {p.selfOptions[s]}
-              </button>
-            ))}
-          </div>
-          <div class="actions">
-            <button type="button" class="primary" disabled={selfAssessment === null} onClick={() => void send(selfAssessment)}>
-              {p.finish}
-            </button>
-          </div>
-        </div>
+        <SelfRating done={(self) => {
+          setSelfAssessment(self);
+          void send(self);
+        }} />
       )}
       {stage.kind === "sending" && <p aria-busy="true">{p.submitting}</p>}
       {stage.kind === "problem" && (
@@ -180,6 +170,30 @@ export function Practice(props: {
       )}
       {stage.kind === "done" && <Result body={stage.body} code={target.code} comment={comment.current?.tip ?? null} backLabel={backLabel} back={() => onDone(stage.body.targets)} />}
     </section>
+  );
+}
+
+/** The Learner's own judgement at the end of an indicative Target's session or check. */
+export function SelfRating({ done }: { done: (selfAssessment: SelfAssessment) => void }) {
+  const p = strings.practice;
+  const [picked, setPicked] = useState<SelfAssessment | null>(null);
+  return (
+    <div class="part">
+      <h3>{p.selfTitle}</h3>
+      <p class="muted small">{p.selfHint}</p>
+      <div class="scale">
+        {SELF_ASSESSMENTS.map((s) => (
+          <button key={s} type="button" aria-pressed={picked === s} onClick={() => setPicked(s)}>
+            {p.selfOptions[s]}
+          </button>
+        ))}
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" disabled={picked === null} onClick={() => picked && done(picked)}>
+          {p.finish}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -209,12 +223,13 @@ function Result({ body, code, comment, backLabel, back }: { body: PracticeRespon
   );
 }
 
-function ProblemCard(props: { problem: Exclude<PracticeResult, { kind: "ok" }>; signIn: string; retry: () => void; backLabel: string; back: () => void }) {
+/** Why a session or check was not saved; one the server will never take has no retry. */
+export function ProblemCard(props: { problem: ApiProblem; signIn: string; retry: () => void; backLabel: string; back: () => void }) {
   const { problem, signIn, retry, backLabel, back } = props;
   const f = strings.practice.failure;
   const message =
     problem.kind === "error"
-      ? problem.error === "not_active" || problem.error === "daily_limit"
+      ? problem.error === "not_active" || problem.error === "not_due" || problem.error === "daily_limit"
         ? f[problem.error]
         : f.server(problem.status)
       : f[problem.kind];
@@ -223,7 +238,7 @@ function ProblemCard(props: { problem: Exclude<PracticeResult, { kind: "ok" }>; 
       <p>{message}</p>
       <div class="actions">
         {problem.kind === "signed-out" && <a class="button" href={signIn}>{strings.signIn}</a>}
-        {!(problem.kind === "error" && problem.error === "not_active") && <button type="button" onClick={retry}>{strings.retry}</button>}
+        {!(problem.kind === "error" && (problem.error === "not_active" || problem.error === "not_due")) && <button type="button" onClick={retry}>{strings.retry}</button>}
         <button type="button" onClick={back}>{backLabel}</button>
       </div>
     </div>

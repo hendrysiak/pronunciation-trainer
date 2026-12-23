@@ -189,6 +189,7 @@ function SignedIn(props: {
         <DailyPlan
           targets={learner.targets}
           active={learner.active}
+          checks={learner.parked.due}
           range={range}
           apiUrl={apiUrl}
           signIn={signIn}
@@ -307,6 +308,7 @@ function SignedIn(props: {
             (learner !== "loading" && learner.kind === "loaded" ? (
               <TargetsView
                 targets={learner.targets}
+                parked={learner.parked}
                 practise={
                   scorer
                     ? (target) => {
