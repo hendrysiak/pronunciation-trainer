@@ -23,7 +23,7 @@ import {
   type PracticeSubmission,
 } from "./practice";
 import { dayOf, type LearnerState } from "./records";
-import { EXERCISE_LADDER, MAX_KEPT_CHECKS, type ConsolidatingTarget, type ParkedTarget, type Rung, type TargetCheck, type Targets } from "./targets";
+import { EXERCISE_LADDER, MAX_KEPT_CHECKS, type ConsolidatingTarget, type ParkedLists, type ParkedTarget, type Rung, type TargetCheck, type Targets } from "./targets";
 import { addDays, chanceNoise } from "./trend";
 
 /** Weeks from one check of a Consolidating Target to the next; passing the last one makes it mastered. */
@@ -71,13 +71,24 @@ export function nextCheckOn(target: ConsolidatingTarget): string {
  * count, as in the Error Profile. Both sides need enough opportunities.
  */
 export function errorIsRising(days: LearnerState["days"], target: ConsolidatingTarget, now: Date): boolean {
+  return rateIsRising(days, (day) => day.items[target.code], target, now, MIN_OPPORTUNITIES);
+}
+
+/** The same for any counts by UTC day; `minOpportunities` is what each side needs. */
+export function rateIsRising<Day>(
+  days: Readonly<Record<string, Day>>,
+  countsOf: (day: Day) => ItemCounts | undefined,
+  target: ConsolidatingTarget,
+  now: Date,
+  minOpportunities: number,
+): boolean {
   const last = dayOf(target.checkedAt ?? target.since);
   const today = dayOf(now);
   const count = (after: string, to: string): ItemCounts => {
     const sum = { errors: 0, opportunities: 0 };
     for (const day in days) {
       if (day <= after || day > to) continue;
-      const found = days[day]!.items[target.code];
+      const found = countsOf(days[day]!);
       sum.errors += found?.errors ?? 0;
       sum.opportunities += found?.opportunities ?? 0;
     }
@@ -86,9 +97,9 @@ export function errorIsRising(days: LearnerState["days"], target: ConsolidatingT
   // A slow slide is seen too: only the latest 4 weeks count as "now".
   const windowStart = addDays(today, -PROFILE_WINDOW_DAYS);
   const later = count(windowStart > last ? windowStart : last, today);
-  if (later.opportunities < MIN_OPPORTUNITIES) return false;
+  if (later.opportunities < minOpportunities) return false;
   const before = count(addDays(last, -PROFILE_WINDOW_DAYS), last);
-  if (before.opportunities < MIN_OPPORTUNITIES) return false;
+  if (before.opportunities < minOpportunities) return false;
   return later.errors / later.opportunities - before.errors / before.opportunities > chanceNoise(before, later);
 }
 
@@ -105,33 +116,48 @@ export function isBackFromBreak(days: LearnerState["days"], now: Date): boolean 
   return last !== "" && addDays(last, BREAK_DAYS + 1) < today;
 }
 
-/**
- * Every Target Check due at `now`. After a break the active Targets come first,
- * each until it is checked or practised that day. Then the most overdue first:
- * Consolidating Targets on or after their date, or earlier when their error is
- * rising, and once a week the Mastered Target checked longest ago.
- */
-export function dueChecks(state: CheckedState, catalogue: Catalogue, now: Date): DueCheck[] {
-  const { active, consolidating, mastered, checks } = state.targets;
-  const today = dayOf(now);
-  const due = (code: string, status: DueCheck["status"], dueOn: string, early = false): DueCheck => {
-    const { title, measure } = catalogueItem(catalogue, code);
-    return { code, title, measure, status, dueOn, early, checksDone: checks.filter((c) => c.code === code).length };
-  };
+/** A due check of a Target outside the active ones, before it is shown. */
+export type DueParked = Pick<DueCheck, "code" | "dueOn" | "early"> & { status: "consolidating" | "mastered" };
 
-  const list = consolidating.flatMap((t) => {
+/**
+ * The checks due among the Targets outside the active ones, the most overdue
+ * first: Consolidating Targets on or after their date, or earlier when their
+ * error is rising, and once a week the Mastered Target checked longest ago.
+ */
+export function dueParked(
+  { consolidating, mastered, checks }: Pick<ParkedLists, "consolidating" | "mastered" | "checks">,
+  isRising: (target: ConsolidatingTarget) => boolean,
+  now: Date,
+): DueParked[] {
+  const today = dayOf(now);
+  const list = consolidating.flatMap((t): DueParked[] => {
     const dueOn = nextCheckOn(t);
-    if (dueOn <= today) return due(t.code, "consolidating", dueOn);
-    return errorIsRising(state.days, t, now) ? due(t.code, "consolidating", today, true) : [];
+    if (dueOn <= today) return [{ code: t.code, status: "consolidating", dueOn, early: false }];
+    return isRising(t) ? [{ code: t.code, status: "consolidating", dueOn: today, early: true }] : [];
   });
   const oldest = [...mastered].sort((a, b) => a.checkedAt.localeCompare(b.checkedAt))[0];
   if (oldest) {
     // Counted from any mastered check, also of a Target that failed it and is no longer mastered.
     const last = checks.filter((c) => c.from === "mastered").at(-1)?.at ?? "";
     const dueOn = addDays(dayOf(last > oldest.checkedAt ? last : oldest.checkedAt), MASTERED_CHECK_DAYS);
-    if (dueOn <= today) list.push(due(oldest.code, "mastered", dueOn));
+    if (dueOn <= today) list.push({ code: oldest.code, status: "mastered", dueOn, early: false });
   }
-  list.sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  return list.sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+}
+
+/**
+ * Every Target Check due at `now`. After a break the active Targets come first,
+ * each until it is checked or practised that day; then those of `dueParked`.
+ */
+export function dueChecks(state: CheckedState, catalogue: Catalogue, now: Date): DueCheck[] {
+  const { active, checks } = state.targets;
+  const today = dayOf(now);
+  const due = (code: string, status: DueCheck["status"], dueOn: string, early = false): DueCheck => {
+    const { title, measure } = catalogueItem(catalogue, code);
+    return { code, title, measure, status, dueOn, early, checksDone: checks.filter((c) => c.code === code).length };
+  };
+
+  const list = dueParked(state.targets, (t) => errorIsRising(state.days, t, now), now).map((d) => due(d.code, d.status, d.dueOn, d.early));
   if (!isBackFromBreak(state.days, now)) return list;
   const isToday = (at: string | undefined) => at !== undefined && dayOf(at) === today;
   const back = active.filter(
@@ -204,44 +230,58 @@ export function scoreCheck(
   return evidence.includes(null) ? null : { score, passed: true };
 }
 
+type CheckResult = Pick<TargetCheck, "id" | "score" | "passed">;
+
+/** The lists after a check: what it changed, and the check itself at the end of `checks`. */
+function withCheck<T extends ParkedLists>(targets: T, change: Partial<ParkedLists>, check: TargetCheck): { targets: T; check: TargetCheck } {
+  return { targets: { ...targets, ...change, checks: [...targets.checks, check].slice(-MAX_KEPT_CHECKS) }, check };
+}
+
 /**
- * Moves a checked Target. Consolidating: a pass goes on to the next interval,
- * and after the last one the Target is mastered; a fail sends it back towards
- * the active ones, ahead of new Targets. An early check that passes only starts
- * its interval again, so mastery still takes a full 8 weeks. Mastered: a fail
- * makes it consolidating from the first interval, so failing that check too
- * (two in a row) makes it active. An active Target (Return Check) that fails
- * goes back one rung; a pass changes nothing, because three cards are not a
- * session. Pure; the caller fills free active places.
+ * Moves a checked Target. An active one (Return Check) that fails goes back one
+ * rung; a pass changes nothing, because three cards are not a session. The
+ * others move as in `recordParkedCheck`. Pure; the caller fills free active places.
  */
 export function recordTargetCheck(
   targets: Targets,
   due: Pick<DueCheck, "code" | "early">,
-  result: Pick<TargetCheck, "id" | "score" | "passed">,
+  result: CheckResult,
   now: Date,
 ): { targets: Targets; check: TargetCheck } {
-  const { code, early } = due;
-  const at = now.toISOString();
-  const without = <T extends ParkedTarget>(list: readonly T[]) => list.filter((t) => t.code !== code);
-  const moved = (change: Partial<Targets>, from: TargetCheck["from"], to: TargetCheck["to"]) => {
-    const { id, score, passed } = result;
-    const check: TargetCheck = { id, code, at, score, passed, from, to };
-    return { targets: { ...targets, ...change, checks: [...targets.checks, check].slice(-MAX_KEPT_CHECKS) }, check };
-  };
+  const active = targets.active.find((t) => t.code === due.code);
+  if (!active) return recordParkedCheck(targets, due, result, now);
+  const { id, score, passed } = result;
+  const moved = withCheck(targets, {}, { id, code: due.code, at: now.toISOString(), score, passed, from: "active", to: "active" });
+  const rung = EXERCISE_LADDER[EXERCISE_LADDER.indexOf(active.rung) - 1];
+  if (passed || !rung) return moved;
+  // Cards of the rung it left say nothing about this one, and the sessions that once passed it must not count again.
+  const { open: _, ...rest } = active;
+  const sessions = active.sessions.filter((s) => s.rung !== rung);
+  return { ...moved, targets: { ...moved.targets, active: targets.active.map((t) => (t === active ? { ...rest, rung, sessions } : t)) } };
+}
 
-  const active = targets.active.find((t) => t.code === code);
-  if (active) {
-    const rung = EXERCISE_LADDER[EXERCISE_LADDER.indexOf(active.rung) - 1];
-    if (result.passed || !rung) return moved({}, "active", "active");
-    // Cards of the rung it left say nothing about this one, and the sessions that once passed it must not count again.
-    const { open: _, ...rest } = active;
-    const sessions = active.sessions.filter((s) => s.rung !== rung);
-    return moved({ active: targets.active.map((t) => (t === active ? { ...rest, rung, sessions } : t)) }, "active", "active");
-  }
+/**
+ * Moves a checked Target that is not active. Consolidating: a pass goes on to
+ * the next interval, and after the last one the Target is mastered; a fail
+ * sends it back towards the active ones, ahead of new Targets. An early check
+ * that passes only starts its interval again, so mastery still takes a full 8
+ * weeks. Mastered: a fail makes it consolidating from the first interval, so
+ * failing that check too (two in a row) makes it active. Pure.
+ */
+export function recordParkedCheck<T extends ParkedLists>(
+  targets: T,
+  { code, early }: Pick<DueCheck, "code" | "early">,
+  { id, score, passed: held }: CheckResult,
+  now: Date,
+): { targets: T; check: TargetCheck } {
+  const at = now.toISOString();
+  const without = <P extends ParkedTarget>(list: readonly P[]) => list.filter((t) => t.code !== code);
+  const moved = (change: Partial<ParkedLists>, from: TargetCheck["from"], to: TargetCheck["to"]) =>
+    withCheck(targets, change, { id, code, at, score, passed: held, from, to });
 
   const mastered = targets.mastered.find((t) => t.code === code);
   if (mastered) {
-    if (result.passed) {
+    if (held) {
       return moved({ mastered: targets.mastered.map((t) => (t === mastered ? { ...t, checkedAt: at } : t)) }, "mastered", "mastered");
     }
     const back: ConsolidatingTarget = { code, since: at, passed: 0 };
@@ -250,7 +290,7 @@ export function recordTargetCheck(
 
   const target = targets.consolidating.find((t) => t.code === code);
   if (!target) throw new Error(`${code} is not a Target`);
-  if (!result.passed) {
+  if (!held) {
     return moved(
       { consolidating: without(targets.consolidating), demoted: [...targets.demoted, { code, since: at }] },
       "consolidating",

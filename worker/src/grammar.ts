@@ -1,24 +1,28 @@
 // What Haiku does for grammar practice; the core checks all of it.
 // Haiku goes through what the Learner said or wrote and marks every place where
 // a Grammar Catalogue item applies, right or wrong. It also writes the exercises
-// of a Grammar Target and judges the answers they cannot settle themselves.
+// and questions of a Grammar Target and judges the answers they cannot settle themselves.
 import {
   GRAMMAR_SESSION_ITEMS,
   grammarAnalysisSchema,
   grammarExercisesSchema,
+  grammarQuestionsSchema,
   grammarVerdictSchema,
   MIN_GRAMMAR_SESSION_ITEMS,
   readGrammarAnalysis,
   readGrammarExercises,
+  readGrammarQuestions,
   readGrammarVerdict,
   rungPatterns,
+  USE_QUESTIONS,
   type GrammarCatalogue,
   type GrammarCounts,
   type GrammarExercise,
   type GrammarItem,
+  type GrammarQuestion,
   type GrammarVerdict,
+  type ExerciseRung,
   type Turn,
-  type WrittenRung,
 } from "@pronunciation-trainer/core";
 import type { Prompt } from "./fresh-passages";
 import { LlmError, type Llm } from "./llm";
@@ -49,7 +53,12 @@ export async function analyseGrammar(input: { llm: Llm; prompt: Prompt; lines: T
 }
 
 /** The versioned prompt for exercises from the skill module. */
-export interface GrammarItemsPrompt extends Prompt {
+export interface GrammarItemsPrompt extends ThemedPrompt {
+  /** Added when the answers are said aloud. */
+  spoken: string[];
+}
+
+interface ThemedPrompt extends Prompt {
   /** Situations to draw from, so that sessions on one Target differ. */
   themes: string[];
 }
@@ -58,28 +67,33 @@ export interface GrammarItemsPrompt extends Prompt {
 const SPARE_ITEMS = 4;
 const THEMES_PER_SET = 5;
 
+/** Other themes for each set and each try, from a random place in the list. */
+function themesFor({ themes }: ThemedPrompt, from: number, tries: number): string {
+  const start = Math.floor(from * themes.length) + tries * THEMES_PER_SET * 3;
+  return Array.from({ length: THEMES_PER_SET }, (_, i) => themes[(start + i * 3) % themes.length]).join("; ");
+}
+
 /** A session's exercises. Those that do not match their pattern are dropped, and asked for once more if too few are left. */
 export async function writeGrammarItems(input: {
   llm: Llm;
   prompt: GrammarItemsPrompt;
   item: GrammarItem;
-  rung: WrittenRung;
+  rung: ExerciseRung;
   signal: AbortSignal;
   /** From 0 up to 1, like Math.random. */
   random?: () => number;
 }): Promise<GrammarExercise[]> {
   const { llm, prompt, item, rung, signal, random = Math.random } = input;
   const needed = GRAMMAR_SESSION_ITEMS[rung];
-  const from = Math.floor(random() * prompt.themes.length);
+  const from = random();
   let exercises: GrammarExercise[] = [];
   for (let tries = 0; tries < 2 && exercises.length < needed; tries++) {
-    const themes = Array.from({ length: THEMES_PER_SET }, (_, i) => prompt.themes[(from + (tries * THEMES_PER_SET + i) * 3) % prompt.themes.length]);
     const answer = await llm.json({
       purpose: "grammar",
       model: prompt.model,
       system: prompt.system,
       prompt: [
-        ...prompt.instructions.map((line) => `- ${line}`),
+        ...[...prompt.instructions, ...(rung === "say" ? prompt.spoken : [])].map((line) => `- ${line}`),
         "",
         `The error: ${item.title}. ${item.error}`,
         `Applies to: ${item.opportunity}`,
@@ -88,7 +102,7 @@ export async function writeGrammarItems(input: {
         ...rungPatterns(item, rung).map(({ id, kind, instruction, options, sample, guidance }) => `- ${JSON.stringify({ id, kind, instruction, options, sample, guidance })}`),
         "",
         `How many exercises: ${needed - exercises.length + SPARE_ITEMS}`,
-        `Situations to draw from: ${themes.join("; ")}`,
+        `Situations to draw from: ${themesFor(prompt, from, tries)}`,
         ...(exercises.length > 0 ? [`Written already, do not repeat: ${exercises.map((e) => e.prompt).join(" | ")}`] : []),
       ].join("\n"),
       schema: grammarExercisesSchema(item, rung),
@@ -101,7 +115,55 @@ export async function writeGrammarItems(input: {
   return exercises.slice(0, needed);
 }
 
-export async function judgeGrammarAnswer(input: { llm: Llm; prompt: Prompt; item: GrammarItem; exercise: GrammarExercise; answer: string; signal: AbortSignal }): Promise<GrammarVerdict> {
+/** The versioned prompt for questions answered in free speech. */
+export type GrammarQuestionsPrompt = ThemedPrompt;
+
+/** The questions of a session on the last rung; asked for once more if too few can be used. */
+export async function writeGrammarQuestions(input: {
+  llm: Llm;
+  prompt: GrammarQuestionsPrompt;
+  item: GrammarItem;
+  signal: AbortSignal;
+  /** From 0 up to 1, like Math.random. */
+  random?: () => number;
+}): Promise<GrammarQuestion[]> {
+  const { llm, prompt, item, signal, random = Math.random } = input;
+  const from = random();
+  let questions: GrammarQuestion[] = [];
+  for (let tries = 0; tries < 2 && questions.length < USE_QUESTIONS; tries++) {
+    const answer = await llm.json({
+      purpose: "grammar",
+      model: prompt.model,
+      system: prompt.system,
+      prompt: [
+        ...prompt.instructions.map((line) => `- ${line}`),
+        "",
+        `The grammar item: ${item.title}. The typical error: ${item.error}`,
+        `Applies to: ${item.opportunity}`,
+        "",
+        "The patterns:",
+        ...item.patterns.filter((p) => p.kind === "prompt").map(({ id, instruction, sample, guidance }) => `- ${JSON.stringify({ id, instruction, sample, guidance })}`),
+        "",
+        `How many questions: ${USE_QUESTIONS + 1}`,
+        `Topics to draw from: ${themesFor(prompt, from, tries)}`,
+      ].join("\n"),
+      schema: grammarQuestionsSchema(item),
+      maxTokens: 2000,
+      signal,
+    });
+    questions = [...questions, ...readGrammarQuestions(item, answer, questions)];
+  }
+  if (questions.length < USE_QUESTIONS) throw new LlmError("unusable", `only ${questions.length} questions can be used`);
+  return questions.slice(0, USE_QUESTIONS);
+}
+
+/** The versioned prompt for a verdict on one answer. */
+export interface GrammarAnswerPrompt extends Prompt {
+  /** Added when the answer was said aloud. */
+  spoken: string[];
+}
+
+export async function judgeGrammarAnswer(input: { llm: Llm; prompt: GrammarAnswerPrompt; item: GrammarItem; exercise: GrammarExercise; answer: string; spoken: boolean; signal: AbortSignal }): Promise<GrammarVerdict> {
   const { llm, prompt, item, exercise } = input;
   const verdict = readGrammarVerdict(
     await llm.json({
@@ -109,7 +171,7 @@ export async function judgeGrammarAnswer(input: { llm: Llm; prompt: Prompt; item
       model: prompt.model,
       system: prompt.system,
       prompt: [
-        ...prompt.instructions.map((line) => `- ${line}`),
+        ...[...prompt.instructions, ...(input.spoken ? prompt.spoken : [])].map((line) => `- ${line}`),
         "",
         `The trained grammar: ${item.title}. The typical error: ${item.error}`,
         `The exercise: ${exercise.instruction}`,

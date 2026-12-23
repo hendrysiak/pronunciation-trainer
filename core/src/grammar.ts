@@ -5,8 +5,10 @@ import { PRIORITY_WEIGHT, type Priority } from "./content/catalogue";
 import type { GrammarArea, GrammarCatalogue } from "./content/grammar";
 import { filledSentence, type CheckQuestion, type GrammarCheck } from "./content/grammar-check";
 import type { Turn } from "./conversation";
+import type { GrammarStart, ParkedGrammar } from "./grammar-checks";
 import type { GrammarTargetView } from "./grammar-practice";
-import { errorFrequency, profileWindow } from "./error-profile";
+import type { GrammarTrend } from "./grammar-trend";
+import { errorFrequency, PROFILE_WINDOW_DAYS, profileWindow } from "./error-profile";
 import { dayOf, InvalidSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import { learnerWords, parseLines, parseRecordId, plainWords, readFields } from "./transcript";
@@ -15,6 +17,9 @@ import { learnerWords, parseLines, parseRecordId, plainWords, readFields } from 
 export const MIN_GRAMMAR_OPPORTUNITIES = 5;
 /** Errors shown per item: the latest ones. */
 export const MAX_GRAMMAR_EXAMPLES = 3;
+
+/** 4-week periods the Grammar Profile trend looks back on, the current one included. */
+export const GRAMMAR_TREND_PERIODS = 6;
 
 /** One error: the Learner's sentence and the corrected one. */
 export interface GrammarMistake {
@@ -84,6 +89,11 @@ export interface GrammarProfile {
 export interface GrammarResponse {
   profile: GrammarProfile;
   targets: GrammarTargetView[];
+  /** The Targets that finished the Grammar Ladder, and the checks due now. */
+  parked: ParkedGrammar;
+  /** The grammar step for 'Start'; null when there is nothing to practise. */
+  start: GrammarStart | null;
+  trend: GrammarTrend;
 }
 
 /** Body of `POST /grammar/analyse`. */
@@ -258,7 +268,8 @@ export function emptyGrammar(learnerId: string): LearnerGrammar {
 /**
  * The document with one day counted again from all of its records, so none
  * counts twice. Days that have left the profile's window keep only their
- * numbers: the document stays small, and the sentences are in the records. Pure.
+ * numbers, and those older than the trend are left out: every request reads the
+ * document, so it stays small, and all of it is in the records. Pure.
  */
 export function withGrammarDay(grammar: LearnerGrammar, day: string, records: readonly GrammarRecord[]): LearnerGrammar {
   const sorted = [...records].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -266,7 +277,10 @@ export function withGrammarDay(grammar: LearnerGrammar, day: string, records: re
   const { from } = profileWindow(new Date(day));
   const numbers = (counts: GrammarCounts): GrammarCounts => Object.fromEntries(Object.entries(counts).map(([code, c]) => [code, { ...c, examples: [] }]));
   const days = Object.fromEntries(Object.entries(grammar.days).map(([d, counts]) => [d, d < from ? numbers(counts) : counts]));
-  return { ...grammar, days: { ...days, [day]: addCounts(sorted.map((r) => r.items)) }, checkedAt };
+  const counted: LearnerGrammar["days"] = { ...days, [day]: addCounts(sorted.map((r) => r.items)) };
+  const newest = Object.keys(counted).reduce((a, b) => (b > a ? b : a));
+  const oldest = dayOf(new Date(Date.parse(newest) - (GRAMMAR_TREND_PERIODS * PROFILE_WINDOW_DAYS - 1) * 86_400_000));
+  return { ...grammar, days: Object.fromEntries(Object.entries(counted).filter(([d]) => d >= oldest)), checkedAt };
 }
 
 /** The document rebuilt from every record. */

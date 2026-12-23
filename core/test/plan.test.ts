@@ -188,3 +188,29 @@ describe("scenarioQueue", () => {
     expect(ids(null, () => numbers.shift()!)).toEqual([b, c, a]);
   });
 });
+
+describe("the grammar step", () => {
+  const grammar = { kind: "practice", code: "GR1" } as const;
+  const plan = (minutes: number, targets = three) => buildPlan({ targets, minutes, grammar });
+
+  it("takes 15 to 20% of the session, before the conversation", () => {
+    expect(outline(plan(15))).toEqual(["warm-up", "G4", "grammar", "conversation"]);
+    expect(outline(plan(20))).toEqual(["warm-up", "G4", "G5", "grammar", "conversation"]);
+    for (const minutes of [15, 20]) {
+      const steps = plan(minutes);
+      const share = steps.find((s) => s.kind === "grammar")!.minutes / minutes;
+      expect(share).toBeGreaterThanOrEqual(0.15);
+      expect(share).toBeLessThanOrEqual(0.2);
+      expect(total(steps)).toBeLessThanOrEqual(minutes);
+    }
+  });
+
+  it("is left out of shorter sessions, where it would crowd out pronunciation", () => {
+    for (const minutes of [5, 10]) expect(plan(minutes)).toEqual(buildPlan({ targets: three, minutes }));
+  });
+
+  it("is left out when there is nothing to practise, and stays without pronunciation Targets", () => {
+    expect(outline(buildPlan({ targets: three, minutes: 15, grammar: null }))).not.toContain("grammar");
+    expect(outline(plan(15, []))).toEqual(["warm-up", "grammar", "conversation"]);
+  });
+});

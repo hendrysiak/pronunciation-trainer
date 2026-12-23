@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage, GrammarTargetView, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ClaudeSpendView } from "./ClaudeSpendView";
@@ -15,7 +15,7 @@ import { FocusStart } from "./range/FocusStart";
 import { useRange } from "./range/use-range";
 import { analyseText } from "./grammar/api";
 import { GrammarCheck } from "./grammar/GrammarCheck";
-import { GrammarPractice } from "./grammar/GrammarPractice";
+import { GrammarPractice, type GrammarTask } from "./grammar/GrammarPractice";
 import { GrammarView } from "./grammar/GrammarView";
 import { createGrammarQueue } from "./grammar/queue";
 import { ReadingRoom } from "./reading/ReadingRoom";
@@ -126,7 +126,7 @@ function SignedIn(props: {
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
   const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
-  const [grammarTarget, setGrammarTarget] = useState<GrammarTargetView | null>(null);
+  const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const range = useRange(apiUrl, screen === "talk" || screen === "plan");
@@ -277,8 +277,8 @@ function SignedIn(props: {
         />
       ) : screen === "grammar-check" ? (
         <GrammarCheck apiUrl={apiUrl} signIn={signIn} onDone={() => setScreen("grammar")} />
-      ) : screen === "grammar-practice" && grammarTarget ? (
-        <GrammarPractice target={grammarTarget} apiUrl={apiUrl} signIn={signIn} onDone={() => setScreen("grammar")} />
+      ) : screen === "grammar-practice" && scorer && grammarTask ? (
+        <GrammarPractice task={grammarTask} apiUrl={apiUrl} signIn={signIn} scorer={scorer} voice={voice} save={saveBatch} onDone={() => setScreen("grammar")} />
       ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
         <SettingsView
           keepRecordings={learner.keepRecordings}
@@ -374,8 +374,8 @@ function SignedIn(props: {
               signIn={signIn}
               waiting={unchecked}
               startCheck={() => setScreen("grammar-check")}
-              practise={(target) => {
-                setGrammarTarget(target);
+              practise={(task) => {
+                setGrammarTask(task);
                 setScreen("grammar-practice");
               }}
             />

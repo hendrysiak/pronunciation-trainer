@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { ErrorProfileView } from "../ErrorProfileView";
 import type { ProfileState } from "../profile";
+import { GrammarTrend } from "../grammar/GrammarTrend";
 import { day, strings } from "../strings";
 import { TargetStanding } from "../TargetsView";
 import type { WordListState } from "../words/use-words";
@@ -38,6 +39,7 @@ export function ProgressView(props: {
       ) : (
         <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
       )}
+      <GrammarTrend apiUrl={apiUrl} signIn={signIn} />
       <section class="card">
         <h2>{strings.progress.levelsTitle}</h2>
         <p class="notice">{strings.progress.noAudit}</p>

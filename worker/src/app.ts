@@ -2,14 +2,21 @@ import {
   type ClaudeSpend,
   dayOf,
   countedGrammarSession,
+  dueGrammarChecks,
+  grammarForStart,
   grammarProfile,
   grammarSessionCounts,
   grammarTargetViews,
+  grammarTrend,
+  parkedGrammar,
+  parseGrammarTargetCheck,
+  recordGrammarCheck,
   parseAnswerRequest,
   parseGrammarPractice,
   parseItemsRequest,
   recordGrammarSession,
   scoreGrammarSession,
+  scoreGrammarUse,
   selectGrammarTargets,
   parseGrammarCheck,
   parseGrammarText,
@@ -20,11 +27,15 @@ import {
   type GrammarItemsResponse,
   type GrammarPracticeResponse,
   type GrammarPromotion,
+  type GrammarQuestionsResponse,
+  type GrammarSession,
+  type GrammarTargetCheckResponse,
   type GrammarCatalogue,
   type GrammarCheck,
   type GrammarRecord,
   type GrammarResponse,
   type LearnerGrammar,
+  type LearnerGrammarTargets,
   addScenarios,
   addTalk,
   carryFocusItems,
@@ -137,7 +148,7 @@ import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
 import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
-import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, type GrammarItemsPrompt } from "./grammar";
+import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, writeGrammarQuestions, type GrammarAnswerPrompt, type GrammarItemsPrompt, type GrammarQuestionsPrompt } from "./grammar";
 import { analyseRange } from "./range";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
@@ -154,7 +165,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarAnswerPrompt: Prompt; rangePrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -815,7 +826,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       withData(deps, "range not rebuilt", async (data) => json({ range: rangeView(await data.rebuildRange(), deps.content.range) } satisfies RangeResponse)),
   },
   "/grammar": {
-    // The Grammar Profile of the last 4 weeks and the Grammar Targets; free places are filled on the way.
+    // The Grammar Profile of the last 4 weeks with its trend, the Grammar Targets and their checks; free
+    // places are filled on the way.
     GET: (_req, { deps }) => withData(deps, "grammar not read", async (data) => grammarBody(deps, data, await data.readGrammar())),
   },
   "/grammar/check": {
@@ -872,16 +884,19 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   },
   "/grammar/items": {
     // A session's exercises for a Grammar Target's rung, each with its answer and a line in Polish on
-    // why it is right, so that closed answers need no more requests.
+    // why it is right, so that closed answers need no more requests. On the last rung: questions to
+    // answer in free speech.
     POST: (req, { deps }) =>
       grammarExercise(req, deps, async (body, llm) => {
         const { item, rung } = parseItemsRequest(body, deps.content.grammar);
-        const prompt = deps.content.grammarItemsPrompt;
-        return { exercises: await writeGrammarItems({ llm, prompt, item, rung, signal: AbortSignal.timeout(GRAMMAR_ITEMS_DEADLINE_MS) }) } satisfies GrammarItemsResponse;
+        const { grammarItemsPrompt, grammarQuestionsPrompt } = deps.content;
+        const signal = AbortSignal.timeout(GRAMMAR_ITEMS_DEADLINE_MS);
+        if (rung === "use") return { questions: await writeGrammarQuestions({ llm, prompt: grammarQuestionsPrompt, item, signal }) } satisfies GrammarQuestionsResponse;
+        return { exercises: await writeGrammarItems({ llm, prompt: grammarItemsPrompt, item, rung, signal }) } satisfies GrammarItemsResponse;
       }),
   },
   "/grammar/answer": {
-    // Haiku's verdict on a typed answer that is not one of the expected ones.
+    // Haiku's verdict on a typed or spoken answer that is not one of the expected ones.
     POST: (req, { deps }) =>
       grammarExercise(req, deps, async (body, llm) => {
         const request = parseAnswerRequest(body, deps.content.grammar);
@@ -891,7 +906,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   },
   "/grammar/practice": {
     // One finished session of a Grammar Target, scored by the core; it may move the Target up. Written
-    // answers also count in the Grammar Profile; picking from options does not.
+    // answers also count in the Grammar Profile; picking from options and saying a given sentence do
+    // not. Free speech is scored from its analysis, which `/grammar/analyse` has stored under the same id.
     POST: (req, { deps }) =>
       withData(deps, "grammar session not stored", async (data) => {
         const body = await readJson(req);
@@ -906,25 +922,73 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         }
         const { id, code, rung } = submission;
         const before = await data.readGrammarTargets();
-        const counted = countedGrammarSession(before, code, id);
-        if (counted) return json({ session: counted, promotion: null, targets: grammarTargetViews(catalogue, before) } satisfies GrammarPracticeResponse);
-        if (!before.active.some((t) => t.code === code && t.rung === rung)) return json({ error: "not_active" }, 409);
-
         const at = now(deps);
-        const session = scoreGrammarSession(submission, at);
+        const answer = (session: GrammarSession | null, promotion: GrammarPromotion, targets: LearnerGrammarTargets, status: number) =>
+          json({ session, promotion, targets: grammarTargetViews(catalogue, targets) } satisfies GrammarPracticeResponse, status);
+        const counted = countedGrammarSession(before, code, id);
+        if (counted) return answer(counted, null, before, 200);
+        // The session that finished the ladder, sent again (its answer was lost).
+        const finished = rung === "use" && before.consolidating.some((t) => t.code === code && t.lastSession === id);
+        if (!finished && !before.active.some((t) => t.code === code && t.rung === rung)) return json({ error: "not_active" }, 409);
+
+        let session: GrammarSession | null;
+        if (submission.rung === "use") {
+          // Said just before midnight, it is stored under yesterday.
+          const yesterday = new Date(at.getTime() - 86_400_000);
+          const analysis = (await data.findGrammarRecord(id, dayOf(at))) ?? (await data.findGrammarRecord(id, dayOf(yesterday)));
+          if (analysis?.source !== "practice") return json({ error: "not_analysed" }, 409);
+          session = scoreGrammarUse(submission, analysis, at);
+          if (finished) return answer(session, { code, from: rung, to: "consolidating" }, before, 200);
+          if (!session) return answer(null, null, before, 200);
+        } else {
+          session = scoreGrammarSession(submission, at);
+        }
         // The record first: sent again after a failure below, it is stored once.
-        const grammar =
-          rung === "correct"
-            ? await data.saveGrammarRecord({ ...grammarMeta(deps, id), source: "writing", promptVersion: prompt.version, model: prompt.model, items: grammarSessionCounts(submission) })
-            : null;
+        if (submission.rung === "correct") {
+          await data.saveGrammarRecord({ ...grammarMeta(deps, id), source: "writing", promptVersion: prompt.version, model: prompt.model, items: grammarSessionCounts(submission) });
+        }
+        // Only a Target that finishes the ladder, from its last rung, frees a place.
+        const profile = submission.rung === "use" ? grammarProfile(catalogue, await data.readGrammar(), at) : null;
         let promotion: GrammarPromotion = null;
         const targets = await data.updateGrammarTargets((t) => {
           const recorded = recordGrammarSession(t, code, session);
           promotion = recorded.promotion;
-          // Only a Target that leaves the written rungs frees a place.
-          return grammar && promotion ? selectGrammarTargets(recorded.targets, grammarProfile(catalogue, grammar, at), at) : recorded.targets;
+          return promotion?.to === "consolidating" ? selectGrammarTargets(recorded.targets, profile, at) : recorded.targets;
         });
-        return json({ session, promotion, targets: grammarTargetViews(catalogue, targets) } satisfies GrammarPracticeResponse, 201);
+        return answer(session, promotion, targets, 201);
+      }),
+  },
+  "/grammar/target-checks": {
+    // One finished Target Check of a Grammar Target that finished the ladder; it moves the Target. Only a
+    // check that is due counts, so the same one done on two devices does not count twice.
+    POST: (req, { deps }) =>
+      withData(deps, "grammar target check not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const catalogue = deps.content.grammar;
+        let submission: ReturnType<typeof parseGrammarTargetCheck>;
+        try {
+          submission = parseGrammarTargetCheck(body.value, catalogue);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_check", details: error.message }, 400);
+          throw error;
+        }
+        const at = now(deps);
+        const { days } = await data.readGrammar();
+        let check: TargetCheck | null = null;
+        let isNew = false;
+        const targets = await data.updateGrammarTargets((t) => {
+          // Sent again after a lost answer.
+          check = t.checks.find((c) => c.id === submission.id) ?? null;
+          const due = check ? undefined : dueGrammarChecks(t, days, catalogue, at).find((d) => d.code === submission.code);
+          isNew = due !== undefined;
+          if (!due) return t;
+          const recorded = recordGrammarCheck(t, due, submission, at);
+          check = recorded.check;
+          return recorded.targets;
+        });
+        if (!check) return json({ error: "not_due" }, 409);
+        return json({ check, targets: grammarTargetViews(catalogue, targets) } satisfies GrammarTargetCheckResponse, isNew ? 201 : 200);
       }),
   },
   "/grammar/rebuild": {
@@ -1194,7 +1258,17 @@ async function grammarBody(deps: Deps, data: DataStore, grammar: LearnerGrammar,
   const catalogue = deps.content.grammar;
   const profile = grammarProfile(catalogue, grammar, at);
   const targets = await data.updateGrammarTargets((t) => selectGrammarTargets(t, profile, at));
-  return json({ profile, targets: grammarTargetViews(catalogue, targets) } satisfies GrammarResponse, status);
+  const parked = parkedGrammar(targets, grammar.days, catalogue, at);
+  return json(
+    {
+      profile,
+      targets: grammarTargetViews(catalogue, targets),
+      parked,
+      start: grammarForStart(targets, parked.due, at),
+      trend: grammarTrend(catalogue, grammar, at),
+    } satisfies GrammarResponse,
+    status,
+  );
 }
 
 /** A request about exercises that only Claude can answer: nothing is stored. */

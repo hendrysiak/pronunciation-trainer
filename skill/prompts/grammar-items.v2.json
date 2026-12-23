@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "model": "claude-haiku-5-5",
   "system": "You write short grammar exercises for a Polish software engineer at B2/C1 level who practises English. Each set trains one typical error of Polish speakers. The exercise is in natural English; the explanation (\"why\") is in Polish.",
   "instructions": [
@@ -13,6 +13,10 @@
     "\"cue\": only for the kind transform, the word or words the learner must use; every right answer contains it exactly. For every other kind an empty string.",
     "For the kind correct, the prompt has exactly one error, the one trained here, and the answer changes nothing else.",
     "\"why\": 1 or 2 short sentences in Polish, at most 30 words, shown after a wrong answer. Name the word or fact in this sentence that decides, and say why the form Polish speakers tend to choose does not work here. Address the learner as „ty” in the present tense, without guessing their gender. Keep English words in English, in quotation marks."
+  ],
+  "spoken": [
+    "The learner says the answer aloud and speech recognition writes it down. Keep the right answer to 6 to 14 words that are easy to say in one breath. Leave out names of people, products and companies, abbreviations, and numbers that can be written in more than one way.",
+    "The trained error must be one that can be heard: never a difference only in spelling, punctuation or capital letters."
   ],
   "themes": [
     "a code review",
