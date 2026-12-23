@@ -43,6 +43,8 @@ export interface NarratorStatus {
   recording: number;
   /** By section number: the chapters found in it, or why there are none. */
   sections: Record<string, { chapters: number[]; error?: string }>;
+  /** `requestedAt` of the request it went through to the end. */
+  finished?: string;
 }
 
 /** One spoken word of a chapter: `[paragraph, offset, length, start ms, end ms]`. Short, because a chapter has thousands. */
@@ -298,10 +300,10 @@ export function narratedWordAt(words: readonly NarratedWord[], ms: number): Narr
   return found;
 }
 
-/** Where to start playing a paragraph: the part and the time in ms. Null when the narrator does not read it. */
-export function narratedStart(chapter: NarratedChapter, paragraph: number): { part: number; ms: number } | null {
+/** Where to start playing from a place in the text: the part and the time in ms. Null when the narrator reads nothing from there on. */
+export function narratedStart(chapter: NarratedChapter, paragraph: number, offset = 0): { part: number; ms: number } | null {
   for (const [part, { words }] of chapter.parts.entries()) {
-    const word = words.find((w) => w[0] >= paragraph);
+    const word = words.find((w) => w[0] > paragraph || (w[0] === paragraph && w[1] + w[2] > offset));
     if (word) return { part, ms: word[3] };
   }
   return null;

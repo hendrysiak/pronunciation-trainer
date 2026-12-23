@@ -6,6 +6,7 @@ import {
   PLAN_MINUTES,
   planProgress,
   scenarioQueue,
+  sharedReviews,
   type ActiveTarget,
   type AzureUsage,
   type LearnerWords,
@@ -19,6 +20,9 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import scenariosJson from "../../../content/scenarios.v1.json";
 import type { SaveResult } from "../attempts";
+import type { ReadingState } from "../reading/use-reading";
+import { VocabularyRound } from "../vocabulary/VocabularyRound";
+import type { VocabularyState } from "../vocabulary/use-vocabulary";
 import type { WordListState } from "../words/use-words";
 import { loadLibrary } from "../conversation/api";
 import type { Batch } from "../conversation/outbox";
@@ -60,6 +64,8 @@ export function DailyPlan(props: {
   checks: DueCheck[];
   /** The Word List, for the words due today. */
   words: WordListState;
+  /** The Vocabulary List, whose due words share the day's limit with the Word List. */
+  vocabulary: VocabularyState;
   onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
   /** Called when the warm-up round is finished, not stopped. */
   onRound: () => void;
@@ -67,6 +73,8 @@ export function DailyPlan(props: {
   /** For the one speaking exercise after the conversation; what has not loaded is not suggested. */
   phrases: PhrasesState;
   speaking: SpeakingState;
+  /** For a paragraph from the book being read. */
+  reading: ReadingState;
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
@@ -78,21 +86,22 @@ export function DailyPlan(props: {
   talks: TalkQueue;
   onDone: () => void;
 }) {
-  const { targets: before, active, checks, words, onReview, onRound, range, phrases, speaking, save, talks, onDone, ...exercise } = props;
+  const { targets: before, active, checks, words, vocabulary, onReview, onRound, range, phrases, speaking, reading, save, talks, onDone, ...exercise } = props;
   const t = strings.plan;
   const [targets, setTargets] = useState(before);
   const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
   /** Fixed from the first step on: each review makes one less due. */
-  const [startedWith, setStartedWith] = useState<{ words: number; extras: ExtraOffer[] } | null>(null);
-  const dueWords = startedWith?.words ?? words.stats.forStart;
+  const [startedWith, setStartedWith] = useState<{ words: number; vocabulary: number; extras: ExtraOffer[] } | null>(null);
+  const due = startedWith ?? sharedReviews(words.stats, vocabulary.status === "loaded" ? vocabulary.stats : { due: 0, reviewedToday: 0 }, words.stats.reviewedToday);
   const offers = useMemo(
     () =>
       extraOffers({
         phrases: phrases.status === "loaded" ? phrases.listed : null,
         speaking: speaking.status === "loaded" ? speaking.speaking : null,
+        reading: reading.reading,
         now: new Date(),
       }),
-    [phrases.status, phrases.listed, speaking.status, speaking.speaking],
+    [phrases.status, phrases.listed, speaking.status, speaking.speaking, reading.reading],
   );
   const extras = startedWith?.extras ?? offers;
   /** The Learner's grammar for the grammar step; without it the plan has none. */
@@ -101,8 +110,8 @@ export function DailyPlan(props: {
   // They can come after the plan is shown, or not at all: they change only what the conversation carries.
   const focusItems = typeof range.range === "object" ? range.range.conversation : NO_ITEMS;
   const steps = useMemo(
-    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, focusItems, extras, minutes }),
-    [active, checks, dueWords, grammarStart, focusItems, extras, minutes],
+    () => buildPlan({ targets: active, checks, words: due.words, vocabulary: due.vocabulary, grammar: grammarStart, focusItems, extras, minutes }),
+    [active, checks, due.words, due.vocabulary, grammarStart, focusItems, extras, minutes],
   );
   /** How each step so far ended; the next one is at its length. */
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -147,7 +156,7 @@ export function DailyPlan(props: {
   const grammarTarget = (code: string) => (grammar === "loading" ? undefined : grammar?.targets.find((v) => v.code === code));
 
   function startStep() {
-    setStartedWith({ words: dueWords, extras });
+    setStartedWith({ words: due.words, vocabulary: due.vocabulary, extras });
     talking.current = step?.kind === "conversation";
     setStage("step");
   }
@@ -169,6 +178,7 @@ export function DailyPlan(props: {
   /** A finished step keeps the rung it was practised on, even if the session moved the Target up. */
   function detail(s: PlanStep, outcome: Outcome | undefined): string {
     if (s.kind === "warm-up") return t.cards(s.cards, s.words);
+    if (s.kind === "vocabulary") return t.vocabularyCards(s.cards);
     if (s.kind === "check") return checked[s.check.code] ? t.checkResults[checked[s.check.code]!] : s.check.status === "active" ? t.returnCheck : t.check;
     if (s.kind === "conversation") return scenario.title;
     if (s.kind === "extra") return s.offer.story ? t.storyDue : t.extraDetails[s.offer.exercise];
@@ -205,6 +215,8 @@ export function DailyPlan(props: {
               finishStep(cards > 0 ? "done" : "skipped");
             }}
           />
+        ) : step.kind === "vocabulary" ? (
+          <VocabularyRound state={vocabulary} voice={exercise.voice} limit={step.cards} inPlan onRound={onRound} onDone={(did) => finishStep(did ? "done" : "skipped")} />
         ) : step.kind === "check" ? (
           <TargetCheckStep
             key={step.check.code}
@@ -239,7 +251,7 @@ export function DailyPlan(props: {
             }}
           />
         ) : step.kind === "extra" ? (
-          <ExtraStep {...exercise} offer={step.offer} phrases={phrases} state={speaking} save={save} onRound={onRound} onDone={(did) => finishStep(did ? "done" : "skipped")} />
+          <ExtraStep {...exercise} offer={step.offer} phrases={phrases} state={speaking} reading={reading} list={{ apiUrl: exercise.apiUrl, words: words.words, setWords: words.set }} save={save} onRound={onRound} onDone={(did) => finishStep(did ? "done" : "skipped")} />
         ) : (
           <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} behaviour={null} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}

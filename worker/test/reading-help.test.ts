@@ -150,6 +150,8 @@ describe("narrators", () => {
     const { send } = setup();
     expect((await send<{ recordings: unknown[] }>("/reading/narrators?title=Emma&author=Jane%20Austen")).body.recordings).toEqual([{ id: 253, title: "Emma", seconds: 40_000, sections: 61 }]);
     expect((await send("/reading/narrators?title=")).status).toBe(400);
+    expect((await send<{ sections: unknown[] }>("/reading/narrators/253")).body.sections).toHaveLength(3);
+    expect((await send("/reading/narrators/7")).status).toBe(404);
   });
 
   it("writes which sections to match, and does not ask for finished ones again", async () => {

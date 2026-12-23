@@ -123,7 +123,7 @@ export async function recordCard(input: {
     onStage(along ? "ready" : "listen");
     if (along) signal.addEventListener("abort", () => voice.stop(), { once: true });
     else {
-      await playThrough(voice, card.text, signal);
+      await playThrough(voice, card.text, signal, longestLine(card.text));
       onStage("ready");
     }
   }
@@ -135,6 +135,9 @@ export async function recordCard(input: {
   const scored = await scorer.score(cardText(card), signal, { onListening });
   return practiceSubmission(item, scored, card.kind === "pair" ? [] : card.annotations);
 }
+
+/** Time for the slowest narrator; a sentence from a book can be long. */
+const longestLine = (text: string) => Math.max(10_000, text.split(/\s+/).length * 800);
 
 /** What to say, with the model voice at normal and slow speed. */
 export function Model({ card, voice, disabled }: { card: PracticeCard; voice: ModelVoice; /** While recording: the microphone would hear it. */ disabled: boolean }) {

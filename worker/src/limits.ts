@@ -77,6 +77,7 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /vocabulary/remove": 100,
   // LibriVox is a volunteer project: a few searches a day are enough.
   "GET /reading/narrators": 50,
+  "GET /reading/narrators/:n": 50,
   // Each one can start a job in the data repo.
   "POST /reading/books/:id/narrator": 20,
 };

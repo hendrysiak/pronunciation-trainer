@@ -307,9 +307,9 @@ function segmentOf(chapter: Chapter, pieces: Piece[]): AudioSegment {
   return { pieces, text: pieces.map((p) => chapter.paragraphs[p.paragraph]!.slice(p.from, p.to)).join("\n\n") };
 }
 
-/** The index of the segment that reads a paragraph's start; 0 if none does. */
-export function segmentForParagraph(segments: readonly AudioSegment[], paragraph: number): number {
-  return Math.max(0, segments.findIndex((seg) => seg.pieces.some((p) => p.paragraph === paragraph)));
+/** The index of the segment that reads a place in a paragraph, or its start; 0 if none does. */
+export function segmentForParagraph(segments: readonly AudioSegment[], paragraph: number, offset = 0): number {
+  return segments.reduce((found, seg, i) => (seg.pieces.some((p) => p.paragraph === paragraph && p.from <= offset) ? i : found), 0);
 }
 
 /** One spoken word: where it is in the segment's text and when it is said, in ms from the segment's start. */

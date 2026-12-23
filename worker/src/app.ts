@@ -1239,6 +1239,19 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       }
     },
   },
+  "/reading/narrators/:n": {
+    // One recording with its sections, to choose which of them to match.
+    GET: async (_req, { deps, params }) => {
+      if (!deps.narrators) return json({ error: "catalogue_not_configured" }, 503);
+      try {
+        const recording = await deps.narrators.recording(Number(params.n));
+        return recording ? json(recording) : json({ error: "not_found" }, 404);
+      } catch (error) {
+        console.warn("reading: LibriVox recording not read", String(error));
+        return json({ error: "catalogue_unavailable" }, 502);
+      }
+    },
+  },
   "/reading/books/:id/narrator": {
     GET: (_req, { deps, params }) => withReading(deps, async (reading) => json((await reading.narrator(params.id!)) satisfies NarratorResponse)),
     // Chooses a recording, or asks for more sections of the one chosen before.
