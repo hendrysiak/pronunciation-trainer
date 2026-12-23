@@ -4,8 +4,9 @@ import {
   CHECK_AFTER_SECONDS,
   contextOf,
   MIN_CHECK_WORDS,
-  sentenceSpans,
+  sentenceAt,
   shadowSentences,
+  textAround,
   textForCheck,
   wordsOf,
   type AudioSegment,
@@ -25,6 +26,7 @@ import { narratorTrack, playTrack, voiceTrack, type Highlight, type Start } from
 import { problem } from "./problem";
 import { ReadAloud } from "./ReadAloud";
 import type { ReadingRoomProps } from "./ReadingRoom";
+import { SentenceSheet } from "./SentenceSheet";
 import { Shadowing } from "./Shadowing";
 import { Sheet } from "./Sheet";
 import { synthesize } from "./tts";
@@ -47,10 +49,13 @@ type Panel =
 
 type Voice = "azure" | "narrator";
 
+/** What a tap in the text asks about. */
+type TapUnit = "word" | "sentence";
+
 /**
  * A book to read and listen to, by the Azure voice or a LibriVox narrator, with
- * the word being said marked. A tapped word is translated, and a paragraph can
- * be read aloud or shadowed. After a chapter, or 20 minutes, a Comprehension
+ * the word being said marked. A tapped word, or the sentence around it, is
+ * translated, and a paragraph can be read aloud or shadowed. After a chapter, or 20 minutes, a Comprehension
  * Check is offered.
  */
 export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; close: () => void }) {
@@ -65,6 +70,7 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [voiceChoice, setVoiceChoice] = useState<Voice>(() => storedVoice(id));
+  const [tapUnit, setTapUnit] = useState<TapUnit>(storedTapUnit);
   const [narrator, setNarrator] = useState<NarratorResponse | null>(null);
   const [narration, setNarration] = useState<{ index: number; chapter: NarratedChapter } | null>(null);
   /** 20 minutes since the last check, or since the book was opened. */
@@ -254,7 +260,7 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
   }, [highlight, playing]);
   useEffect(() => {
     if (panel?.kind === "word") article.current?.querySelector("mark.tapped")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [panel]);
+  }, [panel, tapUnit]);
 
   // Text without a mark keeps its element, so a word a moment costs nothing in a long chapter.
   const plain = useMemo(() => chapter?.paragraphs.map((p, i) => <p key={i} data-paragraph={i}>{p}</p>) ?? [], [chapter]);
@@ -289,6 +295,16 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
     setCheckDue(false);
   }
 
+  function chooseTapUnit(next: TapUnit) {
+    voice.stop();
+    setTapUnit(next);
+    try {
+      localStorage.setItem(TAP_UNIT_KEY, next);
+    } catch {
+      // No storage: chosen again next time.
+    }
+  }
+
   function chooseVoice(next: Voice) {
     stop();
     setVoiceChoice(next);
@@ -299,9 +315,43 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
   const share = chapterCharacters(chapter) / AZURE_F0_TTS_MONTHLY_CHARACTERS;
   const tapped = panel?.kind === "word" ? panel : null;
   const paragraph = panel && "paragraph" in panel ? chapter.paragraphs[panel.paragraph]! : "";
+  const tappedSentence = tapped && sentenceAt(paragraph, tapped.word.start);
   const lastParagraph = chapter.paragraphs.length - 1;
   const enough = (from: number, to: number) => wordsOf(textForCheck(chapter.paragraphs, from, to)).length >= MIN_CHECK_WORDS;
   const exercise = { paragraph, signIn, scorer, voice, save, list, doneLabel: s.backToBook, onDone: () => setPanel(null) };
+  const sheet = tapped && {
+    book: id,
+    apiUrl,
+    signIn,
+    voice,
+    vocabulary,
+    unit: (
+      <div class="scale units" role="group" aria-label={s.unit}>
+        {(["word", "sentence"] as const).map((u) => (
+          <button key={u} type="button" aria-pressed={tapUnit === u} onClick={() => chooseTapUnit(u)}>{s.units[u]}</button>
+        ))}
+      </div>
+    ),
+    fromHere: (
+      <>
+        <h3>{s.fromHere}</h3>
+        <div class="actions">
+          <button
+            type="button"
+            onClick={() => {
+              setPanel(null);
+              void play({ paragraph: tapped.paragraph, offset: tappedSentence?.start ?? 0 });
+            }}
+          >
+            ▶ {s.listenFromHere}
+          </button>
+          <button type="button" onClick={() => setPanel({ kind: "aloud", paragraph: tapped.paragraph })}>{s.readAloud}</button>
+          {shadowSentences(paragraph).length > 0 && <button type="button" onClick={() => setPanel({ kind: "shadow", paragraph: tapped.paragraph })}>{s.shadow}</button>}
+        </div>
+      </>
+    ),
+    close: () => setPanel(null),
+  };
   return (
     <section class={`card reading reader ${panel ? "with-sheet" : ""}`}>
       <div class="reader-head">
@@ -352,7 +402,7 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
         {plain.map((p, i) =>
           highlight?.paragraph === i || tapped?.paragraph === i ? (
             <p key={i} data-paragraph={i}>
-              {marked(chapter.paragraphs[i]!, highlight?.paragraph === i ? highlight : null, tapped?.paragraph === i ? tapped.word : null)}
+              {marked(chapter.paragraphs[i]!, highlight?.paragraph === i ? highlight : null, tapped?.paragraph === i ? ((tapUnit === "sentence" && tappedSentence) || tapped.word) : null)}
             </p>
           ) : (
             p
@@ -367,24 +417,15 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
         </div>
       </div>
 
-      {panel?.kind === "word" ? (
-        <WordSheet
-          request={{ word: panel.word.text, sentence: contextOf(paragraph, panel.word).replace(/\s+/g, " ") }}
-          book={id}
-          apiUrl={apiUrl}
-          signIn={signIn}
-          voice={voice}
-          vocabulary={vocabulary}
-          list={list}
-          listen={() => {
-            const sentence = sentenceSpans(paragraph).find((x) => panel.word.start < x.end);
-            setPanel(null);
-            void play({ paragraph: panel.paragraph, offset: sentence?.start ?? 0 });
-          }}
-          aloud={() => setPanel({ kind: "aloud", paragraph: panel.paragraph })}
-          shadow={shadowSentences(paragraph).length > 0 ? () => setPanel({ kind: "shadow", paragraph: panel.paragraph }) : null}
-          close={() => setPanel(null)}
-        />
+      {panel?.kind === "word" && sheet ? (
+        tapUnit === "sentence" && tappedSentence ? (
+          <SentenceSheet
+            request={{ sentence: tappedSentence.text.replace(/\s+/g, " "), context: textAround(chapter.paragraphs, panel.paragraph, tappedSentence).replace(/\s+/g, " ") }}
+            {...sheet}
+          />
+        ) : (
+          <WordSheet request={{ word: panel.word.text, sentence: contextOf(paragraph, panel.word).replace(/\s+/g, " ") }} list={list} {...sheet} />
+        )
       ) : panel?.kind === "aloud" ? (
         <Sheet title={s.readAloud} close={() => setPanel(null)} tall>
           <ReadAloud {...exercise} onSpoken={() => log.exercise("aloud")} />
@@ -406,11 +447,11 @@ export function Reader(props: ReadingRoomProps & { api: ReadingApi; id: string; 
   );
 }
 
-/** A paragraph with the word being said and the tapped word marked. */
+/** A paragraph with the word being said and what was tapped marked. */
 function marked(text: string, said: Highlight | null, tapped: Span | null) {
   const marks = [
     ...(said ? [{ class: "said", from: said.offset, to: said.offset + said.length }] : []),
-    // The same word marked twice would show twice.
+    // The same text marked twice would show twice.
     ...(tapped && !(said && said.offset < tapped.end && said.offset + said.length > tapped.start) ? [{ class: "tapped", from: tapped.start, to: tapped.end }] : []),
   ].sort((a, b) => a.from - b.from);
   let at = 0;
@@ -420,6 +461,17 @@ function marked(text: string, said: Highlight | null, tapped: Span | null) {
     return [before, <mark class={m.class}>{text.slice(m.from, m.to)}</mark>];
   });
   return [...pieces, text.slice(at)];
+}
+
+const TAP_UNIT_KEY = "reading-tap";
+
+/** The last choice between word and sentence on this device. */
+function storedTapUnit(): TapUnit {
+  try {
+    return localStorage.getItem(TAP_UNIT_KEY) === "sentence" ? "sentence" : "word";
+  } catch {
+    return "word";
+  }
 }
 
 const VOICE_KEY = "reading-voice";

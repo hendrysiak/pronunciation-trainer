@@ -1088,7 +1088,11 @@ button.hint-button {
 .voices {
   margin-top: 0.75rem;
 }
-.voices button {
+.units {
+  margin-bottom: 0.75rem;
+}
+.voices button,
+.units button {
   flex: 1;
   justify-content: center;
 }

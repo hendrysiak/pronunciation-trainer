@@ -21,6 +21,7 @@ import writingRubricJson from "../../skill/rubrics/writing.v1.json";
 import probeRubricJson from "../../skill/rubrics/probes.v1.json";
 import auditTasksJson from "../../content/audit-tasks.v1.json";
 import translationPromptJson from "../../skill/prompts/word-translation.v1.json";
+import sentencePromptJson from "../../skill/prompts/sentence-translation.v1.json";
 import questionsPromptJson from "../../skill/prompts/comprehension-questions.v1.json";
 import marksPromptJson from "../../skill/prompts/comprehension-answers.v1.json";
 import behavioursJson from "../../content/partner-behaviours.v1.json";
@@ -91,6 +92,7 @@ const content: Deps["content"] = {
   guessCards: loadGuessCards(guessCardsJson),
   guessPrompt: guessPromptJson,
   translationPrompt: translationPromptJson,
+  sentencePrompt: sentencePromptJson,
   questionsPrompt: questionsPromptJson,
   marksPrompt: marksPromptJson,
   grammarItemsPrompt: grammarItemsPromptJson,

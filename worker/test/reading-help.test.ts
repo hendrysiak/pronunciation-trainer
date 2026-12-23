@@ -53,6 +53,27 @@ describe("POST /reading/translate", () => {
   });
 });
 
+describe("POST /reading/translate/sentence", () => {
+  const request = { sentence: "At last she gave it up.", context: "Jane had tried for years. At last she gave it up." };
+
+  it("asks Claude for the whole sentence, with the text around it, and keeps nothing", async () => {
+    const translation = { translation: "W końcu dała sobie z tym spokój.", note: "" };
+    const { storage, llm, send } = setup([translation]);
+    const { status, body } = await send("/reading/translate/sentence", request);
+    expect(status).toBe(201);
+    expect(body).toEqual({ translation });
+    expect(llm.requests[0]).toMatchObject({ purpose: "translation", model: "claude-haiku-5-5" });
+    expect(llm.requests[0]!.prompt).toContain("Jane had tried for years.");
+    expect(storage.files.size).toBe(0);
+  });
+
+  it("says what is wrong with a request or an answer", async () => {
+    expect((await setup().send("/reading/translate/sentence", { sentence: request.sentence })).status).toBe(400);
+    expect((await setup([{ translation: "" }]).send("/reading/translate/sentence", request)).status).toBe(502);
+    expect((await setup().send("/reading/translate/sentence", request, { llm: null })).status).toBe(503);
+  });
+});
+
 describe("/vocabulary", () => {
   const word = { term: "give up", translation: "zrezygnować", sentence: "At last she gave it up.", form: "gave", book: "gutenberg-1342" };
 
@@ -66,6 +87,14 @@ describe("/vocabulary", () => {
     expect(reviewed.body.vocabulary.words[0]!.card!.due > "2026-12-23").toBe(true);
     expect((await send("/vocabulary/reviews", { id: "review-0002", term: "give up", grade: "great" })).status).toBe(400);
     expect((await send<VocabularyResponse>("/vocabulary/remove", { term: "give up" })).body.vocabulary.words).toEqual([]);
+  });
+
+  it("keeps a whole sentence", async () => {
+    const { send } = setup();
+    const sentence = { term: "At last she gave it up.", translation: "W końcu dała sobie z tym spokój.", sentence: "", form: "", book: "gutenberg-1342", whole: true };
+    expect((await send("/vocabulary", sentence)).status).toBe(201);
+    expect((await send<VocabularyResponse>("/vocabulary")).body.vocabulary.words).toEqual([{ ...sentence, addedAt: DAY.toISOString(), card: null }]);
+    expect((await send<VocabularyResponse>("/vocabulary/reviews", { id: "review-0001", term: sentence.term, grade: "hard" })).body.vocabulary.words[0]!.card).not.toBeNull();
   });
 
   it("never writes over a file that does not read", async () => {

@@ -14,6 +14,8 @@ import {
   type ReadingReport,
   type Recording,
   type SegmentAudio,
+  type SentenceRequest,
+  type SentenceTranslation,
   type TranslationRequest,
   type TranslationResponse,
 } from "@pronunciation-trainer/core";
@@ -151,6 +153,10 @@ export function sendReport(apiUrl: string, report: ReadingReport, fetchFn?: Fetc
 
 export function translate(apiUrl: string, request: TranslationRequest, fetchFn?: Fetch): Promise<Answer<TranslationResponse>> {
   return postJson(apiUrl, "reading/translate", request, (fields) => (typeof fields.translation === "object" && fields.translation !== null ? (fields as unknown as TranslationResponse) : null), fetchFn);
+}
+
+export function translateSentence(apiUrl: string, request: SentenceRequest, fetchFn?: Fetch): Promise<Answer<SentenceTranslation>> {
+  return postJson(apiUrl, "reading/translate/sentence", request, ({ translation }) => (typeof translation === "object" && translation !== null ? (translation as SentenceTranslation) : null), fetchFn);
 }
 
 export function askQuestions(apiUrl: string, text: string, fetchFn?: Fetch): Promise<Answer<QuestionsResponse>> {

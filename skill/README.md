@@ -31,6 +31,7 @@ Each has its `version`, its `source` and a descriptor for every criterion and le
 | `prompts/register-comment.v1.json` | Worker, `POST /register/comment` | Haiku says how the tone of one message comes across to a friend, a colleague and a client (`too-direct`, `too-stiff`, `fits`), in Polish, with a natural version of each; tone only, no score |
 | `prompts/word-guess.v1.json` | Worker, `POST /words/guess` | Haiku guesses a word from its spoken explanation. It is not told the word, and words that were not allowed are left out |
 | `prompts/word-translation.v1.json` | Worker, `POST /reading/translate` | Haiku says what a tapped word means in its sentence, in Polish, as the expression it belongs to there |
+| `prompts/sentence-translation.v1.json` | Worker, `POST /reading/translate/sentence` | Haiku translates one whole sentence into natural Polish, using the text around it, with a short note on its hardest expression |
 | `prompts/comprehension-questions.v1.json` | Worker, `POST /reading/questions` | Haiku writes 3 questions about the text just read, each with a right answer and 3 wrong ones; the core puts them in random order |
 | `prompts/comprehension-answers.v1.json` | Worker, `POST /reading/checks` | Haiku marks typed or spoken answers for understanding only, with feedback in Polish |
 | `prompts/scenario-writer.v1.json` | Worker, `POST /scenarios` and `POST /scenarios/suggestions` | Haiku writes a conversation scenario from the Learner's own topic (`topic`), or new ones that fit their Targets and differ from what they have had (`suggestions`) |

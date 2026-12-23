@@ -1,6 +1,6 @@
-// The Vocabulary List: words from books whose meaning the Learner wants to
-// keep. A card shows the sentence, the Learner recalls the meaning, looks at it
-// and says how it went; FSRS decides when the word comes back.
+// The Vocabulary List: words and whole sentences from books whose meaning the
+// Learner wants to keep. A card shows the sentence, the Learner recalls the
+// meaning, looks at it and says how it went; FSRS decides when it comes back.
 import { Rating, type Grade } from "ts-fsrs";
 import { MAX_CONTEXT } from "./book-text";
 import { dayOf, InvalidSubmission } from "./records";
@@ -16,11 +16,17 @@ export const VOCABULARY_ROUND = 15;
 /** The context, with the marks of a cut. */
 const MAX_SENTENCE = MAX_CONTEXT + 20;
 const MAX_TERM = 60;
+/** Longest sentence translated and kept as a whole. */
+export const MAX_WHOLE_SENTENCE = 800;
+/** Polish takes a little more room than English. */
+const MAX_SENTENCE_TRANSLATION = 1600;
 const MAX_TRANSLATION = 120;
 
 export interface VocabularyWord {
-  /** The word or expression in its dictionary form: `give up`. */
+  /** The word or expression in its dictionary form: `give up`; for a whole sentence, the sentence. */
   term: string;
+  /** Learned as a whole sentence; `sentence` and `form` are empty then. */
+  whole?: true;
   /** Its meaning in the sentence, in Polish. */
   translation: string;
   /** The sentence it was met in. */
@@ -124,9 +130,11 @@ export function sharedReviews(wordList: { forStart: number }, vocabulary: Pick<V
 
 /** Reads `POST /vocabulary`. Throws InvalidSubmission. */
 export function parseNewVocabulary(body: unknown): NewVocabularyWord {
-  const o = readFields(body, "body", ["term", "translation", "sentence", "form", "book"]);
+  const o = readFields(body, "body", ["term", "translation", "sentence", "form", "book", "whole"]);
   const book = o.book ?? null;
   if (book !== null && (typeof book !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(book))) throw new InvalidSubmission("book", "is not a book id");
+  if (o.whole !== undefined && o.whole !== true) throw new InvalidSubmission("whole", "must be true or left out");
+  if (o.whole) return { term: textOf(o.term, "term", MAX_WHOLE_SENTENCE), translation: textOf(o.translation, "translation", MAX_SENTENCE_TRANSLATION), sentence: "", form: "", book, whole: true };
   return {
     term: textOf(o.term, "term", MAX_TERM),
     translation: textOf(o.translation, "translation", MAX_TRANSLATION),
@@ -138,7 +146,7 @@ export function parseNewVocabulary(body: unknown): NewVocabularyWord {
 
 /** Reads `POST /vocabulary/remove`: `{ term }`. Throws InvalidSubmission. */
 export function parseVocabularyRemoval(body: unknown): string {
-  return textOf(readFields(body, "body", ["term"]).term, "term", MAX_TERM);
+  return textOf(readFields(body, "body", ["term"]).term, "term", MAX_WHOLE_SENTENCE);
 }
 
 /** The body of `POST /vocabulary/reviews`. */
@@ -153,7 +161,7 @@ export interface VocabularyReview {
 export function parseVocabularyReview(body: unknown): VocabularyReview {
   const o = readFields(body, "body", ["id", "term", "grade"]);
   if (!(VOCABULARY_GRADES as readonly unknown[]).includes(o.grade)) throw new InvalidSubmission("grade", `must be one of ${VOCABULARY_GRADES.join(", ")}`);
-  return { id: parseRecordId(o.id), term: textOf(o.term, "term", MAX_TERM), grade: o.grade as VocabularyGrade };
+  return { id: parseRecordId(o.id), term: textOf(o.term, "term", MAX_WHOLE_SENTENCE), grade: o.grade as VocabularyGrade };
 }
 
 function textOf(value: unknown, path: string, max: number): string {
@@ -202,6 +210,42 @@ export function translationSchema(): Record<string, unknown> {
   return { type: "object", additionalProperties: false, required: ["term", "translation", "note"], properties: { term: text, translation: text, note: text } };
 }
 
+/** The body of `POST /reading/translate/sentence`. */
+export interface SentenceRequest {
+  sentence: string;
+  /** The text around it, which says who is meant. */
+  context: string;
+}
+
+/** A whole sentence in Polish. */
+export interface SentenceTranslation {
+  translation: string;
+  /** In Polish, on the one expression or structure that is hardest to work out; empty when there is none. */
+  note: string;
+}
+
+/** Longest text sent around a sentence. */
+const MAX_SENTENCE_CONTEXT = 2200;
+
+/** Reads `POST /reading/translate/sentence`. Throws InvalidSubmission. */
+export function parseSentenceRequest(body: unknown): SentenceRequest {
+  const o = readFields(body, "body", ["sentence", "context"]);
+  return { sentence: textOf(o.sentence, "sentence", MAX_WHOLE_SENTENCE), context: textOf(o.context, "context", MAX_SENTENCE_CONTEXT) };
+}
+
+export function sentenceTranslationSchema(): Record<string, unknown> {
+  const text = { type: "string" };
+  return { type: "object", additionalProperties: false, required: ["translation", "note"], properties: { translation: text, note: text } };
+}
+
+/** Claude's translation of a sentence; null if it does not follow the schema or does not fit a card. */
+export function readSentenceTranslation(value: unknown): SentenceTranslation | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { translation, note } = value as Record<string, unknown>;
+  if (typeof translation !== "string" || translation.trim() === "" || translation.trim().length > MAX_SENTENCE_TRANSLATION || typeof note !== "string") return null;
+  return { translation: translation.trim(), note: note.trim().length <= 300 ? note.trim() : "" };
+}
+
 /** Claude's translation; null if it does not follow the schema or does not fit a card. */
 export function readTranslation(value: unknown): Translation | null {
   if (typeof value !== "object" || value === null) return null;
@@ -220,6 +264,7 @@ export function parseVocabulary(value: unknown): LearnerVocabulary | null {
   const isWord = (w: unknown) =>
     isRecord(w) &&
     [w.term, w.translation, w.sentence, w.form, w.addedAt].every((v) => typeof v === "string") &&
+    (w.whole === undefined || w.whole === true) &&
     (w.book === null || typeof w.book === "string") &&
     (w.card === null || isReviewCard(w.card));
   return Array.isArray(value.words) && value.words.every(isWord) ? (value as unknown as LearnerVocabulary) : null;

@@ -140,13 +140,13 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 90. As the Learner, I want a rough difficulty tag on each book, so that I can pick a fitting one.
 91. As the Learner, I want each chapter read to me in a General American voice with the current word highlighted, so that I can read and listen at once.
 92. As the Learner, I want to switch to a LibriVox narrator where one exists, so that I can hear a human reader.
-93. As the Learner, I want to tap a word for its in-context translation, IPA and playback, so that I understand it without leaving the book.
-94. As the Learner, I want "Practise meaning" and "Practise pronunciation" buttons on a tapped word, so that I choose which list it joins; nothing is added automatically.
+93. As the Learner, I want to tap a word for its in-context translation, IPA and playback, or for the translation of its whole sentence, so that I understand it without leaving the book.
+94. As the Learner, I want "Practise meaning" and "Practise pronunciation" buttons on a tapped word, and "Practise this sentence" on its sentence, so that I choose what joins which list; nothing is added automatically.
 95. As the Learner, I want to read a paragraph aloud and have it scored, counting as Free Practice, so that reading feeds my Error Profile.
 96. As the Learner, I want the words Azure scored weakly in a paragraph offered for the Word List, so that I can practise them.
 97. As the Learner, I want to shadow sentences from the audiobook, so that I practise rhythm with real text.
 98. As the Learner, I want a Comprehension Check of 3 short questions after a chapter (or about 20 minutes), answered in writing, by choice or aloud, and skippable, so that I check understanding without pressure.
-99. As the Learner, I want Vocabulary List cards with a sentence from the book, recall then reveal, and three self-assessment buttons (plus an optional unscored "Say it"), so that I retain meanings.
+99. As the Learner, I want Vocabulary List cards with a sentence from the book (the meaning of one word in it, or of the whole sentence), recall then reveal, and three self-assessment buttons (plus an optional unscored "Say it"), so that I retain meanings.
 100. As the Learner, I want reading time, words read and Comprehension Check results tracked, so that I see my reading habit.
 101. As the Learner, I want the daily plan to sometimes add one paragraph aloud or a shadowing from my current book, so that reading and practice connect.
 
@@ -327,7 +327,8 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `GET /reading/search`, `GET /reading/gutenberg/:id/epub`: finds books on Project Gutenberg and passes an EPUB on.
 - `GET /reading/books`: the library. `PUT /reading/books/:id` stores a book's text and `POST /reading/books` then adds it to the library; `GET /reading/books/:id` and `GET`/`PUT /reading/books/:id/audio/:chapter/:segment` pass books and audio on without reading them, because parsing a novel takes more than the 10 ms of CPU a request gets. The app checks them.
 - `POST /reading/translate`: Haiku says what a tapped word means in its sentence, in Polish, as the expression it belongs to there; the IPA comes from the lexicon. Nothing is stored.
-- `GET /vocabulary`: the Vocabulary List. `POST /vocabulary` adds a word with its sentence and meaning, `POST /vocabulary/remove` takes one out, `POST /vocabulary/reviews` takes the Learner's own grade (`forgot`, `hard`, `knew`), and FSRS sets when the word comes back.
+- `POST /reading/translate/sentence`: Haiku translates the whole sentence around a tapped word, given the text around it, with a short note in Polish on its hardest expression. Nothing is stored.
+- `GET /vocabulary`: the Vocabulary List. `POST /vocabulary` adds a word with its sentence and meaning, or a whole sentence (`whole: true`) with its translation, `POST /vocabulary/remove` takes one out, `POST /vocabulary/reviews` takes the Learner's own grade (`forgot`, `hard`, `knew`), and FSRS sets when the word comes back.
 - `GET /reading/progress`: the place in each book, reading time and words by day, and the results of checks. `POST /reading/progress`: what was read since the last report, counted once.
 - `POST /reading/questions`: Haiku writes 3 questions about the text just read, each with 4 options. `POST /reading/checks`: the core marks chosen options and Haiku, in one call, the answers in the Learner's own words; the result is stored.
 - `GET /reading/narrators` (`?title=&author=`) and `GET /reading/narrators/:id`: LibriVox recordings of a book, and one with its sections. `POST /reading/books/:id/narrator` (`{ recording, wanted }`) asks for sections to be matched to the text; `GET /reading/books/:id/narrator` says how far that is, and `GET /reading/books/:id/narrator/:chapter` gives a chapter's word times.
