@@ -19,6 +19,12 @@ export interface BookCatalogue {
   epub(gutenbergId: number): Promise<ArrayBuffer | null>;
 }
 
+/**
+ * Gutendex answers a search it has seen lately at once, but a new one can take
+ * about a minute. The app waits a little longer than this, so it is told why.
+ */
+export const CATALOGUE_DEADLINE_MS = 80_000;
+
 /** Largest EPUB passed on to the app. */
 export const MAX_EPUB_BYTES = 15 * 1024 * 1024;
 
@@ -26,10 +32,10 @@ export function createGutenbergCatalogue(fetchFn: typeof fetch = fetch, now: () 
   const headers = { Accept: "application/json", "User-Agent": "pronunciation-trainer-worker" };
   return {
     async search(query) {
-      const url = new URL("https://gutendex.com/books");
+      const url = new URL("https://gutendex.com/books/");
       url.searchParams.set("search", query);
       url.searchParams.set("languages", "en");
-      const res = await fetchFn(url, { headers });
+      const res = await fetchFn(url, { headers, signal: AbortSignal.timeout(CATALOGUE_DEADLINE_MS) });
       if (!res.ok) throw new Error(`Gutendex search: HTTP ${res.status}`);
       const body = (await res.json()) as { results?: unknown };
       return (Array.isArray(body.results) ? body.results : []).flatMap((raw) => {
@@ -55,6 +61,7 @@ export function createGutenbergCatalogue(fetchFn: typeof fetch = fetch, now: () 
       const res = await fetchFn(`https://www.gutenberg.org/ebooks/${id}.epub3.images`, {
         headers: { "User-Agent": "pronunciation-trainer-worker" },
         redirect: "follow",
+        signal: AbortSignal.timeout(CATALOGUE_DEADLINE_MS),
       });
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`Gutenberg EPUB ${id}: HTTP ${res.status}`);

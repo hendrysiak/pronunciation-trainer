@@ -32,10 +32,22 @@ export type ApiResult<T> =
   | { kind: "ok"; value: T }
   | { kind: "signed-out" }
   | { kind: "unreachable" }
+  /** No full answer in time. */
+  | { kind: "timeout" }
   | { kind: "not-found" }
   | { kind: "error"; status: number; error: string | null };
 
 type Fetch = typeof fetch;
+
+/** How long the app waits for a whole answer. */
+const WAIT_MS = 45_000;
+/** For Gutenberg's catalogue and books: a little longer than the server waits (CATALOGUE_DEADLINE_MS). */
+const CATALOGUE_WAIT_MS = 90_000;
+/** For sending a whole book from a phone. */
+const UPLOAD_WAIT_MS = 120_000;
+
+/** What went wrong when a request or the reading of its answer threw. */
+const failed = (error: unknown): { kind: "timeout" | "unreachable" } => ({ kind: error instanceof DOMException && error.name === "TimeoutError" ? "timeout" : "unreachable" });
 
 /** The Reading Room endpoints of the Worker for books, audio and narrators. Every call carries the Access cookie. */
 export function readingApi(apiUrl: string, fetchFn: Fetch = (...args) => fetch(...args)) {
@@ -44,9 +56,9 @@ export function readingApi(apiUrl: string, fetchFn: Fetch = (...args) => fetch(.
   async function call(path: string, init: RequestInit = {}): Promise<ApiResult<Response>> {
     let res: Response;
     try {
-      res = await fetchFn(new URL(path, base), { credentials: "include", ...init });
-    } catch {
-      return { kind: "unreachable" };
+      res = await fetchFn(new URL(path, base), { credentials: "include", signal: AbortSignal.timeout(WAIT_MS), ...init });
+    } catch (error) {
+      return failed(error);
     }
     if (res.status === 401 || res.status === 403) return { kind: "signed-out" };
     if (res.status === 404) return { kind: "not-found" };
@@ -64,13 +76,16 @@ export function readingApi(apiUrl: string, fetchFn: Fetch = (...args) => fetch(.
     try {
       const value = pick((await res.value.json()) as Record<string, unknown>);
       if (value !== undefined) return { kind: "ok", value };
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException) return failed(error);
       // Not JSON, or not in the right form.
     }
     return { kind: "error", status: res.value.status, error: "unreadable" };
   }
 
-  const sendJson = (method: string, body: unknown): RequestInit => ({
+  const waiting = (ms: number): RequestInit => ({ signal: AbortSignal.timeout(ms) });
+  const sendJson = (method: string, body: unknown, ms = WAIT_MS): RequestInit => ({
+    ...waiting(ms),
     method,
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -79,15 +94,20 @@ export function readingApi(apiUrl: string, fetchFn: Fetch = (...args) => fetch(.
 
   return {
     search: (q: string) =>
-      getJson(`reading/search?q=${encodeURIComponent(q)}`, (b) => (Array.isArray(b.results) ? (b.results as CatalogueBook[]) : undefined)),
+      getJson(`reading/search?q=${encodeURIComponent(q)}`, (b) => (Array.isArray(b.results) ? (b.results as CatalogueBook[]) : undefined), waiting(CATALOGUE_WAIT_MS)),
     async gutenbergEpub(id: number): Promise<ApiResult<Uint8Array>> {
-      const res = await call(`reading/gutenberg/${id}/epub`);
-      return res.kind === "ok" ? { kind: "ok", value: new Uint8Array(await res.value.arrayBuffer()) } : res;
+      const res = await call(`reading/gutenberg/${id}/epub`, waiting(CATALOGUE_WAIT_MS));
+      if (res.kind !== "ok") return res;
+      try {
+        return { kind: "ok", value: new Uint8Array(await res.value.arrayBuffer()) };
+      } catch (error) {
+        return failed(error);
+      }
     },
     books: () => getJson("reading/books", (b) => (Array.isArray(b.books) ? (b.books as BookSummary[]) : undefined)),
     /** Stores the text, then adds the book to the library: the server passes the text on unread. */
     async saveBook(book: Book): Promise<ApiResult<BookSummary>> {
-      const stored = await getJson(bookPath(book.id), () => true, sendJson("PUT", book));
+      const stored = await getJson(bookPath(book.id), () => true, sendJson("PUT", book, UPLOAD_WAIT_MS));
       if (stored.kind !== "ok") return stored;
       return getJson("reading/books", (b) => (typeof b.book === "object" && b.book !== null ? (b.book as BookSummary) : undefined), sendJson("POST", summarizeBook(book)));
     },
