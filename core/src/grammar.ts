@@ -5,6 +5,7 @@ import { PRIORITY_WEIGHT, type Priority } from "./content/catalogue";
 import type { GrammarArea, GrammarCatalogue } from "./content/grammar";
 import { filledSentence, type CheckQuestion, type GrammarCheck } from "./content/grammar-check";
 import type { Turn } from "./conversation";
+import type { GrammarTargetView } from "./grammar-practice";
 import { errorFrequency, profileWindow } from "./error-profile";
 import { dayOf, InvalidSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
@@ -82,6 +83,7 @@ export interface GrammarProfile {
 /** Body of `GET /grammar`, and of the answer to a Grammar Check. */
 export interface GrammarResponse {
   profile: GrammarProfile;
+  targets: GrammarTargetView[];
 }
 
 /** Body of `POST /grammar/analyse`. */
@@ -104,10 +106,10 @@ const MAX_FOLLOWED_UP = 5;
 /** Longer than any answer in the check. */
 const MAX_ANSWER_LENGTH = 100;
 
-/** Case, spaces, a final full stop and the quotes of phone keyboards do not matter. */
-const plainAnswer = (s: string) => s.replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!]$/, "").toLowerCase();
+/** Case, spaces, a final punctuation mark and the quotes of phone keyboards do not matter. */
+const plainAnswer = (s: string) => s.replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]$/, "").toLowerCase();
 
-export function isCorrect(question: CheckQuestion, answer: string): boolean {
+export function isCorrect(question: Pick<CheckQuestion, "answer" | "accept">, answer: string): boolean {
   return [question.answer, ...(question.accept ?? [])].some((right) => plainAnswer(right) === plainAnswer(answer));
 }
 
@@ -345,10 +347,10 @@ function isCounts(value: unknown): value is GrammarCounts {
   );
 }
 
-function isDate(value: unknown): value is string {
+export function isDate(value: unknown): value is string {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

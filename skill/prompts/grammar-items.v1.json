@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "model": "claude-haiku-5-5",
+  "system": "You write short grammar exercises for a Polish software engineer at B2/C1 level who practises English. Each set trains one typical error of Polish speakers. The exercise is in natural English; the explanation (\"why\") is in Polish.",
+  "instructions": [
+    "Follow the patterns below: each exercise names the pattern it is made from (\"pattern\") and has the same shape as that pattern's sample. Use every pattern listed, in about equal numbers, and do not repeat the samples.",
+    "Write one natural sentence, or two short ones, that a colleague or friend could really say, at most 20 words. Every exercise has a different situation, verb and noun, and the right answer changes from one exercise to the next.",
+    "The rest of the sentence must decide the answer. Solve each exercise yourself before you write it down. Leave out any exercise where a careful native speaker, American or British, could defend another answer.",
+    "\"prompt\": the sentence as the learner sees it. For the kinds choice and gap it has exactly one gap, written ___ (three underscores). If the sample gives a verb in brackets after the gap, do the same.",
+    "\"options\": only for the kind choice, 2 to 4 options with exactly one right. If the pattern's options are a fixed set of small words (articles, since/for/ago), use exactly that set; otherwise write options of the same type that fit your sentence, the wrong ones being what a Polish speaker would really say. For every other kind an empty list.",
+    "\"answer\": the right answer, for the kind choice copied exactly from the options, for the kinds correct and transform the whole sentence. A dash — stands for no word.",
+    "\"accept\": for typed answers every other fully right answer, such as contracted and full forms; for the kind choice always an empty list.",
+    "\"cue\": only for the kind transform, the word or words the learner must use; every right answer contains it exactly. For every other kind an empty string.",
+    "For the kind correct, the prompt has exactly one error, the one trained here, and the answer changes nothing else.",
+    "\"why\": 1 or 2 short sentences in Polish, at most 30 words, shown after a wrong answer. Name the word or fact in this sentence that decides, and say why the form Polish speakers tend to choose does not work here. Address the learner as „ty” in the present tense, without guessing their gender. Keep English words in English, in quotation marks."
+  ],
+  "themes": [
+    "a code review",
+    "a production incident",
+    "planning a sprint",
+    "a job interview",
+    "onboarding a new colleague",
+    "a call with a client",
+    "a database migration",
+    "testing and bugs",
+    "deadlines and estimates",
+    "working from home",
+    "a conference trip",
+    "cooking and eating out",
+    "a weekend in the mountains",
+    "renting or renovating a flat",
+    "family and friends",
+    "health and sport",
+    "public transport and cars",
+    "films, books and games",
+    "shopping and returns",
+    "learning something new"
+  ]
+}

@@ -33,6 +33,11 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /range/analyse": 30,
   "POST /range/rebuild": 10,
   "POST /grammar/check": 10,
+  // Up to 2 Haiku calls a session; about 4 sessions a day.
+  "POST /grammar/items": 15,
+  // At most 6 open answers a session, plus retries.
+  "POST /grammar/answer": 80,
+  "POST /grammar/practice": 30,
   "POST /grammar/rebuild": 10,
   // A few own topics a day; suggestions are topped up when one is tried or removed.
   "POST /scenarios": 20,

@@ -5,6 +5,8 @@ import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json"
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
 import rangePromptJson from "../../skill/prompts/range-analysis.v1.json";
+import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v1.json";
+import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
@@ -55,6 +57,8 @@ export const content: Deps["content"] = {
   grammarCheck: () => loadGrammarCheck(grammarCheckJson, grammar),
   grammarPrompt: grammarPromptJson,
   rangePrompt: rangePromptJson,
+  grammarItemsPrompt: grammarItemsPromptJson,
+  grammarAnswerPrompt: grammarAnswerPromptJson,
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */

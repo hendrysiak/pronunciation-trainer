@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { GrammarTextRequest } from "@pronunciation-trainer/core";
+import type { GrammarExercise, GrammarTextRequest } from "@pronunciation-trainer/core";
 import type { ApiResult } from "../src/api";
-import { analyseText, loadGrammar, submitCheck } from "../src/grammar/api";
+import { analyseText, judgeAnswer, loadExercises, loadGrammar, submitCheck, submitGrammarPractice } from "../src/grammar/api";
 import { createGrammarQueue } from "../src/grammar/queue";
 
 const API = "https://api.example.com";
@@ -79,8 +79,8 @@ describe("the grammar API", () => {
         return Response.json(answer);
       }) as typeof fetch;
     const answers = [{ question: "GR1-1", answer: "met" }];
-    expect(await loadGrammar(API, fake({ profile }))).toEqual({ kind: "ok", body: profile });
-    expect(await submitCheck(API, "check-001", answers, fake({ profile }))).toEqual({ kind: "ok", body: profile });
+    expect(await loadGrammar(API, fake({ profile }))).toEqual({ kind: "ok", body: { profile, targets: [] } });
+    expect(await submitCheck(API, "check-001", answers, fake({ profile }))).toEqual({ kind: "ok", body: { profile, targets: [] } });
     expect(await analyseText(API, text("talk-0001"), fake({ analysis: {} }))).toEqual(ok);
     expect(await loadGrammar(API, fake({}))).toMatchObject({ kind: "error", error: "unreadable" });
     expect(calls.slice(0, 3)).toEqual([
@@ -88,5 +88,16 @@ describe("the grammar API", () => {
       ["POST", "/grammar/check", { id: "check-001", answers }],
       ["POST", "/grammar/analyse", text("talk-0001")],
     ]);
+  });
+  it("reads exercises, a verdict and a finished session", async () => {
+    const fake = (answer: unknown) => (async () => Response.json(answer)) as typeof fetch;
+    const exercise = { prompt: "I have met him in 2023." } as GrammarExercise;
+    const session = { id: "session-01", code: "GR1", rung: "correct" as const, answers: [] };
+    expect(await loadExercises(API, "GR1", "correct", fake({ exercises: [exercise] }))).toEqual({ kind: "ok", body: [exercise] });
+    expect(await loadExercises(API, "GR1", "correct", fake({ exercises: [] }))).toMatchObject({ error: "unreadable" });
+    expect(await judgeAnswer(API, "GR1", exercise, "I met him.", fake({ verdict: { correct: true, feedback: "" } }))).toMatchObject({ kind: "ok" });
+    expect(await judgeAnswer(API, "GR1", exercise, "I met him.", fake({ verdict: null }))).toMatchObject({ error: "unreadable" });
+    expect(await submitGrammarPractice(API, session, fake({ session: {}, promotion: null, targets: [] }))).toMatchObject({ kind: "ok" });
+    expect(await submitGrammarPractice(API, session, fake({}))).toMatchObject({ error: "unreadable" });
   });
 });
