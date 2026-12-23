@@ -115,6 +115,20 @@ import {
   type PhraseCheckResponse,
   type PhraseSets,
   type PhrasesResponse,
+  addTelling,
+  bannedWords,
+  isGuessed,
+  markDone,
+  parseExplanation,
+  parseTelling,
+  parseVersions,
+  type GuessCards,
+  type GuessResponse,
+  type LearnerSpeaking,
+  type RegisterResponse,
+  type RetellingTopics,
+  type Situations,
+  type SpeakingResponse,
   type LearnerWords,
   type WordReviewResponse,
   type WordsResponse,
@@ -161,6 +175,7 @@ import { giveFeedback, type TipPrompt } from "./feedback";
 import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, writeGrammarQuestions, type GrammarAnswerPrompt, type GrammarItemsPrompt, type GrammarQuestionsPrompt } from "./grammar";
 import { checkPhrase } from "./phrases";
 import { analyseRange } from "./range";
+import { commentOnTone, guessWord } from "./speaking";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
 import type { RecordingStore } from "./recordings";
@@ -176,7 +191,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -667,6 +682,58 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const phrases = await data.updatePhrases((p) => reviewPhrase(p, deps.content.phraseSets, review, now(deps)));
         return json({ check, phrases } satisfies PhraseCheckResponse, 201);
       }),
+  },
+  "/speaking": {
+    // What the Learner has done of Three Ways, Retelling and Without the Word: dates and the pace of each
+    // telling. The app works out what comes next.
+    GET: (_req, { deps }) => withData(deps, "speaking exercises not read", async (data) => json({ speaking: await data.readSpeaking() } satisfies SpeakingResponse)),
+  },
+  "/stories/tellings": {
+    // The pace of one telling of a story. The recording is an Attempt like any other.
+    POST: (req, { deps }) =>
+      withData(deps, "telling not stored", async (data) => {
+        const telling = await readPractice(req, deps, (body) => parseTelling(body, deps.content.retellingTopics), "invalid_telling");
+        if (telling instanceof Response) return telling;
+        const at = now(deps);
+        const speaking = await data.updateSpeaking((s) => {
+          const stories = addTelling(s.stories, telling, at);
+          return stories === s.stories ? s : { ...s, stories };
+        });
+        return json({ speaking } satisfies SpeakingResponse, 201);
+      }),
+  },
+  "/register/comment": {
+    // Haiku comments on the tone of one message said to a friend, a colleague and a client. No score, and
+    // nothing said is stored here.
+    POST: async (req, { deps }) => {
+      const said = await readPractice(req, deps, (body) => parseVersions(body, deps.content.situations), "invalid_versions");
+      if (said instanceof Response) return said;
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      let comments;
+      try {
+        comments = await commentOnTone({ llm: deps.llm, prompt: deps.content.registerPrompt, ...said, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+      } catch (error) {
+        return llmFailure(error, "comment on tone");
+      }
+      return json({ comments, speaking: await doneNow(deps, "situations", said.situation.id) } satisfies RegisterResponse, 201);
+    },
+  },
+  "/words/guess": {
+    // Haiku guesses the word from the transcript of an explanation; the core finds the words that were not allowed.
+    POST: async (req, { deps }) => {
+      const said = await readPractice(req, deps, (body) => parseExplanation(body, deps.content.guessCards), "invalid_explanation");
+      if (said instanceof Response) return said;
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const { card, transcript } = said;
+      let guess;
+      try {
+        guess = await guessWord({ llm: deps.llm, prompt: deps.content.guessPrompt, card, transcript, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+      } catch (error) {
+        return llmFailure(error, "guess");
+      }
+      const speaking = await doneNow(deps, "cards", card.id);
+      return json({ guess, guessed: isGuessed(guess, card), banned: bannedWords(transcript, card), speaking } satisfies GuessResponse, 201);
+    },
   },
   "/feedback": {
     // A Polish tip on one recording, or a comment on a finished session with a verdict for the
@@ -1159,6 +1226,17 @@ function changeWords<T extends object | string>(req: Request, deps: Deps, parse:
       throw error;
     }
   });
+}
+
+/** Remembers that an exercise was done. Claude has answered by now, so a failure only means that it may come up again soon. */
+async function doneNow(deps: Deps, list: "situations" | "cards", id: string): Promise<LearnerSpeaking | null> {
+  if (!deps.data) return null;
+  try {
+    return await deps.data.updateSpeaking((s) => markDone(s, list, id, now(deps)));
+  } catch (error) {
+    console.warn("data: speaking exercise not marked as done", String(error));
+    return null;
+  }
 }
 
 /** Changes the stored Targets with a round card or its assessment, and answers with where they stand. */

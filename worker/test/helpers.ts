@@ -1,4 +1,4 @@
-import { loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
@@ -6,6 +6,8 @@ import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
 import rangePromptJson from "../../skill/prompts/range-analysis.v1.json";
 import phrasePromptJson from "../../skill/prompts/phrase-check.v1.json";
+import registerPromptJson from "../../skill/prompts/register-comment.v1.json";
+import guessPromptJson from "../../skill/prompts/word-guess.v1.json";
 import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v2.json";
 import grammarQuestionsPromptJson from "../../skill/prompts/grammar-questions.v1.json";
 import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v2.json";
@@ -16,6 +18,9 @@ import grammarJson from "../../content/grammar-catalogue.v1.json";
 import grammarCheckJson from "../../content/grammar-check.v1.json";
 import rangeJson from "../../content/range-catalogue.v1.json";
 import phraseSetsJson from "../../content/phrase-sets.v1.json";
+import situationsJson from "../../content/three-ways.v1.json";
+import retellingTopicsJson from "../../content/retelling-topics.v1.json";
+import guessCardsJson from "../../content/guess-cards.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
 import wordListJson from "../../content/word-list.v1.json";
@@ -62,6 +67,11 @@ export const content: Deps["content"] = {
   rangePrompt: rangePromptJson,
   phraseSets: trustedPhraseSets(phraseSetsJson),
   phrasePrompt: phrasePromptJson,
+  situations: loadSituations(situationsJson),
+  registerPrompt: registerPromptJson,
+  retellingTopics: loadRetellingTopics(retellingTopicsJson),
+  guessCards: loadGuessCards(guessCardsJson),
+  guessPrompt: guessPromptJson,
   grammarItemsPrompt: grammarItemsPromptJson,
   grammarQuestionsPrompt: grammarQuestionsPromptJson,
   grammarAnswerPrompt: grammarAnswerPromptJson,

@@ -45,8 +45,8 @@ describe("ClaudeSpendCounter (Durable Object)", () => {
 
 describe("the prompts", () => {
   it("each use a model with a known price", () => {
-    const { partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt } = content;
-    for (const { model } of [partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt]) expect(claudeCost(model, tokens), model).not.toBeNull();
+    const { partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt } = content;
+    for (const { model } of [partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt]) expect(claudeCost(model, tokens), model).not.toBeNull();
   });
 });
 
