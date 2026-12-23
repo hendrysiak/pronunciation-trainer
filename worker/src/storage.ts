@@ -135,26 +135,18 @@ export async function gitHubFailure(action: string, path: string, res: Response)
   return new Error(`GitHub ${action} ${path}: HTTP ${res.status}${message}`);
 }
 
-/** UTF-8 text to base64 (btoa alone only takes Latin-1). */
+/** UTF-8 text to base64. */
 export function toBase64(text: string): string {
   return bytesToBase64(new TextEncoder().encode(text));
 }
 
 export function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    // apply, not spread: spreading walks an iterator, about five times slower.
-    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]);
-  }
-  return btoa(binary);
+  return bytes.toBase64();
 }
 
-/** GitHub's base64 (wrapped in newlines) to UTF-8 text. */
+/** GitHub's base64 (wrapped in newlines, which the decoder skips) to UTF-8 text. */
 export function fromBase64(b64: string): string {
-  const binary = atob(b64.replace(/\s/g, ""));
-  // A plain loop: Uint8Array.from() with a callback took most of the 10 ms of CPU
-  // a request gets on the free plan, once a day file held a diagnosis.
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
+  // The runtime's own decoder: a loop over the bytes took much of the 10 ms of CPU a
+  // request gets on the free plan, once a day file held a long practice.
+  return new TextDecoder().decode(Uint8Array.fromBase64(b64));
 }

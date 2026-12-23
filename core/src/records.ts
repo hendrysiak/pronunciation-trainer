@@ -167,7 +167,7 @@ export function monthOf(iso: string | Date): string {
 
 // ---- Derived state ----
 
-/** What one day file adds up to. */
+/** What one day file adds up to. Older days keep less of it: see `compactDays`. */
 export interface DaySummary {
   attempts: number;
   /** Seconds of audio scored by Azure. */
@@ -176,13 +176,33 @@ export interface DaySummary {
   lastAt: string;
   /** Errors and opportunities per catalogue item, from the day's natural-speech Attempts only. */
   items: Detections;
+  /**
+   * Ids of the records counted, sorted. Only the newest day has them: its file
+   * still grows, and with them only the lines not counted yet have to be read.
+   */
+  ids?: string[];
 }
 
 /**
+ * Days kept with their examples: the Error Profile's window (PROFILE_WINDOW_DAYS).
+ * Written out, like COUNT_DAYS, because importing it here would load the modules
+ * in an order that leaves other constants undefined; a test compares them.
+ */
+export const EXAMPLE_DAYS = 28;
+/**
+ * Days kept with their error counts: as far back as `errorIsRising` looks, which
+ * is the longest interval between Target Checks and the profile's window before it.
+ */
+export const COUNT_DAYS = 8 * 7 + EXAMPLE_DAYS;
+/** Days kept at all, with their totals (for a streak); older ones are only in the day files. */
+export const KEPT_DAYS = 366;
+
+/**
  * The current state derived from all stored records. Rewritten on every write
- * and always rebuildable from the records with `deriveState`. Each day is
- * summarised from its whole day file, so summarising a day again never counts
- * a record twice. The Error Profile is computed from the days' item counts
+ * and always rebuildable from the records with `deriveState`. A day knows which
+ * records it has counted, so none counts twice. Its size does not grow with the
+ * years: every request reads it, and the free plan gives a request 10 ms of
+ * CPU. The Error Profile is computed from the days' item counts
  * (`errorProfile`). Diagnoses are listed from their own records; Targets
  * and settings are carried over on a rebuild, since they are decisions made
  * over time. Later tickets add schedules.
@@ -192,7 +212,7 @@ export interface LearnerState {
   schemaVersion: typeof SCHEMA_VERSION;
   /** The Error Catalogue version the item counts were detected with; another version means a rebuild. */
   catalogueVersion: number;
-  /** By UTC day, `YYYY-MM-DD`. */
+  /** By UTC day, `YYYY-MM-DD`; the last KEPT_DAYS only. */
   days: Record<string, DaySummary>;
   /** Every Pronunciation Diagnosis, oldest first. */
   diagnoses: DiagnosisSummary[];
@@ -235,7 +255,34 @@ export function summarizeDay(records: readonly AttemptRecord[], catalogue: Catal
   const items = addDetections(
     natural.map((r) => detectErrors(catalogue, r.attempt, r.annotations ? { annotations: r.annotations } : {})),
   );
-  return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt, items };
+  return { attempts: records.length, audioSeconds: round(audioSeconds), lastAt, items, ids: records.map((r) => r.id).sort() };
+}
+
+/**
+ * The days with only what is still used of each, counted back from the newest
+ * one: examples for EXAMPLE_DAYS, error counts for COUNT_DAYS, then the totals up to
+ * KEPT_DAYS. Everything left out is still in the day files. Pure.
+ */
+export function compactDays(days: LearnerState["days"]): LearnerState["days"] {
+  const newest = Object.keys(days).reduce((a, b) => (b > a ? b : a), "");
+  if (newest === "") return days;
+  const before = (n: number) => dayOf(new Date(Date.parse(`${newest}T00:00:00Z`) - n * 86_400_000));
+  const examplesFrom = before(EXAMPLE_DAYS - 1);
+  const countsFrom = before(COUNT_DAYS);
+  const keptFrom = before(KEPT_DAYS - 1);
+  return Object.fromEntries(
+    Object.entries(days).flatMap(([day, summary]) => {
+      if (day < keptFrom) return [];
+      if (day === newest) return [[day, summary]];
+      const { ids: _, ...rest } = summary;
+      if (day >= examplesFrom) return [[day, rest]];
+      return [[day, { ...rest, items: day < countsFrom ? {} : withoutExamples(rest.items) }]];
+    }),
+  );
+}
+
+function withoutExamples(items: Detections): Detections {
+  return Object.fromEntries(Object.entries(items).map(([code, { errors, opportunities }]) => [code, { errors, opportunities, examples: [] }]));
 }
 
 /**
@@ -254,7 +301,31 @@ export function withDay(
   const days = { ...state.days };
   if (records.length === 0) delete days[day];
   else days[day] = summarizeDay(records, catalogue);
-  return { ...state, days };
+  return { ...state, days: compactDays(days) };
+}
+
+/**
+ * The state with new records of a day added to what it has counted. Records it
+ * has already counted are left out. Null when the day does not say which ones
+ * it has counted (stored before that was kept, or no longer the newest day):
+ * then `withDay` counts the whole day file. Pure.
+ */
+export function withRecords(state: LearnerState, day: string, records: readonly AttemptRecord[], catalogue: Catalogue): LearnerState | null {
+  const before = state.days[day];
+  if (!before) return withDay(state, day, records, catalogue);
+  if (!before.ids) return null;
+  const counted = new Set(before.ids);
+  const added = records.filter((r) => !counted.has(r.id));
+  if (added.length === 0) return state;
+  const more = summarizeDay(added, catalogue);
+  const sum: DaySummary = {
+    attempts: before.attempts + more.attempts,
+    audioSeconds: round(before.audioSeconds + more.audioSeconds),
+    lastAt: more.lastAt > before.lastAt ? more.lastAt : before.lastAt,
+    items: addDetections([before.items, more.items]),
+    ids: [...before.ids, ...more.ids!].sort(),
+  };
+  return { ...state, days: compactDays({ ...state.days, [day]: sum }) };
 }
 
 /** The state rebuilt from every stored record, in any order, with what the rebuild carries over. */
@@ -315,6 +386,7 @@ export function parseState(value: unknown, catalogue: Catalogue): LearnerState |
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof d !== "object" || d === null) return null;
     if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
     if (!isDetections(d.items, codes)) return null;
+    if (d.ids !== undefined && !(Array.isArray(d.ids) && d.ids.length === d.attempts && d.ids.every((id) => typeof id === "string"))) return null;
   }
   const carried = carriedFrom(value, catalogue);
   // Completed before results were kept with the diagnosis: a rebuild adds them from the Attempts.

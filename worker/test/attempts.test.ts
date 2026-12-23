@@ -180,7 +180,7 @@ describe("GET /state", () => {
       schemaVersion: 1,
       catalogueVersion: 1,
       // Scoring-test Attempts are not natural speech: no item counts.
-      days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString(), items: {} } },
+      days: { "2026-12-18": { attempts: 2, audioSeconds: 9, lastAt: NOW.toISOString(), items: {}, ids: ["id-1", "id-2"] } },
       // No diagnosis yet, so no Targets.
       diagnoses: [],
       targets: { active: [], demoted: [], consolidating: [], mastered: [], checks: [] },
@@ -257,6 +257,39 @@ describe("GET /state", () => {
     storage.missingFromArchive.add(DAY_FILE);
     await handle(postAttempts({ attempts: [submission] }), deps);
     expect(attemptCount(JSON.parse(storage.files.get("state.json")!.content))).toBe(2);
+  });
+
+  it("counts a record whose state update failed with the next one, and one sent again only once", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [submission], batchId: "batch-one" }), deps);
+    storage.beforeWrite = (path) => {
+      if (path === "state.json") throw new Error("GitHub 502");
+    };
+    const missed = await handle(postAttempts({ attempts: [submission], batchId: "batch-two" }), deps);
+    expect(await missed.json()).toMatchObject({ azureUsage: null });
+    storage.beforeWrite = undefined;
+    for (const batchId of ["batch-one", "batch-three", "batch-three"]) await handle(postAttempts({ attempts: [submission], batchId }), deps);
+    const stored = JSON.parse(storage.files.get("state.json")!.content) as LearnerState;
+    expect(attemptCount(stored)).toBe(3);
+    expect(stored).toEqual(deriveState("learner-1", storedRecords(storage), catalogue));
+  });
+
+  it("takes over a state from before days kept their ids: nothing is lost and the day files stay as they are", async () => {
+    const { storage, deps } = setup();
+    await handle(postAttempts({ attempts: [submission, submission] }), deps);
+    const { ids: _, ...today } = (JSON.parse(storage.files.get("state.json")!.content) as LearnerState).days["2026-12-18"]!;
+    const yesterday = { ...today, attempts: 7, items: { G11: { errors: 1, opportunities: 3, examples: [{ text: "think", expected: "θ", heard: "t", score: 40 }] } } };
+    const old = {
+      ...JSON.parse(storage.files.get("state.json")!.content),
+      days: { "2026-12-17": yesterday, "2026-12-18": today },
+      settings: { thresholds: { G11: 75 }, keepRecordings: false },
+    };
+    storage.put("state.json", `${JSON.stringify(old, null, 2)}\n`);
+    const before = storage.files.get(DAY_FILE)!.content;
+    await handle(postAttempts({ attempts: [submission] }), deps);
+    const stored = JSON.parse(storage.files.get("state.json")!.content) as LearnerState;
+    expect(stored).toEqual({ ...old, days: { "2026-12-17": yesterday, "2026-12-18": { ...today, attempts: 3, audioSeconds: 13.5, ids: ["id-1", "id-2", "id-3"] } } });
+    expect(storage.files.get(DAY_FILE)!.content.startsWith(before)).toBe(true);
   });
 
   it("counts a record another device wrote meanwhile once, even when the state write conflicts", async () => {
