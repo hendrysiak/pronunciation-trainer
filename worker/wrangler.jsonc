@@ -18,6 +18,9 @@
     // Private repo that holds all personal data.
     "DATA_REPO": "hendrysiak/pronunciation-trainer-data"
   },
+  // Keeps the Worker's logs for a few days, with each request's outcome and CPU time, so a failure the
+  // app could only call "the server did not answer" can be looked up afterwards (docs/setup.md, section 8).
+  "observability": { "enabled": true },
   // Workers AI, for Whisper (src/transcriber.ts). The free plan includes 10,000 neurons a day;
   // a diagnosis's Fresh Passage is under a minute of audio, about 50.
   "ai": { "binding": "AI" },

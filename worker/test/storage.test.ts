@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGitHubStorage, toBase64, WriteConflict } from "../src/storage";
+import { bytesToBase64, createGitHubStorage, fromBase64, toBase64, WriteConflict } from "../src/storage";
 import { untar } from "../src/tar";
 
 interface Call {
@@ -137,6 +137,20 @@ function paxRecord(key: string, value: string): string {
   while (String(length).length + rest !== length) length++;
   return `${length}${` ${key}=${value}\n`}`;
 }
+
+describe("base64", () => {
+  it("encodes every byte value, also across the chunks it works in", () => {
+    const bytes = Uint8Array.from({ length: 0x8000 * 2 + 5 }, (_, i) => i % 256);
+    const decoded = atob(bytesToBase64(bytes));
+    expect(decoded.length).toBe(bytes.length);
+    expect(bytes.every((b, i) => decoded.charCodeAt(i) === b)).toBe(true);
+  });
+
+  it("reads back a long text with letters outside Latin-1", () => {
+    const text = "zażółć /θɪŋk/ 🙂\n".repeat(5000);
+    expect(fromBase64(toBase64(text))).toBe(text);
+  });
+});
 
 /** A tar archive good enough for the reader (no checksums). */
 function tar(entries: { path: string; content: string; type?: string }[]): Uint8Array {

@@ -82,3 +82,11 @@ Calendar reminders 2 weeks before each key expires (Anthropic key, GitHub token)
 4. Open the Pages URL, press **Sign in**, then **Try again**: it shows "Signed in as …". If the Pages URL differs from `APP_URL` in `worker/wrangler.jsonc`, change it there and redeploy the Worker.
 
 Known limit: the Access cookie belongs to `workers.dev`, a different site from `github.io`. Browsers that block third-party cookies (Safari, Brave, Firefox strict mode) do not send it, so the app cannot reach the Worker there.
+
+## 8. When the app says the server did not answer
+
+The browser shows the same error for being offline, an expired sign-in and a Worker that was stopped mid-request. The Worker's logs tell them apart: **Workers & Pages → pronunciation-trainer-api → Observability**, at the time of the error. They are kept for a few days ([Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), checked 2026-12-23) and hold no recordings or transcripts.
+
+- Outcome `exceededCpu`: the request used more than the 10 ms of CPU the free plan allows ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
+- Another outcome than `ok`, or a warning: the message says what failed.
+- No entry at all: the request never reached the Worker. The device was offline, or the 24-hour Access sign-in had expired.

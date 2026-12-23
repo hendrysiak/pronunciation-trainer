@@ -119,6 +119,31 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   const sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
   /**
+   * Lines already read, by their text. One request reads the same day file before
+   * and after its write; checking every line again would double its CPU time, and
+   * the free plan gives a request 10 ms. A store lives for one request.
+   */
+  const known = new Map<string, AttemptRecord>();
+
+  /** The records of one day file. A line that does not read is logged and skipped, so one bad line cannot block the rest. */
+  function readLines(path: string, content: string): AttemptRecord[] {
+    return content.split("\n").flatMap((line, i) => {
+      if (line.trim() === "") return [];
+      let record = known.get(line);
+      if (!record) {
+        try {
+          record = parseRecord(JSON.parse(line) as unknown, `${path}:${i + 1}`);
+        } catch (error) {
+          console.warn("data: skipped unreadable record", path, i + 1, String(error));
+          return [];
+        }
+        known.set(line, record);
+      }
+      return [record];
+    });
+  }
+
+  /**
    * Read, change, write with the SHA. If someone else wrote in between, wait,
    * read again and redo the change once; a second conflict is an error.
    */
@@ -384,19 +409,6 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       return storage.write(diagnosisPath(record.id), `${JSON.stringify(record, null, 2)}\n`, sha, message);
     },
   };
-}
-
-/** The records of one day file. A line that does not read is logged and skipped, so one bad line cannot block the rest. */
-function readLines(path: string, content: string): AttemptRecord[] {
-  return content.split("\n").flatMap((line, i) => {
-    if (line.trim() === "") return [];
-    try {
-      return [parseRecord(JSON.parse(line) as unknown, `${path}:${i + 1}`)];
-    } catch (error) {
-      console.warn("data: skipped unreadable record", path, i + 1, String(error));
-      return [];
-    }
-  });
 }
 
 function serialise(state: LearnerState): string {
