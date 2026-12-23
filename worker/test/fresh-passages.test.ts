@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRecord, type DiagnosisResponse, type FreshPassage } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
-import { attemptsPath, createDataStore, diagnosisPath, freshPassagePath } from "../src/data-store";
+import { attemptsPath, createDataStore, diagnosisPath, FRESH_INDEX, freshPassagePath, INDEX_STEP } from "../src/data-store";
 import { LlmError, type Llm } from "../src/llm";
 import { API, asOwner, baseDeps, catalogue, config, content, fakeLlm, MemoryStorage } from "./helpers";
 
@@ -68,6 +68,33 @@ describe("POST /passages/fresh", () => {
     const again = await handle(postFresh(), deps);
     expect(again.status).toBe(502);
     expect(await again.json()).toMatchObject({ problems: ["This text was used before."] });
+  });
+
+  it("reads the index, not the stored passages or the whole repo", async () => {
+    const { storage, deps } = setup(fakeLlm([good]));
+    expect((await handle(postFresh(), deps)).status).toBe(201);
+    const reads: string[] = [];
+    const read = storage.read.bind(storage);
+    storage.read = async (path) => (reads.push(path), read(path));
+    storage.list = storage.readFolder = async () => {
+      throw new Error("listed");
+    };
+    expect((await handle(postFresh(), deps)).status).toBe(502);
+    expect(reads).toEqual([FRESH_INDEX]);
+  });
+
+  it("makes the index from passages stored before there was one, a few at a time", async () => {
+    const { storage, deps } = setup(fakeLlm([good]));
+    await handle(postFresh(), deps);
+    const [passage] = [...storage.files].filter(([path]) => path.startsWith("passages/fresh/")).map(([, f]) => JSON.parse(f.content) as FreshPassage);
+    storage.files.clear();
+    const old = Array.from({ length: INDEX_STEP + 2 }, (_, i) => ({ ...passage!, id: `old-${i}`, chunks: [{ text: `Old text number ${"x".repeat(i + 1)}.`, annotations: [] }] }));
+    for (const p of old) storage.put(freshPassagePath(p.id), JSON.stringify(p));
+    expect((await handle(postFresh(), deps)).status).toBe(201);
+    expect(JSON.parse(storage.files.get(FRESH_INDEX)!.content)).toMatchObject({ unread: ["old-15.json", "old-16.json"] });
+    // The new one is known, and the rest are read at the next one.
+    expect((await handle(postFresh(), deps)).status).toBe(502);
+    expect((await deps.data!.freshFingerprints()).size).toBe(old.length + 1);
   });
 
   it("is 503 without the Claude key and 502 when Claude fails", async () => {

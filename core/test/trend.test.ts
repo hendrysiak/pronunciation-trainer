@@ -177,12 +177,12 @@ describe("a stored opt-out from kept recordings", () => {
 });
 
 describe("a stored state from before results were kept", () => {
-  it("is rebuilt, so old diagnoses get their results", () => {
+  it("has its old diagnoses measured again", () => {
     const { results: _, answers: __, ...old } = diagnosis("2026-12-20", {});
     const state = emptyState("l", catalogue);
-    expect(parseState({ ...state, diagnoses: [old] }, catalogue)).toBeNull();
-    expect(parseState({ ...state, diagnoses: [{ ...old, completedAt: null }] }, catalogue)).not.toBeNull();
-    expect(parseState({ ...state, diagnoses: [diagnosis("2026-12-20", { [G1]: c(1, 5) })] }, catalogue)).not.toBeNull();
+    expect(parseState({ ...state, diagnoses: [old] }, catalogue)!.recount).toMatchObject({ days: [], diagnoses: [old.id] });
+    expect(parseState({ ...state, diagnoses: [{ ...old, completedAt: null }] }, catalogue)!.recount).toBeUndefined();
+    expect(parseState({ ...state, diagnoses: [diagnosis("2026-12-20", { [G1]: c(1, 5) })] }, catalogue)!.recount).toBeUndefined();
   });
 });
 

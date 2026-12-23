@@ -324,7 +324,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     GET: async (_req, { deps }) => {
       if (!deps.data) return json({ error: "storage_not_configured" }, 503);
       try {
-        const state = await deps.data.readState();
+        // The app asks again while `state.recount` is there: each request counts a little more.
+        const state = await deps.data.recount();
         return json(stateBody(state, deps));
       } catch (error) {
         console.warn("data: state not read", String(error));
@@ -1264,7 +1265,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const isDone = (n: number) => Object.hasOwn(done, n) && done[n]!.error === undefined;
         const asked = new Set([...(same ? before.wanted.filter((n) => !Object.hasOwn(done, n)) : []), ...choice.wanted]);
         const wanted = sections.map((s) => s.number).filter((n) => asked.has(n) && !isDone(n));
-        if (wanted.length === 0) return json({ request: before, status } satisfies NarratorResponse);
+        if (!wanted.some((n) => choice.wanted.includes(n))) return json({ request: before, status } satisfies NarratorResponse);
         const request = { recording, title, readers, sections, wanted, requestedAt: now(deps).toISOString() };
         await reading.requestNarrator(params.id!, request);
         return json({ request, status } satisfies NarratorResponse, 201);

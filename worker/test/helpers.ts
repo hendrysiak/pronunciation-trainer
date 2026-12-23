@@ -165,6 +165,13 @@ export class MemoryStorage implements Storage {
     return this.put(path, typeof content === "string" ? content : new TextDecoder().decode(content));
   }
 
+  async list(folder: string): Promise<string[]> {
+    const prefix = `${folder}/`;
+    return [...this.files.keys()].flatMap((path) =>
+      path.startsWith(prefix) && !path.slice(prefix.length).includes("/") && !this.missingFromArchive.has(path) ? [path.slice(prefix.length)] : [],
+    );
+  }
+
   async readFolder(folder: string): Promise<{ path: string; content: string }[]> {
     const prefix = `${folder}/`;
     return [...this.files].flatMap(([path, file]) =>
