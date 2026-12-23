@@ -1,4 +1,45 @@
 import {
+  addExternal,
+  addSpeaking,
+  addStage,
+  addWriting,
+  answerStage,
+  applyReportGrammarTargets,
+  applyReportTargets,
+  AuditConflict,
+  auditView,
+  comparedDiagnoses,
+  completeAudit,
+  effectiveness,
+  effectivenessDue,
+  efSetDue,
+  isExpired,
+  lastCompleted,
+  linkDiagnosis,
+  newAudit,
+  nextAudit,
+  parseExternal,
+  parseSpeakingTask,
+  parseStageAnswers,
+  parseStageRequest,
+  parseThreshold,
+  parseWritingTask,
+  probeDone,
+  probeGrammarCounts,
+  pronunciationLevels,
+  reportChoices,
+  reportFacts,
+  requireAllParts,
+  requireOpen,
+  stageToAsk,
+  unfinishedAudit,
+  withAudit,
+  withReport,
+  type AuditRecord,
+  type AuditResponse,
+  type AuditsResponse,
+  type AuditTasks,
+  type Rubrics,
   type ClaudeSpend,
   dayOf,
   countedGrammarSession,
@@ -179,6 +220,7 @@ import { giveFeedback, type TipPrompt } from "./feedback";
 import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, writeGrammarQuestions, type GrammarAnswerPrompt, type GrammarItemsPrompt, type GrammarQuestionsPrompt } from "./grammar";
 import { checkPhrase } from "./phrases";
 import { analyseRange } from "./range";
+import { scoreSpeaking, scoreWriting, writeProbeStage, writeReport, type AuditPrompts } from "./audit";
 import { commentOnTone, guessWord } from "./speaking";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
@@ -195,7 +237,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; auditTasks: AuditTasks; rubrics: Rubrics; auditPrompts: AuditPrompts };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -323,7 +365,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   },
   "/diagnoses": {
     // Resumes today's unfinished diagnosis (200) or starts a new one (201).
-    POST: (_req, { deps }) =>
+    // With `?words=all`, for a Skills Audit, a new one says the whole Word List.
+    POST: (req, { deps }) =>
       withData(deps, "diagnosis not started", async (data) => {
         const at = now(deps);
         const { passage, wordList, topics } = deps.content;
@@ -344,7 +387,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         });
         const stored = await storedRecordings(deps, state);
         const keepRecording = recordingSlot(state, new Set(stored), at);
-        const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed, keepRecording });
+        const plan = planDiagnosis({ passage, fresh, wordList, topics, targets: state.targets, completed, keepRecording, allWords: new URL(req.url).searchParams.get("words") === "all" });
         const record = newDiagnosis(plan, {
           id,
           learnerId: deps.config.learnerId,
@@ -1209,11 +1252,239 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         return json({ stored: true }, 201);
       }),
   },
+  "/audit": {
+    // The Skills Audit in progress, when the next one is due and the latest levels.
+    GET: (_req, { deps }) =>
+      withData(deps, "audit not read", async (data) => {
+        const at = now(deps);
+        const audits = await data.readAudits();
+        const open = unfinishedAudit(audits);
+        const record = open && (await withLinkedDiagnosis(data, open.id));
+        return json({
+          current: record && auditView(record, at),
+          last: lastCompleted(audits),
+          next: nextAudit(audits, at),
+          external: audits.external,
+          efSetDue: efSetDue(audits, at),
+        } satisfies AuditsResponse);
+      }),
+  },
+  "/audits": {
+    // Goes on with the unfinished audit (200) unless its week is over; else starts a new one (201).
+    POST: (_req, { deps }) =>
+      withData(deps, "audit not started", async (data) => {
+        const at = now(deps);
+        const audits = await data.readAudits();
+        const open = unfinishedAudit(audits);
+        const found = open && (await data.readAudit(open.id));
+        if (found && !isExpired(found, at)) return auditBody(found, deps);
+        const record = newAudit(deps.content.auditTasks, { id: newId(deps), learnerId: deps.config.learnerId, earlier: audits.audits.length, now: at });
+        // The record first: one that is not listed costs nothing, a listed one must exist.
+        await data.createAudit(record);
+        await data.updateAudits((a) => withAudit(a, record));
+        return auditBody(record, deps, 201);
+      }),
+  },
+  "/audits/external": {
+    // The result of a test taken elsewhere (EF SET, Vocabulary Size Test), entered by hand.
+    POST: (req, { deps }) =>
+      withData(deps, "test result not stored", async (data) => {
+        const result = await readPractice(req, deps, parseExternal, "invalid_result");
+        if (result instanceof Response) return result;
+        const at = now(deps);
+        const audits = await data.updateAudits((a) => addExternal(a, result, at));
+        return json({ external: audits.external, efSetDue: efSetDue(audits, at) } satisfies Pick<AuditsResponse, "external" | "efSetDue">, 201);
+      }),
+  },
+  "/audits/:id": {
+    GET: (_req, { deps, params }) =>
+      withData(deps, "audit not read", async (data) => {
+        const record = await data.readAudit(params.id!);
+        return record ? auditBody(record, deps) : json({ error: "not_found" }, 404);
+      }),
+  },
+  "/audits/:id/speaking": {
+    // Sonnet judges one speaking task from its transcript; pronunciation comes from Azure's scores.
+    POST: (req, { deps, params }) =>
+      auditTask(req, deps, params.id!, parseSpeakingTask, async (record, said, { data, llm }) => {
+        if (record.speaking.some((s) => s.kind === said.kind)) return record;
+        requireOpen(record, "A", now(deps));
+        const { rubrics, auditPrompts } = deps.content;
+        const prompt = auditPrompts.speaking;
+        const task = record.tasks.speaking.find((t) => t.kind === said.kind)!;
+        const criteria = await scoreSpeaking({ llm, prompt, rubric: rubrics.speaking, task, said, signal: AbortSignal.timeout(AUDIT_DEADLINE_MS) });
+        const at = now(deps);
+        const pronunciation = pronunciationLevels(said.scores);
+        const result = { ...said, taskId: task.id, at: at.toISOString(), criteria, pronunciation, promptVersion: prompt.version, rubricVersion: rubrics.speaking.version, model: prompt.model };
+        return data.updateAudit(record.id, (r) => addSpeaking(r, result, at));
+      }),
+  },
+  "/audits/:id/probes": {
+    // The next set of questions of a probe, at the level the answers so far lead to.
+    POST: (req, { deps, params }) =>
+      auditTask(req, deps, params.id!, parseStageRequest, async (record, { skill, stage }, { data, llm }) => {
+        const level = stageToAsk(record, skill, stage, now(deps));
+        if (!level) return record;
+        const { rubrics, auditPrompts, grammar } = deps.content;
+        const signal = AbortSignal.timeout(AUDIT_DEADLINE_MS);
+        const set = await writeProbeStage({ llm, prompts: auditPrompts, rubric: rubrics.probes, catalogue: grammar, skill, level, earlier: record.probes[skill], now: now(deps), signal });
+        return data.updateAudit(record.id, (r) => addStage(r, skill, stage, set, now(deps)));
+      }),
+  },
+  "/audits/:id/answers": {
+    POST: (req, { deps, params }) =>
+      withData(deps, "audit answers not stored", async (data) => {
+        const body = await readPractice(req, deps, parseStageAnswers, "invalid_answers");
+        if (body instanceof Response) return body;
+        const { skill, stage, answers } = body;
+        return auditConflicts(async () => {
+          const record = await data.updateAudit(params.id!, (r) => answerStage(r, skill, stage, answers, now(deps)));
+          if (!record) return json({ error: "not_found" }, 404);
+          // Also when they were answered before: the earlier try may have failed after the answers were stored.
+          if (skill === "grammar" && probeDone(record, skill)) await saveProbeGrammar(deps, data, record);
+          return auditBody(record, deps, 201);
+        }, "invalid_answers");
+      }),
+  },
+  "/audits/:id/writing": {
+    POST: (req, { deps, params }) =>
+      auditTask(req, deps, params.id!, parseWritingTask, async (record, text, { data, llm }) => {
+        if (record.writing) return record;
+        requireOpen(record, "C", now(deps));
+        const { rubrics, auditPrompts } = deps.content;
+        const prompt = auditPrompts.writing;
+        const task = record.tasks.writing;
+        const score = await scoreWriting({ llm, prompt, rubric: rubrics.writing, task, text, signal: AbortSignal.timeout(AUDIT_DEADLINE_MS) });
+        const at = now(deps);
+        const result = { taskId: task.id, at: at.toISOString(), text, ...score, promptVersion: prompt.version, rubricVersion: rubrics.writing.version, model: prompt.model };
+        return data.updateAudit(record.id, (r) => addWriting(r, result, at));
+      }),
+  },
+  "/audits/:id/report": {
+    // Sonnet writes the report from what the core counted; its Targets go into the queue. The report
+    // is stored first, so that asking again after a failure only applies it.
+    POST: (_req, { deps, params }) =>
+      withData(deps, "audit report not stored", async (data) => {
+        const found = await data.readAudit(params.id!);
+        if (!found) return json({ error: "not_found" }, 404);
+        return auditConflicts(async () => {
+          const record = found.report ? found : await reportedAudit(deps, data, found);
+          if (record instanceof Response) return record;
+          await applyReport(deps, data, record);
+          return auditBody(record, deps, 201);
+        });
+      }),
+  },
+  "/thresholds": {
+    // The Learner takes over a promotion threshold, for example one an audit proposed.
+    POST: (req, { deps }) =>
+      withData(deps, "threshold not stored", async (data) => {
+        const change = await readPractice(req, deps, parseThreshold, "invalid_threshold");
+        if (change instanceof Response) return change;
+        const { settings } = await data.updateState((s) => ({ ...s, settings: { ...s.settings, thresholds: { ...s.settings.thresholds, [change.code]: change.threshold } } }));
+        return json({ settings } satisfies SettingsResponse, 201);
+      }),
+  },
   // Opened as a page: Access signs the owner in on the way, then we go back to the app.
   "/login": {
     GET: (_req, { deps }) => Response.redirect(deps.config.appUrl.href, 302),
   },
 };
+
+/** The audit with its diagnosis linked as soon as one is completed. */
+async function withLinkedDiagnosis(data: DataStore, id: string): Promise<AuditRecord | null> {
+  const record = await data.readAudit(id);
+  if (!record || record.diagnosisId !== null) return record;
+  const { diagnoses } = await data.readState();
+  return linkDiagnosis(record, diagnoses) === record ? record : data.updateAudit(id, (r) => linkDiagnosis(r, diagnoses));
+}
+
+function auditBody(record: AuditRecord, deps: Deps, status = 200): Response {
+  return json({ audit: auditView(record, now(deps)) } satisfies AuditResponse, status);
+}
+
+/** Runs a step of an audit; one that is not allowed now is a 409. */
+async function auditConflicts(run: () => Promise<Response>, invalid = "invalid_task"): Promise<Response> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof AuditConflict) return json({ error: "audit_conflict", details: error.message }, 409);
+    if (error instanceof InvalidSubmission) return json({ error: invalid, details: error.message }, 400);
+    throw error;
+  }
+}
+
+/** A task of an audit that Claude writes or judges: reads the body and the audit, and answers with the audit after `run`. */
+async function auditTask<T extends object | string>(
+  req: Request,
+  deps: Deps,
+  id: string,
+  parse: (body: unknown) => T,
+  run: (record: AuditRecord, task: T, on: { data: DataStore; llm: Llm }) => Promise<AuditRecord | null>,
+): Promise<Response> {
+  return withData(deps, "audit task not stored", async (data) => {
+    const { llm } = deps;
+    if (!llm) return json({ error: "llm_not_configured" }, 503);
+    const task = await readPractice(req, deps, parse, "invalid_task");
+    if (task instanceof Response) return task;
+    const record = await withLinkedDiagnosis(data, id);
+    if (!record) return json({ error: "not_found" }, 404);
+    return auditConflicts(async () => {
+      try {
+        const next = await run(record, task, { data, llm });
+        return next ? auditBody(next, deps, 201) : json({ error: "not_found" }, 404);
+      } catch (error) {
+        if (error instanceof LlmError) return llmFailure(error, "audit task");
+        throw error;
+      }
+    });
+  });
+}
+
+/** The grammar questions of an audit count for the Grammar Profile, once: the day is the one of the last answers. */
+async function saveProbeGrammar(deps: Deps, data: DataStore, record: AuditRecord): Promise<void> {
+  const stages = record.probes.grammar;
+  const items = probeGrammarCounts(stages);
+  if (Object.keys(items).length === 0) return;
+  await data.saveGrammarRecord({ ...grammarMeta(deps, `${record.id}-grammar`), createdAt: stages.at(-1)!.answeredAt!, source: "audit", items });
+}
+
+/** The audit with a new report, stored; a Response when there can be none now. */
+async function reportedAudit(deps: Deps, data: DataStore, record: AuditRecord): Promise<AuditRecord | Response> {
+  requireAllParts(record);
+  if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+  // While days or diagnoses are being counted again, the numbers would be too low; each request counts a little more.
+  const state = await data.recount();
+  if (state.recount) return json({ error: "still_counting" }, 409);
+  const at = now(deps);
+  const { catalogue } = deps;
+  const [audits, grammarDays, grammarTargets] = await Promise.all([data.readAudits(), data.readGrammar(), data.readGrammarTargets()]);
+  const compared = effectivenessDue(catalogue, state.diagnoses) ? comparedDiagnoses(catalogue, state.diagnoses) : null;
+  const freeSpeech = compared ? await data.freeSpeechCounts([...compared.baseline, compared.latest]) : {};
+  const profile = errorProfile(catalogue, state, at);
+  const grammar = grammarProfile(deps.content.grammar, grammarDays, at);
+  const facts = reportFacts({ record, audits, profile, grammar, effectiveness: effectiveness({ catalogue, diagnoses: state.diagnoses, freeSpeech, targets: state.targets }), reading: null });
+  const choices = reportChoices({ catalogue, profile, targets: state.targets, settings: state.settings, grammar, grammarTargets, now: at });
+  const prompt = deps.content.auditPrompts.report;
+  try {
+    const text = await writeReport({ llm: deps.llm, prompt, facts, choices, signal: AbortSignal.timeout(AUDIT_DEADLINE_MS) });
+    const report = { ...facts, at: at.toISOString(), promptVersion: prompt.version, model: prompt.model, text };
+    return (await data.updateAudit(record.id, (r) => withReport(r, report, at))) ?? json({ error: "not_found" }, 404);
+  } catch (error) {
+    if (error instanceof LlmError) return llmFailure(error, "audit report");
+    throw error;
+  }
+}
+
+/** Puts the report's Targets into the queue and marks the audit as completed; a completed one is left alone, so old Targets never come back. */
+async function applyReport(deps: Deps, data: DataStore, { id, createdAt, report }: AuditRecord): Promise<void> {
+  if ((await data.readAudits()).audits.some((a) => a.id === id && a.completedAt !== null)) return;
+  const at = now(deps);
+  await data.updateState((s) => ({ ...s, targets: applyReportTargets(s.targets, report!) }));
+  const grammar = grammarProfile(deps.content.grammar, await data.readGrammar(), at);
+  await data.updateGrammarTargets((t) => applyReportGrammarTargets(t, report!, grammar, at));
+  await data.updateAudits((a) => completeAudit(withAudit(a, { id, createdAt }), id, report!.levels, at));
+}
 
 /** The body of a practice request, read with its parser; a Response when it is refused. */
 async function readPractice<T extends object | string>(req: Request, deps: Deps, parse: (body: unknown, catalogue: Catalogue) => T, invalid = "invalid_session"): Promise<T | Response> {
@@ -1436,6 +1707,9 @@ const LLM_DEADLINE_MS = 20_000;
 
 /** A whole conversation takes longer to go through, and the Learner can go on meanwhile. */
 const ANALYSIS_DEADLINE_MS = 60_000;
+
+/** Questions, scores and the report of an audit; the app waits, and phones give a request up after 60 s. */
+const AUDIT_DEADLINE_MS = 55_000;
 
 /** A set of exercises, with a second try; meanwhile the Learner reads the explanation. */
 const GRAMMAR_ITEMS_DEADLINE_MS = 45_000;

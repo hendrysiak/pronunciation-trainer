@@ -1,4 +1,4 @@
-import { loadBehaviours, loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadAuditTasks, loadBehaviours, loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadRubrics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v3.json";
@@ -11,6 +11,15 @@ import guessPromptJson from "../../skill/prompts/word-guess.v1.json";
 import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v2.json";
 import grammarQuestionsPromptJson from "../../skill/prompts/grammar-questions.v1.json";
 import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v2.json";
+import auditItemsPromptJson from "../../skill/prompts/audit-items.v1.json";
+import auditCheckPromptJson from "../../skill/prompts/audit-check.v1.json";
+import auditSpeakingPromptJson from "../../skill/prompts/audit-speaking.v1.json";
+import auditWritingPromptJson from "../../skill/prompts/audit-writing.v1.json";
+import auditReportPromptJson from "../../skill/prompts/audit-report.v1.json";
+import speakingRubricJson from "../../skill/rubrics/speaking.v1.json";
+import writingRubricJson from "../../skill/rubrics/writing.v1.json";
+import probeRubricJson from "../../skill/rubrics/probes.v1.json";
+import auditTasksJson from "../../content/audit-tasks.v1.json";
 import behavioursJson from "../../content/partner-behaviours.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
@@ -77,6 +86,9 @@ export const content: Deps["content"] = {
   grammarItemsPrompt: grammarItemsPromptJson,
   grammarQuestionsPrompt: grammarQuestionsPromptJson,
   grammarAnswerPrompt: grammarAnswerPromptJson,
+  auditTasks: loadAuditTasks(auditTasksJson),
+  rubrics: loadRubrics({ speaking: speakingRubricJson, writing: writingRubricJson, probes: probeRubricJson }),
+  auditPrompts: { items: auditItemsPromptJson, check: auditCheckPromptJson, speaking: auditSpeakingPromptJson, writing: auditWritingPromptJson, report: auditReportPromptJson },
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */

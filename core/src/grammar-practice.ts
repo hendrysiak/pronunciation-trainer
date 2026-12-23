@@ -60,6 +60,8 @@ export interface LearnerGrammarTargets extends ParkedLists {
   active: ActiveGrammarTarget[];
   /** Finished the written rungs before there were spoken ones; they go on as soon as there is a free place. */
   waiting: ActiveGrammarTarget[];
+  /** Codes a Skills Audit chose, which wait for a free place. Missing when there are none. */
+  queued?: string[];
 }
 
 export interface GrammarTargetView {
@@ -89,7 +91,7 @@ export function noGrammarTargets(learnerId: string): LearnerGrammarTargets {
 
 /**
  * Fills the free places: first with Targets that failed a check, then with
- * those that wait on their rung, then from the Grammar Profile (the items with
+ * those that wait on their rung, then those a Skills Audit chose, then from the Grammar Profile (the items with
  * enough data and at least one error, by priority × frequency; none when it is
  * null). The same object when there is nothing to add. Pure.
  */
@@ -100,19 +102,33 @@ export function selectGrammarTargets(targets: LearnerGrammarTargets, profile: Gr
   const back = demoted.slice(0, free);
   const resumed = waiting.slice(0, free - back.length);
   const taken = new Set([...active, ...waiting, ...demoted, ...consolidating, ...mastered].map((t) => t.code));
-  const fresh = (profile?.entries ?? []).filter((e) => e.weight !== null && e.errors > 0 && !taken.has(e.code)).slice(0, free - back.length - resumed.length);
+  const queued = (targets.queued ?? []).filter((code) => !taken.has(code));
+  const profiled = (profile?.entries ?? []).filter((e) => e.weight !== null && e.errors > 0 && !taken.has(e.code) && !queued.includes(e.code)).map((e) => e.code);
+  const fresh = [...queued, ...profiled].slice(0, free - back.length - resumed.length);
+  const left = queued.filter((code) => !fresh.includes(code));
   if (back.length + resumed.length + fresh.length === 0) return targets;
+  const { queued: _, ...rest } = targets;
   return {
-    ...targets,
+    ...rest,
+    ...(left.length > 0 ? { queued: left } : {}),
     active: [
       ...active,
       ...back.map(({ code }): ActiveGrammarTarget => ({ code, rung: DEMOTED_GRAMMAR_RUNG, since, sessions: [], demoted: true })),
       ...resumed,
-      ...fresh.map(({ code }): ActiveGrammarTarget => ({ code, rung: GRAMMAR_RUNGS[0], since, sessions: [] })),
+      ...fresh.map((code): ActiveGrammarTarget => ({ code, rung: GRAMMAR_RUNGS[0], since, sessions: [] })),
     ],
     demoted: demoted.slice(back.length),
     waiting: waiting.slice(resumed.length),
   };
+}
+
+/** The Grammar Targets with those a Skills Audit chose first in line; one nobody has practised yet gives its place up to them. Pure. */
+export function queueGrammarTargets(targets: LearnerGrammarTargets, chosen: readonly string[]): LearnerGrammarTargets {
+  const active = targets.active.filter((t) => t.sessions.length > 0 || t.demoted || chosen.includes(t.code));
+  const taken = new Set([...active, ...targets.waiting, ...targets.demoted, ...targets.consolidating, ...targets.mastered].map((t) => t.code));
+  const queued = [...new Set([...chosen, ...(targets.queued ?? [])])].filter((code) => !taken.has(code));
+  const { queued: _, ...rest } = targets;
+  return { ...rest, active, ...(queued.length > 0 ? { queued } : {}) };
 }
 
 export function grammarTargetViews(catalogue: GrammarCatalogue, targets: LearnerGrammarTargets): GrammarTargetView[] {
@@ -461,7 +477,10 @@ export function parseGrammarTargets(value: unknown): LearnerGrammarTargets | nul
   // Stored before there were Target Checks: those lists are missing, and start empty.
   const { demoted = [], consolidating = [], mastered = [], checks = [] } = value;
   const parked = parseParked({ demoted, consolidating, mastered, checks }, (code): code is string => typeof code === "string");
-  return parked && ({ ...value, ...parked } as unknown as LearnerGrammarTargets);
+  if (!parked) return null;
+  const { queued, ...rest } = value;
+  const codes = Array.isArray(queued) ? queued.filter((c) => typeof c === "string") : [];
+  return { ...rest, ...parked, ...(codes.length > 0 ? { queued: codes } : {}) } as unknown as LearnerGrammarTargets;
 }
 
 /** The catalogue item a request names. Throws InvalidSubmission. */

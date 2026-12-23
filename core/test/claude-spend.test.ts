@@ -37,6 +37,7 @@ describe("claudeSpend", () => {
         phrases: { calls: 0, usd: 0 },
         register: { calls: 0, usd: 0 },
         guessing: { calls: 0, usd: 0 },
+        audit: { calls: 0, usd: 0 },
       },
     });
   });

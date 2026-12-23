@@ -125,7 +125,7 @@ export type DiagnosisStep = DiagnosisPart | { kind: "questions" } | { kind: "fin
 /**
  * The plan of a new diagnosis. The first diagnosis says every Word List word
  * that is not `reviewOnly`; later ones say those of the active Targets (all of
- * them if there are no Targets yet). Topics are used in turn.
+ * them if there are no Targets yet), unless a Skills Audit asks for all. Topics are used in turn.
  */
 export function planDiagnosis(input: {
   passage: Passage;
@@ -136,14 +136,16 @@ export function planDiagnosis(input: {
   targets: Targets;
   /** Diagnoses completed before this one. */
   completed: number;
+  /** Say every word, whatever the Targets: Part A of a Skills Audit. */
+  allWords?: boolean;
   /** From `recordingSlot`; without a Fresh Passage there is nothing to keep. */
   keepRecording: RecordingSlot | null;
 }): DiagnosisPlan {
-  const { passage, fresh, wordList, topics, targets, completed, keepRecording } = input;
+  const { passage, fresh, wordList, topics, targets, completed, allWords = false, keepRecording } = input;
   const targetCodes = new Set(targets.active.map((t) => t.code));
   const measured = wordList.words.filter((w) => !w.reviewOnly);
   const words =
-    completed === 0 || targetCodes.size === 0
+    allWords || completed === 0 || targetCodes.size === 0
       ? measured
       : measured.filter((w) => w.codes.some((c) => targetCodes.has(c)));
   const wordGroups: string[][] = [];

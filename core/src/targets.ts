@@ -126,6 +126,8 @@ export interface ParkedLists {
 
 export interface Targets extends ParkedLists {
   active: ActiveTarget[];
+  /** Codes a Skills Audit chose, which wait for a free place. Missing when there are none. */
+  queued?: string[];
 }
 
 /** Learner settings kept in the derived state. */
@@ -147,8 +149,8 @@ export function defaultSettings(): Settings {
 /**
  * The Targets after filling the free places in the active set. Active Targets
  * stay as they are. Demoted Targets come back first, at the reading-aloud
- * rung; then new items from the profile by priority × frequency (only items
- * with enough data and at least one error). At most MAX_INDICATIVE_TARGETS of
+ * rung; then those a Skills Audit chose; then new items from the profile by
+ * priority × frequency (only items with enough data and at least one error). At most MAX_INDICATIVE_TARGETS of
  * the active set have an Indicative Measure. Pure: `targets` is not changed.
  */
 export function selectTargets(catalogue: Catalogue, profile: ErrorProfile, targets: Targets, now: Date): Targets {
@@ -171,16 +173,34 @@ export function selectTargets(catalogue: Catalogue, profile: ErrorProfile, targe
     ...targets.consolidating.map((t) => t.code),
     ...targets.mastered.map((t) => t.code),
   ]);
+  const start = (code: string) => active.push({ code, rung: EXERCISE_LADDER[0], since, demoted: false, sessions: [], practised: 0 });
+  const waiting: string[] = [];
+  for (const code of targets.queued ?? []) {
+    if (taken.has(code)) continue;
+    taken.add(code);
+    if (fits(code)) start(code);
+    else waiting.push(code);
+  }
   const candidates = [...profile.hard, ...profile.indicative]
     .filter((e) => e.weight !== null && e.errors > 0 && !taken.has(e.code))
     .sort((a, b) => b.weight! - a.weight!);
-  for (const candidate of candidates) {
-    if (fits(candidate.code)) {
-      active.push({ code: candidate.code, rung: EXERCISE_LADDER[0], since, demoted: false, sessions: [], practised: 0 });
-    }
-  }
+  for (const { code } of candidates) if (fits(code)) start(code);
 
-  return { ...targets, active, demoted };
+  const { queued: _, ...rest } = targets;
+  return { ...rest, active, demoted, ...(waiting.length > 0 ? { queued: waiting } : {}) };
+}
+
+/**
+ * The Targets with those a Skills Audit chose first in line for a free place.
+ * A Target nobody has practised yet gives its place up to them; one in
+ * progress keeps it. Finished or already active ones change nothing. Pure.
+ */
+export function queueTargets(targets: Targets, chosen: readonly string[]): Targets {
+  const active = targets.active.filter((t) => t.practised > 0 || t.open || t.demoted || chosen.includes(t.code));
+  const taken = new Set([...active, ...targets.demoted, ...targets.consolidating, ...targets.mastered].map((t) => t.code));
+  const queued = [...new Set([...chosen, ...(targets.queued ?? [])])].filter((code) => !taken.has(code));
+  const { queued: _, ...rest } = targets;
+  return { ...rest, active, ...(queued.length > 0 ? { queued } : {}) };
 }
 
 /**
@@ -324,7 +344,10 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
     active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessions, practised, ...(open ? { open } : {}) });
   }
   const parked = parseParked(value, known);
-  return parked && { active, ...parked };
+  if (!parked) return null;
+  // Only an order of preference: codes that do not fit are dropped rather than losing every Target.
+  const queued = Array.isArray(value.queued) ? value.queued.filter(known) : [];
+  return { active, ...parked, ...(queued.length > 0 ? { queued } : {}) };
 }
 
 /** Reads the lists outside the active Targets; null if one does not read. `known` tells whether a code may come (once more). */

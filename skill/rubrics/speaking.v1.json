@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "source": "Our own wording, based on the CEFR Companion Volume (2020), the IELTS Speaking band descriptors and the Cambridge C1 Advanced speaking scales",
+  "criteria": {
+    "fluency": {
+      "A2": "Short, separate phrases with long pauses. Ideas are listed or joined only with and, but, because.",
+      "B1": "Keeps going, but pauses to plan and repair, most of all in longer turns. Ideas come in a simple order.",
+      "B2": "Speaks at an even tempo for whole turns with few long pauses. Linking is clear, if sometimes repetitive, and the listener follows without effort.",
+      "C1": "Speaks almost without effort. Pauses are for the idea, not for the words. Longer turns have a clear structure and varied linking.",
+      "C2": "Speaks at length naturally and smoothly, shapes a turn for its effect and works around a difficulty so that the listener hardly notices."
+    },
+    "vocabulary": {
+      "A2": "Enough words for routine needs; gaps stop the message.",
+      "B1": "Enough to talk about work and daily life, with much repetition, general words (thing, do, make) and some word-for-word translation.",
+      "B2": "Good range for work and general topics. Rephrases to fill gaps. Some wrong collocations that do not hinder understanding.",
+      "C1": "Broad range with precise words, idiomatic expressions and phrasal verbs that suit the situation. Rarely searches for a word; only small slips.",
+      "C2": "Very broad range, exact shades of meaning, idiomatic and register-aware throughout."
+    },
+    "grammar": {
+      "A2": "Simple patterns with basic mistakes in most sentences.",
+      "B1": "Common patterns are mostly right; complex sentences are rare or go wrong. Mistakes are frequent but the meaning is clear.",
+      "B2": "Uses complex sentences and several tenses with good control. Mistakes (articles, prepositions, tense choice) occur but do not mislead.",
+      "C1": "Wide range (conditionals, modals about the past, inversion, participle clauses) with high accuracy. Mistakes are rare and hard to spot.",
+      "C2": "Full range used flexibly, with consistent control even when attention is on something else."
+    },
+    "interaction": {
+      "A2": "Answers simple questions; the partner carries the conversation.",
+      "B1": "Starts, keeps up and ends a simple conversation. Reacts to what was said, but develops little and seldom asks.",
+      "B2": "Takes turns naturally, answers the actual question, adds reasons, asks for clarification and defends a view with arguments.",
+      "C1": "Links own points skilfully to the partner's, handles objections and awkward questions, steers the talk towards an outcome.",
+      "C2": "Interacts with ease, picks up hints and attitude, and weaves own contribution into the joint discussion."
+    }
+  }
+}
