@@ -211,7 +211,7 @@ describe("GET /state", () => {
     const { storage, deps } = setup();
     await handle(postAttempts({ attempts: [{ ...submission, activity: "diagnosis" }] }), deps);
     const current = JSON.parse(storage.files.get("state.json")!.content);
-    storage.put("state.json", JSON.stringify({ ...current, catalogueVersion: 0, days: {} }));
+    storage.put("state.json", JSON.stringify({ ...current, catalogueVersion: 0 }));
     const res = await handle(get("/state", asOwner()), deps);
     const body = (await res.json()) as StateResponse;
     expect(body.state).toEqual(current);

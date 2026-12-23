@@ -2,6 +2,7 @@
 //   attempts/YYYY-MM-DD.jsonl  append-only, one AttemptRecord per line, grouped by UTC day
 //   diagnoses/<id>.json        one Pronunciation Diagnosis, updated until it is completed
 //   passages/fresh/<id>.json   one Fresh Passage, written once
+//   passages/fresh-index.json  the words of every Fresh Passage, so that none is used twice
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
 //   range/YYYY-MM-DD.jsonl    append-only, one RangeRecord per line: an analysed conversation, by the day it was held
@@ -34,7 +35,6 @@ import {
   parseRange,
   deriveGrammar,
   deriveRangeProfile,
-  deriveState,
   diagnosisResults,
   diagnosisSummary,
   fingerprint,
@@ -47,7 +47,13 @@ import {
   parseGrammarTargets,
   parseRecord,
   parseState,
-  refreshTargets,
+  refreshCounted,
+  startRecount,
+  isToRecount,
+  withAdded,
+  withDayPart,
+  withDiagnosisCounted,
+  emptyState,
   withDay,
   withDiagnosis,
   withGrammarDay,
@@ -55,6 +61,7 @@ import {
   type AttemptRecord,
   type Catalogue,
   type DiagnosisRecord,
+  type DiagnosisSummary,
   type FreshPassage,
   type GrammarRecord,
   type LearnerGrammar,
@@ -74,6 +81,7 @@ import { WriteConflict, type Storage } from "./storage";
 const ATTEMPTS = "attempts";
 const DIAGNOSES = "diagnoses";
 const FRESH = "passages/fresh";
+export const FRESH_INDEX = "passages/fresh-index.json";
 const FEEDBACK = "feedback";
 const GRAMMAR_DAYS = "grammar";
 const RANGE_DAYS = "range";
@@ -88,13 +96,26 @@ export const SPEAKING = "speaking.json";
 export const PRACTICE_DAYS = "practice-days.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
+/**
+ * How much of the day files one step of a recount reads, in characters, and from how many files:
+ * reading and counting takes most of the 10 ms of CPU a request gets, and a request may call
+ * GitHub at most 50 times.
+ */
+export const RECOUNT_STEP = { characters: 60_000, files: 8 };
+/** Fresh Passages read at once when their index has to be made; the rest have their turn at the next ones. */
+export const INDEX_STEP = 15;
 
 export interface DataStore {
   /** Appends the records to their day files, then updates the state; state is null if only that failed. */
   appendAttempts(records: readonly AttemptRecord[]): Promise<{ state: LearnerState | null }>;
-  /** The stored state; rebuilt from the records (and stored) if there is none yet. */
+  /** The stored state. If it is lost, one with everything still to be counted is stored; `recount` does that. */
   readState(): Promise<LearnerState>;
-  /** Rebuilds the state from every stored record and stores it. */
+  /**
+   * The stored state; if some of it has to be counted again, after one step of
+   * that. A step that cannot be stored is left for the next call.
+   */
+  recount(): Promise<LearnerState>;
+  /** Marks the whole state to be counted again from the records, and does the first step; `recount` does the rest. */
   rebuildState(): Promise<LearnerState>;
   /**
    * Changes the stored state (read, change, write with the SHA, one retry on a
@@ -115,9 +136,9 @@ export interface DataStore {
    * one gets its results, counted from its stored Attempts.
    */
   listDiagnosis(record: DiagnosisRecord): Promise<LearnerState>;
-  /** Fingerprints of every stored Fresh Passage, so none is served twice. */
+  /** Fingerprints of the stored Fresh Passages, so none is served twice. */
   freshFingerprints(): Promise<Set<string>>;
-  /** Stores a new Fresh Passage; it is never rewritten. */
+  /** Stores a new Fresh Passage, first in the index and then itself; it is never rewritten. */
   saveFreshPassage(passage: FreshPassage): Promise<void>;
   readFreshPassage(id: string): Promise<FreshPassage | null>;
   /** Appends a tip to its day file. */
@@ -216,17 +237,18 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
    * The records of one day file, of the lines `wanted` picks. A line that does
    * not read is logged and skipped, so one bad line cannot block the rest.
    * Reading a line takes most of a request's CPU time (the free plan allows
-   * 10 ms), so a caller that needs only a few says which.
+   * 10 ms), so a caller that needs only a few says which. `before` is how many
+   * lines of the file come before `content`.
    */
-  function readLines(path: string, content: string, wanted: (line: string) => boolean = () => true): AttemptRecord[] {
+  function readLines(path: string, content: string, wanted: (line: string) => boolean = () => true, before = 0): AttemptRecord[] {
     return content.split("\n").flatMap((line, i) => {
       if (line.trim() === "" || !wanted(line)) return [];
       let record = known.get(line);
       if (!record) {
         try {
-          record = parseRecord(JSON.parse(line) as unknown, `${path}:${i + 1}`);
+          record = parseRecord(JSON.parse(line) as unknown, `${path}:${before + i + 1}`);
         } catch (error) {
-          console.warn("data: skipped unreadable record", path, i + 1, String(error));
+          console.warn("data: skipped unreadable record", path, before + i + 1, String(error));
           return [];
         }
         known.set(line, record);
@@ -256,23 +278,86 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   }
 
   /**
-   * The state rebuilt from the Attempts and the diagnosis records. Targets and
-   * settings are decisions made over time, not computed from records: they are
-   * carried over from the stored state document `previous`, if it has them.
+   * A state with everything still to be counted, for one that is lost or does
+   * not read. Targets and settings are decisions made over time, not computed from
+   * records: they are carried over from the stored document `previous`, if it has them.
+   * The days in `except` are left out, for a caller that counts them itself.
    */
-  async function rebuilt(previous: string | null): Promise<LearnerState> {
-    const [files, diagnosisFiles] = await Promise.all([storage.readFolder(ATTEMPTS), storage.readFolder(DIAGNOSES)]);
-    const records = files.filter((f) => f.path.endsWith(".jsonl")).flatMap((f) => readLines(f.path, f.content));
-    const diagnoses = diagnosisFiles.flatMap((f) => {
-      const record = f.path.endsWith(".json") ? parseDiagnosis(safeJson(f.content)) : null;
-      if (!record) console.warn("data: skipped unreadable diagnosis", f.path);
-      return record ? [diagnosisSummary(record, resultsOf(record, records))] : [];
-    });
+  async function startedOver(previous: string | null, except: readonly string[] = []): Promise<LearnerState> {
+    const { days, diagnoses } = await recordNames();
     const stored = previous === null ? null : safeJson(previous);
     const carried = carriedFrom(stored, catalogue);
     // The settings are lost, and with them a possible opt-out: keep no recordings until asked to again.
     if (stored === null && diagnoses.length > 0) carried.settings = { ...carried.settings, keepRecordings: false };
-    return refreshTargets(deriveState(learnerId, records, catalogue, { ...carried, diagnoses }), catalogue, now());
+    return startRecount({ ...emptyState(learnerId, catalogue), ...carried }, days.filter((day) => !except.includes(day)), diagnoses);
+  }
+
+  /** The days with Attempts and the ids of the diagnoses, from the names of their files. */
+  async function recordNames() {
+    const [days, diagnoses] = await Promise.all([storage.list(ATTEMPTS), storage.list(DIAGNOSES)]);
+    return {
+      days: days.flatMap((name) => /^(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(name)?.[1] ?? []),
+      diagnoses: diagnoses.flatMap((name) => /^(.+)\.json$/.exec(name)?.[1] ?? []),
+    };
+  }
+
+  /** The state after one step of its recount: one diagnosis, or as much of the next days as RECOUNT_STEP allows. */
+  async function recountStep(state: LearnerState): Promise<LearnerState> {
+    const id = state.recount?.diagnoses[0];
+    if (id !== undefined) return refreshCounted(withDiagnosisCounted(state, id, await countedDiagnosis(state, id)), catalogue, now());
+    let next = state;
+    let room = RECOUNT_STEP.characters;
+    for (let files = 0; files < RECOUNT_STEP.files && room > 0 && next.recount; files++) {
+      const path = attemptsPath(next.recount.days[0]!);
+      const content = (await storage.read(path))?.content ?? "";
+      const before = next.recount.part?.lines ?? 0;
+      const lines = content === "" ? [] : content.split("\n").slice(before);
+      let taken = 0;
+      while (taken < lines.length && room > 0) room -= lines[taken++]!.length + 1;
+      const records = readLines(path, lines.slice(0, taken).join("\n"), undefined, before);
+      next = withDayPart(next, records, taken, taken === lines.length, catalogue);
+    }
+    return refreshCounted(next, catalogue, now());
+  }
+
+  /** A diagnosis from its record, measured from its Attempts; as listed if the record is missing, null if it is not listed either. */
+  async function countedDiagnosis(state: LearnerState, id: string): Promise<DiagnosisSummary | null> {
+    const file = await storage.read(diagnosisPath(id));
+    const record = file ? parseDiagnosis(safeJson(file.content)) : null;
+    if (!record) console.warn("data: diagnosis record missing or unreadable", id);
+    const listed = state.diagnoses.find((d) => d.id === id) ?? null;
+    const summary = record ? withListedWhisper(state, diagnosisSummary(record, null)) : listed;
+    if (!summary || summary.completedAt === null) return summary;
+    return { ...summary, results: await resultsOf(summary) };
+  }
+
+  /** What a completed diagnosis measured. Its Attempts are all in one day file: it can only be continued on the day it started. */
+  async function resultsOf({ id, createdAt }: Pick<DiagnosisSummary, "id" | "createdAt">) {
+    const path = attemptsPath(dayOf(createdAt));
+    const attempts = readLines(path, (await storage.read(path))?.content ?? "", (line) => line.includes(id));
+    return diagnosisResults(attempts.filter((r) => r.diagnosisId === id), catalogue);
+  }
+
+  /** A Whisper check can land while the diagnosis is being completed: the summary with more of them wins. */
+  function withListedWhisper(state: LearnerState, summary: DiagnosisSummary): DiagnosisSummary {
+    const listed = state.diagnoses.find((d) => d.id === summary.id)?.whisper;
+    return listed && listed.words > (summary.whisper?.words ?? 0) ? { ...summary, whisper: listed } : summary;
+  }
+
+  /**
+   * The Fresh Passages used so far. Without an index (it came later than the first
+   * passages) it is made from the passages themselves, INDEX_STEP at a time.
+   */
+  async function freshIndex(content: string | null): Promise<FreshIndex> {
+    const stored = content === null ? null : parseFreshIndex(safeJson(content));
+    const index = stored ?? { used: [], unread: await storage.list(FRESH) };
+    if (index.unread.length === 0) return index;
+    const files = await Promise.all(index.unread.slice(0, INDEX_STEP).map((name) => storage.read(`${FRESH}/${name}`)));
+    const used = files.flatMap((f) => {
+      const p = f && parseFreshPassage(safeJson(f.content));
+      return p ? [fingerprintOf(p)] : [];
+    });
+    return { used: [...new Set([...index.used, ...used])], unread: index.unread.slice(INDEX_STEP) };
   }
 
   /** Nothing can rebuild the library, so one that does not read is an error, never replaced by an empty one. */
@@ -325,7 +410,12 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
 
   /** Exercises without a recording are only in it, so an unreadable file is an error here too. */
   async function practiceDays(content: string | null): Promise<LearnerPracticeDays> {
-    if (content === null) return practiceDaysFromAttempts(await currentState((await storage.read(STATE))?.content ?? null));
+    if (content === null) {
+      const state = await currentState((await storage.read(STATE))?.content ?? null);
+      // Days not counted yet would be missing from the streak for good: the app asks again later.
+      if (state.recount?.days.some((day) => !state.days[day])) throw new Error("the days are still being counted");
+      return practiceDaysFromAttempts(state);
+    }
     const parsed = parsePracticeDays(safeJson(content));
     if (!parsed) throw new Error(`${PRACTICE_DAYS} cannot be read`);
     return parsed;
@@ -359,16 +449,10 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     return next!;
   }
 
-  /** What a completed diagnosis measured; null for an unfinished one. */
-  function resultsOf(diagnosis: DiagnosisRecord, records: readonly AttemptRecord[]) {
-    if (diagnosis.completedAt === null) return null;
-    return diagnosisResults(records.filter((r) => r.diagnosisId === diagnosis.id), catalogue);
-  }
-
-  /** The stored state, or one rebuilt from the records if it does not read. */
-  async function currentState(content: string | null): Promise<LearnerState> {
+  /** The stored state, or one to be counted from the records if it does not read. */
+  async function currentState(content: string | null, except: readonly string[] = []): Promise<LearnerState> {
     const stored = content === null ? null : parseState(safeJson(content), catalogue);
-    return stored ?? (await rebuilt(content));
+    return stored ?? (await startedOver(content, except));
   }
 
   /** The state with every record of a day file counted; only lines it has not counted yet are read. */
@@ -414,14 +498,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         await update(
           STATE,
           async (current) => {
-            // No usable state (also one counted with another catalogue version):
-            // rebuild from the archive, which may lag behind the write just made,
-            // so the days written here are counted on top.
-            let next = await currentState(current);
+            let next = await currentState(current, [...written.keys()]);
             // The day knows which records it has counted. So one whose state update failed
             // is counted now, and one that another device has counted meanwhile is not again.
-            for (const [day, content] of written) next = withDayFile(next, day, content);
-            next = refreshTargets(next, catalogue, now());
+            // A day still to be counted again is left to that.
+            for (const [day, content] of written) {
+              next = isToRecount(next, day) ? withAdded(next, records.length) : withDayFile(next, day, content);
+            }
+            next = refreshCounted(next, catalogue, now());
             state = next;
             return serialise(next);
           },
@@ -438,23 +522,39 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       const file = await storage.read(STATE);
       const stored = file ? parseState(safeJson(file.content), catalogue) : null;
       if (stored) return stored;
-      const state = await rebuilt(file?.content ?? null);
-      // Stored so the next read does not rebuild again; another write may win, which is fine.
-      await storage.write(STATE, serialise(state), file?.sha ?? null, "Rebuild state from attempts").catch((error) =>
-        console.warn("data: rebuilt state not stored", String(error)),
+      const state = await startedOver(file?.content ?? null);
+      // Stored so the next read need not list the records again; another write may win, which is fine.
+      await storage.write(STATE, serialise(state), file?.sha ?? null, "Start the state again from the records").catch((error) =>
+        console.warn("data: state not stored", String(error)),
       );
       return state;
+    },
+
+    async recount() {
+      const file = await storage.read(STATE);
+      const state = await currentState(file?.content ?? null);
+      if (!state.recount && file) return state;
+      try {
+        const next = await recountStep(state);
+        // Written only over the state it was counted from. If that has changed, the step is done again next time.
+        await storage.write(STATE, serialise(next), file?.sha ?? null, "Count the state again from the records");
+        return next;
+      } catch (error) {
+        console.warn("data: recount step not stored", String(error));
+        return state;
+      }
     },
 
     async rebuildState() {
       let state: LearnerState | null = null;
       await update(
         STATE,
-        async (previous) => {
-          state = await rebuilt(previous);
+        async (content) => {
+          const [current, { days, diagnoses }] = await Promise.all([currentState(content), recordNames()]);
+          state = await recountStep(startRecount(current, days, diagnoses));
           return serialise(state);
         },
-        "Rebuild state from attempts",
+        "Count the state again from the records",
       );
       return state!;
     },
@@ -464,7 +564,7 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       await update(
         STATE,
         async (content) => {
-          state = refreshTargets(change(await currentState(content)), catalogue, now());
+          state = refreshCounted(change(await currentState(content)), catalogue, now());
           return serialise(state);
         },
         "Update state",
@@ -495,29 +595,25 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     },
 
     async listDiagnosis(record) {
-      // All of a diagnosis's Attempts are in one day file: it can only be continued on the day it started.
-      const path = attemptsPath(dayOf(record.createdAt));
-      const attempts = record.completedAt === null ? [] : readLines(path, (await storage.read(path))?.content ?? "", (line) => line.includes(record.id));
-      const summary = diagnosisSummary(record, resultsOf(record, attempts));
-      return this.updateState((s) => {
-        // A Whisper check can land while the diagnosis is being completed: the summary with more of them wins.
-        const listed = s.diagnoses.find((d) => d.id === record.id)?.whisper;
-        const whisper = listed && listed.words > (summary.whisper?.words ?? 0) ? listed : summary.whisper;
-        return withDiagnosis(s, { ...summary, whisper });
-      });
+      const summary = diagnosisSummary(record, record.completedAt === null ? null : await resultsOf(record));
+      return this.updateState((s) => withDiagnosis(s, withListedWhisper(s, summary)));
     },
 
     async freshFingerprints() {
-      const files = await storage.readFolder(FRESH);
-      return new Set(
-        files.flatMap((f) => {
-          const p = parseFreshPassage(safeJson(f.content));
-          return p ? [fingerprint(p.chunks.map((c) => c.text).join(" "))] : [];
-        }),
-      );
+      return new Set((await freshIndex((await storage.read(FRESH_INDEX))?.content ?? null)).used);
     },
 
     async saveFreshPassage(passage) {
+      // The index first: a passage listed there but never stored costs nothing, one missing there could come twice.
+      await update(
+        FRESH_INDEX,
+        async (content) => {
+          const { used, unread } = await freshIndex(content);
+          const index: FreshIndex = { used: [...new Set([...used, fingerprintOf(passage)])], unread };
+          return `${JSON.stringify(index)}\n`;
+        },
+        `List Fresh Passage ${passage.id}`,
+      );
       await storage.write(freshPassagePath(passage.id), `${JSON.stringify(passage, null, 2)}\n`, null, `Add Fresh Passage ${passage.id}`);
     },
 
@@ -710,6 +806,24 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       return storage.write(diagnosisPath(record.id), `${JSON.stringify(record, null, 2)}\n`, sha, message);
     },
   };
+}
+
+/** `passages/fresh-index.json`: fingerprints of the Fresh Passages, and files not read into it yet. */
+interface FreshIndex {
+  used: string[];
+  unread: string[];
+}
+
+/** Null if it does not read: then it is made again from the passages. */
+function parseFreshIndex(value: unknown): FreshIndex | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { used, unread } = value as Partial<FreshIndex>;
+  const texts = (list: unknown): list is string[] => Array.isArray(list) && list.every((t) => typeof t === "string");
+  return texts(used) && texts(unread) ? { used, unread } : null;
+}
+
+function fingerprintOf(passage: FreshPassage): string {
+  return fingerprint(passage.chunks.map((c) => c.text).join(" "));
 }
 
 function serialise(state: LearnerState): string {

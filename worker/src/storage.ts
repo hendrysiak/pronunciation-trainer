@@ -17,9 +17,12 @@ export interface Storage {
    * Throws WriteConflict if the file changed since; returns the new SHA.
    */
   write(path: string, content: string, sha: string | null, message: string): Promise<string>;
+  /** The names of the files in a folder; empty if there is none. Reads no file, so it stays cheap as they grow. */
+  list(folder: string): Promise<string[]>;
   /**
    * Every file under a folder (at any depth), with its text; empty if there is
-   * none. Costs a fixed number of requests however many files there are.
+   * none. Costs a fixed number of requests however many files there are, but
+   * downloads the whole repo: only for what is rarely done by hand.
    */
   readFolder(folder: string): Promise<{ path: string; content: string }[]>;
 }
@@ -104,6 +107,21 @@ export function createGitHubStorage(options: GitHubOptions): Storage {
       const newSha = body.content?.sha;
       if (typeof newSha !== "string") throw new Error(`GitHub write ${path}: no SHA in the answer`);
       return newSha;
+    },
+
+    async list(folder) {
+      // The Git tree: up to 100,000 files, where the contents API stops at 1,000.
+      const res = await call(`git/trees/HEAD:${folder.split("/").map(encodeURIComponent).join("/")}`);
+      if (res.status === 404 || res.status === 409) {
+        // No such folder, if the repo itself can be read. Otherwise an error, so that
+        // a wrong token never looks like a Learner without any data.
+        const root = await call("contents/");
+        if (root.ok || (await isEmptyRepo())) return [];
+      }
+      if (!res.ok) throw await gitHubFailure("list", folder, res);
+      const body = (await res.json()) as { tree?: { path?: unknown; type?: unknown }[]; truncated?: boolean };
+      if (!Array.isArray(body.tree) || body.truncated) throw new Error(`GitHub list ${folder}: incomplete answer`);
+      return body.tree.flatMap((e) => (e.type === "blob" && typeof e.path === "string" ? [e.path] : []));
     },
 
     async readFolder(folder) {

@@ -66,6 +66,22 @@ describe("GitHub storage", () => {
     await expect(storage.readFolder("attempts")).rejects.toThrow("HTTP 404");
   });
 
+  it("lists a folder's files from its Git tree", async () => {
+    const { storage, calls } = fakeGitHub(() =>
+      Response.json({ truncated: false, tree: [{ path: "2026-12-17.jsonl", type: "blob" }, { path: "old", type: "tree" }] }),
+    );
+    expect(await storage.list("passages/fresh")).toEqual(["2026-12-17.jsonl"]);
+    expect(calls.map((c) => c.url)).toEqual(["https://api.github.com/repos/owner/data/git/trees/HEAD:passages/fresh"]);
+  });
+
+  it("lists nothing for a missing folder or an empty repo, but fails when the repo cannot be read", async () => {
+    const missing = (root: () => Response, status = 404) =>
+      fakeGitHub(({ url }) => (url.endsWith("/contents/") ? root() : Response.json({ message: "Not Found" }, { status }))).storage.list("attempts");
+    expect(await missing(() => Response.json([]))).toEqual([]);
+    expect(await missing(() => Response.json({ message: "This repository is empty." }, { status: 404 }), 409)).toEqual([]);
+    await expect(missing(() => Response.json({ message: "Not Found" }, { status: 404 }))).rejects.toThrow("HTTP 404");
+  });
+
   it("writes base64 UTF-8 over the SHA it read, and returns the new SHA", async () => {
     const { storage, calls } = fakeGitHub(() => Response.json({ content: { sha: "new" } }, { status: 200 }));
     expect(await storage.write("state.json", TEXT, "old", "Update state")).toBe("new");

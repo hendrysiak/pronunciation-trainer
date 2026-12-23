@@ -300,7 +300,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     GET: async (_req, { deps }) => {
       if (!deps.data) return json({ error: "storage_not_configured" }, 503);
       try {
-        const state = await deps.data.readState();
+        // The app asks again while `state.recount` is there: each request counts a little more.
+        const state = await deps.data.recount();
         return json(stateBody(state, deps));
       } catch (error) {
         console.warn("data: state not read", String(error));

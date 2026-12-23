@@ -10,6 +10,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   // One request per scored recording: a diagnosis is ~60, a long practice day ~100.
   "POST /attempts": 300,
   "POST /state/rebuild": 10,
+  // Each time the app opens or an exercise ends; after a change of the Error Catalogue also once per step of the recount.
+  "GET /state": 600,
   // A diagnosis is started or resumed a few times a day; each part, the answers and the end are one PATCH (~30).
   "POST /diagnoses": 20,
   "PATCH /diagnoses/:id": 200,

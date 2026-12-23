@@ -199,7 +199,8 @@ export const KEPT_DAYS = 366;
 
 /**
  * The current state derived from all stored records. Rewritten on every write
- * and always rebuildable from the records with `deriveState`. A day knows which
+ * and always rebuildable from the records (`deriveState` says what it must be,
+ * recount.ts gets there in small steps). A day knows which
  * records it has counted, so none counts twice. Its size does not grow with the
  * years: every request reads it, and the free plan gives a request 10 ms of
  * CPU. The Error Profile is computed from the days' item counts
@@ -210,7 +211,7 @@ export const KEPT_DAYS = 366;
 export interface LearnerState {
   learnerId: string;
   schemaVersion: typeof SCHEMA_VERSION;
-  /** The Error Catalogue version the item counts were detected with; another version means a rebuild. */
+  /** The Error Catalogue version the item counts were detected with; another version means a recount. */
   catalogueVersion: number;
   /** By UTC day, `YYYY-MM-DD`; the last KEPT_DAYS only. */
   days: Record<string, DaySummary>;
@@ -218,6 +219,25 @@ export interface LearnerState {
   diagnoses: DiagnosisSummary[];
   targets: Targets;
   settings: Settings;
+  /** What still has to be counted again; absent when nothing is. See recount.ts. */
+  recount?: Recount;
+}
+
+/**
+ * The part of a state still to be counted from the records, e.g. after the Error
+ * Catalogue changed. It is done a step at a time, because all of it takes far
+ * longer than the 10 ms of CPU a request gets. Until a day or a diagnosis has had
+ * its turn, the state keeps the old numbers for it, if there are any.
+ */
+export interface Recount {
+  /** Days to count, newest first. */
+  days: string[];
+  /** Ids of diagnoses to read and measure; these come before the days. */
+  diagnoses: string[];
+  /** How far the first of `days` is, when its file is too long for one step: lines read, and what they add up to. */
+  part: { lines: number; summary: DaySummary } | null;
+  /** Attempts added to days still to be counted. It makes a step that read the day file before they were in it conflict. */
+  added: number;
 }
 
 /** What a rebuild keeps besides the Attempts: it cannot be recomputed from them. */
@@ -317,15 +337,19 @@ export function withRecords(state: LearnerState, day: string, records: readonly 
   const counted = new Set(before.ids);
   const added = records.filter((r) => !counted.has(r.id));
   if (added.length === 0) return state;
-  const more = summarizeDay(added, catalogue);
-  const sum: DaySummary = {
-    attempts: before.attempts + more.attempts,
-    audioSeconds: round(before.audioSeconds + more.audioSeconds),
-    lastAt: more.lastAt > before.lastAt ? more.lastAt : before.lastAt,
-    items: addDetections([before.items, more.items]),
-    ids: [...before.ids, ...more.ids!].sort(),
-  };
+  const sum = addSummaries(before, summarizeDay(added, catalogue));
   return { ...state, days: compactDays({ ...state.days, [day]: sum }) };
+}
+
+/** Two parts of one day as one summary; both know their ids. */
+export function addSummaries(a: DaySummary, b: DaySummary): DaySummary {
+  return {
+    attempts: a.attempts + b.attempts,
+    audioSeconds: round(a.audioSeconds + b.audioSeconds),
+    lastAt: b.lastAt > a.lastAt ? b.lastAt : a.lastAt,
+    items: addDetections([a.items, b.items]),
+    ids: [...(a.ids ?? []), ...(b.ids ?? [])].sort(),
+  };
 }
 
 /** The state rebuilt from every stored record, in any order, with what the rebuild carries over. */
@@ -373,31 +397,79 @@ export function azureUsage(state: LearnerState, now: Date): AzureUsage {
 
 /**
  * Reads a stored state document; null if it is not one this version understands,
- * including one counted with another catalogue version, so the caller rebuilds it.
+ * so the caller starts it again from the records. One counted with another
+ * catalogue version keeps its numbers, for the items there still are, and
+ * `recount` says what to count again.
  */
 export function parseState(value: unknown, catalogue: Catalogue): LearnerState | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Partial<LearnerState>;
   if (v.schemaVersion !== SCHEMA_VERSION || typeof v.learnerId !== "string") return null;
-  if (v.catalogueVersion !== catalogue.version) return null;
+  if (!isCount(v.catalogueVersion)) return null;
+  const current = v.catalogueVersion === catalogue.version;
   if (typeof v.days !== "object" || v.days === null || Array.isArray(v.days)) return null;
   const codes = new Set(catalogue.items.map((i) => i.code));
+  const days: LearnerState["days"] = {};
   for (const [day, d] of Object.entries(v.days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof d !== "object" || d === null) return null;
     if (!isCount(d.attempts) || !isSeconds(d.audioSeconds) || typeof d.lastAt !== "string") return null;
-    if (!isDetections(d.items, codes)) return null;
+    const items = current ? d.items : knownItems(d.items, codes);
+    if (!isDetections(items, codes)) return null;
     if (d.ids !== undefined && !(Array.isArray(d.ids) && d.ids.length === d.attempts && d.ids.every((id) => typeof id === "string"))) return null;
+    days[day] = current ? d : { ...d, items };
   }
+  const stored = v.recount === undefined ? null : parseRecount(v.recount, codes);
+  if (v.recount !== undefined && !stored && current) return null;
   const carried = carriedFrom(value, catalogue);
-  // Completed before results were kept with the diagnosis: a rebuild adds them from the Attempts.
-  if (carried.diagnoses.some((d) => d.completedAt !== null && d.results === null)) return null;
+  // Completed before results were kept with the diagnosis, or measured with another catalogue.
+  const stale = carried.diagnoses.filter((d) => d.completedAt !== null && (!current || d.results === null)).map((d) => d.id);
+  const again: Recount = {
+    // What was left of an earlier recount is still to do, but not a day counted halfway with the other catalogue.
+    days: current ? (stored?.days ?? []) : newestFirst([...(stored?.days ?? []), ...daysWithCounts(days)]),
+    diagnoses: [...new Set([...(stored?.diagnoses ?? []), ...stale])],
+    part: current ? (stored?.part ?? null) : null,
+    added: stored?.added ?? 0,
+  };
   return {
     learnerId: v.learnerId,
     schemaVersion: SCHEMA_VERSION,
     catalogueVersion: catalogue.version,
-    days: v.days,
+    days,
     ...carried,
-  } as LearnerState;
+    ...(again.days.length + again.diagnoses.length > 0 ? { recount: again } : {}),
+  };
+}
+
+/** Days whose error counts are kept: the totals of older ones do not depend on the catalogue. */
+function daysWithCounts(days: LearnerState["days"]): string[] {
+  const newest = newestFirst(Object.keys(days))[0];
+  if (newest === undefined) return [];
+  const from = dayOf(new Date(Date.parse(`${newest}T00:00:00Z`) - COUNT_DAYS * 86_400_000));
+  return Object.keys(days).filter((day) => day >= from);
+}
+
+/** Each day once, the newest first. */
+export function newestFirst(days: readonly string[]): string[] {
+  return [...new Set(days)].sort().reverse();
+}
+
+/** The counts of the items that are still in the catalogue. */
+function knownItems(items: unknown, codes: ReadonlySet<string>): Detections {
+  if (typeof items !== "object" || items === null) return {};
+  return Object.fromEntries(Object.entries(items as Detections).filter(([code]) => codes.has(code)));
+}
+
+function parseRecount(value: unknown, codes: ReadonlySet<string>): Recount | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { days, diagnoses, part, added } = value as Partial<Recount>;
+  const texts = (list: unknown): list is string[] => Array.isArray(list) && list.every((t) => typeof t === "string");
+  if (!texts(days) || !days.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) || !texts(diagnoses) || !isCount(added)) return null;
+  if (part !== null) {
+    const s = part?.summary;
+    if (!isCount(part?.lines) || !s || !isCount(s.attempts) || !isSeconds(s.audioSeconds) || typeof s.lastAt !== "string") return null;
+    if (!isDetections(s.items, codes) || !texts(s.ids) || s.ids.length !== s.attempts) return null;
+  }
+  return { days, diagnoses, part: part ?? null, added: added! };
 }
 
 /**

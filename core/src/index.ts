@@ -301,7 +301,9 @@ export {
   type CarriedState,
   type DaySummary,
   type LearnerState,
+  type Recount,
 } from "./records";
+export { isToRecount, refreshCounted, startRecount, withAdded, withDayPart, withDiagnosisCounted } from "./recount";
 export {
   diagnosticPassageProblems,
   loadPassage,
