@@ -287,7 +287,7 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `GET /claude/spend`: what Claude has cost this month, in total and by purpose (conversations, tips, scenarios, diagnosis texts, grammar, phrases in conversations, Phrase Sets, Three Ways, Without the Word).
 - `POST /azure/token`: a 10-minute Azure Speech token and region, for scoring and TTS in the browser.
 - `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). With a `batchId` chosen by the app, a batch sent again is stored once. The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
-- `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render.
+- `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render. While `state.recount` is there, each request also counts a little more of the state again (after a change of the Error Catalogue, or if the state was lost), so the app asks until it is gone.
 - `POST /diagnoses` and `PATCH /diagnoses/:id`: start, update (resume) and complete a Pronunciation Diagnosis.
 - `POST /passages/fresh`: generate a Fresh Passage with Haiku, check coverage with the core, retry up to 3 times, store it; never return a passage used before.
 - `POST /whisper`: accept one Fresh Passage recording, transcribe it with Whisper on Workers AI, return the transcript and WER against the passage, and discard the audio (or store it in the data repo only for the two kept recordings).

@@ -14,6 +14,8 @@ export type ProfileState =
       /** Null from a server from before the reminder existed. */
       nextDiagnosis: NextDiagnosis | null;
       trend: TrendSeries[];
+      /** What the server still has to count again (days, diagnoses and lines read of a day); null when these are the full numbers. */
+      recount: { left: number; lines: number } | null;
     }
   | { kind: "signed-out" }
   | { kind: "unreachable" }
@@ -54,7 +56,43 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
     keepRecordings,
     nextDiagnosis: (fields.nextDiagnosis as NextDiagnosis | undefined) ?? null,
     trend: Array.isArray(fields.trend) ? (fields.trend as TrendSeries[]) : [],
+    recount: state?.recount
+      ? { left: state.recount.days.length + state.recount.diagnoses.length, lines: state.recount.part?.lines ?? 0 }
+      : null,
   };
+}
+
+/** Steps of a recount asked for in one go. The rest come the next time the app loads its numbers. */
+const MAX_RECOUNT_STEPS = 100;
+/** Steps in a row that may change nothing, e.g. because something else was saved at that moment. */
+const MAX_IDLE_STEPS = 3;
+/** Each step is a commit in the data repo, and GitHub allows only so many a minute. */
+const RECOUNT_PAUSE_MS = 1000;
+
+/**
+ * Asks the server to go on counting until its numbers are complete, and returns
+ * them. After a change of the Error Catalogue it counts a little with each
+ * `GET /state`. Null if it did not get there; the numbers already shown still hold.
+ */
+export async function finishRecount(
+  first: ProfileState,
+  load: () => Promise<ProfileState>,
+  live: () => boolean = () => true,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<ProfileState | null> {
+  let last = first;
+  let idle = 0;
+  for (let step = 0; step < MAX_RECOUNT_STEPS && last.kind === "loaded" && last.recount; step++) {
+    await sleep(RECOUNT_PAUSE_MS);
+    if (!live()) return null;
+    const next = await load();
+    if (next.kind !== "loaded") return null;
+    if (!next.recount) return next;
+    idle = next.recount.left === last.recount.left && next.recount.lines === last.recount.lines ? idle + 1 : 0;
+    if (idle >= MAX_IDLE_STEPS) return null;
+    last = next;
+  }
+  return null;
 }
 
 function isProfile(value: unknown): value is ErrorProfile {

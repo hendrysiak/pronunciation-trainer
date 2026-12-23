@@ -7,7 +7,7 @@ import type { Batch } from "./conversation/outbox";
 import { ScenarioPicker, type PickedTalk } from "./conversation/ScenarioPicker";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
-import { loadProfile, type ProfileState } from "./profile";
+import { finishRecount, loadProfile, type ProfileState } from "./profile";
 import { analyseTalk } from "./range/api";
 import { FocusPanel } from "./range/FocusPanel";
 import { FocusStart } from "./range/FocusStart";
@@ -159,9 +159,13 @@ function SignedIn(props: {
   useEffect(() => {
     let live = true;
     setLearner("loading");
-    loadProfile(apiUrl)
-      .catch((): ProfileState => ({ kind: "unreachable" }))
-      .then((s) => live && setLearner(s));
+    const fetchState = () => loadProfile(apiUrl).catch((): ProfileState => ({ kind: "unreachable" }));
+    void fetchState().then(async (s) => {
+      if (!live) return;
+      setLearner(s);
+      const counted = await finishRecount(s, fetchState, () => live);
+      if (live && counted) setLearner(counted);
+    });
     return () => {
       live = false;
     };
