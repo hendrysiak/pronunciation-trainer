@@ -46,9 +46,13 @@ export function Practice(props: {
   signIn: string;
   scorer: Scorer;
   voice: ModelVoice;
-  onDone: () => void;
+  /** True as a step of the daily plan: leaving goes on with the plan. */
+  inPlan?: boolean;
+  /** Called with where the session left the Targets; null when no session was saved. */
+  onDone: (targets: TargetView[] | null) => void;
 }) {
-  const { target, apiUrl, signIn, scorer, voice, onDone } = props;
+  const { target, apiUrl, signIn, scorer, voice, inPlan = false, onDone } = props;
+  const backLabel = inPlan ? strings.plan.continue : strings.practice.back;
   const p = strings.practice;
   const item = catalogueItem(catalogue, target.code);
   // On the last rung a session is a few topics to speak about instead of cards.
@@ -90,7 +94,7 @@ export function Practice(props: {
 
   function next() {
     if (index + 1 < count) return setIndex(index + 1);
-    if (attempts.current.length === 0) return onDone();
+    if (attempts.current.length === 0) return onDone(null);
     if (item.measure === "indicative") return setStage({ kind: "self" });
     void send(null);
   }
@@ -131,7 +135,7 @@ export function Practice(props: {
       )}
       {stage.kind === "cards" && (
         <div class="actions">
-          <button type="button" onClick={onDone}>{p.leave}</button>
+          <button type="button" onClick={() => onDone(null)}>{inPlan ? strings.plan.skip : p.leave}</button>
         </div>
       )}
       {stage.kind === "self" && (
@@ -158,15 +162,16 @@ export function Practice(props: {
           problem={stage.problem}
           signIn={signIn}
           retry={() => void send(selfAssessment)}
-          back={onDone}
+          backLabel={backLabel}
+          back={() => onDone(null)}
         />
       )}
-      {stage.kind === "done" && <Result body={stage.body} code={target.code} comment={comment.current?.tip ?? null} back={onDone} />}
+      {stage.kind === "done" && <Result body={stage.body} code={target.code} comment={comment.current?.tip ?? null} backLabel={backLabel} back={() => onDone(stage.body.targets)} />}
     </section>
   );
 }
 
-function Result({ body, code, comment, back }: { body: PracticeResponse; code: string; comment: string | null; back: () => void }) {
+function Result({ body, code, comment, backLabel, back }: { body: PracticeResponse; code: string; comment: string | null; backLabel: string; back: () => void }) {
   const p = strings.practice;
   const { session, promotion } = body;
   const view = body.targets.find((t) => t.code === code);
@@ -186,14 +191,14 @@ function Result({ body, code, comment, back }: { body: PracticeResponse; code: s
         <p>{session.passed ? p.passed : p.notPassed}</p>
       )}
       <div class="actions">
-        <button type="button" class="primary" onClick={back}>{p.back}</button>
+        <button type="button" class="primary" onClick={back}>{backLabel}</button>
       </div>
     </div>
   );
 }
 
-function ProblemCard(props: { problem: Exclude<PracticeResult, { kind: "ok" }>; signIn: string; retry: () => void; back: () => void }) {
-  const { problem, signIn, retry, back } = props;
+function ProblemCard(props: { problem: Exclude<PracticeResult, { kind: "ok" }>; signIn: string; retry: () => void; backLabel: string; back: () => void }) {
+  const { problem, signIn, retry, backLabel, back } = props;
   const f = strings.practice.failure;
   const message =
     problem.kind === "error"
@@ -207,7 +212,7 @@ function ProblemCard(props: { problem: Exclude<PracticeResult, { kind: "ok" }>; 
       <div class="actions">
         {problem.kind === "signed-out" && <a class="button" href={signIn}>{strings.signIn}</a>}
         {!(problem.kind === "error" && problem.error === "not_active") && <button type="button" onClick={retry}>{strings.retry}</button>}
-        <button type="button" onClick={back}>{strings.practice.back}</button>
+        <button type="button" onClick={back}>{backLabel}</button>
       </div>
     </div>
   );

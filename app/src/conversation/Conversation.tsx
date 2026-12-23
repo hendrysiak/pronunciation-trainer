@@ -62,10 +62,14 @@ export function Conversation(props: {
   scorer: Scorer;
   voice: ModelVoice;
   save: (batch: Batch) => Promise<SaveResult>;
-  onDone: () => void;
+  /** True as a step of the daily plan: leaving goes on with the plan. */
+  inPlan?: boolean;
+  /** Called with whether the Learner said anything. */
+  onDone: (spoke: boolean) => void;
 }) {
-  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, onDone } = props;
+  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, inPlan = false, onDone } = props;
   const t = strings.talk;
+  const leaveLabel = inPlan ? strings.plan.continue : t.leave;
   const id = useMemo(() => crypto.randomUUID(), []);
   const [lines, setLines] = useState<Line[]>([{ speaker: "partner", text: scenario.opening }]);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -174,7 +178,7 @@ export function Conversation(props: {
 
   function end() {
     voice.stop();
-    if (utterances === 0) onDone();
+    if (utterances === 0) onDone(false);
     else setStage("end");
   }
 
@@ -201,7 +205,7 @@ export function Conversation(props: {
           </>
         )}
         <div class="actions">
-          <button type="button" onClick={onDone}>{t.leave}</button>
+          <button type="button" onClick={() => onDone(true)}>{leaveLabel}</button>
         </div>
       </section>
     );
@@ -222,7 +226,7 @@ export function Conversation(props: {
         {saved}
         <div class="actions">
           {round.length > 0 && <button type="button" class="primary" onClick={() => setStage("round")}>{t.startRound}</button>}
-          <button type="button" onClick={onDone}>{t.leave}</button>
+          <button type="button" onClick={() => onDone(true)}>{leaveLabel}</button>
         </div>
       </section>
     );
@@ -301,7 +305,7 @@ export function Conversation(props: {
             {phase.kind !== "no-line" && utterances < CONVERSATION_LIMITS.utterances && (
               <button type="button" class="primary" onClick={() => void speak()}>{t.speak}</button>
             )}
-            <button type="button" onClick={end}>{utterances === 0 ? t.leave : t.finish}</button>
+            <button type="button" onClick={end}>{utterances > 0 ? t.finish : inPlan ? strings.plan.skip : t.leave}</button>
           </div>
         </>
       )}

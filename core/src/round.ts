@@ -27,7 +27,7 @@ export interface RoundCard {
 /**
  * The cards of a new round, in random order within each source: every active
  * Target with cards on its rung (free response has none: it is not a card) and
- * the Word List take turns, until there are ROUND_CARDS or nothing is left.
+ * the Word List take turns, until there are `count` or nothing is left.
  */
 export function buildRound(input: {
   catalogue: Catalogue;
@@ -36,8 +36,9 @@ export function buildRound(input: {
   targets: readonly Pick<TargetView, "code" | "rung">[];
   /** From 0 up to 1, like Math.random. */
   random: () => number;
+  count?: number;
 }): RoundCard[] {
-  const { catalogue, sets, wordList, targets, random } = input;
+  const { catalogue, sets, wordList, targets, random, count = ROUND_CARDS } = input;
   const sources = [
     ...targets.map(({ code, rung }) =>
       practiceCards(catalogue, sets, code, rung).map((card): RoundCard => ({ card, target: { code, rung }, returns: 0 })),
@@ -45,10 +46,10 @@ export function buildRound(input: {
     wordList.words.map(({ word, ipa }): RoundCard => ({ card: { kind: "phrase", text: word, ipa }, target: null, returns: 0 })),
   ].map((cards) => shuffled(cards, random));
   const round: RoundCard[] = [];
-  for (let i = 0; round.length < ROUND_CARDS && sources.some((s) => i < s.length); i++) {
+  for (let i = 0; round.length < count && sources.some((s) => i < s.length); i++) {
     round.push(...sources.flatMap((s) => s.slice(i, i + 1)));
   }
-  return round.slice(0, ROUND_CARDS);
+  return round.slice(0, count);
 }
 
 /**

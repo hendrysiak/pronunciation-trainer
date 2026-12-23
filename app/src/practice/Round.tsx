@@ -55,13 +55,19 @@ interface Exercise {
   voice: ModelVoice;
 }
 
-/** Quick rounds, one after another; each starts from where the last one left the Targets. */
+/**
+ * Quick rounds, one after another; each starts from where the last one left the
+ * Targets. As a step of the daily plan it is a single round.
+ */
 export function Round(
   props: Exercise & {
     targets: TargetView[];
     /** Stores Word List cards; Target cards go to their own endpoint. */
     save: (batch: Batch) => Promise<SaveResult>;
-    onDone: () => void;
+    /** The daily plan's warm-up: how many cards, and which Targets they may train. */
+    warmUp?: { cards: number; targets: string[] };
+    /** Called with where the round left the Targets and how many cards were scored. */
+    onDone: (targets: TargetView[], cards: number) => void;
   },
 ) {
   const [targets, setTargets] = useState(props.targets);
@@ -79,14 +85,24 @@ function OneRound(
     targets: TargetView[];
     setTargets: (targets: TargetView[]) => void;
     save: (batch: Batch) => Promise<SaveResult>;
+    warmUp?: { cards: number; targets: string[] };
     again: () => void;
-    onDone: () => void;
+    onDone: (targets: TargetView[], cards: number) => void;
   },
 ) {
-  const { targets, setTargets, save, again, onDone, ...exercise } = props;
+  const { targets, setTargets, save, warmUp, again, onDone, ...exercise } = props;
   const r = strings.round;
   const id = useMemo(() => crypto.randomUUID(), []);
-  const [queue, setQueue] = useState(() => buildRound({ catalogue, sets, wordList, targets, random: Math.random }));
+  const [queue, setQueue] = useState(() =>
+    buildRound({
+      catalogue,
+      sets,
+      wordList,
+      targets: warmUp ? targets.filter((t) => warmUp.targets.includes(t.code)) : targets,
+      random: Math.random,
+      ...(warmUp ? { count: warmUp.cards } : {}),
+    }),
+  );
   const [done, setDone] = useState<Done[]>([]);
   const [turn, setTurn] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -197,8 +213,10 @@ function OneRound(
         />
       )}
       <div class="actions">
-        <button type="button" class="primary" disabled={saving.waiting > 0} onClick={again}>{r.again}</button>
-        <button type="button" disabled={saving.sending} onClick={onDone}>{saving.waiting > 0 && !saving.sending ? r.leaveUnsaved : r.leave}</button>
+        {!warmUp && <button type="button" class="primary" disabled={saving.waiting > 0} onClick={again}>{r.again}</button>}
+        <button type="button" class={warmUp ? "primary" : ""} disabled={saving.sending} onClick={() => onDone(targets, done.length)}>
+          {saving.waiting > 0 && !saving.sending ? r.leaveUnsaved : warmUp ? strings.plan.continue : r.leave}
+        </button>
       </div>
     </section>
   );

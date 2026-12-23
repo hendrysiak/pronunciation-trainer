@@ -696,3 +696,49 @@ button.caught:disabled {
   line-height: 1.2;
   color: var(--band);
 }
+
+/* 'Start' and the daily plan */
+.start-card {
+  border-color: var(--accent);
+}
+.start-card button {
+  flex: 1;
+  justify-content: center;
+}
+.plan .actions {
+  flex-wrap: wrap;
+}
+.plan-steps {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.plan-steps li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+.plan-steps li[aria-current="step"] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.plan-steps li.skipped {
+  opacity: 0.7;
+}
+.plan-mark {
+  text-align: center;
+  font-weight: 600;
+}
+.plan-detail {
+  display: block;
+}
+.plan .scale {
+  flex-wrap: wrap;
+}
+.plan .scale button {
+  flex: 1 0 auto;
+  justify-content: center;
+  white-space: nowrap;
+}

@@ -34,6 +34,8 @@ After sign-in the app opens on the **Error Profile** (from diagnoses and Free Pr
 
 **Targets** shows the errors being worked on; practice follows the Exercise Ladder: minimal pairs, sentences read aloud, shadowing (after the model voice, or along with it in headphones) and free response to a topic.
 
+**Start** asks how much time you have (5, 10, 15 or 20 minutes) and builds a **Daily Plan**: a warm-up of quick cards, the Targets practised longest ago and a conversation. Any step can be skipped, each one saves its own results, and the end screen shows where the Targets stand. The plan is made in the app from `GET /state`; the Worker does nothing extra for it.
+
 **Quick round** mixes cards of the active Targets with Word List words: one tap records, a weak card comes back three cards later, and every card counts towards promotion even if the round stops early.
 
 The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **Settings** has the opt-out from the two recordings kept for a human rating.
