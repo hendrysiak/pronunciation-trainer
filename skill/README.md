@@ -2,7 +2,18 @@
 
 The methodology, rubrics and prompts: one source for the app's prompts (used by the Worker) and for the Claude project on Pro. Prompts are versioned; every stored output records the prompt version that produced it.
 
+`SKILL.md` is the guide for the Claude project on Pro: how it reads a Skills Audit report and the data repo, and how it helps to plan the next weeks. It points to the same rubrics and prompts as the app. Setup: section 9 of `docs/setup.md`.
 
+## Rubrics
+
+Each has its `version`, its `source` and a descriptor for every criterion and level from A2 to C2, in our own wording based on the CEFR Companion Volume.
+
+| File | Used for |
+| --- | --- |
+| `rubrics/speaking.v1.json` | The three speaking tasks of a Skills Audit: fluency, vocabulary, grammar, interaction. Pronunciation comes from Azure's scores |
+| `rubrics/writing.v1.json` | The writing task: content, communication, organisation, language |
+| `rubrics/phonology.v1.json` | The three scales of phonological control in the report |
+| `rubrics/probes.v1.json` | What the questions of the adaptive tests are like at each level |
 
 ## Prompts
 
@@ -20,5 +31,10 @@ The methodology, rubrics and prompts: one source for the app's prompts (used by 
 | `prompts/register-comment.v1.json` | Worker, `POST /register/comment` | Haiku says how the tone of one message comes across to a friend, a colleague and a client (`too-direct`, `too-stiff`, `fits`), in Polish, with a natural version of each; tone only, no score |
 | `prompts/word-guess.v1.json` | Worker, `POST /words/guess` | Haiku guesses a word from its spoken explanation. It is not told the word, and words that were not allowed are left out |
 | `prompts/scenario-writer.v1.json` | Worker, `POST /scenarios` and `POST /scenarios/suggestions` | Haiku writes a conversation scenario from the Learner's own topic (`topic`), or new ones that fit their Targets and differ from what they have had (`suggestions`) |
+| `prompts/audit-items.v1.json` | Worker, `POST /audits/:id/probes` | Haiku writes a set of questions for an adaptive test at one CEFR level: a text with questions for listening and reading, gaps for grammar and vocabulary |
+| `prompts/audit-check.v1.json` | Worker, `POST /audits/:id/probes` | Haiku answers those questions without the key; the core keeps only the ones with exactly one right option, the same as in the key |
+| `prompts/audit-speaking.v1.json` | Worker, `POST /audits/:id/speaking` | Sonnet judges a speaking task by the rubric, with a comment in Polish and quotes from the transcript |
+| `prompts/audit-writing.v1.json` | Worker, `POST /audits/:id/writing` | Sonnet judges the writing task by the rubric and corrects its errors |
+| `prompts/audit-report.v1.json` | Worker, `POST /audits/:id/report` | Sonnet writes the report in Polish from the levels and numbers the core counted, and picks the new Targets and threshold changes from the lists it is given |
 
 A prompt file holds its `version`, the `model` it is written for, a `system` prompt and its instructions. Changing what a prompt asks for is a new version (a new file); every stored output records the version that produced it.

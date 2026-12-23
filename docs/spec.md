@@ -124,7 +124,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 77. As the Learner, I want speaking measured only in tasks with a partner (an IT presentation with questions, an everyday role-play, a discussion defending an opinion), 3–4 minutes each, so that the audit reflects real conversation.
 78. As the Learner, I want speaking scored with a rubric built on IELTS and Cambridge criteria (fluency, vocabulary, grammar, pronunciation, interaction), so that the level is grounded in recognised scales.
 79. As the Learner, I want Part B (listening + reading) and Part C (grammar + vocabulary + writing) as short adaptive probes of 8–10 minutes that start at B2, so that the other skills are covered without a long test.
-80. As the Learner, I want vocabulary measured with the Vocabulary Size Test at my first audit, so that my vocabulary level has a recognised basis.
+80. As the Learner, I want vocabulary measured with the Vocabulary Size Test at my first audit, so that my vocabulary level has a recognised basis. (Taken on its own site and entered by hand; see Implementation Decisions.)
 81. As the Learner, I want a writing task that fits my work (an email or a meeting note), so that writing is judged on realistic text.
 82. As the Learner, I want to enter my EF SET result by hand at the start (and at most once a year or when it differs a lot from the estimate), so that our estimate is checked against an external test.
 83. As the Learner, I want a report in Polish with a CEFR level and confidence per skill, the three Phonological control subscales, the Error Profile and 2–3 new Targets, so that I know where I am and what comes next.
@@ -279,6 +279,12 @@ The core owns the domain and is the main place logic lives. Its public interface
 
 The pronunciation lexicon for coverage and for mapping words to expected phonemes is the CMU Pronouncing Dictionary, converted once to Azure's en-US IPA symbols and stored in content. Prosodic items (sentence stress, intonation, linking) are covered by annotations stored with each passage (e.g. which sentences carry contrastive stress, which are yes/no or wh-questions); a Fresh Passage gets them from Haiku and the core checks they are present.
 
+- **Skills Audit**: the parts and their one-week window, the adaptive tests, the levels with their confidence, and what the report may choose from.
+  - A test starts at B2 and steps up at 75% right, down at 50% or less; it ends when the level is clear or after 3 sets (listening, reading) or 4 (grammar, vocabulary).
+  - Judged skills (speaking, pronunciation, writing) never get high confidence. The levels made from Azure's scores use cut-offs that no data has confirmed yet.
+  - Sonnet picks Targets and threshold changes only from lists the core works out, so it cannot invent one. The core works out every number and the Effectiveness Criterion.
+  - The Vocabulary Size Test is not copied into the app, because no licence for it was found. The app links to it and stores the result; the level comes from the app's own vocabulary test.
+
 ### Worker API (contract)
 
 All endpoints require a valid Access JWT for the owner's email; otherwise 403. All responses are JSON. Each endpoint has a daily limit (about 3× normal use) and returns 429 beyond it.
@@ -314,7 +320,10 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `GET /speaking`: the stories with the pace of each telling, and when each Three Ways situation and each word card was last done; the app works out what comes next. `POST /stories/tellings`: the pace of one telling (numbers only); the core decides which telling it is.
 - `POST /register/comment`: Haiku comments on the tone of three versions of one message.
 - `POST /words/guess`: Haiku guesses the word from the transcript of an explanation; the core says whether that is the word and which banned words were said. Both also remember the date; if that fails, the answer still comes.
-- `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in the Skills Audit stage.
+- `GET /audit`: the Skills Audit in progress, when the next one is due, the latest levels and the results of outside tests. `POST /audits` starts one or goes on with it; `GET /audits/:id` reads one with its report.
+- `POST /audits/:id/speaking` and `/writing`: one task, judged once by Sonnet against the rubric. `POST /audits/:id/probes` (`{ skill, stage }`): the next set of an adaptive test, written and checked by Haiku; `POST /audits/:id/answers`: its answers. A task that is not open (part A first, one week, nothing after the report) answers 409.
+- `POST /audits/:id/report`: once every part is done, Sonnet's report. It is stored first and its Targets are queued after, so asking again after a failure only finishes the job.
+- `POST /audits/external`: an EF SET or Vocabulary Size Test result entered by hand. `POST /thresholds` (`{ code, threshold }`): the Learner takes over a promotion threshold.
 - `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in the Reading Room stage.
 
 Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (GitHub contents API on the data repo), **Llm** (Anthropic API: Haiku 5.5 `claude-haiku-5-5`, Sonnet 5.5 `claude-sonnet-5-5`), **Transcriber** (Workers AI Whisper), **SpeechTokens** (Azure STS). The scoring engine in the browser also sits behind a **Scorer** interface (Azure now; a local GOP engine possible later).
@@ -322,7 +331,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 ### Data repo (schema, in prose)
 
 - Every record has `learnerId`, `schemaVersion`, `createdAt` and a stable id.
-- Append-only records: Attempts (grouped by day), Claude's tips (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
+- Append-only records: Attempts (grouped by day), Claude's tips (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), Fresh Passages. One file per Skills Audit holds its tasks, answers and report, and `audits.json` lists them.
 - Scenario library: one document with the scenarios Claude wrote (with prompt version) and the conversations held. It cannot be rebuilt, so it is never replaced when it does not read.
 - Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core. The Grammar Profile's numbers are a second document (`grammar.json`), rebuilt from the grammar records and holding the last 24 weeks, so that saving Attempts does not cost more CPU time or conflict with it. Grammar Targets with their latest sessions are a third (`grammar-targets.json`); it cannot be rebuilt, so it is never replaced when it does not read. The Word List's reviews, own words and removed ones are a fourth (`words.json`), under the same rule. The days that count for the streak are a fifth (`practice-days.json`), also under it: the app reports them, because time without a recording is known only there. The speaking exercises are a sixth (`speaking.json`), also under it: stories with the pace of each telling and dates of the others, never what was said.
 - Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
