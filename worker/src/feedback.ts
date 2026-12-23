@@ -46,6 +46,7 @@ export async function giveFeedback(input: {
   const attempts = request.attempts.map((s) => s.attempt);
   const sound = soundToFix(attempts, item, lexicon);
   const answer = await llm.json({
+    purpose: "tips",
     model: prompt.model,
     system: prompt.system,
     prompt: [

@@ -54,6 +54,7 @@ export async function generateFreshPassage(input: {
   for (let attempt = 1; attempt <= FRESH_PASSAGE_TRIES; attempt++) {
     input.signal?.throwIfAborted();
     const answer = await llm.json({
+      purpose: "passages",
       model: prompt.model,
       system: prompt.system,
       prompt: request(prompt, catalogue, problems),

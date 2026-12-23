@@ -1,4 +1,5 @@
 import {
+  type ClaudeSpend,
   addScenarios,
   addTalk,
   carryFocusItems,
@@ -85,6 +86,7 @@ import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-p
 import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { LlmError, type Llm } from "./llm";
+import type { SpendMeter } from "./claude-spend";
 import type { RecordingStore } from "./recordings";
 import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
@@ -101,6 +103,8 @@ export interface Deps {
   content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
+  /** Counts what Claude costs. */
+  spend?: SpendMeter | null;
   /** Null when the Azure key or region is not set. */
   speechTokens: SpeechTokens | null;
   /** Null when the GitHub token or the data repo is not set. */
@@ -138,6 +142,18 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         email,
         azureUsage: await currentUsage(deps),
       } satisfies SessionInfo),
+  },
+  "/claude/spend": {
+    // What Claude has cost this month, by what it was asked for.
+    GET: async (_req, { deps }) => {
+      if (!deps.spend) return json({ error: "spend_not_configured" }, 503);
+      try {
+        return json((await deps.spend.read()) satisfies ClaudeSpend);
+      } catch (error) {
+        console.warn("claude: spend not read", String(error));
+        return json({ error: "spend_unavailable" }, 502);
+      }
+    },
   },
   "/azure/token": {
     POST: async (_req, { deps }) => {

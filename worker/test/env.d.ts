@@ -5,5 +5,6 @@ declare namespace Cloudflare {
   }
   interface Env {
     LIMITS: DurableObjectNamespace<import("../src/limits").DailyLimits>;
+    CLAUDE_SPEND: DurableObjectNamespace<import("../src/claude-spend").ClaudeSpendCounter>;
   }
 }

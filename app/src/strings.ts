@@ -25,6 +25,16 @@ export const strings = {
   usageHigh: "Most of this month's free Azure scoring is used. When it runs out, scoring stops until next month.",
   usageUnknown: "Azure usage this month is not available.",
 
+  // Claude's cost this month
+  claudeSpend: {
+    total: (usd: string) => `Claude this month: ${usd}`,
+    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts" },
+    calls: (n: number) => (n === 1 ? "1 answer" : `${n} answers`),
+    since: (date: string) => `Counted since ${date}.`,
+    estimate: "Estimated from list prices. The exact bill is in the Claude Console.",
+    unknown: "Claude's cost this month is not available.",
+  },
+
   // Navigation
   nav: { profile: "Error Profile", targets: "Targets", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
@@ -497,4 +507,10 @@ export const strings = {
 /** A UTC day (`YYYY-MM-DD`) as shown in the interface, e.g. "19 Jan 2027". */
 export function day(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+/** An amount in US dollars; one below a cent says so, because a single answer costs far less. */
+export function dollars(usd: number): string {
+  if (usd > 0 && usd < 0.01) return "under $0.01";
+  return `$${usd.toFixed(2)}`;
 }

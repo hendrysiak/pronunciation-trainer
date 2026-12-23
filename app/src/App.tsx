@@ -1,6 +1,7 @@
 import type { Activity, AzureUsage, NextDiagnosis, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { ClaudeSpendView } from "./ClaudeSpendView";
 import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
 import type { AnyScenario } from "./conversation/api";
 import type { Batch } from "./conversation/outbox";
@@ -153,6 +154,7 @@ function SignedIn(props: {
         <p>{strings.signedInAs(session.email)}</p>
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
+        <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
         {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>

@@ -14,6 +14,7 @@ export async function partnerLine(input: { llm: Llm; prompt: PartnerPrompt; turn
   const { llm, prompt, turn } = input;
   const { scenario, focusItems, history } = turn;
   const answer = await llm.json({
+    purpose: "conversation",
     model: prompt.model,
     system: prompt.system,
     prompt: [

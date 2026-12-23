@@ -14,6 +14,7 @@ import { createAccessVerifier, type AccessVerifier } from "./access";
 import { handle, notConfigured, type Deps } from "./app";
 import { readConfig, type Env } from "./config";
 import { createGutenbergCatalogue } from "./book-catalogue";
+import { createDurableSpendMeter, type ClaudeSpendCounter } from "./claude-spend";
 import { createDataStore } from "./data-store";
 import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
@@ -23,10 +24,12 @@ import { createGitHubRecordings } from "./recordings";
 import { createGitHubStorage } from "./storage";
 import { createWorkersAiTranscriber } from "./transcriber";
 
+export { ClaudeSpendCounter } from "./claude-spend";
 export { DailyLimits } from "./limits";
 
 interface Bindings extends Env {
   LIMITS: DurableObjectNamespace<DailyLimits>;
+  CLAUDE_SPEND: DurableObjectNamespace<ClaudeSpendCounter>;
   /** Workers AI, for Whisper. */
   AI?: Ai;
 }
@@ -39,7 +42,7 @@ let content: Deps["content"] | undefined;
 let verifier: { key: string; value: AccessVerifier } | undefined;
 
 export default {
-  async fetch(req: Request, env: Bindings): Promise<Response> {
+  async fetch(req: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
     const config = readConfig(env);
     if (!config) return notConfigured(req, env.APP_URL);
     const key = `${config.accessTeamDomain} ${config.accessAudience}`;
@@ -72,7 +75,14 @@ export default {
     const reading = storage && createReadingStore(storage);
     const books = createGutenbergCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
-    const llm = config.anthropicApiKey ? createAnthropicLlm(config.anthropicApiKey) : null;
+    const spend = createDurableSpendMeter(env.CLAUDE_SPEND);
+    const llm = config.anthropicApiKey
+      ? createAnthropicLlm({
+          apiKey: config.anthropicApiKey,
+          // Counted alongside the request, which does not wait for it: neither a delay nor a failure here may cost the Learner it.
+          onUsage: (usage) => ctx.waitUntil(spend.add(usage).catch((error: unknown) => console.warn("claude: spend not counted", String(error)))),
+        })
+      : null;
     const recordings = config.dataRepo && createGitHubRecordings(config.dataRepo);
     const transcriber = env.AI ? createWorkersAiTranscriber(env.AI) : null;
     return handle(req, {
@@ -88,6 +98,7 @@ export default {
       books,
       limiter,
       llm,
+      spend,
     });
   },
 } satisfies ExportedHandler<Bindings>;

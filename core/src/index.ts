@@ -400,3 +400,12 @@ export {
   type PickContext,
   type RangeView,
 } from "./focus";
+export {
+  CLAUDE_PURPOSES,
+  claudeCost,
+  claudeSpend,
+  type ClaudePurpose,
+  type ClaudeSpend,
+  type ClaudeTokens,
+  type PurposeSpend,
+} from "./claude-spend";
