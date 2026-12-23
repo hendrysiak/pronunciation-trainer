@@ -200,6 +200,13 @@ describe("scenarioQueue", () => {
     expect(ids(library)).toEqual(["new", b, "tried", c, a]);
   });
 
+  it("never brings a difficult talk", () => {
+    const { scenarios } = loadScenarios(scenariosJson);
+    const queue = scenarioQueue(scenarios, null, () => 0.5);
+    expect(queue.length).toBeGreaterThan(20);
+    expect(queue.some((s) => s.area === "difficult")).toBe(false);
+  });
+
   it("uses the built-in ones without a library, in random order", () => {
     const numbers = [0.9, 0.1, 0.5];
     expect(ids(null, () => numbers.shift()!)).toEqual([b, c, a]);

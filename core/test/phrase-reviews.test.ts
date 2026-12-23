@@ -17,6 +17,7 @@ import {
   phraseStats,
   readPhraseCheck,
   reviewPhrase,
+  reviewUsedPhrases,
   takePhraseSet,
   type LearnerPhrases,
   type PhraseResult,
@@ -143,5 +144,26 @@ describe("parsePhrases", () => {
     expect(parsePhrases({ ...stored, cards: { PV1: { due: "soon" } } })).toBeNull();
     expect(parsePhrases({ ...stored, sets: ["PS1"] })).toBeNull();
     expect(parsePhrases(null)).toBeNull();
+  });
+});
+
+describe("reviewUsedPhrases", () => {
+  const talk = (n: number, ...codes: string[]) => ({ id: `talk-${n}`, createdAt: onDay(n).toISOString(), phrases: codes.map((code) => ({ code })) });
+
+  it("counts a correct use in a conversation as a good review, and leaves an item not used as it is", () => {
+    const before = learned(1, "correct");
+    const [used, notUsed] = sets.sets[0]!.items.map((i) => i.code) as [string, string];
+    const after = reviewUsedPhrases(before, sets, talk(5, used));
+    expect(after.cards[used]).toEqual({ ...review(before, used, "correct", 5).cards[used], lastReview: "talk-5" });
+    expect(after.cards[used]!.due > before.cards[used]!.due).toBe(true);
+    expect(after.cards[notUsed]).toBe(before.cards[notUsed]);
+    expect(reviewUsedPhrases(before, sets, talk(5))).toBe(before);
+  });
+
+  it("counts it once when the conversation is sent again, or arrives after a later review", () => {
+    const code = sets.sets[0]!.items[0]!.code;
+    const after = reviewUsedPhrases(learned(1, "correct"), sets, talk(5, code));
+    expect(reviewUsedPhrases(after, sets, talk(5, code))).toBe(after);
+    expect(reviewUsedPhrases(after, sets, talk(3, code))).toBe(after);
   });
 });

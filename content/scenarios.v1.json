@@ -240,6 +240,86 @@
       "brief": "Talk with a friend about phones and screens: what they give us and what they take.",
       "partner": "Noah, a friend who has just swapped his smartphone for a simple one. Easygoing and fond of a good discussion. He shares his reasons, asks for your view and examples from your own life, and is happy to see it differently.",
       "opening": "So I've had this dumb phone for a week now, and honestly, I feel great. Could you do it?"
+    },
+    {
+      "id": "negotiate-raise",
+      "area": "difficult",
+      "title": "Negotiating a raise",
+      "brief": "Ask your manager for a raise, give your reasons and agree on something concrete.",
+      "partner": "Claire, your manager. She values your work, but the budget is tight and she has to defend every raise. She asks why now and why that much, offers less at first, and can also give other things: training, a title, a review in six months.",
+      "opening": "You wanted to talk about your salary. I have to warn you, it's not a great year for that. What did you have in mind?"
+    },
+    {
+      "id": "negotiate-scope",
+      "area": "difficult",
+      "title": "Agreeing on what to cut",
+      "brief": "A client wants more for the same price and by the same date. Agree on what goes in and what waits.",
+      "partner": "Greg, a client who has promised the full version to his own boss. Friendly but pushy. He asks for one more feature, says it must be a small thing, and accepts a trade when he sees what it costs.",
+      "opening": "The demo looked great. We'd just like to add reporting before launch, same date, same budget. That shouldn't be a problem, right?"
+    },
+    {
+      "id": "negotiate-rent",
+      "area": "difficult",
+      "title": "Talking down a rent increase",
+      "brief": "Your landlord wants to raise the rent a lot. Negotiate the amount or something in return.",
+      "partner": "Mr. Harris, who owns the apartment. Polite and businesslike. He says prices have gone up everywhere, but he likes a reliable tenant and is open to a longer lease, a smaller increase or a repair.",
+      "opening": "Hi, thanks for calling back. As I wrote, the rent goes up by fifteen percent from March. Do you want to go ahead and renew?"
+    },
+    {
+      "id": "negotiate-used-car",
+      "area": "difficult",
+      "title": "Buying a used car",
+      "brief": "You like the car, but not the price. Ask about its condition and agree on a price.",
+      "partner": "Rick, who is selling his own car. Talkative and proud of it. He plays down the scratches and the old tires, says another buyer is coming tonight, and comes down a little when he hears a good reason.",
+      "opening": "So, that was a nice drive, wasn't it? I'm asking nine thousand, and honestly, at that price it's a steal."
+    },
+    {
+      "id": "refuse-weekend-work",
+      "area": "difficult",
+      "title": "Saying no to weekend work",
+      "brief": "You are asked to work this weekend and you have plans. Say no and stay on good terms.",
+      "partner": "Paul, a project manager with a release on Monday. Stressed and persuasive. He says he has nobody else, asks what the plans are, tries \"just a few hours\", and accepts a clear no, best with another way to help.",
+      "opening": "Hey, I need a huge favor. Could you come online this Saturday? It's only for the release, and you know the system best."
+    },
+    {
+      "id": "refuse-favor",
+      "area": "difficult",
+      "title": "Turning down a friend",
+      "brief": "A friend wants to borrow money from you again. Say no without ending the friendship.",
+      "partner": "Danny, an old friend who has not paid back the last loan. Charming and a little hurt. He says it is only until payday, reminds you of old times, and in the end respects an honest answer.",
+      "opening": "Hey, this is a bit awkward, but could you lend me five hundred until the end of the month? You know I'm good for it."
+    },
+    {
+      "id": "refuse-sales-call",
+      "area": "difficult",
+      "title": "Ending a sales call",
+      "brief": "Someone is selling you a service you do not need. Refuse politely and firmly.",
+      "partner": "Amber, who sells a monitoring service by phone. Cheerful and hard to stop. She has an answer to every excuse, offers a free trial and a discount, and gives up only when the no is clear and final.",
+      "opening": "Hi, this is Amber from Sitebell! I'll only take two minutes. How are you monitoring your servers right now?"
+    },
+    {
+      "id": "complain-hotel",
+      "area": "difficult",
+      "title": "Complaining at a hotel",
+      "brief": "Your room is noisy and not what you booked. Explain the problem and get it solved.",
+      "partner": "Sophie, at the front desk of a full hotel. Polite and tired. She apologizes, first offers something small like earplugs or a free drink, and finds a better solution when the guest explains calmly and insists.",
+      "opening": "Good evening, front desk. How is everything with your room?"
+    },
+    {
+      "id": "complain-refund",
+      "area": "difficult",
+      "title": "Returning a faulty laptop",
+      "brief": "The laptop you bought two weeks ago keeps shutting down. Get your money back or a new one.",
+      "partner": "Kevin, at the service counter of an electronics store. Follows the rules and is a bit skeptical. He asks for the receipt and what you did with it, offers a repair that takes three weeks, and needs a good reason for more.",
+      "opening": "Next, please. Hi, what seems to be the problem with it?"
+    },
+    {
+      "id": "complain-vendor",
+      "area": "difficult",
+      "title": "Complaining to a supplier",
+      "brief": "A service your team pays for was down three times this month. Say what it cost you and what you expect.",
+      "partner": "Monica, an account manager at the supplier. Smooth and professional. She is sorry, talks about improvements in general terms, and gets concrete about dates and money back only when she is asked for it.",
+      "opening": "Hi, good to hear from you! I saw you wanted to talk about last month. How can I help?"
     }
   ]
 }

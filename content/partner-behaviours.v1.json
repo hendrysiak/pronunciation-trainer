@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "behaviours": [
+    {
+      "id": "cuts-in",
+      "title": "Cuts in",
+      "brief": "You have 20 seconds each time you speak. Then your partner takes over, so say the main thing first.",
+      "turnSeconds": 20
+    },
+    {
+      "id": "disagrees",
+      "title": "Disagrees",
+      "brief": "Your partner sees it differently and wants good reasons before giving any ground."
+    },
+    {
+      "id": "asks-for-detail",
+      "title": "Asks for detail",
+      "brief": "General answers are not enough: your partner wants numbers, examples and reasons."
+    },
+    {
+      "id": "misunderstands",
+      "title": "Misunderstands",
+      "brief": "Your partner sometimes gets you wrong, and you have to put it right."
+    }
+  ]
+}

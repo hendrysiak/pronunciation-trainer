@@ -1,4 +1,4 @@
-import type { AttemptSubmission, RangeFeedback, RangeTextRequest } from "@pronunciation-trainer/core";
+import type { AttemptSubmission, RangeFeedback, RangeTextSubmission } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Card } from "../practice/Card";
@@ -7,23 +7,23 @@ import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import type { createTextQueue, Outcome } from "../text-queue";
 
-export type TalkQueue = ReturnType<typeof createTextQueue<RangeTextRequest, RangeFeedback>>;
+export type TalkQueue = ReturnType<typeof createTextQueue<RangeTextSubmission, RangeFeedback>>;
 
 export interface TalkAnalysis {
   /** Null before the conversation has ended. */
   outcome: Outcome<RangeFeedback> | "working" | null;
-  start: (talk: RangeTextRequest) => void;
+  start: (talk: RangeTextSubmission) => void;
   retry: () => void;
 }
 
 /** Sends a finished conversation to Claude. It arrives also when the Learner leaves; only the answer is then not shown. */
 export function useTalkAnalysis(queue: TalkQueue): TalkAnalysis {
   const [outcome, setOutcome] = useState<TalkAnalysis["outcome"]>(null);
-  const sent = useRef<RangeTextRequest | null>(null);
+  const sent = useRef<RangeTextSubmission | null>(null);
   const unwatch = useRef<() => void>(() => {});
   useEffect(() => () => unwatch.current(), []);
 
-  function start(talk: RangeTextRequest) {
+  function start(talk: RangeTextSubmission) {
     sent.current = talk;
     setOutcome("working");
     unwatch.current = queue.add(talk, setOutcome);
@@ -66,15 +66,25 @@ export function TalkFeedback(props: {
     );
   }
 
-  const { uses, tries, suggestions } = outcome.body;
+  const { uses, tries, suggestions, phrases } = outcome.body;
   return (
     <Section>
-      {uses.length + tries.length + suggestions.length === 0 && <p role="status">{t.nothing}</p>}
+      {uses.length + tries.length + suggestions.length + phrases.length === 0 && <p role="status">{t.nothing}</p>}
       {uses.length > 0 && (
         <>
           <h4>{t.uses}</h4>
           <ul class="richer">
             {uses.map((u) => (
+              <li key={u.title} lang="en"><strong>✓ {u.title}</strong><p>{u.sentence}</p></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {phrases.length > 0 && (
+        <>
+          <h4>{t.phrases}</h4>
+          <ul class="richer">
+            {phrases.map((u) => (
               <li key={u.title} lang="en"><strong>✓ {u.title}</strong><p>{u.sentence}</p></li>
             ))}
           </ul>

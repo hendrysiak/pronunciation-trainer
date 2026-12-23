@@ -1,11 +1,10 @@
-import type { Activity, AzureUsage, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextSubmission, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ClaudeSpendView } from "./ClaudeSpendView";
 import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
-import type { AnyScenario } from "./conversation/api";
 import type { Batch } from "./conversation/outbox";
-import { ScenarioPicker } from "./conversation/ScenarioPicker";
+import { ScenarioPicker, type PickedTalk } from "./conversation/ScenarioPicker";
 import { Diagnosis } from "./diagnosis/Diagnosis";
 import { ErrorProfileView } from "./ErrorProfileView";
 import { loadProfile, type ProfileState } from "./profile";
@@ -131,13 +130,13 @@ function SignedIn(props: {
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [phraseTask, setPhraseTask] = useState<{ task: PhraseTask; round: number } | null>(null);
-  const [scenario, setScenario] = useState<AnyScenario | null>(null);
+  const [talk, setTalk] = useState<PickedTalk | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const range = useRange(apiUrl, screen === "talk" || screen === "plan" || screen === "progress" ? screen : null);
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const talks = useMemo(
-    () => createTextQueue<RangeTextRequest, RangeFeedback>({ key: "range-queue", isText: ({ lines }) => Array.isArray(lines), send: (talk) => analyseTalk(apiUrl, talk) }),
+    () => createTextQueue<RangeTextSubmission, RangeFeedback>({ key: "range-queue", isText: ({ lines }) => Array.isArray(lines), send: (talk) => analyseTalk(apiUrl, talk) }),
     [apiUrl],
   );
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
@@ -272,10 +271,10 @@ function SignedIn(props: {
             reload();
           }}
         />
-      ) : screen === "conversation" && scorer && scenario ? (
+      ) : screen === "conversation" && scorer && talk ? (
         <FocusStart
           state={range}
-          scenario={scenario}
+          {...talk}
           apiUrl={apiUrl}
           signIn={signIn}
           scorer={scorer}
@@ -411,10 +410,11 @@ function SignedIn(props: {
               <FocusPanel apiUrl={apiUrl} state={range} voice={voice} />
               <ScenarioPicker
                 apiUrl={apiUrl}
+                last={typeof range.range === "object" ? range.range.take : null}
                 pick={
                   scorer
                     ? (picked) => {
-                        setScenario(picked);
+                        setTalk(picked);
                         setScreen("conversation");
                       }
                     : null
