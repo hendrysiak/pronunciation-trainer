@@ -9,9 +9,12 @@ export function problem(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): st
       return s.signedOut;
     case "unreachable":
       return s.unreachable;
+    case "timeout":
+      return s.timeout;
     case "not-found":
       return s.notFound;
     case "error":
-      return result.error === "storage_not_configured" ? s.notConfigured : s.server(result.status);
+      if (result.error === "storage_not_configured") return s.notConfigured;
+      return result.error === "catalogue_unavailable" ? s.catalogueUnavailable : s.server(result.status);
   }
 }

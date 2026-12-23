@@ -14,7 +14,8 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
   const { api, reading, vocabulary, reviewVocabulary, open } = props;
   const [books, setBooks] = useState<BookSummary[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  /** What the Learner is waiting for. */
+  const [busy, setBusy] = useState<"search" | "import" | null>(null);
   // The book read last comes first, then the others as they were added.
   const lastRead = (id: string) => reading?.books[id]?.at ?? "";
   const sorted = books && [...books].sort((a, b) => lastRead(b.id).localeCompare(lastRead(a.id)));
@@ -35,21 +36,22 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
     setMessage(s.imported(book.title));
   }
 
-  async function run(task: () => Promise<void>) {
-    setBusy(true);
+  async function run(kind: "search" | "import", task: () => Promise<void>) {
+    setBusy(kind);
     setMessage(null);
     try {
       await task();
     } catch (error) {
       setMessage((error as Error).message);
     } finally {
-      setBusy(false);
+      setBusy((now) => (now === kind ? null : now));
     }
   }
 
   const search = (e: Event) => {
     e.preventDefault();
-    void run(async () => {
+    void run("search", async () => {
+      setResults(null);
       const r = await api.search(query.trim());
       if (r.kind !== "ok") throw new Error(problem(r));
       setResults(r.value);
@@ -57,7 +59,7 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
   };
 
   const importGutenberg = (b: CatalogueBook) =>
-    run(async () => {
+    run("import", async () => {
       const epub = await api.gutenbergEpub(b.gutenbergId);
       if (epub.kind !== "ok") throw new Error(problem(epub));
       await store(epubToBook(epub.value, { id: `gutenberg-${b.gutenbergId}`, source: "gutenberg" }));
@@ -67,7 +69,7 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    void run(async () => {
+    void run("import", async () => {
       const bytes = new Uint8Array(await file.arrayBuffer());
       await store(epubToBook(bytes, { id: await fileBookId(bytes), source: "epub" }));
       input.value = "";
@@ -119,8 +121,9 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
           value={query}
           onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
         />
-        <button type="submit" disabled={busy || query.trim().length < 2}>{s.search}</button>
+        <button type="submit" disabled={busy !== null || query.trim().length < 2}>{s.search}</button>
       </form>
+      {busy === "search" && <p aria-busy="true" class="muted small">{s.searching}</p>}
       {results && results.length === 0 && <p class="muted small">{s.noResults}</p>}
       {results && results.length > 0 && (
         <ul class="results">
@@ -131,7 +134,7 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
                 <span class="muted small"> {r.authors.map((a) => a.name).join(", ")}</span>
               </span>
               {r.euPublicDomain ? (
-                <button type="button" disabled={busy} onClick={() => void importGutenberg(r)}>{s.import}</button>
+                <button type="button" disabled={busy !== null} onClick={() => void importGutenberg(r)}>{s.import}</button>
               ) : (
                 <span class="muted small">{s.notFreeInEu}</span>
               )}
@@ -142,13 +145,13 @@ export function Library(props: { api: ReadingApi; reading: LearnerReading | null
 
       <label class="field">
         <span>{s.importFile}</span>
-        <input type="file" accept=".epub,application/epub+zip" disabled={busy} onChange={importFile} />
+        <input type="file" accept=".epub,application/epub+zip" disabled={busy === "import"} onChange={importFile} />
       </label>
       <p class="muted small">
         {s.standardEbooks}{" "}
         <a href="https://standardebooks.org/ebooks" target="_blank" rel="noopener noreferrer">standardebooks.org</a>
       </p>
-      {busy && <p aria-busy="true" class="muted small">{s.working}</p>}
+      {busy === "import" && <p aria-busy="true" class="muted small">{s.working}</p>}
     </section>
   );
 }

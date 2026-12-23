@@ -102,7 +102,7 @@ describe("Reading Room API", () => {
 describe("Gutenberg catalogue", () => {
   it("reads Gutendex results, keeps books with an EPUB and checks the EU rule", async () => {
     const fetchFn = (async (url: string | URL) => {
-      expect(String(url)).toBe("https://gutendex.com/books?search=pride+prejudice&languages=en");
+      expect(String(url)).toBe("https://gutendex.com/books/?search=pride+prejudice&languages=en");
       return Response.json({
         results: [
           { id: 1342, title: "Pride and Prejudice", authors: [{ name: "Austen, Jane", death_year: 1817 }], formats: { "application/epub+zip": "x" }, download_count: 5 },

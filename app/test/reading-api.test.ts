@@ -40,6 +40,21 @@ describe("readingApi", () => {
   });
 });
 
+describe("waiting", () => {
+  it("gives up on an answer that never comes, and on one that stops half-way", async () => {
+    const late = () => new DOMException("signal timed out", "TimeoutError");
+    const silent = readingApi("https://api.example.com", (async (_url: URL, init: RequestInit) => {
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+      throw late();
+    }) as unknown as typeof fetch);
+    expect(await silent.search("sherlock holmes")).toEqual({ kind: "timeout" });
+    expect(await silent.saveBook(book)).toEqual({ kind: "timeout" });
+    const half = readingApi("https://api.example.com", (async () => new Response(new ReadableStream({ start: (c) => c.error(late()) }))) as unknown as typeof fetch);
+    expect(await half.gutenbergEpub(1661)).toEqual({ kind: "timeout" });
+    expect(await half.search("sherlock holmes")).toEqual({ kind: "timeout" });
+  });
+});
+
 describe("translate", () => {
   it("sends the word with its sentence", async () => {
     const body = { translation: { term: "give up", translation: "zrezygnować", note: "" }, ipa: null };
