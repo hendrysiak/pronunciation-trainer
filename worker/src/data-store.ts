@@ -15,13 +15,17 @@
 //   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
 //   phrases.json              the LearnerPhrases: the Phrase Sets taken and their reviews
 //   speaking.json             the LearnerSpeaking: stories with the pace of each telling, and exercises done
+//   audits.json               the LearnerAudits: the Skills Audits and results of tests taken elsewhere
+//   audits/<id>.json          one Skills Audit, updated until its report is stored
 //   vocabulary.json           the LearnerVocabulary: words from books with their sentences and reviews
 //   reading.json              the LearnerReading: the place in each book, reading time and Comprehension Checks
 //   practice-days.json        the LearnerPracticeDays: the days that count for the streak
 //   state.json                the derived LearnerState, rewritten on every write; it keeps less of older days
 import {
+  AuditConflict,
   carriedFrom,
   dayOf,
+  emptyAudits,
   emptyGrammar,
   emptyLibrary,
   emptyPhrases,
@@ -32,6 +36,8 @@ import {
   parseReading,
   parseVocabulary,
   emptyWords,
+  parseAudit,
+  parseAudits,
   parseLibrary,
   parsePhrases,
   parseSpeaking,
@@ -65,11 +71,14 @@ import {
   withGrammarDay,
   withRecords,
   type AttemptRecord,
+  type AuditRecord,
   type Catalogue,
   type DiagnosisRecord,
   type DiagnosisSummary,
+  type FreeSpeechCounts,
   type FreshPassage,
   type GrammarRecord,
+  type LearnerAudits,
   type LearnerGrammar,
   type LearnerGrammarTargets,
   type LearnerRange,
@@ -88,6 +97,7 @@ import { WriteConflict, type Storage } from "./storage";
 
 const ATTEMPTS = "attempts";
 const DIAGNOSES = "diagnoses";
+const AUDITS = "audits";
 const FRESH = "passages/fresh";
 export const FRESH_INDEX = "passages/fresh-index.json";
 const FEEDBACK = "feedback";
@@ -101,6 +111,7 @@ export const RANGE = "range.json";
 export const WORDS = "words.json";
 export const PHRASES = "phrases.json";
 export const SPEAKING = "speaking.json";
+export const AUDIT_INDEX = "audits.json";
 export const VOCABULARY = "vocabulary.json";
 export const READING = "reading.json";
 export const PRACTICE_DAYS = "practice-days.json";
@@ -209,6 +220,22 @@ export interface DataStore {
   readPracticeDays(): Promise<LearnerPracticeDays>;
   /** Changes them, like `updateWords`. */
   updatePracticeDays(change: (days: LearnerPracticeDays) => LearnerPracticeDays): Promise<LearnerPracticeDays>;
+  /** The Skills Audits and the tests taken elsewhere; empty before the first one. Throws if the file does not read. */
+  readAudits(): Promise<LearnerAudits>;
+  /** Changes them, like `updateWords`. */
+  updateAudits(change: (audits: LearnerAudits) => LearnerAudits): Promise<LearnerAudits>;
+  /** One Skills Audit; null if there is none. Throws if it does not read. */
+  readAudit(id: string): Promise<AuditRecord | null>;
+  /** Stores a new Skills Audit. */
+  createAudit(record: AuditRecord): Promise<void>;
+  /**
+   * Changes a stored audit; null if there is none. An unchanged one is not
+   * written. An AuditConflict is thrown on only after a second look, because
+   * right after a write GitHub can still serve the record from before it.
+   */
+  updateAudit(id: string, change: (record: AuditRecord) => AuditRecord): Promise<AuditRecord | null>;
+  /** What the free speech of these diagnoses measured. */
+  freeSpeechCounts(diagnoses: readonly Pick<DiagnosisSummary, "id" | "createdAt">[]): Promise<FreeSpeechCounts>;
 }
 
 export interface DataStoreOptions {
@@ -237,6 +264,10 @@ export function rangePath(day: string): string {
 
 export function diagnosisPath(id: string): string {
   return `${DIAGNOSES}/${id}.json`;
+}
+
+export function auditPath(id: string): string {
+  return `${AUDITS}/${id}.json`;
 }
 
 export function freshPassagePath(id: string): string {
@@ -453,6 +484,22 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     const parsed = parsePracticeDays(safeJson(content));
     if (!parsed) throw new Error(`${PRACTICE_DAYS} cannot be read`);
     return parsed;
+  }
+
+  /** Results entered by hand are only in it, so an unreadable file is an error here too. */
+  function audits(content: string | null): LearnerAudits {
+    if (content === null) return emptyAudits(learnerId);
+    const parsed = parseAudits(safeJson(content));
+    if (!parsed) throw new Error(`${AUDIT_INDEX} cannot be read`);
+    return parsed;
+  }
+
+  async function storedAudit(id: string): Promise<{ record: AuditRecord; sha: string } | null> {
+    const file = await storage.read(auditPath(id));
+    if (!file) return null;
+    const record = parseAudit(safeJson(file.content));
+    if (!record) throw new Error(`${auditPath(id)} cannot be read`);
+    return { record, sha: file.sha };
   }
 
   /** The records of a day file with one JSON object per line; one that does not read is logged and skipped. */
@@ -864,6 +911,60 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         "Update practice days",
       );
       return next!;
+    },
+
+    async readAudits() {
+      return audits((await storage.read(AUDIT_INDEX))?.content ?? null);
+    },
+
+    async updateAudits(change) {
+      let next: LearnerAudits | null = null;
+      await update(
+        AUDIT_INDEX,
+        async (content) => {
+          const current = audits(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next, null, 2)}\n`;
+        },
+        "Update audits",
+      );
+      return next!;
+    },
+
+    async readAudit(id) {
+      return (await storedAudit(id))?.record ?? null;
+    },
+
+    async createAudit(record) {
+      await storage.write(auditPath(record.id), `${JSON.stringify(record, null, 2)}\n`, null, `Start audit ${record.id}`);
+    },
+
+    async updateAudit(id, change) {
+      for (let tries = 1; ; tries++) {
+        const again = tries < 2;
+        const found = await storedAudit(id);
+        if (!found && !again) return null;
+        try {
+          if (found) {
+            const next = change(found.record);
+            if (next !== found.record) await storage.write(auditPath(id), `${JSON.stringify(next, null, 2)}\n`, found.sha, `Update audit ${id}`);
+            return next;
+          }
+        } catch (error) {
+          if (!(error instanceof WriteConflict || error instanceof AuditConflict) || !again) throw error;
+        }
+        await sleep(RETRY_DELAY_MS);
+      }
+    },
+
+    async freeSpeechCounts(diagnoses) {
+      const counts: FreeSpeechCounts = {};
+      for (const { id, createdAt } of diagnoses) {
+        const path = attemptsPath(dayOf(createdAt));
+        const attempts = readLines(path, (await storage.read(path))?.content ?? "", (line) => line.includes(id) && line.includes('"free-speech"'));
+        counts[id] = diagnosisResults(attempts.filter((r) => r.diagnosisId === id && r.part === "free-speech"), catalogue).items;
+      }
+      return counts;
     },
 
     async saveTip(tip) {

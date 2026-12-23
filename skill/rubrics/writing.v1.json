@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "source": "Our own wording, based on the CEFR Companion Volume (2020) scales for written production and interaction and the four Cambridge writing criteria",
+  "criteria": {
+    "content": {
+      "A2": "Only some of the points are covered, or the reader has to guess what is meant.",
+      "B1": "The main points are there, with little detail; something is missing or off the subject.",
+      "B2": "All points are covered with relevant detail. The reader is informed.",
+      "C1": "All points are covered with well-chosen detail, and what matters most to this reader stands out.",
+      "C2": "Complete, exact and economical; anticipates what the reader will ask."
+    },
+    "communication": {
+      "A2": "The form of the text or the tone does not fit the reader.",
+      "B1": "Recognisable as an email or a note; the tone is uneven, too direct or too stiff in places.",
+      "B2": "The conventions and the tone fit the reader and hold their attention.",
+      "C1": "Tone and register are chosen with care, also for bad news or a request, and stay consistent.",
+      "C2": "Register is used with full control and subtlety to get the wanted effect."
+    },
+    "organisation": {
+      "A2": "Separate sentences with only basic linking.",
+      "B1": "Connected and in a simple order; paragraphs or linking are weak in places.",
+      "B2": "Well organised, with clear paragraphs and a variety of linking words.",
+      "C1": "A clear, logical whole; linking is flexible and does not draw attention to itself.",
+      "C2": "The structure itself helps the reader find and weigh the points."
+    },
+    "language": {
+      "A2": "Simple words and patterns; mistakes sometimes distort the meaning.",
+      "B1": "Everyday vocabulary used well; simple grammar is under control, with noticeable mistakes.",
+      "B2": "A range of vocabulary, including less common words, and of simple and complex grammar. Occasional mistakes do not hinder reading.",
+      "C1": "A wide range with precise word choice, natural collocations and only occasional slips.",
+      "C2": "A wide range used with precision and style; mistakes are typing slips."
+    }
+  }
+}

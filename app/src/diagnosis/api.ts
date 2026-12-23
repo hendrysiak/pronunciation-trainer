@@ -12,9 +12,9 @@ export type DiagnosisChange =
   | { answers: DiagnosisAnswers }
   | { complete: true };
 
-/** Starts a Pronunciation Diagnosis, or resumes today's unfinished one. */
-export function startDiagnosis(apiUrl: string, fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<DiagnosisResult> {
-  return send(apiUrl, "diagnoses", "POST", undefined, fetchFn);
+/** Starts a Pronunciation Diagnosis, or resumes today's unfinished one. `allWords`: a new one says the whole Word List, for a Skills Audit. */
+export function startDiagnosis(apiUrl: string, allWords = false, fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<DiagnosisResult> {
+  return send(apiUrl, allWords ? "diagnoses?words=all" : "diagnoses", "POST", undefined, fetchFn);
 }
 
 /** Records a part with its scored Attempts, the two answers, or the end of the diagnosis. */

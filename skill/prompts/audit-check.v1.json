@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "model": "claude-haiku-5-5",
+  "system": "You check multiple-choice items for an English test before it is given to anyone. You have not seen the answer key.",
+  "instructions": [
+    "For each item, look at every option on its own and decide whether a careful native speaker would accept it as right. For questions about a text, use only what the text says.",
+    "`right` lists the numbers of all the options that are right: one when the item is fair, several when it is ambiguous, none when nothing fits.",
+    "Do not favour one option to make the item look fair."
+  ]
+}

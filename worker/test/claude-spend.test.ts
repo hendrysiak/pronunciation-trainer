@@ -25,7 +25,7 @@ describe("ClaudeSpendCounter (Durable Object)", () => {
       month: "2026-12",
       usd: 6,
       since: "2026-12-23",
-      purposes: { conversation: { calls: 2, usd: 4 }, tips: { calls: 1, usd: 2 }, scenarios: zero, passages: zero, grammar: zero, range: zero, phrases: zero, register: zero, guessing: zero, translation: zero, comprehension: zero },
+      purposes: { conversation: { calls: 2, usd: 4 }, tips: { calls: 1, usd: 2 }, scenarios: zero, passages: zero, grammar: zero, range: zero, phrases: zero, register: zero, guessing: zero, translation: zero, comprehension: zero, audit: zero },
     };
     expect(await meter.read()).toEqual(december);
 
@@ -45,8 +45,8 @@ describe("ClaudeSpendCounter (Durable Object)", () => {
 
 describe("the prompts", () => {
   it("each use a model with a known price", () => {
-    const { partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt } = content;
-    for (const { model } of [partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt]) expect(claudeCost(model, tokens), model).not.toBeNull();
+    const { partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt, auditPrompts } = content;
+    for (const { model } of [partnerPrompt, tipPrompt, scenarioPrompt, freshPrompt, registerPrompt, guessPrompt, ...Object.values(auditPrompts)]) expect(claudeCost(model, tokens), model).not.toBeNull();
   });
 });
 

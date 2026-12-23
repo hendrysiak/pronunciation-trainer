@@ -1,4 +1,4 @@
-import { openingCodes, type BehaviourId, type Opening, type OwnScenario, type Scenario, type ScenarioLibraryView, type Turn } from "@pronunciation-trainer/core";
+import { openingCodes, type BehaviourId, type Opening, type OwnScenario, type Scenario, type ScenarioLibraryView, type ScenarioText, type Turn } from "@pronunciation-trainer/core";
 import { callApi, postJson, type ApiResult } from "../api";
 
 /** A built-in scenario, or one Claude wrote for the Learner. */
@@ -23,9 +23,10 @@ export interface TalkSetup {
  * Asks for the partner's next line; `history` ends with what the Learner just
  * said, `interrupted` says that the partner cut them off.
  */
-export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], setup: TalkSetup & { interrupted: boolean }, fetchFn?: typeof fetch): Promise<ApiResult<string>> {
+export function nextLine(apiUrl: string, scenario: AnyScenario | ScenarioText, history: Turn[], setup: TalkSetup & { interrupted: boolean }, fetchFn?: typeof fetch): Promise<ApiResult<string>> {
   const { title, brief, partner, opening } = scenario;
-  const which = isOwn(scenario) ? { scenario: { title, brief, partner, opening } } : { scenarioId: scenario.id };
+  // The server knows only the built-in scenarios by their id.
+  const which = "area" in scenario && !isOwn(scenario) ? { scenarioId: scenario.id } : { scenario: { title, brief, partner, opening } };
   const { openings, behaviour, interrupted } = setup;
   const harder = { ...(behaviour === null ? {} : { behaviour }), ...(interrupted ? { interrupted } : {}) };
   return postJson(apiUrl, "conversation/turn", { ...which, history, ...openingCodes(openings), ...harder }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);

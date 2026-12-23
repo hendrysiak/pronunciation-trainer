@@ -67,6 +67,7 @@ What the Worker writes to the data repo (scores and transcripts; the only audio 
 - `passages/fresh-index.json`: the words of every Fresh Passage, so that none is used twice. If it is deleted, it is made again from `passages/fresh/`.
 - `grammar/YYYY-MM-DD.jsonl`: append-only, one Grammar Check or analysed text per line, with the errors found.
 - `grammar.json`: the numbers behind the Grammar Profile and its trend, for the last 24 weeks; the full history is in `grammar/`. If it is wrong, `POST /grammar/rebuild` counts it again from the day files; run it also after deleting the file, or it starts from zero.
+- `audits.json`: the Skills Audits with their levels, and the EF SET and Vocabulary Size Test results. `audits/<id>.json`: one audit with its tasks, answers and report. Do not delete them: they cannot be rebuilt.
 - `grammar-targets.json`: the Grammar Targets, their latest sessions and Target Checks. Do not delete it: it cannot be rebuilt.
 
 ## 5a. Workers AI (Whisper)
@@ -91,7 +92,7 @@ Calendar reminders 2 weeks before each key expires (Anthropic key, GitHub token)
 
 Known limit: the Access cookie belongs to `workers.dev`, a different site from `github.io`. Browsers that block third-party cookies (Safari, Brave, Firefox strict mode) do not send it, so the app cannot reach the Worker there.
 
-## 8. When the app says the server did not answer
+## 8a. When the app says the server did not answer
 
 The browser shows the same error for being offline, an expired sign-in and a Worker that was stopped mid-request. The Worker's logs tell them apart: **Workers & Pages → pronunciation-trainer-api → Observability**, at the time of the error. They are kept for a few days ([Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), checked 2026-12-23) and hold no recordings or transcripts.
 
@@ -115,3 +116,20 @@ It also runs on your own computer, with Node 22.18 or later, ffmpeg and `pip ins
 git -C ../pronunciation-trainer-data pull
 node scripts/narrator/sync.mjs --data ../pronunciation-trainer-data --push
 ```
+
+## 10. The Claude project on Pro
+
+A project on claude.ai that reads your audit reports and helps you plan. It works from a copy of files on GitHub; the app does not need it. Steps checked on 2026-12-23 in [Use the GitHub integration](https://support.claude.com/en/articles/10167454-use-the-github-integration).
+
+1. On claude.ai: **Projects → New project**, name it `Pronunciation trainer`. Keep it private: it will hold your results.
+2. In the project knowledge, press **+ → GitHub** and connect your account if asked. The data repo is private, so the Claude GitHub App needs access to it: on github.com, **Settings → Applications → Claude → Configure → Repository access**, add `pronunciation-trainer-data`.
+3. Add the repo `hendrysiak/pronunciation-trainer` and choose only the folder `skill` (the guide, the rubrics and the prompts) and the file `GLOSSARY.md`.
+4. Press **+ → GitHub** again, add `pronunciation-trainer-data` and choose only `audits.json`, the folder `audits`, `state.json`, `grammar.json` and `grammar-targets.json`. Leave out `attempts` and the other folders: they are large and the guide does not use them. `audits.json` and `audits` appear with your first audit.
+5. In the project's instructions paste:
+
+   > Follow `skill/SKILL.md` from the project knowledge. Answer in Polish. Read my latest audit report from `audits.json` and `audits/` before you say anything about my level or plan. If you cannot find it, tell me which file is missing.
+
+6. **After every audit press "Sync now"** on the data repo's source: the project does not see new files by itself.
+7. Check: ask "Omów mój ostatni raport z audytu". The answer must name the date and the levels you see in the app under **Progress → CEFR levels**.
+
+The project only gets the content of the chosen files, and the guide tells it to change nothing. The Claude GitHub App itself may have wider rights on the repos you grant it, for example when you also use Claude Code. To take the access back, remove the data repo in step 2 and delete the source from the project.

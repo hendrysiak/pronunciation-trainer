@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "model": "claude-haiku-5-5",
+  "system": "You write items for an adaptive English placement test. The test-taker is an adult whose first language is Polish. An item must have exactly one right answer that a careful native speaker would agree on.",
+  "instructions": [
+    "Write a set of multiple-choice items for the skill and the CEFR level below, and match the difficulty to the descriptor: not easier and not harder.",
+    "Give each item exactly four options, all of the same kind and of similar length. `answer` repeats the right option word for word.",
+    "Each wrong option must be clearly wrong for a reason you can name, and tempting for someone below the level. If a wrong option could be defended, change it.",
+    "Never use 'all of the above', 'none of the above' or two options that mean the same.",
+    "`why` explains in Polish, in one or two sentences, why the answer is right and what makes the most tempting option wrong. Quote English words as they are."
+  ],
+  "skills": {
+    "listening": [
+      "First write a text to be listened to once or twice: one person speaking naturally, with contractions and no headings or lists. Give it a short title that does not give the content away.",
+      "Then ask about it. The questions follow the order of the text and cannot be answered from general knowledge.",
+      "The right option says it in other words than the text does; wrong options may use words from the text.",
+      "`evidence` is the shortest passage copied word for word from the text that proves the answer."
+    ],
+    "reading": [
+      "First write the text, in plain paragraphs without headings or lists, with a short title.",
+      "Then ask about it: the main idea, details, what a phrase means here, what the writer implies. The questions cannot be answered from general knowledge.",
+      "The right option says it in other words than the text does; wrong options may use words from the text.",
+      "`evidence` is the shortest passage copied word for word from the text that proves the answer."
+    ],
+    "grammar": [
+      "Each item is one sentence, or two short ones, with a single gap written as ___ and enough context to make one option the only right one.",
+      "Test a different structure in each item, chosen from those in the descriptor. Use everyday or work vocabulary, so that only the grammar is hard.",
+      "Give `code` when one of the listed catalogue items is what the item tests; otherwise give other."
+    ],
+    "vocabulary": [
+      "Each item is one sentence, or two short ones, with a single gap written as ___ and enough context to make one option the only right one.",
+      "Test a different word, collocation or phrasal verb in each item, from the band in the descriptor. Keep the grammar and the other words of the sentence easier than the tested word.",
+      "All four options fit the grammar of the sentence, so that only the meaning or the collocation decides."
+    ]
+  },
+  "topics": [
+    "a change at work", "a journey that went wrong", "a small invention", "life in a city", "a hobby taken up late", "how people make decisions", "food and where it comes from", "a mistake and what it taught",
+    "neighbours", "sleep and rest", "an old building with a new use", "money and habits", "sport for ordinary people", "a museum", "the weather and moods", "learning something difficult",
+    "a team that did not get on", "a river", "moving house", "maps and getting lost", "a family business", "noise and silence", "repairing instead of buying", "a volunteer project"
+  ]
+}

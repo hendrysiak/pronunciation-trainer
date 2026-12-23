@@ -34,13 +34,16 @@ export type GrammarCounts = Record<string, { errors: number; opportunities: numb
 export const GRAMMAR_TEXT_SOURCES = ["diagnosis", "conversation", "practice", "writing"] as const;
 export type GrammarTextSource = (typeof GRAMMAR_TEXT_SOURCES)[number];
 
-/** One Grammar Check or one analysed text: append-only, never changed after it is written. */
+/** Where counts come from without Claude's analysis: closed answers of the Grammar Check or of a Skills Audit. */
+const CLOSED_SOURCES = ["check", "audit"] as const;
+
+/** One Grammar Check, the grammar questions of one Skills Audit, or one analysed text: append-only, never changed after it is written. */
 export interface GrammarRecord {
   id: string;
   learnerId: string;
   schemaVersion: typeof SCHEMA_VERSION;
   createdAt: string;
-  source: "check" | GrammarTextSource;
+  source: (typeof CLOSED_SOURCES)[number] | GrammarTextSource;
   catalogueVersion: number;
   /** Of the Grammar Check. */
   checkVersion?: number;
@@ -332,7 +335,7 @@ function countsOf(counts: GrammarCounts, code: string): GrammarCounts[string] {
 /** Reads a stored record; null if it is not one. */
 export function parseGrammarRecord(value: unknown): GrammarRecord | null {
   if (!isStored(value) || typeof value.id !== "string" || !isDate(value.createdAt) || !isCounts(value.items)) return null;
-  return value.source === "check" || (GRAMMAR_TEXT_SOURCES as readonly unknown[]).includes(value.source) ? (value as unknown as GrammarRecord) : null;
+  return ([...CLOSED_SOURCES, ...GRAMMAR_TEXT_SOURCES] as unknown[]).includes(value.source) ? (value as unknown as GrammarRecord) : null;
 }
 
 /** Reads the stored document; null if it is not one, so the caller rebuilds it. */

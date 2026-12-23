@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "source": "Our own wording, based on the Phonological control scale of the CEFR Companion Volume (2020), p. 133. Intelligibility counts, not a native accent",
+  "criteria": {
+    "overall": {
+      "A2": "Usually clear enough to be understood, but the partner has to ask for repetition from time to time.",
+      "B1": "Generally intelligible; the influence of Polish on stress, intonation or single sounds is noticeable and now and then costs the listener effort.",
+      "B2": "Usually places stress and intonation well and says single sounds clearly. The accent has little or no effect on intelligibility.",
+      "C1": "Uses the full range of sound features with enough control to be intelligible throughout. An accent may be noticeable but does not get in the way.",
+      "C2": "Uses the full range of sound features with a high level of control, so that finer shades of meaning come across."
+    },
+    "articulation": {
+      "A2": "Familiar words are clear; systematic errors in several sounds.",
+      "B1": "Generally intelligible despite regular errors in less familiar sounds and words.",
+      "B2": "Most sounds are clear, also in longer stretches. A few systematic errors do not harm intelligibility.",
+      "C1": "Almost all sounds are under control; clear errors are usually corrected at once.",
+      "C2": "Practically all sounds are clear and precise."
+    },
+    "prosody": {
+      "A2": "Stress, rhythm and intonation of everyday phrases are understandable but strongly Polish.",
+      "B1": "Can carry a message with stress and intonation, though strongly influenced by Polish.",
+      "B2": "Stress, intonation and rhythm support the message; the influence of Polish shows.",
+      "C1": "Fluent, with only rare slips in stress, rhythm or intonation, none of which affects understanding.",
+      "C2": "Uses stress, rhythm and intonation with ease to express shades of meaning."
+    }
+  }
+}

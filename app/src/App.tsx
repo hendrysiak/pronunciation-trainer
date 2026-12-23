@@ -1,6 +1,7 @@
 import { VOCABULARY_ROUND, type Activity, type AzureUsage, type LearnerWords, type NextDiagnosis, type RangeFeedback, type RangeTextSubmission, type TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { AuditScreen } from "./audit/AuditScreen";
 import { ClaudeSpendView } from "./ClaudeSpendView";
 import { saveAttempt, saveAttempts, usageShare, type SaveResult } from "./attempts";
 import type { Batch } from "./conversation/outbox";
@@ -132,7 +133,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "vocabulary-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "vocabulary-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend" | "audit">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [phraseTask, setPhraseTask] = useState<{ task: PhraseTask; round: number } | null>(null);
@@ -160,8 +161,10 @@ function SignedIn(props: {
   const [trendFrom, setTrendFrom] = useState<"profile" | "progress">("profile");
   /** A book is open, not only the library. */
   const [reading, setReading] = useState(false);
+  /** A task of the Skills Audit is open, not only its overview. */
+  const [auditing, setAuditing] = useState(false);
   const practice = useMemo(() => createPracticeDay({ send: (day) => submitPracticeDay(apiUrl, day) }), [apiUrl]);
-  usePracticeTimer(practice, screen === "reading" ? reading : !NOT_EXERCISES.includes(screen));
+  usePracticeTimer(practice, screen === "reading" ? reading : screen === "audit" ? auditing : !NOT_EXERCISES.includes(screen));
 
   // GET /state feeds the profile, the Targets and the diagnosis card.
   useEffect(() => {
@@ -233,7 +236,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "vocabulary-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && (
+        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "vocabulary-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && screen !== "audit" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -343,6 +346,21 @@ function SignedIn(props: {
         />
       ) : screen === "trend" && learner !== "loading" && learner.kind === "loaded" ? (
         <TrendView trend={learner.trend} onBack={() => setScreen(trendFrom)} />
+      ) : screen === "audit" && scorer ? (
+        <AuditScreen
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          save={saveBatch}
+          analyse={grammar.add}
+          onTask={setAuditing}
+          onBack={() => {
+            // The report may have brought new Targets.
+            setScreen("progress");
+            reload();
+          }}
+        />
       ) : screen === "diagnosis" && scorer ? (
         <Diagnosis
           apiUrl={apiUrl}
@@ -399,6 +417,7 @@ function SignedIn(props: {
               signIn={signIn}
               reload={reload}
               showTrend={() => openTrend("progress")}
+              openAudit={scorer ? () => setScreen("audit") : null}
             />
           )}
           {screen === "profile" && <ErrorProfileView state={learner} reload={reload} signIn={signIn} />}

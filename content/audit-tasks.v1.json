@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "speaking": [
+    {
+      "id": "presentation-improvement", "kind": "presentation",
+      "title": "Present an improvement",
+      "brief": "Present to your team a technical improvement you made or would like to make: the problem, your solution and what it changes. Speak for about a minute and a half, then answer questions.",
+      "partner": "Laura, an engineering manager at a team meeting. She listens to a short presentation about a technical improvement, then asks one question at a time: about the choice made, the cost, a risk, and how success will be measured. Interested and professional. When a point is unclear she asks for an example.",
+      "opening": "Thanks for joining. I hear you have an improvement to show us. Go ahead, and we'll keep our questions for the end."
+    },
+    {
+      "id": "role-play-hotel", "kind": "role-play",
+      "title": "A problem at the hotel",
+      "brief": "You are at the hotel where you booked a quiet room for four nights. The room is above a bar and you cannot sleep. Explain the problem and get a solution you are happy with.",
+      "partner": "Daniel, a hotel receptionist. Polite and willing to help, but the hotel is nearly full. He asks what exactly is wrong, first offers something that does not solve it, and agrees to a better solution when the guest explains why it is needed.",
+      "opening": "Good morning! How are you enjoying your stay with us so far?"
+    },
+    {
+      "id": "discussion-remote", "kind": "discussion",
+      "title": "Remote work or the office",
+      "brief": "Discuss whether teams work better remotely or in the office. Say what you think, give reasons and defend your opinion.",
+      "partner": "Chris, a colleague who enjoys a good argument. He takes the opposite view to whatever the learner says, gives one argument at a time, questions weak reasons and admits a good point. He asks what would change the learner's mind.",
+      "opening": "Our company is thinking about calling everyone back to the office five days a week. What do you make of that?"
+    },
+    {
+      "id": "presentation-incident", "kind": "presentation",
+      "title": "Present an incident review",
+      "brief": "Present to your team a failure in a system you know: what happened, why, how it was fixed and what should prevent it next time. Speak for about a minute and a half, then answer questions.",
+      "partner": "Marcus, a head of operations. He listens to a short incident review, then asks one question at a time: about the timeline, the real cause, the effect on users and whether the prevention is enough. Calm and factual. When a point is unclear he asks for it in simpler words.",
+      "opening": "Right, let's go through the incident. Take us through what happened, and we'll ask questions afterwards."
+    },
+    {
+      "id": "role-play-flat", "kind": "role-play",
+      "title": "Viewing a flat",
+      "brief": "You are looking at a flat to rent. Find out what you need to know, mention something that worries you and try to agree on better terms.",
+      "partner": "Helen, a letting agent showing a flat. Friendly and keen to rent it out. She answers what she is asked, avoids one drawback until asked directly, wonders about the learner's plans and gives a little on the terms if there is a good reason.",
+      "opening": "Hi, come on in! So this is the living room. What would you like to see first?"
+    },
+    {
+      "id": "discussion-ai", "kind": "discussion",
+      "title": "AI and learning to code",
+      "brief": "Discuss whether beginners should use AI tools while they learn to program. Say what you think, give reasons and defend your opinion.",
+      "partner": "Priya, a developer who also teaches beginners. She takes the opposite view to whatever the learner says, gives one argument at a time from her teaching, asks for evidence and admits a good point. She asks where the learner would draw the line.",
+      "opening": "Half of my students write their homework with AI now. Do you think I should let them?"
+    }
+  ],
+  "writing": [
+    {
+      "id": "email-delay", "kind": "email",
+      "title": "An email about a delay",
+      "brief": "A feature you promised a client for Friday will be ready a week later. Write an email to Ms Parker, your contact at the client.",
+      "points": ["say what is delayed and why", "give the new date and how sure you are of it", "suggest what the client can do in the meantime", "offer a call"]
+    },
+    {
+      "id": "note-meeting", "kind": "note",
+      "title": "A meeting note",
+      "brief": "You were at a meeting about moving your product to a new cloud provider. A colleague, Tom, could not come. Write him a note about what happened.",
+      "points": ["what was decided", "what people disagreed about", "who does what next, and by when", "what you think of the plan"]
+    },
+    {
+      "id": "email-request", "kind": "email",
+      "title": "An email asking for training",
+      "brief": "You want your company to pay for a course or a conference. Write an email to your manager, Rachel.",
+      "points": ["what it is and what it costs", "what you and the team would get from it", "how your work would be covered", "what you need from her, and by when"]
+    }
+  ]
+}

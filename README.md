@@ -11,7 +11,7 @@ Spec: `docs/spec.md` (parent issue #16). Architecture: `docs/adr/0001-pwa-worker
 | `core/` | Framework-free TypeScript: all domain rules, pure functions, shared by app and worker |
 | `worker/` | Cloudflare Worker behind Cloudflare Access: the only API boundary, holds every key |
 | `app/` | Vite + Preact PWA, served from GitHub Pages; UI strings in `app/src/strings.ts` |
-| `skill/` | Methodology, rubrics and prompts |
+| `skill/` | Methodology, rubrics and prompts, and the guide for the Claude project on Pro |
 | `content/` | Catalogue, word lists, lexicon, passages, scenarios as data (see `content/README.md`) |
 
 ## Commands

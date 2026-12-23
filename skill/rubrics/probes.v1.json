@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "Our own wording, based on the CEFR Companion Volume (2020) scales for reading, listening, grammatical accuracy and vocabulary range",
+  "criteria": {
+    "listening": {
+      "B1": "A clear message or announcement of 90 to 110 words in everyday language. The questions ask for main points and stated details.",
+      "B2": "A talk or voice message of 120 to 150 words at natural density, with a line of argument. The questions ask for the point, reasons and the speaker's opinion.",
+      "C1": "A talk of 140 to 170 words with implicit links, idiomatic language and a change of position. The questions ask for what is implied, attitude and purpose.",
+      "C2": "A dense talk of 150 to 180 words with irony, understatement or fine distinctions. The questions turn on shades of meaning."
+    },
+    "reading": {
+      "B1": "A straightforward text of 130 to 160 words on a familiar topic. The questions ask for main points and stated details.",
+      "B2": "An article or report of 180 to 220 words with an argued viewpoint. The questions ask for opinions, reasons and what a phrase means in context.",
+      "C1": "A complex text of 200 to 250 words with implicit attitudes and abstract vocabulary. The questions ask for inference, tone and how the argument is built.",
+      "C2": "A demanding text of 220 to 260 words, stylistically marked or highly abstract. The questions turn on subtle distinctions and what is left unsaid."
+    },
+    "grammar": {
+      "B1": "Present perfect against past simple, first and second conditionals, simple passives, comparison, reported statements, defining relative clauses, used to.",
+      "B2": "Third conditional, past modals (should have, might have), passives with a modal or with have something done, non-defining relative clauses, future perfect and continuous, wish, articles with abstract and institutional nouns, gerund against infinitive with a change of meaning.",
+      "C1": "Inversion after negative adverbials, mixed conditionals, participle clauses, cleft sentences, the subjunctive after demand or suggest, ellipsis, modals for degrees of certainty, unreal past (it's high time, would rather).",
+      "C2": "Conditional inversion (Had it not been for, Were he to), concessive structures (much as, try as he might), fronting, fine contrasts of aspect and modality, complex noun phrases and reduced clauses."
+    },
+    "vocabulary": {
+      "B1": "Common everyday and work words among roughly the 2,000 to 3,000 most frequent, common phrasal verbs.",
+      "B2": "Words of roughly the 3,000 to 5,000 band, frequent collocations and phrasal verbs, nouns and adjectives of opinion and work.",
+      "C1": "Words of roughly the 5,000 to 8,000 band, precise verbs and adjectives, idiomatic collocations, less literal phrasal verbs.",
+      "C2": "Words beyond the 8,000 band, near-synonyms told apart only by collocation or register, idioms used naturally by educated speakers."
+    }
+  }
+}

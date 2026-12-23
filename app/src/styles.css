@@ -1197,3 +1197,64 @@ button.hint-button {
   justify-content: center;
   white-space: nowrap;
 }
+
+/* Skills Audit */
+.audit-tasks,
+.judgements {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.audit-tasks > li + li,
+.judgements > li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.audit-tasks > li {
+  padding: 0.5rem 0;
+}
+.judgements > li {
+  padding: 0.75rem 0;
+}
+.judgements p {
+  margin: 0 0 0.25rem;
+}
+.audit-task,
+.report-skill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.audit-task > button,
+.audit-task > .small {
+  flex: none;
+}
+.cefr {
+  text-align: right;
+}
+.audit-task .cefr .small {
+  display: block;
+}
+.probe-item {
+  border: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+.probe-item .check {
+  margin-top: 0;
+}
+.probe-text {
+  line-height: 1.6;
+}
+.probe-review {
+  padding-left: 1.25rem;
+}
+.probe-review p {
+  margin: 0 0 0.25rem;
+}
+.own-text {
+  white-space: pre-wrap;
+}
+.external-test + .external-test {
+  margin-top: 1.25rem;
+}

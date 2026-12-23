@@ -1,6 +1,7 @@
 import { dayStreak, hardErrorTrend, type StreakDayState, type TargetView, type TrendRow, type TrendSeries } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { LevelsCard } from "../audit/LevelsCard";
 import { ErrorProfileView } from "../ErrorProfileView";
 import type { ProfileState } from "../profile";
 import { GrammarTrend } from "../grammar/GrammarTrend";
@@ -29,8 +30,10 @@ export function ProgressView(props: {
   signIn: string;
   reload: () => void;
   showTrend: () => void;
+  /** Null without a scorer. */
+  openAudit: (() => void) | null;
 }) {
-  const { learner, words, vocabulary, practice, range, apiUrl, signIn, reload, showTrend } = props;
+  const { learner, words, vocabulary, practice, range, apiUrl, signIn, reload, showTrend, openAudit } = props;
   const loaded = learner !== "loading" && learner.kind === "loaded" ? learner : null;
   return (
     <>
@@ -46,10 +49,7 @@ export function ProgressView(props: {
       )}
       <GrammarTrend apiUrl={apiUrl} signIn={signIn} />
       <RangeProgress state={range} />
-      <section class="card">
-        <h2>{strings.progress.levelsTitle}</h2>
-        <p class="notice">{strings.progress.noAudit}</p>
-      </section>
+      <LevelsCard apiUrl={apiUrl} signIn={signIn} open={openAudit} />
     </>
   );
 }

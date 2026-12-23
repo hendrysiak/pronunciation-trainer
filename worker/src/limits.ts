@@ -61,6 +61,17 @@ export const DAILY_LIMITS: Record<string, number> = {
   // A few own topics a day; suggestions are topped up when one is tried or removed.
   "POST /scenarios": 20,
   "POST /scenarios/suggestions": 30,
+  // An audit is started a few times a year; its tasks are 3 talks, a text and at most 14 sets of questions.
+  "POST /audits": 10,
+  "POST /audits/external": 10,
+  // One Sonnet call each, plus retries.
+  "POST /audits/:id/speaking": 15,
+  "POST /audits/:id/writing": 10,
+  "POST /audits/:id/report": 10,
+  // Up to 4 Haiku calls each.
+  "POST /audits/:id/probes": 60,
+  "POST /audits/:id/answers": 100,
+  "POST /thresholds": 30,
   // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
   "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,
