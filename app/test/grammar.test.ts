@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import type { GrammarTextRequest } from "@pronunciation-trainer/core";
+import type { ApiResult } from "../src/api";
+import { analyseText, loadGrammar, submitCheck } from "../src/grammar/api";
+import { createGrammarQueue } from "../src/grammar/queue";
+
+const API = "https://api.example.com";
+const text = (id: string): GrammarTextRequest => ({ id, source: "conversation", lines: [{ speaker: "learner", text: "Hello." }] });
+const ok: ApiResult<true> = { kind: "ok", body: true };
+const failed = (status: number): ApiResult<true> => ({ kind: "error", status, error: null });
+const settle = async () => {
+  for (let i = 0; i < 30; i++) await Promise.resolve();
+};
+
+function memory() {
+  const items = new Map<string, string>();
+  return { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => void items.set(k, v) };
+}
+
+function setup(answers: ApiResult<true>[], storage = memory()) {
+  const sent: string[] = [];
+  const queue = createGrammarQueue({ send: async ({ id }) => (sent.push(id), answers.shift() ?? ok), storage });
+  return { queue, sent, storage };
+}
+
+describe("createGrammarQueue", () => {
+  it("sends each text once, also one added meanwhile", async () => {
+    const { queue, sent } = setup([]);
+    queue.add(text("a"));
+    queue.add(text("b"));
+    await settle();
+    expect(sent).toEqual(["a", "b"]);
+    expect(queue.waiting()).toBe(0);
+  });
+
+  it("keeps texts while the server cannot take any, also over a restart", async () => {
+    const { queue, sent, storage } = setup([{ kind: "unreachable" }, { kind: "signed-out" }, failed(429), failed(503)]);
+    queue.add(text("a"));
+    await settle();
+    queue.add(text("b"));
+    await settle();
+    await queue.flush();
+    await queue.flush();
+    expect(sent).toEqual(["a", "a", "a", "a"]);
+    const later = setup([], storage);
+    expect(later.queue.waiting()).toBe(2);
+    await later.queue.flush();
+    expect(later.sent).toEqual(["a", "b"]);
+    expect(setup([], storage).queue.waiting()).toBe(0);
+  });
+
+  it("goes on past a text that fails, and gives it up after 3 tries", async () => {
+    const { queue, sent } = setup([failed(502), ok, failed(502), failed(502)]);
+    queue.add(text("bad"));
+    queue.add(text("good"));
+    await settle();
+    expect(sent).toEqual(["bad", "good"]);
+    await queue.flush();
+    expect(queue.waiting()).toBe(1);
+    await queue.flush();
+    expect(queue.waiting()).toBe(0);
+  });
+
+  it("drops a text the server refuses, and works without storage", async () => {
+    const queue = createGrammarQueue({ send: async () => failed(400), storage: null });
+    queue.add(text("a"));
+    await settle();
+    expect(queue.waiting()).toBe(0);
+  });
+});
+
+describe("the grammar API", () => {
+  it("reads the profile and sends the check and a text", async () => {
+    const profile = { from: "2026-12-01", to: "2026-12-28", checkedAt: null, entries: [] };
+    const calls: unknown[] = [];
+    const fake = (answer: unknown) =>
+      (async (url: string | URL | Request, init?: RequestInit) => {
+        calls.push([init?.method, new URL(String(url)).pathname, init?.body && JSON.parse(String(init.body))]);
+        return Response.json(answer);
+      }) as typeof fetch;
+    const answers = [{ question: "GR1-1", answer: "met" }];
+    expect(await loadGrammar(API, fake({ profile }))).toEqual({ kind: "ok", body: profile });
+    expect(await submitCheck(API, "check-001", answers, fake({ profile }))).toEqual({ kind: "ok", body: profile });
+    expect(await analyseText(API, text("talk-0001"), fake({ analysis: {} }))).toEqual(ok);
+    expect(await loadGrammar(API, fake({}))).toMatchObject({ kind: "error", error: "unreadable" });
+    expect(calls.slice(0, 3)).toEqual([
+      ["GET", "/grammar", undefined],
+      ["POST", "/grammar/check", { id: "check-001", answers }],
+      ["POST", "/grammar/analyse", text("talk-0001")],
+    ]);
+  });
+});

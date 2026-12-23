@@ -697,6 +697,45 @@ button.caught:disabled {
   color: var(--band);
 }
 
+/* Grammar */
+.mistakes {
+  grid-column: 1 / -1;
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.mistakes li {
+  display: block;
+}
+.mistakes p {
+  margin: 0;
+}
+.mark {
+  color: var(--band);
+  font-weight: 600;
+}
+.check-card progress {
+  width: 100%;
+}
+.gap {
+  display: inline-block;
+  width: 3.5em;
+  margin: 0 0.1em;
+  border-bottom: 2px solid currentColor;
+}
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+.check-card > .actions {
+  justify-content: space-between;
+}
+.check-card > .actions button {
+  min-height: 2.75rem;
+}
+
 /* 'Start' and the daily plan */
 .start-card {
   border-color: var(--accent);

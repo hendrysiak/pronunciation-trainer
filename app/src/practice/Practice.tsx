@@ -8,6 +8,7 @@ import {
   sessionCards,
   SUBMISSION_LIMITS,
   type AttemptSubmission,
+  type GrammarTextRequest,
   type PracticeResponse,
   type SelfAssessment,
   type TargetView,
@@ -17,6 +18,7 @@ import { useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
 import { requestFeedback } from "../feedback/api";
+import { answerLines } from "../grammar/queue";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitPractice, type PracticeResult } from "./api";
@@ -46,12 +48,14 @@ export function Practice(props: {
   signIn: string;
   scorer: Scorer;
   voice: ModelVoice;
+  /** Has Claude check the grammar of a free answer. */
+  analyse: (text: GrammarTextRequest) => void;
   /** True as a step of the daily plan: leaving goes on with the plan. */
   inPlan?: boolean;
   /** Called with where the session left the Targets; null when no session was saved. */
   onDone: (targets: TargetView[] | null) => void;
 }) {
-  const { target, apiUrl, signIn, scorer, voice, inPlan = false, onDone } = props;
+  const { target, apiUrl, signIn, scorer, voice, analyse, inPlan = false, onDone } = props;
   const backLabel = inPlan ? strings.plan.continue : strings.practice.back;
   const p = strings.practice;
   const item = catalogueItem(catalogue, target.code);
@@ -69,6 +73,8 @@ export function Practice(props: {
   const [stage, setStage] = useState<Stage>({ kind: "cards" });
   const [selfAssessment, setSelfAssessment] = useState<SelfAssessment | null>(null);
   const attempts = useRef<AttemptSubmission[]>([]);
+  /** The latest answer to the current topic: repeats say the same thing again, so only one is checked for grammar. */
+  const answer = useRef<AttemptSubmission[]>([]);
   /** Claude's comment on an indicative session. */
   const comment = useRef<TipRecord | null>(null);
 
@@ -93,6 +99,9 @@ export function Practice(props: {
   }
 
   function next() {
+    const spoken = prompts[index] ? answerLines(prompts[index], answer.current) : null;
+    if (spoken) analyse({ id: `${sessionId}-${index}`, source: "practice", lines: spoken });
+    answer.current = [];
     if (index + 1 < count) return setIndex(index + 1);
     if (attempts.current.length === 0) return onDone(null);
     if (item.measure === "indicative") return setStage({ kind: "self" });
@@ -114,7 +123,10 @@ export function Practice(props: {
           apiUrl={apiUrl}
           scorer={scorer}
           signIn={signIn}
-          keep={(submissions) => attempts.current.push(...submissions)}
+          keep={(submissions) => {
+            answer.current = submissions;
+            attempts.current.push(...submissions);
+          }}
           next={next}
         />
       )}

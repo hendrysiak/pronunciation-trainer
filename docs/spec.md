@@ -293,6 +293,7 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /practice/cards`: one scored quick round card of a Target, sent at once. The core adds the cards up until they make a session. `POST /practice/assessment` ends such a session for an indicative Target with the self-assessment and Claude's verdict.
 - `POST /feedback`: a Polish tip from Haiku for one recording, or a comment on a finished Targeted Practice session with a verdict (did it go well) for the indicative rule of story 37. The tip is stored with its prompt version.
 - `POST /conversation/turn`: the partner's next line (Haiku) for a scenario, given the history so far and, optionally, the Conversation Openings to make room for and a partner behaviour.
+- `GET /grammar`: the Grammar Profile. `POST /grammar/check`: the answers of the Grammar Check, scored by the core. `POST /grammar/rebuild`: counts the profile again from the records.
 - `POST /grammar/analyse`: Haiku finds grammar errors in a transcript or a written answer and maps each to a Grammar Catalogue item (with the learner's sentence and a corrected one); the core turns them into occurrences and opportunities. Opportunities come from Haiku marking the contexts where an item applies.
 - `POST /grammar/items`: generate exercise items for a Grammar Target and rung (Haiku), checked against the catalogue item's pattern; closed items (choice, exact answer) are scored by the core, open answers by Haiku.
 - `GET /scenarios`, `POST /scenarios` (`{ topic }`), `PATCH /scenarios/:id` (remove): the scenarios Claude wrote for the Learner. A conversation in one of them sends its text with each turn, so a turn never waits for the data repo.
@@ -315,7 +316,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 - Every record has `learnerId`, `schemaVersion`, `createdAt` and a stable id.
 - Append-only records: Attempts (grouped by day), Claude's tips (grouped by day), diagnoses (with passage version, Fresh Passage id, practice answers, Whisper WER), audit parts and reports, Fresh Passages.
 - Scenario library: one document with the scenarios Claude wrote (with prompt version) and the conversations held. It cannot be rebuilt, so it is never replaced when it does not read.
-- Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core.
+- Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core. The Grammar Profile's numbers are a second document (`grammar.json`), rebuilt from the grammar records, so that saving Attempts does not cost more CPU time or conflict with it.
 - Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
 - Kept recordings: only the two Fresh Passage recordings for the optional human rating, deleted after rating or opt-out.
 - Reading Room: imported books, generated chapter audio and word timestamps, reading statistics, Vocabulary List.

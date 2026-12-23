@@ -6,6 +6,7 @@ import {
   planProgress,
   scenarioQueue,
   type ActiveTarget,
+  type GrammarTextRequest,
   type PlanStep,
   type TargetView,
 } from "@pronunciation-trainer/core";
@@ -42,6 +43,8 @@ export function DailyPlan(props: {
   scorer: Scorer;
   voice: ModelVoice;
   save: (batch: Batch) => Promise<SaveResult>;
+  /** Has Claude check the grammar of free speech. */
+  analyse: (text: GrammarTextRequest) => void;
   onDone: () => void;
 }) {
   const { targets: before, active, range, save, onDone, ...exercise } = props;

@@ -32,6 +32,7 @@ describe("claudeSpend", () => {
         tips: { calls: 1, usd: 0.25 },
         scenarios: { calls: 0, usd: 0 },
         passages: { calls: 0, usd: 0 },
+        grammar: { calls: 0, usd: 0 },
       },
     });
   });

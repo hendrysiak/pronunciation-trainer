@@ -27,6 +27,10 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /feedback": 150,
   // One per utterance: two conversations of ~20 turns a day.
   "POST /conversation/turn": 120,
+  // One Haiku call per conversation, diagnosis or free-response answer, plus retries: ~15 on a long practice day.
+  "POST /grammar/analyse": 60,
+  "POST /grammar/check": 10,
+  "POST /grammar/rebuild": 10,
   // A few own topics a day; suggestions are topped up when one is tried or removed.
   "POST /scenarios": 20,
   "POST /scenarios/suggestions": 30,

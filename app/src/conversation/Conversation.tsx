@@ -12,6 +12,7 @@ import {
   type PracticeCard,
   type RangeItem,
   type TranscriptPiece,
+  type GrammarTextRequest,
   type Turn,
 } from "@pronunciation-trainer/core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -62,12 +63,14 @@ export function Conversation(props: {
   scorer: Scorer;
   voice: ModelVoice;
   save: (batch: Batch) => Promise<SaveResult>;
+  /** Has Claude check the grammar of the whole conversation. */
+  analyse: (text: GrammarTextRequest) => void;
   /** True as a step of the daily plan: leaving goes on with the plan. */
   inPlan?: boolean;
   /** Called with whether the Learner said anything. */
   onDone: (spoke: boolean) => void;
 }) {
-  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, inPlan = false, onDone } = props;
+  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, analyse, inPlan = false, onDone } = props;
   const t = strings.talk;
   const leaveLabel = inPlan ? strings.plan.continue : t.leave;
   const id = useMemo(() => crypto.randomUUID(), []);
@@ -178,8 +181,9 @@ export function Conversation(props: {
 
   function end() {
     voice.stop();
-    if (utterances === 0) onDone(false);
-    else setStage("end");
+    if (utterances === 0) return onDone(false);
+    analyse({ id, source: "conversation", lines: lines.map(({ speaker, text }) => ({ speaker, text })) });
+    setStage("end");
   }
 
   async function allowMic() {
@@ -223,6 +227,7 @@ export function Conversation(props: {
             <ul class="caught-list" lang="en">{round.map((c) => <li key={c.word}>{c.word}</li>)}</ul>
           </>
         )}
+        <p class="muted small">{t.grammarNote}</p>
         {saved}
         <div class="actions">
           {round.length > 0 && <button type="button" class="primary" onClick={() => setStage("round")}>{t.startRound}</button>}
