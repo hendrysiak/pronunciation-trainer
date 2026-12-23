@@ -6,6 +6,9 @@ import {
   emptyRange,
   emptyRangeProfile,
   loadGrammarCatalogue,
+  emptyPhrases,
+  listedPhrases,
+  loadPhraseSets,
   loadRangeCatalogue,
   parseRangeRecord,
   parseRangeText,
@@ -14,23 +17,32 @@ import {
   readRangeAnalysis,
   refreshRange,
   type RangeRecord,
+  phraseGrade,
+  reviewPhrase,
+  takeOf,
+  takePhraseSet,
   type Turn,
 } from "../src/index";
 import grammarJson from "../../content/grammar-catalogue.v1.json" with { type: "json" };
+import phraseSetsJson from "../../content/phrase-sets.v1.json" with { type: "json" };
 import rangeJson from "../../content/range-catalogue.v1.json" with { type: "json" };
 
-const catalogue = loadRangeCatalogue(rangeJson, loadGrammarCatalogue(grammarJson));
+const grammar = loadGrammarCatalogue(grammarJson);
+const catalogue = loadRangeCatalogue(rangeJson, grammar);
+const phraseSets = loadPhraseSets(phraseSetsJson, catalogue);
+const content = { range: catalogue, grammar, phraseSets };
 const NOW = new Date("2027-01-04T10:00:00.000Z");
 const range = { ...refreshRange(emptyRange("learner-1"), { catalogue, now: NOW }), acquired: [{ code: "RP40", since: "2027-01-02" }] };
 /** Focus: RS1 (third conditional) and RP2 (it turned out). Acquired: RP40 (from scratch). Watched: the other structures. */
-const question = rangeQuestion(range, [], catalogue);
+const phrases = emptyPhrases("learner-1");
+const question = rangeQuestion({ range, phrases }, [], content);
 const lines: Turn[] = [
   { speaker: "partner", text: "What happened? I heard it turned out badly." },
   { speaker: "learner", text: "We didn't test it. So we didn't catch the bug. It turned out that the backup was empty." },
   { speaker: "partner", text: "And then?" },
   { speaker: "learner", text: "We wrote it from scratch. If we would have checked it, we would have known. It was turn out fine." },
 ];
-const read = (items: unknown[], suggestions: unknown[] = []) => readRangeAnalysis({ items, suggestions }, lines, question);
+const read = (items: unknown[], suggestions: unknown[] = []) => readRangeAnalysis({ items, suggestions, phrases: [] }, lines, question);
 const marks = (code: string, m: object) => ({ code, uses: [], tries: [], chances: [], ...m });
 const suggestion = (s: object = {}) => ({
   code: "RS1",
@@ -48,7 +60,7 @@ describe("what Claude is asked about", () => {
     expect(question.watched.every((i) => i.kind === "structure")).toBe(true);
     expect(codes(question.watched)).not.toContain("RS1");
     // Swapped during the conversation, but the partner made room for it.
-    expect(codes(rangeQuestion(range, ["RP41"], catalogue).focus)).toContain("RP41");
+    expect(codes(rangeQuestion({ range, phrases }, [{ kind: "focus", code: "RP41", title: "" }], content).focus)).toContain("RP41");
   });
 });
 
@@ -73,6 +85,7 @@ describe("reading Claude's analysis", () => {
         RS1: { chances: 1, uses: [], tries: [{ sentence: "If we would have checked it, we would have known.", corrected: "If we had checked it, we would have known." }] },
       },
       suggestions: [],
+      phrases: [],
     });
   });
 
@@ -87,7 +100,7 @@ describe("reading Claude's analysis", () => {
         ],
         [suggestion({ sentence: "We never tested it." }), suggestion({ code: "RP999" }), suggestion({ code: "RS2" })],
       ),
-    ).toEqual({ items: {}, suggestions: [] });
+    ).toEqual({ items: {}, suggestions: [], phrases: [] });
   });
 
   it("counts a phrase only in one of its forms", () => {
@@ -127,7 +140,51 @@ describe("reading Claude's analysis", () => {
   });
 
   it("is null when the answer does not follow the schema", () => {
-    for (const bad of [null, {}, { items: [] }, { items: [{ code: "RS1" }], suggestions: [] }, { items: [], suggestions: [{}] }]) expect(readRangeAnalysis(bad, lines, question)).toBeNull();
+    for (const bad of [null, {}, { items: [] }, { items: [{ code: "RS1" }], suggestions: [], phrases: [] }, { items: [], suggestions: [{}], phrases: [] }, { items: [], suggestions: [], phrases: [{}] }]) expect(readRangeAnalysis(bad, lines, question)).toBeNull();
+  });
+});
+
+describe("Phrase Set items in a conversation", () => {
+  /** PS1 and PS2 taken; the first two items of PS1 and the first of PS2 reviewed. */
+  const [one, two] = phraseSets.sets;
+  const items = [one!.items[0]!, one!.items[1]!, two!.items[0]!];
+  let learner = [one!, two!].reduce((p, s) => takePhraseSet(p, s.code, NOW), phrases);
+  items.forEach((item, i) => {
+    learner = reviewPhrase(learner, phraseSets, { id: `review-${i}`, code: item.code, grade: phraseGrade(i === 1 ? "missing" : "correct", false) }, NOW);
+  });
+  const ask = (carried: string[]) => rangeQuestion({ range, phrases: learner }, carried.map((code) => ({ kind: "phrase", code, title: "" })), content);
+
+  it("are looked for when they were reviewed before: those carried first, then the soonest due", () => {
+    expect(listedPhrases(phraseSets, learner)).toHaveLength(10);
+    expect(ask([]).phrases.map((i) => i.code)).toEqual([items[1]!.code, items[0]!.code, items[2]!.code]);
+    expect(ask([items[2]!.code]).phrases[0]).toBe(items[2]);
+  });
+
+  it("count once each, and only with a quote of the Learner's words", () => {
+    const [a, b, c] = items.map((i) => i.code) as [string, string, string];
+    const answer = [
+      { code: a, sentence: "I heard it turned out badly." },
+      { code: a, sentence: "we wrote it from scratch" },
+      { code: a, sentence: "We didn't test it." },
+      { code: b, sentence: "I never said this." },
+      { code: "PV999", sentence: "We didn't test it." },
+      { code: c, sentence: " " },
+    ];
+    expect(readRangeAnalysis({ items: [], suggestions: [], phrases: answer }, lines, ask([]))!.phrases).toEqual([{ code: a, sentence: "we wrote it from scratch" }]);
+  });
+});
+
+describe("a conversation to have again", () => {
+  it("is kept with its openings, measures and suggestions", () => {
+    const measures = { behaviour: "disagrees", pace: null, weakWords: ["three"] } as const;
+    const request = parseRangeText({ id: "talk-0001", at: "2027-01-04T09:00:00.000Z", lines, phrases: ["PV1"], take: { scenarioId: "stand-up", isSecond: false, ...measures } }, content, NOW);
+    const feedback = { uses: [], tries: [], phrases: [], suggestions: [{ title: "T", sentence: "a", richer: "b", note: "c" }] };
+    expect(takeOf(request, feedback)).toEqual({
+      id: "talk-0001", at: "2027-01-04T09:00:00.000Z", scenarioId: "stand-up", ...measures,
+      openings: [{ kind: "phrase", code: "PV1", title: "figure out" }],
+      suggestions: [{ title: "T", sentence: "a", richer: "b" }],
+    });
+    expect(takeOf({ ...request, take: null }, feedback)).toBeNull();
   });
 });
 
@@ -135,10 +192,10 @@ describe("a conversation to analyse", () => {
   const body = { id: "talk-0001", at: "2027-01-04T09:00:00.000Z", lines, focusItems: ["RS1"] };
 
   it("is read with the time it was held, never in the future", () => {
-    expect(parseRangeText(body, catalogue, NOW)).toEqual(body);
-    expect(parseRangeText({ ...body, at: "2030-01-01T00:00:00.000Z", focusItems: undefined }, catalogue, NOW)).toMatchObject({ at: NOW.toISOString(), focusItems: [] });
-    for (const bad of [{ id: "x" }, { at: "yesterday" }, { at: undefined }, { lines: [] }, { lines: [lines[0]] }, { focusItems: ["RP999"] }, { extra: 1 }]) {
-      expect(() => parseRangeText({ ...body, ...bad }, catalogue, NOW)).toThrow(InvalidSubmission);
+    expect(parseRangeText(body, content, NOW)).toEqual({ id: body.id, at: body.at, lines, openings: [{ kind: "focus", code: "RS1", title: catalogue.items.find((i) => i.code === "RS1")!.title }], take: null });
+    expect(parseRangeText({ ...body, at: "2030-01-01T00:00:00.000Z", focusItems: undefined }, content, NOW)).toMatchObject({ at: NOW.toISOString(), openings: [] });
+    for (const bad of [{ id: "x" }, { at: "yesterday" }, { at: undefined }, { lines: [] }, { lines: [lines[0]] }, { focusItems: ["RP999"] }, { phrases: ["PV999"] }, { take: {} }, { extra: 1 }]) {
+      expect(() => parseRangeText({ ...body, ...bad }, content, NOW)).toThrow(InvalidSubmission);
     }
   });
 });
@@ -156,6 +213,7 @@ describe("the records", () => {
     practised: ["RS1", "RP2"],
     items,
     suggestions: [{ code: "RS1", sentence: "a", richer: "b", note: "c" }],
+    phrases: [{ code: "PV1", sentence: "I figured it out." }],
   });
   const first = record("talk-0001", "2027-01-04T09:00:00.000Z", { RP2: { chances: 2, uses: ["It turned out fine."], tries: [] }, RS3: { chances: 1, uses: ["I should have."], tries: [] } });
   const second = record("talk-0002", "2027-01-06T09:00:00.000Z", { RP2: { chances: 1, uses: [], tries: [{ sentence: "x", corrected: "y" }] } });
@@ -167,15 +225,18 @@ describe("the records", () => {
   });
 
   it("show the Learner the practised items only", () => {
-    expect(rangeFeedback(first, catalogue)).toEqual({
+    expect(rangeFeedback(first, content)).toEqual({
       uses: [{ title: "It turns out / it turned out", sentence: "It turned out fine." }],
       tries: [],
       suggestions: [{ title: "Third conditional: if + had done, would have done", sentence: "a", richer: "b", note: "c" }],
+      phrases: [{ title: "figure out", sentence: "I figured it out." }],
     });
   });
 
   it("are read back, and refused when they are not one", () => {
     expect(parseRangeRecord(JSON.parse(JSON.stringify(first)))).toEqual(first);
+    const { phrases: _, ...older } = first;
+    expect(parseRangeRecord(older)).toEqual({ ...first, phrases: [] });
     for (const bad of [null, { ...first, items: { RS1: {} } }, { ...first, createdAt: "x" }, { ...first, suggestions: [{}] }, { ...first, carried: null }]) expect(parseRangeRecord(bad)).toBeNull();
   });
 });

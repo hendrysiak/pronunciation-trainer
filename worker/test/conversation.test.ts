@@ -50,6 +50,41 @@ describe("POST /conversation/turn", () => {
     expect((await handle(postJson("/conversation/turn", body), baseDeps)).status).toBe(503);
   });
 
+  it("tells the partner about each kind of opening, and not to say a phrase first", async () => {
+    const { llm, deps } = setup();
+    const ask = async (more: object) => {
+      expect((await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history, ...more }), deps)).status).toBe(200);
+      return llm.requests.at(-1)!.prompt;
+    };
+    const { phrases, grammar } = content.partnerPrompt;
+    const phrase = content.phraseSets.sets[0]!.items[0]!;
+    const point = content.grammar.items[0]!;
+    const both = await ask({ phrases: [phrase.code], grammar: point.code });
+    for (const text of [phrases[0]!, grammar[0]!, `- ${phrase.phrase} (`, phrase.plainer, point.title, point.opportunity]) expect(both).toContain(text);
+    expect(phrases[0]).toContain("do not use any of them in your own line until the learner has said it");
+    const onlyGrammar = await ask({ grammar: point.code });
+    expect(onlyGrammar).not.toContain(phrases[0]);
+    expect(await ask({ phrases: [phrase.code] })).not.toContain(grammar[0]);
+  });
+
+  it("gives the partner the behaviour of a Challenging Dialogue; without one nothing changes", async () => {
+    const { llm, deps } = setup();
+    const ask = async (more: object) => {
+      expect((await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history, ...more }), deps)).status).toBe(200);
+      return llm.requests.at(-1)!.prompt;
+    };
+    const { behaviours, interrupted, instructions } = content.partnerPrompt;
+    const plain = await ask({});
+    for (const { id } of content.behaviours.behaviours) {
+      expect(behaviours[id].length).toBeGreaterThan(0);
+      const prompt = await ask({ behaviour: id });
+      for (const line of [...instructions, ...behaviours[id]]) expect(prompt).toContain(line);
+      for (const line of [...behaviours[id], ...interrupted]) expect(plain).not.toContain(line);
+      expect(prompt).not.toContain(interrupted[0]);
+    }
+    expect(await ask({ behaviour: "cuts-in", interrupted: true })).toContain(interrupted[0]);
+  });
+
   it("has its own daily limit", () => {
     expect(dailyLimit("POST /conversation/turn")).toBeLessThan(DEFAULT_DAILY_LIMIT);
   });

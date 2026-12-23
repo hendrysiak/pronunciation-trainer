@@ -40,8 +40,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /stories/tellings": 30,
   // One Haiku call per recording with a weak sound, and one per indicative session: ~50 on a long practice day.
   "POST /feedback": 150,
-  // One per utterance: two conversations of ~20 turns a day.
-  "POST /conversation/turn": 120,
+  // One per utterance: two conversations of ~20 turns a day, one of them with a Second Take.
+  "POST /conversation/turn": 180,
   // One Haiku call per conversation, diagnosis or free-response answer, plus retries: ~15 on a long practice day.
   "POST /grammar/analyse": 60,
   // One Haiku call per conversation, plus retries.

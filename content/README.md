@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadGrammarCheck`, `loadRangeCatalogue`, `loadPhraseSets`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadGrammarCheck`, `loadRangeCatalogue`, `loadPhraseSets`, `loadScenarios`, `loadBehaviours`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -17,7 +17,8 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `three-ways.v1.json` | Situations for Three Ways: what to get across (`situation`) and who the `friend`, `colleague` and `client` are |
 | `retelling-topics.v1.json` | Stories to tell in Retelling; kept apart from the diagnosis topics |
 | `guess-cards.v1.json` | Cards for Without the Word: the `word`, 3 `banned` words, `forms` (irregular forms and close relatives that are not allowed either; regular endings need no entry), `accept` (other names that count as guessed) and an `example` explanation, which loading checks against the card's own rule |
-| `scenarios.v1.json` | Conversation scenarios: what the Learner does (`brief`), who Claude plays (`partner`) and the partner's first line (`opening`) |
+| `scenarios.v1.json` | Conversation scenarios: what the Learner does (`brief`), who Claude plays (`partner`) and the partner's first line (`opening`). Those with the area `difficult` (negotiating, refusing, complaining) are only ever picked by hand |
+| `partner-behaviours.v1.json` | How the partner makes a Challenging Dialogue harder, as the Learner sees it; `turnSeconds` limits the Learner's turn. What the partner is told is in the partner prompt (`skill/prompts`), under the same ids |
 | `exercise-sets.v1.json` | Exercise sets for Targeted Practice, one per Error Catalogue item, by Exercise Ladder rung: `minimalPairs` (at least 6 for every hard item, each pair read as one recording), `sentences` to read aloud, `shadowing` lines and free-response `prompts`. A test checks every word against the lexicon and that each sentence is full of its item |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 

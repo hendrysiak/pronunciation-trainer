@@ -60,11 +60,22 @@ function talk(at: Date, carried: string[], items: Record<string, Marks> = {}): R
       ]),
     ),
     suggestions: [],
+    phrases: [],
   };
 }
 /** The range after a conversation was analysed, on the day it was held. */
 const after = (r: LearnerRange, n: number, carried: string[], items?: Record<string, Marks>) => refresh(recordRangeUse(refresh(r, day(n)), talk(day(n), carried, items)), day(n, 10));
 const start = (pace = 2, at = day(1)) => refreshRange(setRangePace(emptyRange("learner-1"), pace, day(1)), { catalogue, now: at });
+
+describe("a Second Take", () => {
+  it("on the same day is not another day towards acquiring an item; the next day it is", () => {
+    let range = after(start(), 1, ["S1"], { S1: { uses: 1 } });
+    range = after(range, 1, ["S1"], { S1: { uses: 1 } });
+    expect(range.focus.find((f) => f.code === "S1")).toMatchObject({ usedOn: ["2027-01-01"], carriedOn: ["2027-01-01"] });
+    expect(range.acquired).toEqual([]);
+    expect(after(range, 2, ["S1"], { S1: { uses: 1 } }).acquired.map((a) => a.code)).toEqual(["S1"]);
+  });
+});
 
 describe("picking Focus Items", () => {
   it("starts at a pace of 2 with one structure and one phrase, the first of each in the catalogue", () => {
@@ -207,7 +218,7 @@ describe("the Range Pace", () => {
     expect(takeExtraItem(extra, at)).toEqual(extra);
     const later = after(after(extra, 2, ["S1"], { S1: { uses: 1 } }), 3, ["S1"], { S1: { uses: 1 } });
     expect(codes(later)).toEqual(["P1", "S2"]);
-    expect(rangeView(later, catalogue).canTakeExtra).toBe(true);
+    expect(rangeView(later, catalogue, day(1)).canTakeExtra).toBe(true);
   });
 
   it("is read as a whole number from 1 to 6, or a request for one extra item", () => {
@@ -272,7 +283,7 @@ describe("the weekly look at the Range Pace", () => {
   });
 
   it("notes when and why the pace last changed", () => {
-    const why = (range: LearnerRange, n = 8) => rangeView(refresh(range, day(n)), catalogue).paceChange;
+    const why = (range: LearnerRange, n = 8) => rangeView(refresh(range, day(n)), catalogue, day(n)).paceChange;
     const fresh = refresh(emptyRange("learner-1"), day(1));
     expect(why(fresh)).toBeNull();
     const acquired = after(after(fresh, 2, ["S1"], { S1: { uses: 1 } }), 3, ["S1"], { S1: { uses: 1 } });
@@ -335,7 +346,7 @@ describe("Focus Items in a conversation", () => {
 describe("what the app shows", () => {
   it("is the items with their content, which are new, and which the next conversation carries", () => {
     const range = introduceFocusItem(start(), "S1", day(1));
-    const view = rangeView(range, catalogue);
+    const view = rangeView(range, catalogue, day(1));
     expect(view.focus.map((f) => [f.item.code, f.isNew])).toEqual([["S1", false], ["P1", true]]);
     expect(view.focus[0]!.item.explanation).toBe(catalogue.items[0]!.explanation);
     expect(view).toMatchObject({ pace: 2, conversation: ["S1", "P1"], canTakeExtra: true });
@@ -345,7 +356,7 @@ describe("what the app shows", () => {
 describe("the Learner's sentences", () => {
   /** A conversation with one correct use of S1 in these words. */
   const said = (n: number, sentence: string, hour = 9) => ({ ...talk(day(n, hour), ["S1"]), items: { S1: { chances: 1, uses: [sentence], tries: [] } } });
-  const view = (r: LearnerRange) => rangeView(r, catalogue);
+  const view = (r: LearnerRange) => rangeView(r, catalogue, day(5));
 
   it("come with a Focus Item and stay when it is acquired, the last use first", () => {
     let range = start();

@@ -201,6 +201,11 @@ export function reviewPhrase(phrases: LearnerPhrases, phraseSets: PhraseSets, re
   return next === before ? phrases : { ...phrases, cards: { ...phrases.cards, [review.code]: next } };
 }
 
+/** Counts the correct uses in a conversation as good reviews on the day it was held; an item not used is left as it is. Pure. */
+export function reviewUsedPhrases(phrases: LearnerPhrases, phraseSets: PhraseSets, talk: { id: string; createdAt: string; phrases: readonly { code: string }[] }): LearnerPhrases {
+  return talk.phrases.reduce((p, { code }) => reviewPhrase(p, phraseSets, { id: talk.id, code, grade: Rating.Good }, new Date(talk.createdAt)), phrases);
+}
+
 // ---- Stored document ----
 
 /** Reads the stored document; null if it is not one, so the caller never writes over it. */

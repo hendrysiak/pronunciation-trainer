@@ -2,12 +2,12 @@
 // shape of the partner's line, and the weak words caught in what the Learner
 // said. The Learner's utterances are Free Practice Attempts like any other.
 import { WEAK_PHONEME_SCORE, type Attempt } from "./attempt";
+import type { Behaviour, Behaviours } from "./content/behaviours";
 import type { Catalogue, MinimalPair } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
-import type { RangeCatalogue, RangeItem } from "./content/range";
 import type { Scenarios, ScenarioText } from "./content/scenarios";
 import { phonemeErrors, segmentsOf, type ErrorExample } from "./detection";
-import { MAX_CONVERSATION_FOCUS } from "./focus";
+import { parseOpenings, type OpeningContent, type Openings } from "./openings";
 import { parseIpa } from "./phonemes";
 import { CARDS_PER_SESSION, practiceCards } from "./practice";
 import { InvalidSubmission } from "./records";
@@ -29,23 +29,35 @@ export interface Turn {
   text: string;
 }
 
-/** `POST /conversation/turn`, read: the scenario, the Focus Items to make room for, and the conversation so far, ending with the Learner. */
+/** `POST /conversation/turn`, read: the scenario, how the partner behaves, what to make room for, and the conversation so far, ending with the Learner. */
 export interface TurnRequest {
   scenario: ScenarioText;
-  focusItems: RangeItem[];
+  /** Null in an ordinary conversation. */
+  behaviour: Behaviour | null;
+  /** The time limit ended the Learner's last turn: the partner cuts in. */
+  interrupted: boolean;
+  openings: Openings;
   history: Turn[];
+}
+
+/** The content a turn refers to. */
+export interface TurnContent extends OpeningContent {
+  scenarios: Scenarios;
+  behaviours: Behaviours;
 }
 
 /**
  * Body of `POST /conversation/turn`: `{ scenarioId, history }` for a scenario
  * from content, or `{ scenario, history }` with the text of one Claude wrote,
- * so a turn never waits for the data repo. `focusItems` (optional) holds the
- * codes of the Focus Items it carries. Throws InvalidSubmission.
+ * so a turn never waits for the data repo. Optional: the codes of the
+ * Conversation Openings (`focusItems`, `phrases`, `grammar`), the id of a
+ * partner `behaviour`, and `interrupted: true` with one that cuts in. Throws
+ * InvalidSubmission.
  */
-export function parseTurnRequest(body: unknown, { scenarios }: Scenarios, range: RangeCatalogue): TurnRequest {
-  const o = fields(body, "body", ["scenarioId", "scenario", "history", "focusItems"]);
+export function parseTurnRequest(body: unknown, content: TurnContent): TurnRequest {
+  const o = fields(body, "body", ["scenarioId", "scenario", "history", "focusItems", "phrases", "grammar", "behaviour", "interrupted"]);
   if ((o.scenarioId === undefined) === (o.scenario === undefined)) throw new InvalidSubmission("body", "needs a scenarioId or a scenario");
-  const scenario = o.scenario === undefined ? scenarios.find((s) => s.id === o.scenarioId) : scenarioText(o.scenario);
+  const scenario = o.scenario === undefined ? content.scenarios.scenarios.find((s) => s.id === o.scenarioId) : scenarioText(o.scenario);
   if (!scenario) throw new InvalidSubmission("scenarioId", "is not a scenario");
   if (!Array.isArray(o.history)) throw new InvalidSubmission("history", "is not a list");
   if (o.history.length > CONVERSATION_LIMITS.utterances * 2) throw new InvalidSubmission("history", "is too long");
@@ -62,20 +74,11 @@ export function parseTurnRequest(body: unknown, { scenarios }: Scenarios, range:
   });
   if (history.length === 0 || history.length % 2 !== 0) throw new InvalidSubmission("history", "must end with the learner");
   if (history[0]!.text !== scenario.opening) throw new InvalidSubmission("history[0].text", "is not the scenario's opening");
-  return { scenario, focusItems: parseFocusCodes(o.focusItems, range), history };
-}
-
-/** The Focus Items a conversation carries, sent as at most 3 different codes; none when left out. Throws InvalidSubmission. */
-export function parseFocusCodes(value: unknown, range: RangeCatalogue): RangeItem[] {
-  if (value === undefined) return [];
-  if (!Array.isArray(value) || value.length > MAX_CONVERSATION_FOCUS || new Set(value).size !== value.length) {
-    throw new InvalidSubmission("focusItems", `must be a list of at most ${MAX_CONVERSATION_FOCUS} different codes`);
-  }
-  return value.map((code: unknown, i) => {
-    const item = range.items.find((r) => r.code === code);
-    if (!item) throw new InvalidSubmission(`focusItems[${i}]`, "is not in the Range Catalogue");
-    return item;
-  });
+  const behaviour = o.behaviour === undefined ? null : content.behaviours.behaviours.find((b) => b.id === o.behaviour);
+  if (behaviour === undefined) throw new InvalidSubmission("behaviour", "is not a partner behaviour");
+  const { interrupted = false } = o;
+  if (typeof interrupted !== "boolean" || (interrupted && behaviour?.turnSeconds === undefined)) throw new InvalidSubmission("interrupted", "is only for a partner who cuts in");
+  return { scenario, behaviour, interrupted, openings: parseOpenings(o, content), history };
 }
 
 function scenarioText(value: unknown): ScenarioText {

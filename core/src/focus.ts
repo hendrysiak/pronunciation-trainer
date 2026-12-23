@@ -3,13 +3,13 @@
 // which of them a conversation carries. What the Learner uses in conversations
 // moves an item on: acquired, or back to the queue; and it moves the pace.
 import { RANGE_KINDS, type RangeCatalogue, type RangeItem, type RangeKind } from "./content/range";
+import { MAX_CONVERSATION_FOCUS } from "./openings";
 import { dayOf, InvalidSubmission } from "./records";
 import { countRangeRecord, emptyRangeProfile, isAvoided, parseRangeProfile, type RangeProfile, type RangeRecord } from "./range-profile";
+import { offeredTake, parseTake, type Take } from "./second-take";
 import { SCHEMA_VERSION } from "./session";
 
 export const RANGE_PACE = { min: 1, max: 6, start: 2 } as const;
-/** More would crowd out natural talk. */
-export const MAX_CONVERSATION_FOCUS = 3;
 /** Different days with a correct use that make a Focus Item an Acquired Item. */
 export const DAYS_TO_ACQUIRE = 2;
 /** Different days with a conversation that carried an item, after which one not acquired makes room for the next. */
@@ -79,6 +79,8 @@ export interface LearnerRange {
   acquired: AcquiredItem[];
   /** Null before the first look at the range, and after the Learner set the pace: a new week starts. */
   week: PaceWeek | null;
+  /** The latest conversation, while it can have a Second Take. Kept here because its analysis writes this document anyway. */
+  take: Take | null;
   /** Derived from the RangeRecords; everything else here are decisions made over time. */
   profile: RangeProfile;
 }
@@ -102,10 +104,12 @@ export interface RangeView {
   /** Codes the next conversation carries. */
   conversation: string[];
   canTakeExtra: boolean;
+  /** The latest conversation, to have once more. */
+  take: Take | null;
 }
 
 export function emptyRange(learnerId: string): LearnerRange {
-  return { learnerId, schemaVersion: SCHEMA_VERSION, pace: RANGE_PACE.start, paceChange: null, focus: [], deferred: [], acquired: [], week: null, profile: emptyRangeProfile() };
+  return { learnerId, schemaVersion: SCHEMA_VERSION, pace: RANGE_PACE.start, paceChange: null, focus: [], deferred: [], acquired: [], week: null, take: null, profile: emptyRangeProfile() };
 }
 
 /** The range as it stands now: the pace is looked at once a week, unused Acquired Items return to the queue and free places are filled. Pure. */
@@ -265,7 +269,7 @@ export function carryFocusItems(range: LearnerRange, codes: readonly string[], n
   return { ...range, focus: range.focus.map((f) => (codes.includes(f.code) ? { ...f, lastCarriedAt: now.toISOString() } : f)) };
 }
 
-export function rangeView(range: LearnerRange, catalogue: RangeCatalogue): RangeView {
+export function rangeView(range: LearnerRange, catalogue: RangeCatalogue, now: Date): RangeView {
   const known = new Map(catalogue.items.map((i) => [i.code, i]));
   const sentence = (code: string) => range.profile.items[code]?.lastSentence ?? null;
   return {
@@ -283,6 +287,7 @@ export function rangeView(range: LearnerRange, catalogue: RangeCatalogue): Range
       .sort((a, b) => b.since.localeCompare(a.since)),
     conversation: conversationFocus(range),
     canTakeExtra: canTakeExtra(range),
+    take: offeredTake(range.take, now),
   };
 }
 
@@ -323,7 +328,7 @@ export function parseRange(value: unknown): LearnerRange | null {
   if (paceChange !== null && !isChange(paceChange)) return null;
   const profile = value.profile === undefined ? emptyRangeProfile() : parseRangeProfile(value.profile);
   if (!profile) return null;
-  return { learnerId, schemaVersion: SCHEMA_VERSION, pace, paceChange: paceChange as PaceChange | null, focus: items, deferred, acquired: acquired as AcquiredItem[], week: week as PaceWeek | null, profile };
+  return { learnerId, schemaVersion: SCHEMA_VERSION, pace, paceChange: paceChange as PaceChange | null, focus: items, deferred, acquired: acquired as AcquiredItem[], week: week as PaceWeek | null, take: parseTake(value.take), profile };
 }
 
 function isPace(value: unknown): value is number {

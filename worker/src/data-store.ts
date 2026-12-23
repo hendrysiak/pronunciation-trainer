@@ -6,7 +6,7 @@
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
 //   range/YYYY-MM-DD.jsonl    append-only, one RangeRecord per line: an analysed conversation, by the day it was held
 //   range.json                the LearnerRange: the Range Pace, the Focus Items, their queue, the Acquired Items,
-//                             and the Range Profile derived from range/
+//                             the latest conversation for a Second Take, and the Range Profile derived from range/
 //   grammar/YYYY-MM-DD.jsonl  append-only, one GrammarRecord per line: a Grammar Check or an analysed text
 //   grammar.json              the derived LearnerGrammar, apart from state.json so that neither
 //                             costs the other CPU time or write conflicts

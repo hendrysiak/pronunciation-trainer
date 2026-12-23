@@ -1,6 +1,7 @@
 import { Reader } from "./reader";
 
-export const SCENARIO_AREAS = ["work", "everyday"] as const;
+/** `difficult`: negotiating, refusing and complaining. */
+export const SCENARIO_AREAS = ["work", "everyday", "difficult"] as const;
 export type ScenarioArea = (typeof SCENARIO_AREAS)[number];
 
 /** What the partner prompt needs to know about a scenario. */

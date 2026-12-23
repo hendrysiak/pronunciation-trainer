@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RangeFeedback, RangeTextRequest } from "@pronunciation-trainer/core";
+import type { RangeFeedback, RangeTextSubmission } from "@pronunciation-trainer/core";
 import type { ApiResult } from "../src/api";
 import { analyseTalk } from "../src/range/api";
 import { createTextQueue, type Outcome } from "../src/text-queue";
@@ -72,8 +72,8 @@ describe("watching a text in the queue", () => {
 
 describe("analyseTalk", () => {
   it("sends the conversation and reads the feedback", async () => {
-    const talk: RangeTextRequest = { id: "talk-0001", at: "2027-01-04T09:00:00.000Z", lines: [{ speaker: "learner", text: "Hi." }], focusItems: ["RS1"] };
-    const feedback: RangeFeedback = { uses: [], tries: [], suggestions: [] };
+    const talk: RangeTextSubmission = { id: "talk-0001", at: "2027-01-04T09:00:00.000Z", lines: [{ speaker: "learner", text: "Hi." }], focusItems: ["RS1"] };
+    const feedback: RangeFeedback = { uses: [], tries: [], suggestions: [], phrases: [] };
     const calls: unknown[] = [];
     const fake = (answer: unknown) =>
       (async (url: string | URL | Request, init?: RequestInit) => {

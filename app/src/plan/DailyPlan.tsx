@@ -241,7 +241,7 @@ export function DailyPlan(props: {
         ) : step.kind === "extra" ? (
           <ExtraStep {...exercise} offer={step.offer} phrases={phrases} state={speaking} save={save} onRound={onRound} onDone={(did) => finishStep(did ? "done" : "skipped")} />
         ) : (
-          <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
+          <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} behaviour={null} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}
       </section>
     );

@@ -1,8 +1,11 @@
 // The Learner's own scenarios: written by Claude from a topic the Learner
 // typed, or suggested by Claude, and which scenarios they have talked through.
-import { SCENARIO_AREAS, type Scenario, type ScenarioText } from "./content/scenarios";
+import type { Scenario, ScenarioArea, ScenarioText } from "./content/scenarios";
 import { InvalidSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
+
+/** Claude writes no difficult talks of its own: pressure comes when the Learner wants it. */
+const WRITTEN_AREAS = ["work", "everyday"] as const satisfies readonly ScenarioArea[];
 
 /** Characters; well above what the prompt asks for. The opening is also a partner line. */
 export const SCENARIO_TEXT_LIMITS = { title: 80, brief: 300, partner: 800, opening: 400 } as const satisfies Record<keyof ScenarioText, number>;
@@ -129,7 +132,7 @@ export function scenariosSchema(): Record<string, unknown> {
           type: "object",
           additionalProperties: false,
           required: keys,
-          properties: Object.fromEntries(keys.map((k) => [k, k === "area" ? { type: "string", enum: [...SCENARIO_AREAS] } : { type: "string" }])),
+          properties: Object.fromEntries(keys.map((k) => [k, k === "area" ? { type: "string", enum: [...WRITTEN_AREAS] } : { type: "string" }])),
         },
       },
     },
@@ -143,7 +146,7 @@ export function readScenarios(answer: unknown, taken: readonly string[] = []): O
   const seen = new Set(taken.map(key));
   return answer.scenarios.flatMap((s: unknown) => {
     if (!isRecord(s)) return [];
-    const area = SCENARIO_AREAS.find((a) => a === s.area);
+    const area = WRITTEN_AREAS.find((a) => a === s.area);
     const text = (k: keyof ScenarioText) => (typeof s[k] === "string" && s[k].length <= SCENARIO_TEXT_LIMITS[k] ? s[k].trim() : "");
     const scenario = { title: text("title"), brief: text("brief"), partner: text("partner"), opening: text("opening") };
     if (!area || Object.values(scenario).includes("") || seen.has(key(scenario.title))) return [];

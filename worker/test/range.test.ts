@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { attemptFromAzure, type LearnerRange, type RangeAnalysisResponse, type RangeRecord, type RangeResponse, type ScenarioLibraryView } from "@pronunciation-trainer/core";
+import { attemptFromAzure, type LearnerPhrases, type LearnerRange, type RangeAnalysisResponse, type RangeRecord, type RangeResponse, type ScenarioLibraryView } from "@pronunciation-trainer/core";
 import hello from "../../core/test/fixtures/azure-hello.json";
 import { handle, type Deps } from "../src/app";
-import { createDataStore, RANGE, rangePath } from "../src/data-store";
+import { createDataStore, PHRASES, RANGE, rangePath } from "../src/data-store";
 import { dailyLimit, DEFAULT_DAILY_LIMIT } from "../src/limits";
 import { LlmError } from "../src/llm";
 import { asOwner, baseDeps, catalogue, config, content, fakeLlm, get, MemoryStorage, postJson } from "./helpers";
@@ -95,7 +95,7 @@ describe("a conversation with Focus Items", () => {
     const { llm, call } = setup();
     expect(await call(turn(["RS1", "RP2"]))).toEqual({ status: 200, body: { line: "And then what happened?" } });
     const { prompt } = llm.requests[0]!;
-    expect(prompt).toContain("Do not use any of them in your own line until the learner has said it");
+    expect(prompt).toContain("do not use any of them in your own line until the learner has said it");
     for (const code of ["RS1", "RP2"]) {
       const item = content.range.items.find((i) => i.code === code)!;
       expect(prompt).toContain(item.title);
@@ -145,6 +145,7 @@ describe("POST /range/analyse", () => {
       { code: "RP999", uses: [], tries: [], chances: ["We didn't test it"] },
     ],
     suggestions: [{ ...SUGGESTION, sentence: "We never test anything." }, { ...SUGGESTION, code: "RP999" }, SUGGESTION],
+    phrases: [],
   };
   const FEEDBACK = {
     uses: [{ title: "It turns out / it turned out", sentence: "It turned out that the backup was empty." }],
@@ -152,6 +153,7 @@ describe("POST /range/analyse", () => {
     suggestions: [
       { title: "Third conditional: if + had done, would have done", sentence: SUGGESTION.sentence, richer: SUGGESTION.richer, note: SUGGESTION.note },
     ],
+    phrases: [],
   };
 
   function analysing(answers: unknown[] = [ANSWER]) {
@@ -172,7 +174,7 @@ describe("POST /range/analyse", () => {
       schemaVersion: 1,
       createdAt: TALK.at,
       catalogueVersion: 1,
-      promptVersion: 1,
+      promptVersion: 2,
       model: "claude-haiku-5-5",
       carried: ["RS1", "RP2"],
       practised: ["RS1", "RP2"],
@@ -182,6 +184,7 @@ describe("POST /range/analyse", () => {
         RS3: { chances: 1, uses: [], tries: [] },
       },
       suggestions: [SUGGESTION],
+      phrases: [],
     });
     expect(stored().profile.items.RP2).toMatchObject({ chances: 1, uses: 1, lastUse: "2027-01-04" });
     expect(stored().focus.map((f) => [f.code, f.usedOn])).toEqual([["RS1", []], ["RP2", ["2027-01-04"]]]);
@@ -236,9 +239,58 @@ describe("POST /range/analyse", () => {
     expect(stored().profile.items.RP2!.uses).toBe(1);
   });
 
+  it("counts a correct use of a Phrase Set item as a review; one without a real quote, or not used, changes nothing", async () => {
+    const correct = (code: string) => ({ code, result: "correct", corrected: "", feedback: "" });
+    const [one, two, three] = content.phraseSets.sets[0]!.items.map((i) => i.code) as [string, string, string];
+    const quotes = [
+      { code: one, sentence: "It turned out that the backup was empty." },
+      { code: two, sentence: "I never said this." },
+      { code: "PV999", sentence: "We didn't test it." },
+    ];
+    const { storage, llm, call, analyse, travel } = analysing([correct(one), correct(two), correct(three), { ...ANSWER, phrases: quotes }]);
+    const cards = () => (JSON.parse(storage.files.get(PHRASES)!.content) as LearnerPhrases).cards;
+    await call(postJson("/phrases/sets", { code: "PS1" }));
+    for (const code of [one, two, three]) await call(postJson("/phrases/check", { id: `review-${code.toLowerCase()}`, code, sentence: "Said well.", hinted: false }));
+    const before = cards();
+    travel("2027-01-08T09:00:00.000Z");
+    const talk = { id: "talk-0009", at: "2027-01-08T08:55:00.000Z", phrases: [three] };
+    const { body } = await analyse(talk);
+    expect(body.feedback.phrases).toEqual([{ title: content.phraseSets.sets[0]!.items[0]!.phrase, sentence: quotes[0]!.sentence }]);
+    expect(cards()[one]).toMatchObject({ reps: 2, lapses: 0, lastReview: "talk-0009" });
+    expect(cards()[one]!.due > before[one]!.due).toBe(true);
+    expect([cards()[two], cards()[three]]).toEqual([before[two], before[three]]);
+    // The one the conversation made room for comes first.
+    expect(llm.requests.at(-1)!.prompt).toMatch(new RegExp(`Phrases learned before:\\n- ${three}, `));
+
+    await analyse(talk);
+    expect(cards()[one]!.reps).toBe(2);
+  });
+
+  it("keeps the latest conversation for a Second Take until that one is held", async () => {
+    const { call, analyse, travel } = analysing();
+    const take = { scenarioId: "stand-up", isSecond: false, behaviour: "disagrees", pace: null, weakWords: ["three"] };
+    const offered = async () => (await call(range())).body.range.take;
+    await analyse({ take, focusItems: ["RS1"], grammar: "GR1" });
+    expect(await offered()).toMatchObject({
+      id: TALK.id,
+      scenarioId: "stand-up",
+      behaviour: "disagrees",
+      weakWords: ["three"],
+      openings: [{ kind: "focus", code: "RS1" }, { kind: "grammar", code: "GR1" }],
+      suggestions: [{ title: FEEDBACK.suggestions[0]!.title, sentence: SUGGESTION.sentence, richer: SUGGESTION.richer }],
+    });
+    // A change to the Focus Items does not lose it.
+    await call(postJson("/range/pace", { pace: 3 }));
+    travel("2027-01-05T09:00:00.000Z");
+    expect(await offered()).toMatchObject({ id: TALK.id });
+    await analyse({ id: "talk-0002", at: "2027-01-05T08:55:00.000Z", take: { ...take, isSecond: true } });
+    expect(await offered()).toBeNull();
+    expect((await analyse({ id: "talk-0003", take: { ...take, behaviour: "shouts" } })).status).toBe(400);
+  });
+
   it("is empty when nothing would have fitted", async () => {
-    const { analyse } = analysing([{ items: [], suggestions: [] }]);
-    expect((await analyse()).body.feedback).toEqual({ uses: [], tries: [], suggestions: [] });
+    const { analyse } = analysing([{ items: [], suggestions: [], phrases: [] }]);
+    expect((await analyse()).body.feedback).toEqual({ uses: [], tries: [], suggestions: [], phrases: [] });
   });
 
   it("rebuilds the Range Profile from the records and keeps the Focus Items", async () => {

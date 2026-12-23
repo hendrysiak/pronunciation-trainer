@@ -1,16 +1,17 @@
-import { loadCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedGrammarCatalogue, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadBehaviours, loadCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedGrammarCatalogue, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
-import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
+import partnerPromptJson from "../../skill/prompts/conversation-partner.v3.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
-import rangePromptJson from "../../skill/prompts/range-analysis.v1.json";
+import rangePromptJson from "../../skill/prompts/range-analysis.v2.json";
 import phrasePromptJson from "../../skill/prompts/phrase-check.v1.json";
 import registerPromptJson from "../../skill/prompts/register-comment.v1.json";
 import guessPromptJson from "../../skill/prompts/word-guess.v1.json";
 import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v2.json";
 import grammarQuestionsPromptJson from "../../skill/prompts/grammar-questions.v1.json";
 import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v2.json";
+import behavioursJson from "../../content/partner-behaviours.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
@@ -60,6 +61,7 @@ const content: Deps["content"] = {
   freshPrompt: freshPromptJson,
   tipPrompt: tipPromptJson,
   scenarios: loadScenarios(scenariosJson),
+  behaviours: loadBehaviours(behavioursJson),
   partnerPrompt: partnerPromptJson,
   scenarioPrompt: scenarioPromptJson,
   range: trustedRangeCatalogue(rangeJson),
