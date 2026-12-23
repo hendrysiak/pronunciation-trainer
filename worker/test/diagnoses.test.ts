@@ -88,7 +88,7 @@ describe("POST /diagnoses", () => {
     const { diagnosis, passage } = await body<DiagnosisResponse>(res);
     expect(diagnosis).toMatchObject({ id: "id-1", createdAt: MORNING.toISOString(), completedAt: null, answers: null });
     expect(diagnosis.plan.passageVersion).toBe(content.passage.version);
-    expect(diagnosis.plan.wordGroups.flat()).toHaveLength(content.wordList.words.length);
+    expect(diagnosis.plan.wordGroups.flat()).toHaveLength(content.wordList.words.filter((w) => !w.reviewOnly).length);
     expect(passage.chunks).toEqual(content.passage.chunks.map((c) => c.text));
     expect(JSON.parse(storage.files.get(diagnosisPath("id-1"))!.content)).toEqual(diagnosis);
 

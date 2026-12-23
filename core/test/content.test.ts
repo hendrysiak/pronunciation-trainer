@@ -102,11 +102,19 @@ describe("phonemeOpportunities", () => {
 });
 
 describe("Word List v1", () => {
-  it("has the 52 words of research note 11: 24 IT and 28 everyday", () => {
+  const measured = wordList.words.filter((w) => !w.reviewOnly);
+
+  it("has the 52 words of research note 11 that a diagnosis measures: 24 IT and 28 everyday", () => {
     expect(wordList.version).toBe(1);
-    expect(wordList.words).toHaveLength(52);
-    expect(wordList.words.filter((w) => w.tag === "it")).toHaveLength(24);
-    expect(wordList.words.filter((w) => w.tag === "everyday")).toHaveLength(28);
+    expect(measured).toHaveLength(52);
+    expect(measured.filter((w) => w.tag === "it")).toHaveLength(24);
+    expect(measured.filter((w) => w.tag === "everyday")).toHaveLength(28);
+  });
+
+  it("has 65 more everyday words, only for reviews", () => {
+    const added = wordList.words.filter((w) => w.reviewOnly);
+    expect(added).toHaveLength(65);
+    expect(added.every((w) => w.tag === "everyday")).toBe(true);
   });
 
   it("notes where each word comes from", () => {

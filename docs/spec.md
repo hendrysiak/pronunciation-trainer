@@ -43,7 +43,7 @@ The app is a PWA on GitHub Pages; a Cloudflare Worker behind Cloudflare Access h
 11. As the Learner, I want to read the Diagnostic Passage aloud in short chunks, so that one stumble does not force me to repeat the whole text.
 12. As the Learner, I want to re-record a chunk before it is submitted, so that a cough or an interruption does not distort the result.
 13. As the Learner, I want to read a Fresh Passage I have never seen, so that the result is not just familiarity with the Diagnostic Passage.
-14. As the Learner, I want to say the Word List items (all of them in the first diagnosis, my Targets' words in later ones), so that words learned "from spelling" are measured too.
+14. As the Learner, I want to say the Word List items (all of them except the words only for reviews in the first diagnosis, my Targets' words in later ones), so that words learned "from spelling" are measured too.
 15. As the Learner, I want to speak freely for 1–2 minutes on a topic the tool gives me, so that my natural speech is measured, not only my reading.
 16. As the Learner, I want to answer two short questions (how often people ask me to repeat; my confidence from 1 to 5), so that a signal from real life is tracked next to the scores.
 17. As the Learner, I want to pause a diagnosis and continue later the same day, so that an interruption does not waste the parts I already recorded.

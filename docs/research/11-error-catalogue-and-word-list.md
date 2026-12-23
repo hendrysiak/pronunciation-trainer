@@ -270,6 +270,78 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 | receipt | /rɪˈsit/ | [reˈsipt] | spelling (silent letter) |
 | Wednesday | /ˈwɛnzdeɪ/ | [ˈwednezdej] | spelling, G9 |
 
+### Everyday, added 2026-12-23 (65, only for reviews)
+
+Łukasz asked for more words outside IT. All are own selection using the same mechanisms, with no study cited for them, and the typical errors are expected ones. IPA comes from the lexicon. They are not said in diagnoses, so the diagnosis stays as long as it was and its results stay comparable.
+
+| Word | GA IPA | Typical error | Code |
+|---|---|---|---|
+| comb | /koʊm/ | [komp] | G6/spelling |
+| clothes | /kloʊðz/ | [ˈklowdzis] | G6/G11/spelling |
+| recipe | /ˈrɛsəpi/ | [reˈsajp] | spelling |
+| doubt | /daʊt/ | [dawpt] | spelling |
+| debt | /dɛt/ | [dept] | spelling |
+| pint | /paɪnt/ | [pint] | spelling |
+| thousand | /ˈθaʊzənd/ | [ˈtawzent] | G2/G10/G11 |
+| southern | /ˈsʌðɚn/ | [ˈsawtern] | G5/G7/G11/spelling |
+| world | /wɝld/ | [world] | G5 |
+| knowledge | /ˈnɑlɪdʒ/ | [ˈnowletʃ] | G2/spelling |
+| half | /hæf/ | [half] | G4/spelling |
+| salmon | /ˈsæmən/ | [ˈsalmon] | G4/G10/spelling |
+| island | /ˈaɪlənd/ | [ˈisland] | spelling |
+| muscle | /ˈmʌsəl/ | [ˈmuskul] | G7/spelling |
+| stomach | /ˈstʌmək/ | [ˈstomatʃ] | G7/G10/spelling |
+| tongue | /tʌŋ/ | [tonk] | G7/G8/spelling |
+| blood | /blʌd/ | [blut] | G2/G7/spelling |
+| bury | /ˈbɛri/ | [ˈburi] | spelling |
+| busy | /ˈbɪzi/ | [ˈbuzi] | spelling |
+| women | /ˈwɪmən/ | [ˈwumen] | G3/spelling |
+| honest | /ˈɑnəst/ | [ˈxonest] | spelling |
+| hour | /ˈaʊɚ/ | [ˈxawer] | spelling |
+| bear | /bɛr/ | [bir] | spelling |
+| heard | /hɝd/ | [hirt] | G2/G5/spelling |
+| early | /ˈɝli/ | [ˈerli] | G5 |
+| bird | /bɝd/ | [bert] | G2/G5 |
+| purpose | /ˈpɝpəs/ | [ˈpurpows] | G5/G10/spelling |
+| private | /ˈpraɪvət/ | [ˈprajvejt] | G10 |
+| necessary | /ˈnɛsəˌsɛri/ | [neseˈsari] | A1 |
+| village | /ˈvɪlɪdʒ/ | [ˈvilejtʃ] | G2/spelling |
+| average | /ˈævɚɪdʒ/ | [ˈaverejtʃ] | G2/G4/spelling |
+| mountain | /ˈmaʊntən/ | [ˈmawntejn] | G10/spelling |
+| certain | /ˈsɝtən/ | [ˈsertejn] | G5/G10/spelling |
+| famous | /ˈfeɪməs/ | [ˈfejmows] | G10 |
+| chocolate | /ˈtʃɔklət/ | [tʃokoˈlejt] | A1/G10/spelling |
+| interesting | /ˈɪntrəstɪŋ/ | [interˈestink] | A1/G8 |
+| hotel | /hoʊˈtɛl/ | [ˈxotel] | A1/G6 |
+| police | /pəˈlis/ | [ˈpolis] | A1/G10 |
+| idea | /aɪˈdiə/ | [ˈidea] | A1/spelling |
+| museum | /mjuˈziəm/ | [ˈmuzeum] | A1/spelling |
+| theater | /ˈθiətɚ/ | [teˈater] | A1/G5/G11/spelling |
+| vehicle | /ˈvihɪkəl/ | [veˈxikl] | A1/spelling |
+| psychology | /saɪˈkɑlədʒi/ | [psixoˈlogi] | A1/spelling |
+| opposite | /ˈɑpəzət/ | [ˈopozajt] | G10/spelling |
+| engine | /ˈɛndʒən/ | [ˈendʒajn] | spelling |
+| promise | /ˈprɑməs/ | [ˈpromajs] | spelling |
+| purchase | /ˈpɝtʃəs/ | [ˈpurtʃejs] | G5/G10/spelling |
+| danger | /ˈdeɪndʒɚ/ | [ˈdandʒer] | G5/spelling |
+| aisle | /aɪl/ | [ejsl] | spelling |
+| sword | /sɔrd/ | [sword] | spelling |
+| listen | /ˈlɪsən/ | [ˈlisten] | G10/spelling |
+| castle | /ˈkæsəl/ | [ˈkastel] | G4/G10/spelling |
+| iron | /ˈaɪɚn/ | [ˈajron] | G5/spelling |
+| daughter | /ˈdɔtɚ/ | [ˈdawter] | G5/G6/spelling |
+| laugh | /læf/ | [lawf] | G4/spelling |
+| fruit | /frut/ | [fruit] | spelling |
+| juice | /dʒus/ | [dʒujs] | spelling |
+| won't | /woʊnt/ | [wont] | G6 |
+| both | /boʊθ/ | [bof] | G6/G11 |
+| month | /mʌnθ/ | [monf] | G7/G11/spelling |
+| oven | /ˈʌvən/ | [ˈoven] | G7/G10/spelling |
+| front | /frʌnt/ | [front] | G7/spelling |
+| calm | /kɑm/ | [kalm] | spelling |
+| allergy | /ˈælɚdʒi/ | [aˈlerdʒi] | A1/G4/G5 |
+| photographer | /fəˈtɑgrəfɚ/ | [fotoˈgrafer] | A1/G5/G10 |
+
 ## Open questions (to check at build time)
 
 1. **Aspiration (G1):** whether missing aspiration lowers the /p t k/ score or gives /b d g/ in NBest. Without that, G1 is only indicative despite its high priority. Test: 10 recordings of *pin/bin*, *town/down* with and without aspiration.

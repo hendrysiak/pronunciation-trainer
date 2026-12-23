@@ -97,6 +97,7 @@ describe("the queue of words", () => {
 
 describe("the limit of a day", () => {
   /** Every built-in word reviewed on day 0 and forgotten: all are due on day 1. */
+  const total = list.words.length;
   const backlog = list.words.reduce((words, { word }) => review(words, word, 30, 0), none);
   /** One day of 'Start': the due words it may give, all known. */
   function practise(words: LearnerWords, day: number, count = stats(words, day).forStart) {
@@ -105,22 +106,22 @@ describe("the limit of a day", () => {
   }
 
   it("is 15 word cards, and what is over it moves to the next day", () => {
-    expect(stats(backlog, 1)).toMatchObject({ due: 52, forStart: MAX_SESSION_WORDS });
+    expect(stats(backlog, 1)).toMatchObject({ due: total, forStart: MAX_SESSION_WORDS });
     const first = practise(backlog, 1);
-    expect(stats(first.words, 1)).toMatchObject({ due: 37, forStart: 0 });
+    expect(stats(first.words, 1)).toMatchObject({ due: total - MAX_SESSION_WORDS, forStart: 0 });
     expect(stats(first.words, 2).forStart).toBe(MAX_SESSION_WORDS);
   });
 
   it("counts reviews done by hand that day", () => {
     expect(stats(practise(backlog, 1, 6).words, 1).forStart).toBe(9);
-    expect(stats(practise(backlog, 1, 20).words, 1)).toMatchObject({ due: 32, forStart: 0 });
+    expect(stats(practise(backlog, 1, 20).words, 1)).toMatchObject({ due: total - 20, forStart: 0 });
   });
 
   it("spreads the backlog of a long break over days, each word once", () => {
     let words = backlog;
     const seen: string[] = [];
     const perDay: number[] = [];
-    for (let day = 30; day < 34; day++) {
+    for (let day = 30; day < 30 + Math.ceil(total / MAX_SESSION_WORDS); day++) {
       const overdue = new Set(listedWords(list, words).filter((w) => w.card!.reps === 1).map((w) => w.word));
       const { done, words: after } = practise(words, day);
       // Words learned meanwhile may be due again, but never push out the older ones.
@@ -130,12 +131,12 @@ describe("the limit of a day", () => {
       words = after;
     }
     expect(Math.max(...perDay)).toBe(MAX_SESSION_WORDS);
-    expect(new Set(seen).size).toBe(52);
-    expect(seen).toHaveLength(52);
+    expect(new Set(seen).size).toBe(total);
+    expect(seen).toHaveLength(total);
   });
 
   it("holds for words never reviewed too", () => {
-    expect(stats(none, 0)).toEqual({ total: 52, due: 52, isNew: 52, mastered: 0, forStart: 15 });
+    expect(stats(none, 0)).toEqual({ total, due: total, isNew: total, mastered: 0, forStart: 15 });
   });
 });
 
