@@ -44,7 +44,7 @@ After sign-in the app opens on the **Error Profile** (from diagnoses and Free Pr
 
 **Quick round** mixes cards of the active Targets with Word List words: one tap records, a weak card comes back three cards later, and every card counts towards promotion even if the round stops early.
 
-The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **Settings** has the opt-out from the two recordings kept for a human rating.
+The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **To test** lists what to try out after the latest changes (`content/test-list.json`); ticks stay on the device. **Settings** has the opt-out from the two recordings kept for a human rating.
 
 CI runs `npm run typecheck` and `npm test`; everything also runs locally without CI.
 

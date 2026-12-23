@@ -157,6 +157,10 @@ _Avoid_: confusing it with the **Vocabulary List**
 Words whose meaning the **Learner** wants to retain, added by hand (e.g. from the **Reading Room**) and reviewed.
 _Avoid_: confusing it with the **Word List**, which is about pronunciation, not meaning
 
+**Test List**:
+Things for Łukasz to try out in the app after a change, ticked off by hand. It is about the app, not about the **Learner**'s English.
+_Avoid_: confusing it with the **Skills Audit** or the scoring test
+
 ## Reading
 
 **Reading Room**:

@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadGrammarCheck`, `loadRangeCatalogue`, `loadPhraseSets`, `loadScenarios`, `loadBehaviours`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadGrammarCheck`, `loadRangeCatalogue`, `loadPhraseSets`, `loadScenarios`, `loadBehaviours`, `loadTestList`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -21,11 +21,12 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `audit-tasks.v1.json` | The tasks of a Skills Audit, taken in turn from audit to audit: speaking tasks (`presentation`, `role-play`, `discussion`), written like conversation scenarios, and writing tasks with the points to cover |
 | `partner-behaviours.v1.json` | How the partner makes a Challenging Dialogue harder, as the Learner sees it; `turnSeconds` limits the Learner's turn. What the partner is told is in the partner prompt (`skill/prompts`), under the same ids |
 | `exercise-sets.v1.json` | Exercise sets for Targeted Practice, one per Error Catalogue item, by Exercise Ladder rung: `minimalPairs` (at least 6 for every hard item, each pair read as one recording), `sentences` to read aloud, `shadowing` lines and free-response `prompts`. A test checks every word against the lexicon and that each sentence is full of its item |
+| `test-list.json` | The Test List: what Łukasz tries out in the app after a change (see below) |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
 ## Versions and sources
 
-Every file carries a `version`; the filename carries it too. A change that alters what is measured (an item's detector, a word's IPA) is a new version, because it changes what results mean. The Word List names the `catalogueVersion` it was written for, and loading fails if the two do not match.
+Every file except `test-list.json` carries a `version`; the filename carries it too. A change that alters what is measured (an item's detector, a word's IPA) is a new version, because it changes what results mean. The Word List names the `catalogueVersion` it was written for, and loading fails if the two do not match.
 
 Catalogue items and Word List words name their sources as numbers into the file's `references`, which repeat the source list of `docs/research/11-error-catalogue-and-word-list.md`. A Word List word with `"basis": "own-selection"` has no study behind it: it is a hypothesis for the diagnosis to confirm. A word with `"reviewOnly": true` comes up in reviews but is never said in a diagnosis, so adding one does not make diagnoses longer or change what they measure, and needs no new version.
 
@@ -97,6 +98,15 @@ A set (code `PS` plus a number) has exactly 5 items of one kind: `phrasal-verb` 
 - `polish` (collocations only) is the Polish wording that leads to the typical mistake.
 - `cefr` and `levelBasis` work as in the Range Catalogue, with A2 allowed.
 - A phrase may not repeat a form in the Range Catalogue.
+
+## Test List
+
+What to try out by hand, ticked off in the app under **To test**. The list is part of the build, so new items appear with the deploy that brings the change they are about. Ticks are kept on the device by `number`.
+
+- Add an item at the end of `items`, with the next `number` and today's date in `added`. If a merge brings two items with the same number, renumber the one that is not on `main` yet; loading fails until then.
+- Never change or reuse the `number` of an item on `main`, and never delete an item: a ticked one is out of the way under "Done earlier".
+- To have something tested again, e.g. after a fix, add a new item: the old one may already be ticked.
+- `title` and `check` are in Polish; names of buttons and screens stay as they are in the app. `check` says what to do and which question to answer, in one to three sentences.
 
 ## Rebuilding the lexicon
 
