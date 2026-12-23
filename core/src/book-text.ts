@@ -44,6 +44,11 @@ export function sentenceSpans(paragraph: string): Span[] {
   return spans;
 }
 
+/** The sentence a position falls in; null where a paragraph has none. */
+export function sentenceAt(paragraph: string, offset: number): Span | null {
+  return sentenceSpans(paragraph).find((s) => offset < s.end) ?? null;
+}
+
 /** Longest context sent with a word, in characters. */
 export const MAX_CONTEXT = 400;
 
@@ -58,6 +63,18 @@ export function contextOf(paragraph: string, word: Pick<Span, "start" | "end">, 
   const cutStart = from === sentence.start ? from : Math.min(word.start, paragraph.indexOf(" ", from) + 1);
   const cutEnd = to === sentence.end ? to : Math.max(word.end, paragraph.lastIndexOf(" ", to));
   return `${from === sentence.start ? "" : "… "}${paragraph.slice(cutStart, cutEnd)}${to === sentence.end ? "" : " …"}`;
+}
+
+/** The text before and after a stretch of a paragraph, the paragraphs next to it included; cut at spaces. */
+export function textAround(paragraphs: readonly string[], index: number, { start, end }: Pick<Span, "start" | "end">, before = 900, after = 300): string {
+  const paragraph = paragraphs[index]!;
+  let from = "";
+  for (let i = index; i >= 0 && from.length <= before; i--) from = i === index ? paragraph.slice(0, start) : `${paragraphs[i]!} ${from}`;
+  let to = "";
+  for (let i = index; i < paragraphs.length && to.length <= after; i++) to = i === index ? paragraph.slice(end) : `${to} ${paragraphs[i]!}`;
+  if (from.length > before) from = from.slice(-before).replace(/^\S*\s+/, "");
+  if (to.length > after) to = to.slice(0, after).replace(/\s+\S*$/, "");
+  return `${from}${paragraph.slice(start, end)}${to}`;
 }
 
 /** Longest part read in one recording: about 15 seconds. Azure ends a recording by itself at the first long pause. */

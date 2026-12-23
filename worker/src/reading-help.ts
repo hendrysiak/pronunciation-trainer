@@ -1,4 +1,4 @@
-// Haiku's part in the Reading Room: what a word means where it stands, three
+// Haiku's part in the Reading Room: what a word or a sentence means, three
 // questions about what was read, and marks for answers in the Learner's own
 // words. The core checks every answer.
 import {
@@ -14,6 +14,10 @@ import {
   type ReadingQuestion,
   type Translation,
   type TranslationRequest,
+  readSentenceTranslation,
+  sentenceTranslationSchema,
+  type SentenceRequest,
+  type SentenceTranslation,
 } from "@pronunciation-trainer/core";
 import type { Prompt } from "./fresh-passages";
 import { LlmError, type Llm } from "./llm";
@@ -37,6 +41,21 @@ export async function translateWord({ llm, prompt, signal, request }: Ask & { re
     signal,
   });
   const translation = readTranslation(answer);
+  if (!translation) throw new LlmError("unusable", "the translation did not follow the schema");
+  return translation;
+}
+
+export async function translateSentence({ llm, prompt, signal, request }: Ask & { request: SentenceRequest }): Promise<SentenceTranslation> {
+  const answer = await llm.json({
+    purpose: "translation",
+    model: prompt.model,
+    system: prompt.system,
+    prompt: [...lines(prompt), "", `The text around it: ${JSON.stringify(request.context)}`, `The sentence: ${JSON.stringify(request.sentence)}`].join("\n"),
+    schema: sentenceTranslationSchema(),
+    maxTokens: 1500,
+    signal,
+  });
+  const translation = readSentenceTranslation(answer);
   if (!translation) throw new LlmError("unusable", "the translation did not follow the schema");
   return translation;
 }

@@ -1,12 +1,12 @@
-import { VOCABULARY_GRADES, vocabularyQueue, type VocabularyGrade, type VocabularyWord } from "@pronunciation-trainer/core";
+import { spokenText, VOCABULARY_GRADES, vocabularyQueue, type VocabularyGrade, type VocabularyWord } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ModelVoice } from "../practice/model-voice";
 import { strings } from "../strings";
 import type { VocabularyState } from "./use-vocabulary";
 
 /**
- * Due words, each in the sentence it was met in: recall what it means, look,
- * and say how it went. A forgotten word comes once more at the end; only the
+ * Due words, each in the sentence it was met in, and whole sentences: recall the
+ * meaning, look, and say how it went. A forgotten card comes once more at the end; only the
  * first grade counts.
  */
 export function VocabularyRound(props: {
@@ -23,7 +23,7 @@ export function VocabularyRound(props: {
 }) {
   const { state, voice, limit, inPlan = false, onRound, onDone } = props;
   const v = strings.vocabulary;
-  // Fixed for the round: each grade makes one word less due.
+  // Fixed for the round: each grade makes one card less due.
   const [cards, setCards] = useState(() => vocabularyQueue(state.vocabulary.words, new Date()).slice(0, limit));
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
@@ -68,10 +68,10 @@ export function VocabularyRound(props: {
     <section class="card check-card" ref={top}>
       <h2>{v.roundTitle}</h2>
       <p class="muted small">{v.cardOf(index + 1, cards.length)}</p>
-      <p class="sentence" lang="en">{withForm(card)}</p>
+      <p class="sentence" lang="en">{card.whole ? card.term : withForm(card)}</p>
       {!shown ? (
         <>
-          <p>{v.recall}</p>
+          <p>{card.whole ? v.recallSentence : v.recall}</p>
           <div class="actions">
             <button type="button" class="primary" onClick={() => setShown(true)}>{v.show}</button>
           </div>
@@ -79,14 +79,14 @@ export function VocabularyRound(props: {
       ) : (
         <>
           <p class="meaning" role="status">
-            <span lang="en">{card.term}</span>: <strong lang="pl">{card.translation}</strong>
+            {!card.whole && <><span lang="en">{card.term}</span>: </>}<strong lang="pl">{card.translation}</strong>
           </p>
           <button
             type="button"
             class="link hint-button"
             onClick={() => {
               setSaid(true);
-              void voice.play(card.term, false);
+              void voice.play(card.whole ? spokenText(card.term) : card.term, false);
             }}
           >
             ▶ {v.sayIt}

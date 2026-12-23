@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contextOf, practiceParagraph, readingParts, sentenceSpans, shadowSentences, spokenText, wordAtOffset, wordsOf } from "../src/index";
+import { contextOf, practiceParagraph, readingParts, sentenceAt, sentenceSpans, shadowSentences, spokenText, textAround, wordAtOffset, wordsOf } from "../src/index";
 
 const p = "“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?” Mr. Bennet replied that he hadn’t. J. Smith laughed! “Go on.” It was a drawing-room joke…";
 
@@ -60,5 +60,15 @@ describe("practiceParagraph", () => {
     expect(practiceParagraph(["Short."], 0, "aloud")).toBeNull();
     expect(practiceParagraph(["Short.", "He came in quite late. She did not look up."], 0, "shadow")).toBe(1);
     expect(shadowSentences(`Yes. He came in quite late. ${words(60)}`).map((s) => s.text)).toEqual(["He came in quite late."]);
+  });
+});
+
+describe("textAround", () => {
+  it("gives a sentence the text before and after it, from the paragraphs next to it too", () => {
+    const book = ["Jane had tried for years.", "“I am tired.” She gave it up. Nobody spoke.", "It rained."];
+    const sentence = sentenceAt(book[1]!, book[1]!.indexOf("gave"))!;
+    expect(sentence.text).toBe("She gave it up.");
+    expect(textAround(book, 1, sentence)).toBe(book.join(" "));
+    expect(textAround(book, 1, sentence, 10, 9)).toBe("tired.” She gave it up. Nobody");
   });
 });

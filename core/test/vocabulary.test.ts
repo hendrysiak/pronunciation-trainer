@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addVocabulary, emptyVocabulary, InvalidSubmission, parseNewVocabulary, parseTranslationRequest, parseVocabulary, readTranslation,
+  addVocabulary, emptyVocabulary, InvalidSubmission, parseNewVocabulary, parseSentenceRequest, parseTranslationRequest, parseVocabulary, readSentenceTranslation, readTranslation,
   removeVocabulary, reviewVocabulary, sharedReviews, vocabularyQueue, vocabularyStats, type LearnerVocabulary, type VocabularyGrade,
 } from "../src/index";
 
@@ -15,6 +15,16 @@ describe("the Vocabulary List", () => {
     expect(addVocabulary(v, word("Give  up"), on(2))).toBe(v);
     expect(removeVocabulary(v, "GIVE UP").words).toEqual([]);
     expect(removeVocabulary(v, "nope")).toBe(v);
+  });
+
+  it("keeps a whole sentence next to words, longer than a word may be, and reads it back", () => {
+    const sentence = "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.";
+    const card = parseNewVocabulary({ term: sentence, translation: "Jest prawdą powszechnie znaną…", sentence: "", form: "", book: "gutenberg-1342", whole: true });
+    const v = review(addVocabulary(list("give up"), card, on(1)), sentence, "knew", 1);
+    expect(v.words[1]).toMatchObject({ term: sentence, whole: true, card: { due: expect.any(String) } });
+    expect(parseVocabulary(JSON.parse(JSON.stringify(v)))).toEqual(v);
+    expect(() => parseNewVocabulary({ ...card, whole: undefined })).toThrow(InvalidSubmission);
+    expect(() => parseNewVocabulary({ ...card, term: "a".repeat(801) })).toThrow(InvalidSubmission);
   });
 
   it("brings a word back later the better it was known", () => {
@@ -65,5 +75,18 @@ describe("requests and Claude's translation", () => {
     expect(() => parseTranslationRequest({ word: "cat", sentence: "A dog." })).toThrow(InvalidSubmission);
     expect(readTranslation({ term: "give up", translation: "poddać się", note: "" })).toEqual({ term: "give up", translation: "poddać się", note: "" });
     expect(readTranslation({ term: "", translation: "x", note: "" })).toBeNull();
+  });
+});
+
+describe("translating a sentence", () => {
+  it("takes the sentence with the text around it", () => {
+    const request = { sentence: "She gave it up.", context: "He asked again. She gave it up. Nobody spoke." };
+    expect(parseSentenceRequest(request)).toEqual(request);
+    expect(() => parseSentenceRequest({ ...request, sentence: " " })).toThrow(InvalidSubmission);
+  });
+
+  it("refuses an answer without a translation and drops a note that is too long", () => {
+    expect(readSentenceTranslation({ translation: " ", note: "" })).toBeNull();
+    expect(readSentenceTranslation({ translation: "Zrezygnowała. ", note: "x".repeat(301) })).toEqual({ translation: "Zrezygnowała.", note: "" });
   });
 });

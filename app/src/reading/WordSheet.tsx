@@ -1,4 +1,5 @@
 import { findTerm, type TranslationRequest, type TranslationResponse } from "@pronunciation-trainer/core";
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { ApiProblem, ApiResult } from "../api";
 import { Failure } from "../grammar/Exercise";
@@ -9,20 +10,9 @@ import type { VocabularyState } from "../vocabulary/use-vocabulary";
 import { translate } from "./api";
 import { addProblem, PracticeWord, type WordListActions } from "./PracticeWord";
 import { Sheet } from "./Sheet";
+import { translatedOnce } from "./translated-once";
 
-/** Each word in its sentence is translated once while the app is open. */
-const translations = new Map<string, Promise<ApiResult<TranslationResponse>>>();
-
-function translated(apiUrl: string, request: TranslationRequest) {
-  const key = `${request.word}\n${request.sentence}`;
-  let answer = translations.get(key);
-  if (!answer) {
-    answer = translate(apiUrl, request);
-    translations.set(key, answer);
-    void answer.then((r) => r.kind !== "ok" && translations.delete(key));
-  }
-  return answer;
-}
+const translated = translatedOnce(translate);
 
 /**
  * A tapped word: what it means in its sentence, its sound, and two lists it can
@@ -36,13 +26,12 @@ export function WordSheet(props: {
   voice: ModelVoice;
   vocabulary: VocabularyState;
   list: WordListActions;
-  /** What can be done from this paragraph on. */
-  listen: () => void;
-  aloud: () => void;
-  shadow: (() => void) | null;
+  /** The choice between the word and the sentence. */
+  unit: ComponentChildren;
+  fromHere: ComponentChildren;
   close: () => void;
 }) {
-  const { request, book, apiUrl, signIn, voice, vocabulary, list, listen, aloud, shadow, close } = props;
+  const { request, book, apiUrl, signIn, voice, vocabulary, list, unit, fromHere, close } = props;
   const s = strings.reading;
   const [answer, setAnswer] = useState<ApiResult<TranslationResponse> | null>(null);
   const [tries, setTries] = useState(0);
@@ -76,6 +65,7 @@ export function WordSheet(props: {
 
   return (
     <Sheet title={spoken} close={close}>
+      {unit}
       <div class="word-sound">
         {answer?.kind === "ok" && answer.body.ipa && <span class="ipa">/{answer.body.ipa}/</span>}
         <button type="button" aria-label={strings.practice.listenLabel(spoken)} onClick={() => void voice.play(spoken, false)}>▶ {strings.practice.listen}</button>
@@ -103,12 +93,7 @@ export function WordSheet(props: {
         <PracticeWord key={spoken} word={spoken} list={list} label={s.practisePronunciation} />
       </div>
       {problem && <p class="small" role="alert">{addProblem(problem)}</p>}
-      <h3>{s.fromHere}</h3>
-      <div class="actions">
-        <button type="button" onClick={listen}>▶ {s.listenFromHere}</button>
-        <button type="button" onClick={aloud}>{s.readAloud}</button>
-        {shadow && <button type="button" onClick={shadow}>{s.shadow}</button>}
-      </div>
+      {fromHere}
     </Sheet>
   );
 }

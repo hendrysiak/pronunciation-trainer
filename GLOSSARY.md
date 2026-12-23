@@ -154,7 +154,7 @@ Words Polish speakers often mispronounce, tagged (IT, everyday) and extended by 
 _Avoid_: confusing it with the **Vocabulary List**
 
 **Vocabulary List**:
-Words whose meaning the **Learner** wants to retain, added by hand (e.g. from the **Reading Room**) and reviewed.
+Words and whole sentences whose meaning the **Learner** wants to retain, added by hand (e.g. from the **Reading Room**) and reviewed.
 _Avoid_: confusing it with the **Word List**, which is about pronunciation, not meaning
 
 **Test List**:

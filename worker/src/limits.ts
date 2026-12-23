@@ -79,6 +79,7 @@ export const DAILY_LIMITS: Record<string, number> = {
   "PUT /reading/books/:id": 20,
   // One Haiku call per tapped word: a hard chapter can have 100.
   "POST /reading/translate": 400,
+  "POST /reading/translate/sentence": 200,
   // One Haiku call each: a check after a chapter or 20 minutes, plus retries.
   "POST /reading/questions": 30,
   "POST /reading/checks": 30,

@@ -25,6 +25,8 @@
     {"number":23,"added":"2026-12-23","title":"Audyt, część A","check":"Progress → CEFR levels → Start the audit, ok. 30 minut. Czy przechodzi do końca? Zawiera pełną diagnozę, więc sprawdzisz przy niej też punkty 18 i 19."},
     {"number":24,"added":"2026-12-23","title":"Audyt, części B i C","check":"Czy pytania mają jedną sensowną odpowiedź, a poziomy w raporcie są trafne? To może poczekać na kolejne dni."},
     {"number":25,"added":"2026-12-23","title":"Lista testów","check":"Odhacz punkt, zamknij aplikację i otwórz ją ponownie. Czy punkt dalej jest odhaczony?"},
-    {"number":26,"added":"2026-12-23","title":"Szukanie książek","check":"W „Reading Room” wyszukaj „Sherlock Holmes”. Czy widać „Searching Project Gutenberg…”, a po najwyżej 90 sekundach są wyniki albo komunikat?"}
+    {"number":26,"added":"2026-12-23","title":"Szukanie książek","check":"W „Reading Room” wyszukaj „Sherlock Holmes”. Czy widać „Searching Project Gutenberg…”, a po najwyżej 90 sekundach są wyniki albo komunikat?"},
+    {"number":27,"added":"2026-12-23","title":"Całe zdanie w książce","check":"Dotknij słowa w książce i wybierz „Sentence”. Czy tłumaczenie całego zdania jest naturalne i zgodne z tekstem?"},
+    {"number":28,"added":"2026-12-23","title":"Powtórka zdania","check":"Dodaj zdanie przez „Practise this sentence” i powtórz je w „Words”. Czy karta pokazuje całe zdanie, a po odsłonięciu polską wersję?"}
   ]
 }

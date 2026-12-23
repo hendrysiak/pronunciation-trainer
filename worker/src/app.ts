@@ -217,6 +217,7 @@ import {
   parseNewVocabulary,
   parseQuestionsRequest,
   parseReadingReport,
+  parseSentenceRequest,
   parseTranslationRequest,
   parseVocabularyRemoval,
   parseVocabularyReview,
@@ -249,7 +250,7 @@ import type { RecordingStore } from "./recordings";
 import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
 import type { NarratorCatalogue } from "./narrator-catalogue";
-import { markAnswers, translateWord, writeQuestions } from "./reading-help";
+import { markAnswers, translateSentence, translateWord, writeQuestions } from "./reading-help";
 import type { ReadingStore } from "./reading-store";
 import { scenarioFromTopic, suggestScenarios, type ScenarioPrompt } from "./scenarios";
 import type { SpeechTokens } from "./speech-tokens";
@@ -260,7 +261,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; translationPrompt: Prompt; questionsPrompt: Prompt; marksPrompt: Prompt; auditTasks: AuditTasks; rubrics: Rubrics; auditPrompts: AuditPrompts };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; translationPrompt: Prompt; sentencePrompt: Prompt; questionsPrompt: Prompt; marksPrompt: Prompt; auditTasks: AuditTasks; rubrics: Rubrics; auditPrompts: AuditPrompts };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -1475,6 +1476,19 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         return json({ translation, ipa: lexiconIpa(request.word.replaceAll("’", "'"), deps.content.lexicon) ?? null } satisfies TranslationResponse, 201);
       } catch (error) {
         return llmFailure(error, "word not translated");
+      }
+    },
+  },
+  "/reading/translate/sentence": {
+    // What a whole sentence means. Nothing is stored either.
+    POST: async (req, { deps }) => {
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const request = await readPractice(req, deps, parseSentenceRequest, "invalid_sentence");
+      if (request instanceof Response) return request;
+      try {
+        return json({ translation: await translateSentence({ llm: deps.llm, prompt: deps.content.sentencePrompt, request, signal: AbortSignal.timeout(LLM_DEADLINE_MS) }) }, 201);
+      } catch (error) {
+        return llmFailure(error, "sentence not translated");
       }
     },
   },

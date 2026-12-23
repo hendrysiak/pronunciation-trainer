@@ -6,7 +6,7 @@ import { day, strings } from "../strings";
 import { removeVocabularyWord } from "./api";
 import type { VocabularyState } from "./use-vocabulary";
 
-/** The Vocabulary List: what is due, and every word with its meaning and its next review. */
+/** The Vocabulary List: what is due, and every word or sentence with its meaning and its next review. */
 export function VocabularyView({ apiUrl, state, signIn, start }: { apiUrl: string; state: VocabularyState; signIn: string; start: () => void }) {
   const v = strings.vocabulary;
   const [busy, setBusy] = useState(false);
@@ -52,7 +52,7 @@ export function VocabularyView({ apiUrl, state, signIn, start }: { apiUrl: strin
             {[...due, ...later].map((w) => (
               <li key={w.term}>
                 <span>
-                  <strong lang="en">{w.term}</strong> <span lang="pl">{w.translation}</span>
+                  {w.whole ? <span lang="en">{w.term} – </span> : <strong lang="en">{w.term} </strong>}<span lang="pl">{w.translation}</span>
                   <span class="muted small word-detail">{next(w)}</span>
                 </span>
                 <button type="button" class="link small" disabled={busy} aria-label={strings.words.removeLabel(w.term)} onClick={() => void remove(w.term)}>{strings.words.remove}</button>
