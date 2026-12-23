@@ -11,6 +11,7 @@
 //   grammar.json              the derived LearnerGrammar, apart from state.json so that neither
 //                             costs the other CPU time or write conflicts
 //   grammar-targets.json      the LearnerGrammarTargets: the Grammar Targets and their latest sessions
+//   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
@@ -18,7 +19,9 @@ import {
   emptyGrammar,
   emptyLibrary,
   emptyRange,
+  emptyWords,
   parseLibrary,
+  parseWords,
   parseRange,
   deriveGrammar,
   deriveRangeProfile,
@@ -48,6 +51,7 @@ import {
   type LearnerGrammarTargets,
   type LearnerRange,
   type LearnerState,
+  type LearnerWords,
   type RangeRecord,
   type ScenarioLibrary,
   type TipRecord,
@@ -65,6 +69,7 @@ export const GRAMMAR_TARGETS = "grammar-targets.json";
 const STATE = "state.json";
 export const LIBRARY = "scenarios.json";
 export const RANGE = "range.json";
+export const WORDS = "words.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
 
@@ -133,6 +138,10 @@ export interface DataStore {
    * a conflict). A change that returns the same object writes nothing.
    */
   updateGrammarTargets(change: (targets: LearnerGrammarTargets) => LearnerGrammarTargets): Promise<LearnerGrammarTargets>;
+  /** The Learner's Word List reviews; empty if there is no file yet. Throws if it does not read. */
+  readWords(): Promise<LearnerWords>;
+  /** Changes them, like `updateGrammarTargets`: a change that returns the same object writes nothing. */
+  updateWords(change: (words: LearnerWords) => LearnerWords): Promise<LearnerWords>;
 }
 
 export interface DataStoreOptions {
@@ -258,6 +267,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return noGrammarTargets(learnerId);
     const parsed = parseGrammarTargets(safeJson(content));
     if (!parsed) throw new Error(`${GRAMMAR_TARGETS} cannot be read`);
+    return parsed;
+  }
+
+  /** The Learner's own words are in it, so an unreadable file is an error here too. */
+  function words(content: string | null): LearnerWords {
+    if (content === null) return emptyWords(learnerId);
+    const parsed = parseWords(safeJson(content));
+    if (!parsed) throw new Error(`${WORDS} cannot be read`);
     return parsed;
   }
 
@@ -553,6 +570,24 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           return next === current ? (content ?? "") : `${JSON.stringify(next, null, 2)}\n`;
         },
         "Update Grammar Targets",
+      );
+      return next!;
+    },
+
+    async readWords() {
+      return words((await storage.read(WORDS))?.content ?? null);
+    },
+
+    async updateWords(change) {
+      let next: LearnerWords | null = null;
+      await update(
+        WORDS,
+        async (content) => {
+          const current = words(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
+        },
+        "Update Word List",
       );
       return next!;
     },

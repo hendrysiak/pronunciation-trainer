@@ -5,6 +5,7 @@ import type { TipRecord } from "./feedback";
 import type { RangeView } from "./focus";
 import type { NextDiagnosis, TrendSeries } from "./trend";
 import type { ParkedTargets } from "./target-checks";
+import type { LearnerWords } from "./word-reviews";
 import type { Promotion, Settings, TargetCheck, TargetSession, TargetView } from "./targets";
 
 /** Version of every stored record's shape. Bump on a breaking change. */
@@ -67,6 +68,13 @@ export interface CheckResponse {
   check: TargetCheck | null;
   /** The active Targets, one that failed its check among them if there was a free place. */
   targets: TargetView[];
+}
+
+/** Body of `POST /words/reviews`. */
+export interface WordReviewResponse {
+  words: LearnerWords;
+  /** Null when the recording is stored but the month's total could not be updated. */
+  azureUsage: AzureUsage | null;
 }
 
 /** Body of `POST /practice/cards` and `POST /practice/assessment`: the session it finished, if any, and where the Targets stand. */

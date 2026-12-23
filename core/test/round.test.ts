@@ -4,6 +4,9 @@ import {
   buildRound,
   CARDS_PER_SESSION,
   defaultSettings,
+  emptyWords,
+  listedWords,
+  wordQueue,
   loadCatalogue,
   loadExerciseSets,
   loadLexicon,
@@ -38,7 +41,9 @@ const word = (text: string): RoundCard => ({ card: { kind: "phrase", text }, tar
 const texts = (queue: RoundCard[]) => queue.map((c) => (c.card.kind === "pair" ? `${c.card.a.word}/${c.card.b.word}` : c.card.text));
 
 describe("buildRound", () => {
-  const build = (targets: { code: string; rung: Rung }[]) => buildRound({ catalogue, sets, wordList, targets, random: () => 0.3 });
+  const words = wordQueue(listedWords(wordList, emptyWords("learner-1")), NOW, () => 0.3);
+  const build = (targets: { code: string; rung: Rung }[]) =>
+    buildRound({ catalogue, sets, words, targets, random: () => 0.3 });
 
   it("mixes the active Targets and the Word List in turns, each card once", () => {
     const round = build([{ code: "G3", rung: "minimal-pairs" }, { code: "G4", rung: "minimal-pairs" }]);
@@ -57,6 +62,21 @@ describe("buildRound", () => {
     const round = build([]);
     expect(round).toHaveLength(ROUND_CARDS);
     expect(round.every((c) => c.target === null)).toBe(true);
+  });
+});
+
+describe("buildRound for a warm-up", () => {
+  const words = wordQueue(listedWords(wordList, emptyWords("learner-1")), NOW, () => 0.3);
+  const build = (targets: { code: string; rung: Rung }[], wordsFirst: number, count: number) =>
+    buildRound({ catalogue, sets, words, targets, random: () => 0.3, wordsFirst, count }).map((c) => c.target?.code ?? "word");
+
+  it("puts the due words first, in their order, then the Targets' cards", () => {
+    expect(build([{ code: "G3", rung: "minimal-pairs" }, { code: "G4", rung: "minimal-pairs" }], 3, 7)).toEqual(["word", "word", "word", "G3", "G4", "G3", "G4"]);
+    expect(texts(buildRound({ catalogue, sets, words, targets: [], random: () => 0.3, wordsFirst: 2, count: 2 }))).toEqual(words.slice(0, 2).map((w) => w.word));
+  });
+
+  it("takes other words only when there are no more cards of Targets", () => {
+    expect(build([{ code: "G4", rung: "free-response" }], 0, 3)).toEqual(["word", "word", "word"]);
   });
 });
 

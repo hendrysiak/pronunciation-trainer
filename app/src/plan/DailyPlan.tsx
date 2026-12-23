@@ -6,6 +6,8 @@ import {
   planProgress,
   scenarioQueue,
   type ActiveTarget,
+  type AzureUsage,
+  type LearnerWords,
   type DueCheck,
   type GrammarTextRequest,
   type PlanStep,
@@ -14,6 +16,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import scenariosJson from "../../../content/scenarios.v1.json";
 import type { SaveResult } from "../attempts";
+import type { WordListState } from "../words/use-words";
 import { loadLibrary } from "../conversation/api";
 import type { Batch } from "../conversation/outbox";
 import type { ModelVoice } from "../practice/model-voice";
@@ -40,8 +43,11 @@ type Outcome = "done" | "skipped";
 export function DailyPlan(props: {
   targets: TargetView[];
   active: ActiveTarget[];
-  /** Target Checks due now, the most overdue first. */
+  /** Target Checks for today, the most overdue first. */
   checks: DueCheck[];
+  /** The Word List, for the words due today. */
+  words: WordListState;
+  onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
   range: LearnerRangeState;
   apiUrl: string;
   signIn: string;
@@ -54,11 +60,14 @@ export function DailyPlan(props: {
   talks: TalkQueue;
   onDone: () => void;
 }) {
-  const { targets: before, active, checks, range, save, talks, onDone, ...exercise } = props;
+  const { targets: before, active, checks, words, onReview, range, save, talks, onDone, ...exercise } = props;
   const t = strings.plan;
   const [targets, setTargets] = useState(before);
   const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
-  const steps = useMemo(() => buildPlan({ targets: active, checks, minutes }), [active, checks, minutes]);
+  /** Fixed from the first step on: each review makes one less due. */
+  const [startedWith, setStartedWith] = useState<number | null>(null);
+  const dueWords = startedWith ?? words.stats.forStart;
+  const steps = useMemo(() => buildPlan({ targets: active, checks, words: dueWords, minutes }), [active, checks, dueWords, minutes]);
   /** How each step so far ended; the next one is at its length. */
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   /** How each finished check went, by code. */
@@ -90,6 +99,7 @@ export function DailyPlan(props: {
   const viewOf = (code: string) => targets.find((v) => v.code === code);
 
   function startStep() {
+    setStartedWith(dueWords);
     talking.current = step?.kind === "conversation";
     setStage("step");
   }
@@ -108,8 +118,8 @@ export function DailyPlan(props: {
 
   /** A finished step keeps the rung it was practised on, even if the session moved the Target up. */
   function detail(s: PlanStep, outcome: Outcome | undefined): string {
-    if (s.kind === "warm-up") return t.cards(s.cards);
-    if (s.kind === "check") return checked[s.check.code] ? t.checkResults[checked[s.check.code]!] : t.check;
+    if (s.kind === "warm-up") return t.cards(s.cards, s.words);
+    if (s.kind === "check") return checked[s.check.code] ? t.checkResults[checked[s.check.code]!] : s.check.status === "active" ? t.returnCheck : t.check;
     if (s.kind === "conversation") return scenario.title;
     const view = outcome ? before.find((v) => v.code === s.code) : viewOf(s.code);
     return view ? (strings.targets.rungs[view.rung] ?? view.rung) : "";
@@ -123,7 +133,8 @@ export function DailyPlan(props: {
           <Round
             {...exercise}
             targets={targets}
-            save={save}
+            words={words.words}
+            onReview={onReview}
             warmUp={step}
             onDone={(now, cards) => {
               setTargets(now);

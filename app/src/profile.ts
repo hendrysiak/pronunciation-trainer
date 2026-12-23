@@ -49,7 +49,7 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
     targets: fields.targets as TargetView[],
     active: state?.targets?.active ?? [],
     // None from a server from before Target Checks existed.
-    parked: (fields.parkedTargets as ParkedTargets | undefined) ?? { waiting: [], consolidating: [], mastered: [], due: [] },
+    parked: (fields.parkedTargets as ParkedTargets | undefined) ?? { waiting: [], consolidating: [], mastered: [], due: [], forStart: [] },
     openDiagnosis,
     keepRecordings,
     nextDiagnosis: (fields.nextDiagnosis as NextDiagnosis | undefined) ?? null,

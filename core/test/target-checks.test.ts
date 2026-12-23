@@ -3,6 +3,12 @@ import {
   buildPlan,
   CHECK_WEEKS,
   checkCards,
+  checkPrompt,
+  checksForStart,
+  defaultSettings,
+  isBackFromBreak,
+  targetViews,
+  type Rung,
   DEMOTED_RUNG,
   dueChecks,
   emptyState,
@@ -172,20 +178,32 @@ describe("dueChecks in a session", () => {
     expect(codes(due(three, 12))).toEqual(["G4", "G5", "G3"]);
   });
 
-  it("plans at most 2 and leaves the rest for the next session", () => {
-    expect(outline(15, due(three, 12))).toEqual(["warm-up 1", "check G4", "check G5", "G6", "G7", "conversation 4"]);
-    expect(outline(20, due(three, 12))).toEqual(["warm-up 3", "check G4", "check G5", "G6", "G7", "conversation 7"]);
+  it("are at most 2 a day, and the rest wait for the next day", () => {
+    const start = (state: LearnerState, n: number) => codes(checksForStart(due(state, n), state.targets, onDay(n)));
+    expect(start(three, 12)).toEqual(["G4", "G5"]);
+    let { state } = check(three, 12, true, "G4");
+    expect(start(state, 12)).toEqual(["G5"]);
+    ({ state } = check(state, 12, true, "G5"));
+    expect(start(state, 12)).toEqual([]);
+    expect(start(state, 13)).toEqual(["G3"]);
+  });
+
+  const forStart = checksForStart(due(three, 12), three.targets, onDay(12));
+
+  it("take spare time, then time from the warm-up", () => {
+    expect(outline(15, forStart)).toEqual(["warm-up 1", "check G4", "check G5", "G6", "G7", "conversation 4"]);
+    expect(outline(20, forStart)).toEqual(["warm-up 3", "check G4", "check G5", "G6", "G7", "conversation 7"]);
   });
 
   it("keeps the Target in a short session, and a warm-up in all but the shortest", () => {
-    expect(outline(5, due(three, 12))).toEqual(["check G4", "G6"]);
-    expect(outline(10, due(three, 12))).toEqual(["warm-up 1", "check G4", "G6", "conversation 4"]);
+    expect(outline(5, forStart)).toEqual(["check G4", "G6"]);
+    expect(outline(10, forStart)).toEqual(["warm-up 1", "check G4", "G6", "conversation 4"]);
   });
 
   it("never goes over the time", () => {
     for (let minutes = 1; minutes <= 60; minutes++) {
       for (let n = 0; n <= 3; n++) {
-        const plan = buildPlan({ targets: ["G6", "G7", "G8"].slice(0, n).map(active), checks: due(three, 12), minutes });
+        const plan = buildPlan({ targets: ["G6", "G7", "G8"].slice(0, n).map(active), checks: forStart, minutes });
         expect(plan.reduce((sum, s) => sum + s.minutes, 0)).toBeLessThanOrEqual(minutes);
         expect(plan.every((s) => s.minutes > 0)).toBe(true);
       }
@@ -193,16 +211,88 @@ describe("dueChecks in a session", () => {
   });
 });
 
+describe("Return Checks after a break", () => {
+  const session = (id: string, day: number, rung: Rung, passed = true) => ({ id, at: iso(day), rung, score: 90, passed });
+  const active = (code: string, rung: Rung, sessions: ActiveTarget["sessions"]): ActiveTarget => ({
+    code, rung, since: iso(0), demoted: false, sessions, practised: sessions.length,
+  });
+  const targets: Partial<Targets> = {
+    active: [
+      active("G3", "shadowing", [session("a", 0, "reading-aloud"), session("b", 0, "reading-aloud"), session("c", 1, "shadowing")]),
+      active("G4", "minimal-pairs", [session("d", 1, "minimal-pairs")]),
+      active("G5", "minimal-pairs", []),
+    ],
+    consolidating: [{ code: "G6", since: iso(0), passed: 0 }],
+  };
+  /** Practised last on day 1. */
+  const state = stateWith(targets, { 1: [0, 5] });
+  const withPracticeOn = (n: number, s = state): LearnerState => ({ ...s, days: { ...s.days, [dayKey(n)]: s.days[dayKey(1)]! } });
+
+  it("come after more than 7 days off, not after exactly 7", () => {
+    // Days 2 to 8 are 7 days off; days 2 to 9 are 8.
+    expect(codes(due(state, 9))).toEqual(["G6"]);
+    expect(due(state, 10).map((d) => [d.code, d.status, d.rung])).toEqual([["G3", "active", "shadowing"], ["G4", "active", "minimal-pairs"], ["G6", "consolidating", undefined]]);
+  });
+
+  it("do not come before the first practice ever, or for a Target never practised", () => {
+    expect(isBackFromBreak({}, onDay(10))).toBe(false);
+    expect(codes(due(state, 10))).not.toContain("G5");
+  });
+
+  it("stay due after other practice that day, and are gone the day after", () => {
+    expect(codes(due(withPracticeOn(10), 10))).toEqual(["G3", "G4", "G6"]);
+    expect(codes(due(withPracticeOn(10), 11))).toEqual(["G6"]);
+  });
+
+  it("move a Target back one rung only when failed", () => {
+    const passed = check(state, 10, true);
+    expect(passed.state.targets.active).toEqual(state.targets.active);
+    expect(codes(due(passed.state, 10))).toEqual(["G4", "G6"]);
+
+    const failed = check(state, 10, false);
+    expect(failed.check).toMatchObject({ from: "active", to: "active", passed: false });
+    // The sessions that passed this rung before do not promote it again at once.
+    expect(targetViews(catalogue, failed.state.targets, defaultSettings())[0]).toMatchObject({ code: "G3", rung: "reading-aloud", passedInARow: 0, sessionCount: 3 });
+    expect(codes(due(failed.state, 10))).toEqual(["G4", "G6"]);
+  });
+
+  it("leave a Target on the first rung where it is", () => {
+    expect(check(state, 10, false, "G4").state.targets.active[1]).toEqual(state.targets.active[1]);
+  });
+
+  it("start the session, do not use up the checks of the day, and keep within the time", () => {
+    const { state: next } = check(state, 10, true);
+    const checks = checksForStart(due(next, 10), next.targets, onDay(10));
+    expect(codes(checks)).toEqual(["G4", "G6"]);
+    const all = checksForStart(due(state, 10), state.targets, onDay(10));
+    const outline = (minutes: number) => buildPlan({ targets: state.targets.active, checks: all, minutes }).map((s) => (s.kind === "check" ? s.check.code : s.kind));
+    expect(outline(15)).toEqual(["G3", "G4", "warm-up", "G6", "target", "conversation"]);
+    expect(outline(5).slice(0, 3)).toEqual(["G3", "G4", "warm-up"]);
+    for (let minutes = 1; minutes <= 60; minutes++) {
+      const plan = buildPlan({ targets: state.targets.active, checks: all, words: 20, minutes });
+      expect(plan.reduce((sum, s) => sum + s.minutes, 0)).toBeLessThanOrEqual(minutes);
+    }
+  });
+
+  it("ask for cards of the Target's rung, or a topic on free response", () => {
+    expect(checkCards(catalogue, sets, { code: "G3", rung: "shadowing", checksDone: 0 }).map((c) => c.kind)).toEqual(["shadow", "shadow", "shadow"]);
+    expect(checkPrompt(sets, { code: "G3", rung: "shadowing", checksDone: 0 })).toBeNull();
+    const free = { code: "G3", rung: "free-response" as const, checksDone: 1 };
+    expect(checkCards(catalogue, sets, free)).toEqual([]);
+    expect(checkPrompt(sets, free)).toBe(sets.items.G3!.prompts[1]);
+  });
+});
+
 describe("checkCards", () => {
   it("asks for two minimal pairs and a sentence, other ones the next time", () => {
-    const first = checkCards(catalogue, sets, "G3", 0);
+    const first = checkCards(catalogue, sets, { code: "G3", checksDone: 0 });
     expect(first.map((c) => c.kind)).toEqual(["pair", "pair", "phrase"]);
-    const second = checkCards(catalogue, sets, "G3", 1);
+    const second = checkCards(catalogue, sets, { code: "G3", checksDone: 1 });
     for (const card of second) expect(first).not.toContainEqual(card);
   });
 
   it("has three cards for every catalogue item", () => {
-    for (const { code } of catalogue.items) expect(checkCards(catalogue, sets, code, 3)).toHaveLength(3);
+    for (const { code } of catalogue.items) expect(checkCards(catalogue, sets, { code, checksDone: 3 })).toHaveLength(3);
   });
 });
 

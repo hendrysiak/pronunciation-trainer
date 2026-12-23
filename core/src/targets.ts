@@ -105,8 +105,9 @@ export interface TargetCheck {
   /** Average score of the item's phonemes; null for an item that is not phoneme-based. */
   score: number | null;
   passed: boolean;
-  from: "consolidating" | "mastered";
-  /** `active` comes back at DEMOTED_RUNG, once there is a free place. */
+  /** `active`: a Return Check of an active Target. */
+  from: "consolidating" | "mastered" | "active";
+  /** `active` from another state comes back at DEMOTED_RUNG, once there is a free place. */
   to: "consolidating" | "mastered" | "active";
 }
 
@@ -357,9 +358,13 @@ function isTargetCheck(c: unknown): c is TargetCheck {
     isDate(c.at) &&
     (c.score === null || isScore(c.score)) &&
     typeof c.passed === "boolean" &&
-    (c.from === "consolidating" || c.from === "mastered") &&
-    (c.to === "consolidating" || c.to === "mastered" || c.to === "active")
+    isStatus(c.from) &&
+    isStatus(c.to)
   );
+}
+
+function isStatus(value: unknown): value is TargetCheck["to"] {
+  return value === "consolidating" || value === "mastered" || value === "active";
 }
 
 function parseOpenSession(value: unknown): OpenSession | null {

@@ -1,6 +1,7 @@
 import {
   catalogueItem,
   checkCards,
+  checkPrompt,
   loadCatalogue,
   loadExerciseSets,
   SUBMISSION_LIMITS,
@@ -8,7 +9,6 @@ import {
   type CheckResponse,
   type DueCheck,
   type SelfAssessment,
-  type TargetCheck,
 } from "@pronunciation-trainer/core";
 import { useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
@@ -19,6 +19,7 @@ import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitCheck } from "./api";
 import { Card } from "./Card";
+import { FreeResponse } from "./FreeResponse";
 import type { ModelVoice } from "./model-voice";
 import { ProblemCard, SelfRating } from "./Practice";
 
@@ -29,7 +30,8 @@ type Stage = { kind: "cards" } | { kind: "self" } | { kind: "sending" } | { kind
 
 /**
  * One Target Check as a step of the daily plan: two minimal pairs and a
- * sentence. It is sent once at the end; leaving earlier leaves it due.
+ * sentence, or, after a break, cards or a topic on an active Target's rung. It
+ * is sent once at the end; leaving earlier leaves it due.
  */
 export function TargetCheckStep(props: {
   due: DueCheck;
@@ -44,7 +46,8 @@ export function TargetCheckStep(props: {
   const { apiUrl, signIn } = exercise;
   const c = strings.check;
   const item = catalogueItem(catalogue, due.code);
-  const cards = useMemo(() => checkCards(catalogue, sets, due.code, due.checksDone), [due]);
+  const cards = useMemo(() => checkCards(catalogue, sets, due), [due]);
+  const prompt = useMemo(() => checkPrompt(sets, due), [due]);
   const checkId = useMemo(() => crypto.randomUUID(), []);
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>({ kind: "cards" });
@@ -71,22 +74,27 @@ export function TargetCheckStep(props: {
     void send();
   }
 
+  const keep = (submissions: AttemptSubmission[]) => attempts.current.push(...submissions.map((s) => ({ ...s, activity: "target-check" as const })));
+
   return (
     <section class="card practice">
       <h2>{c.title(due.title)}</h2>
-      {stage.kind === "cards" && cards[index] && (
+      {stage.kind === "cards" && (
         <>
           <p class="muted small">{c.intro[due.status]} {due.early && c.early}</p>
-          <Card
-            key={index}
-            {...exercise}
-            card={cards[index]!}
-            title={strings.practice.card(index + 1, cards.length)}
-            nextLabel={index + 1 === cards.length ? c.finish : strings.practice.next}
-            item={item}
-            keep={(submission) => attempts.current.push({ ...submission, activity: "target-check" })}
-            next={next}
-          />
+          {prompt !== null && <FreeResponse {...exercise} prompt={prompt} title={strings.practice.prompt(1, 1)} nextLabel={c.finish} item={item} keep={keep} next={next} />}
+          {cards[index] && (
+            <Card
+              key={index}
+              {...exercise}
+              card={cards[index]!}
+              title={strings.practice.card(index + 1, cards.length)}
+              nextLabel={index + 1 === cards.length ? c.finish : strings.practice.next}
+              item={item}
+              keep={(submission) => keep([submission])}
+              next={next}
+            />
+          )}
           <div class="actions">
             <button type="button" onClick={() => onDone(null)}>{strings.plan.skip}</button>
           </div>
@@ -107,7 +115,7 @@ export function TargetCheckStep(props: {
       {stage.kind === "done" && (
         <div class="result">
           {stage.body.check && stage.body.check.score !== null && item.measure === "hard" && <p>{c.score(stage.body.check.score)}</p>}
-          <p class={stage.body.check?.passed ? "notice good" : "notice"}>{outcome(stage.body.check)}</p>
+          <p class={stage.body.check?.passed ? "notice good" : "notice"}>{outcome(stage.body, due)}</p>
           <div class="actions">
             <button type="button" class="primary" onClick={() => onDone(stage.body)}>{strings.plan.continue}</button>
           </div>
@@ -117,9 +125,14 @@ export function TargetCheckStep(props: {
   );
 }
 
-function outcome(check: TargetCheck | null): string {
+function outcome({ check, targets }: CheckResponse, due: DueCheck): string {
   const c = strings.check;
   if (!check) return c.unclear;
+  if (check.from === "active") {
+    if (check.passed) return c.keptActive;
+    const rung = targets.find((t) => t.code === check.code)?.rung;
+    return rung && rung !== due.rung ? c.movedBack(strings.targets.rungs[rung] ?? rung) : c.sameRung;
+  }
   if (!check.passed) return check.to === "active" ? c.active : c.consolidating;
   if (check.from === "mastered") return c.keptMastered;
   return check.to === "mastered" ? c.mastered : c.kept;
