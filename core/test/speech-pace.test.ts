@@ -26,18 +26,21 @@ describe("spokenWords", () => {
 });
 
 describe("speechPace", () => {
+  const steady = (words: number) => said(...Array.from({ length: words }, (_, i) => (i === 0 ? 0 : 0.1)));
+
   it("counts words a minute and the gaps of half a second or more", () => {
-    // 4 words of 0.3 s and gaps of 0.1, 0.5 and 1.2 s: 3 s.
-    expect(speechPace([said(0, 0.1, 0.5, 1.2)])).toEqual({ words: 4, seconds: 3, wordsPerMinute: 80, pauses: 2, pauseSeconds: 1.7 });
+    // 10 words of 0.3 s, 6 gaps of 0.1 s, and gaps of 0.4, 0.5 and 1.5 s: 6 s.
+    const words = said(0, 0.1, 0.1, 0.4, 0.1, 0.5, 0.1, 1.5, 0.1, 0.1);
+    expect(speechPace([words])).toEqual({ words: 10, seconds: 6, wordsPerMinute: 100, pauses: 2, pauseSeconds: 2 });
   });
 
   it("adds recordings up without the time between them", () => {
-    const one = said(0, 0.1);
-    expect(speechPace([one, [], one])).toEqual({ words: 4, seconds: 1.4, wordsPerMinute: 171, pauses: 0, pauseSeconds: 0 });
+    // Each: 5 words of 0.3 s and 4 gaps of 0.1 s.
+    expect(speechPace([steady(5), [], steady(5)])).toEqual({ words: 10, seconds: 3.8, wordsPerMinute: 158, pauses: 0, pauseSeconds: 0 });
   });
 
   it("is null when there is too little to go by", () => {
     expect(speechPace([])).toBeNull();
-    expect(speechPace([said(0)])).toBeNull();
+    expect(speechPace([steady(9)])).toBeNull();
   });
 });

@@ -21,6 +21,9 @@ export interface Pace {
 /** A shorter gap belongs to normal speech: a stop consonant, a breath, the end of a phrase. */
 export const PAUSE_SECONDS = 0.5;
 
+/** With fewer words one pause changes everything. */
+export const MIN_PACE_WORDS = 10;
+
 /** Azure counts in units of 100 ns. */
 const UNITS_PER_SECOND = 10_000_000;
 
@@ -38,7 +41,7 @@ export function spokenWords(raw: unknown): SpokenWord[] {
 
 /**
  * The pace over one or more recordings, each a list of its words' times. The
- * time between recordings does not count. Null when there is too little to go by.
+ * time between recordings does not count. Null with too few words to go by.
  */
 export function speechPace(recordings: readonly (readonly SpokenWord[])[]): Pace | null {
   let words = 0;
@@ -57,7 +60,7 @@ export function speechPace(recordings: readonly (readonly SpokenWord[])[]): Pace
       pauseSeconds += gap;
     });
   }
-  if (words < 2 || seconds <= 0) return null;
+  if (words < MIN_PACE_WORDS || seconds <= 0) return null;
   const round = (n: number) => Math.round(n * 10) / 10;
   return { words, seconds: round(seconds), wordsPerMinute: Math.round((words / seconds) * 60), pauses, pauseSeconds: round(pauseSeconds) };
 }
