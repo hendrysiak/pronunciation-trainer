@@ -225,6 +225,20 @@ button:disabled {
   accent-color: #b45309;
 }
 
+.spend {
+  margin-top: 0.5rem;
+}
+.spend ul {
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+.spend li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .tabs {
   display: flex;
   gap: 0.5rem;

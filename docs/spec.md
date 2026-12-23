@@ -282,6 +282,7 @@ The pronunciation lexicon for coverage and for mapping words to expected phoneme
 All endpoints require a valid Access JWT for the owner's email; otherwise 403. All responses are JSON. Each endpoint has a daily limit (about 3× normal use) and returns 429 beyond it.
 
 - `GET /session`: who is signed in, the learner id, Azure usage this month, today's limits left.
+- `GET /claude/spend`: what Claude has cost this month, in total and by purpose (conversations, tips, scenarios, diagnosis texts).
 - `POST /azure/token`: a 10-minute Azure Speech token and region, for scoring and TTS in the browser.
 - `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). With a `batchId` chosen by the app, a batch sent again is stored once. The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
 - `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render.
@@ -325,6 +326,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 - Free speech (free response, conversation) uses Azure's unscripted mode; the transcript Azure recognises is the reference.
 - Audio is streamed from the browser to Azure and is never sent to the Worker, except Fresh Passage audio for Whisper.
 - Azure usage is counted from recording durations and shown against the 5 h F0 limit.
+- Claude's cost is estimated from the tokens of each answer at list price (`core/src/claude-spend.ts`), counted per month and purpose in a Durable Object, and shown next to the Azure usage. The bill in the Claude Console is authoritative: an answer that timed out may be billed without being counted.
 
 ### Claude
 

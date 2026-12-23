@@ -68,6 +68,7 @@ export function suggestScenarios(
 async function write(input: Common, kind: "topic" | "suggestions", facts: string[], taken: string[] = []): Promise<OwnScenario[]> {
   const { llm, prompt, newId, now, signal } = input;
   const answer = await llm.json({
+    purpose: "scenarios",
     model: prompt.model,
     system: prompt.system,
     prompt: [
