@@ -80,7 +80,7 @@ export function loadGrammarCheck(data: unknown, catalogue: GrammarCatalogue): Gr
 }
 
 /** The question's sentence with an answer in its gap; without one the gap stays. */
-export function filledSentence(question: CheckQuestion, answer: string): string {
+export function filledSentence(question: Pick<CheckQuestion, "prompt">, answer: string): string {
   // The verb in brackets after a gap is a hint, not part of the sentence.
   const [before = "", after = ""] = question.prompt.split(GAP);
   const word = answer.trim() === "" ? GAP : answer.trim() === "—" ? "" : answer.trim();

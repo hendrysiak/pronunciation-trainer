@@ -4,6 +4,7 @@
 import { PRIORITY_WEIGHT, type Priority } from "./content/catalogue";
 import type { GrammarArea, GrammarCatalogue } from "./content/grammar";
 import { filledSentence, type CheckQuestion, type GrammarCheck } from "./content/grammar-check";
+import type { GrammarTargetView } from "./grammar-practice";
 import { CONVERSATION_LIMITS, type Turn } from "./conversation";
 import { errorFrequency, profileWindow } from "./error-profile";
 import { dayOf, InvalidSubmission } from "./records";
@@ -81,6 +82,7 @@ export interface GrammarProfile {
 /** Body of `GET /grammar`, and of the answer to a Grammar Check. */
 export interface GrammarResponse {
   profile: GrammarProfile;
+  targets: GrammarTargetView[];
 }
 
 /** Body of `POST /grammar/analyse`. */
@@ -103,10 +105,10 @@ const MAX_FOLLOWED_UP = 5;
 /** Longer than any answer in the check. */
 const MAX_ANSWER_LENGTH = 100;
 
-/** Case, spaces, a final full stop and the quotes of phone keyboards do not matter. */
-const plainAnswer = (s: string) => s.replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!]$/, "").toLowerCase();
+/** Case, spaces, a final punctuation mark and the quotes of phone keyboards do not matter. */
+const plainAnswer = (s: string) => s.replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]$/, "").toLowerCase();
 
-export function isCorrect(question: CheckQuestion, answer: string): boolean {
+export function isCorrect(question: Pick<CheckQuestion, "answer" | "accept">, answer: string): boolean {
   return [question.answer, ...(question.accept ?? [])].some((right) => plainAnswer(right) === plainAnswer(answer));
 }
 
@@ -257,7 +259,7 @@ export function readGrammarAnalysis(value: unknown, lines: readonly Turn[], cata
 }
 
 /** Only the words, lower case, one space around each, so a quote can be found whatever its punctuation. */
-const words = (text: string) => ` ${text.replace(/[’‘`´]/g, "'").toLowerCase().replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
+export const words = (text: string) => ` ${text.replace(/[’‘`´]/g, "'").toLowerCase().replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
 
 // ---- The derived document and the Grammar Profile ----
 
@@ -357,21 +359,21 @@ function isCounts(value: unknown): value is GrammarCounts {
   );
 }
 
-function isDate(value: unknown): value is string {
+export function isDate(value: unknown): value is string {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
 }
 
-function recordId(value: unknown): string {
+export function recordId(value: unknown): string {
   if (typeof value !== "string" || !/^[a-z0-9][a-z0-9-]{7,63}$/.test(value)) throw new InvalidSubmission("id", "must be 8–64 lowercase letters, digits or dashes");
   return value;
 }
 
-function fields(value: unknown, path: string, known: readonly string[]): Record<string, unknown> {
+export function fields(value: unknown, path: string, known: readonly string[]): Record<string, unknown> {
   if (!isRecord(value)) throw new InvalidSubmission(path, "must be an object");
   for (const key of Object.keys(value)) if (!known.includes(key)) throw new InvalidSubmission(`${path}.${key}`, "is not a known field");
   return value;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -8,6 +8,7 @@
 //   grammar/YYYY-MM-DD.jsonl  append-only, one GrammarRecord per line: a Grammar Check or an analysed text
 //   grammar.json              the derived LearnerGrammar, apart from state.json so that neither
 //                             costs the other CPU time or write conflicts
+//   grammar-targets.json      the LearnerGrammarTargets: the Grammar Targets and their latest sessions
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
@@ -25,7 +26,9 @@ import {
   parseDiagnosis,
   parseFreshPassage,
   parseGrammar,
+  noGrammarTargets,
   parseGrammarRecord,
+  parseGrammarTargets,
   parseRecord,
   parseState,
   refreshTargets,
@@ -38,6 +41,7 @@ import {
   type FreshPassage,
   type GrammarRecord,
   type LearnerGrammar,
+  type LearnerGrammarTargets,
   type LearnerRange,
   type LearnerState,
   type ScenarioLibrary,
@@ -51,6 +55,7 @@ const FRESH = "passages/fresh";
 const FEEDBACK = "feedback";
 const GRAMMAR_DAYS = "grammar";
 export const GRAMMAR = "grammar.json";
+export const GRAMMAR_TARGETS = "grammar-targets.json";
 const STATE = "state.json";
 export const LIBRARY = "scenarios.json";
 export const RANGE = "range.json";
@@ -107,6 +112,13 @@ export interface DataStore {
   saveGrammarRecord(record: GrammarRecord): Promise<LearnerGrammar>;
   /** Counts the Learner's grammar again from every stored record. */
   rebuildGrammar(): Promise<LearnerGrammar>;
+  /** The Grammar Targets; none if there is no file yet. Throws if it does not read. */
+  readGrammarTargets(): Promise<LearnerGrammarTargets>;
+  /**
+   * Changes the Grammar Targets (read, change, write with the SHA, one retry on
+   * a conflict). A change that returns the same object writes nothing.
+   */
+  updateGrammarTargets(change: (targets: LearnerGrammarTargets) => LearnerGrammarTargets): Promise<LearnerGrammarTargets>;
 }
 
 export interface DataStoreOptions {
@@ -170,13 +182,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   /**
    * Read, change, write with the SHA. If someone else wrote in between, wait,
    * read again and redo the change once; a second conflict is an error.
+   * An unchanged file is not written, nor a new one that would be empty.
    */
   async function update(path: string, change: (current: string | null) => Promise<string>, message: string) {
     for (let tries = 1; ; tries++) {
       const file = await storage.read(path);
       const content = await change(file?.content ?? null);
       // Nothing to change (e.g. a retried write that is already stored): no commit.
-      if (file && content === file.content) return { sha: file.sha, content };
+      if (content === (file?.content ?? "")) return { sha: file?.sha ?? null, content };
       try {
         return { sha: await storage.write(path, content, file?.sha ?? null, message), content };
       } catch (error) {
@@ -219,6 +232,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return emptyRange(learnerId);
     const parsed = parseRange(safeJson(content));
     if (!parsed) throw new Error(`${RANGE} cannot be read`);
+    return parsed;
+  }
+
+  /** Decisions made over time too: an unreadable file is an error. */
+  function grammarTargets(content: string | null): LearnerGrammarTargets {
+    if (content === null) return noGrammarTargets(learnerId);
+    const parsed = parseGrammarTargets(safeJson(content));
+    if (!parsed) throw new Error(`${GRAMMAR_TARGETS} cannot be read`);
     return parsed;
   }
 
@@ -471,6 +492,24 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     },
 
     rebuildGrammar: () => updateGrammar(rebuiltGrammar),
+
+    async readGrammarTargets() {
+      return grammarTargets((await storage.read(GRAMMAR_TARGETS))?.content ?? null);
+    },
+
+    async updateGrammarTargets(change) {
+      let next: LearnerGrammarTargets | null = null;
+      await update(
+        GRAMMAR_TARGETS,
+        async (content) => {
+          const current = grammarTargets(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next, null, 2)}\n`;
+        },
+        "Update Grammar Targets",
+      );
+      return next!;
+    },
 
     async saveTip(tip) {
       const day = dayOf(tip.createdAt);

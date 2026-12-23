@@ -1,4 +1,4 @@
-import { grammarItem, loadGrammarCatalogue, MIN_GRAMMAR_OPPORTUNITIES, type GrammarMistake, type GrammarProfile, type GrammarProfileEntry } from "@pronunciation-trainer/core";
+import { grammarItem, loadGrammarCatalogue, MIN_GRAMMAR_OPPORTUNITIES, type GrammarMistake, type GrammarProfileEntry, type GrammarResponse, type GrammarTargetView } from "@pronunciation-trainer/core";
 import { useEffect, useState } from "preact/hooks";
 import grammarJson from "../../../content/grammar-catalogue.v1.json";
 import type { ApiResult } from "../api";
@@ -14,10 +14,11 @@ export function GrammarView(props: {
   /** Texts Claude has not checked yet; the profile is read again when that changes. */
   waiting: number;
   startCheck: () => void;
+  practise: (target: GrammarTargetView) => void;
 }) {
-  const { apiUrl, signIn, waiting, startCheck } = props;
+  const { apiUrl, signIn, waiting, startCheck, practise } = props;
   const t = strings.grammar;
-  const [loaded, setLoaded] = useState<ApiResult<GrammarProfile> | "loading">("loading");
+  const [loaded, setLoaded] = useState<ApiResult<GrammarResponse> | "loading">("loading");
   const [load, setLoad] = useState(0);
 
   useEffect(() => {
@@ -45,7 +46,8 @@ export function GrammarView(props: {
     );
   }
 
-  const { from, to, checkedAt, entries } = loaded.body;
+  const { from, to, checkedAt, entries } = loaded.body.profile;
+  const { targets } = loaded.body;
   const wrong = entries.filter((e) => e.frequency !== null && e.errors > 0);
   const right = entries.filter((e) => e.frequency !== null && e.errors === 0);
   const unsure = entries.filter((e) => e.frequency === null);
@@ -60,6 +62,7 @@ export function GrammarView(props: {
           </div>
         </section>
       )}
+      {(targets.length > 0 || checkedAt !== null) && <GrammarTargets targets={targets} practise={practise} />}
       <section class="card profile">
         <h2>{t.title}</h2>
         <p class="muted small">{t.intro(day(from), day(to))}</p>
@@ -105,6 +108,41 @@ export function GrammarView(props: {
         </div>
       </section>
     </>
+  );
+}
+
+function GrammarTargets({ targets, practise }: { targets: GrammarTargetView[]; practise: (target: GrammarTargetView) => void }) {
+  const t = strings.grammar.targets;
+  return (
+    <section class="card targets">
+      <h2>{t.title}</h2>
+      <p class="muted small">{t.intro}</p>
+      {targets.length === 0 && <p class="notice">{t.empty(MIN_GRAMMAR_OPPORTUNITIES)}</p>}
+      <ol class="entries">
+        {targets.map((target) => (
+          <li key={target.code} class={`entry target ${target.waiting ? "good" : ""}`}>
+            <p class="entry-title">
+              {target.isNew && <span class="badge">{t.isNew}</span>} <strong>{target.title}</strong>
+            </p>
+            {target.waiting ? (
+              <p class="small">{t.waiting}</p>
+            ) : (
+              <>
+                <p class="small">{strings.targets.rung(target.rungNumber, target.rungCount, strings.grammar.rungs[target.rung])}</p>
+                <div class="ladder" aria-hidden="true">
+                  {Array.from({ length: target.rungCount }, (_, i) => <span key={i} class={i < target.rungNumber ? "on" : ""} />)}
+                </div>
+                <p class="muted small">{target.last ? t.last(target.last.correct, target.last.total) : t.noSession}</p>
+                {target.passedInARow > 0 && <p class="small">{strings.targets.inARow(target.passedInARow)}</p>}
+                <div class="actions">
+                  <button type="button" class="primary" onClick={() => practise(target)}>{strings.targets.practise}</button>
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
