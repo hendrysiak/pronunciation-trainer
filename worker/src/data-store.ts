@@ -12,6 +12,7 @@
 //                             costs the other CPU time or write conflicts
 //   grammar-targets.json      the LearnerGrammarTargets: the Grammar Targets and their latest sessions
 //   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
+//   practice-days.json        the LearnerPracticeDays: the days that count for the streak
 //   state.json                the derived LearnerState, rewritten on every write; it keeps less of older days
 import {
   carriedFrom,
@@ -22,6 +23,8 @@ import {
   emptyWords,
   parseLibrary,
   parseWords,
+  parsePracticeDays,
+  practiceDaysFromAttempts,
   parseRange,
   deriveGrammar,
   deriveRangeProfile,
@@ -52,6 +55,7 @@ import {
   type LearnerGrammarTargets,
   type LearnerRange,
   type LearnerState,
+  type LearnerPracticeDays,
   type LearnerWords,
   type RangeRecord,
   type ScenarioLibrary,
@@ -71,6 +75,7 @@ const STATE = "state.json";
 export const LIBRARY = "scenarios.json";
 export const RANGE = "range.json";
 export const WORDS = "words.json";
+export const PRACTICE_DAYS = "practice-days.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
 
@@ -143,6 +148,10 @@ export interface DataStore {
   readWords(): Promise<LearnerWords>;
   /** Changes them, like `updateGrammarTargets`: a change that returns the same object writes nothing. */
   updateWords(change: (words: LearnerWords) => LearnerWords): Promise<LearnerWords>;
+  /** The days that count for the streak; worked out from the Attempts if there is no file yet. Throws if it does not read. */
+  readPracticeDays(): Promise<LearnerPracticeDays>;
+  /** Changes them, like `updateWords`. */
+  updatePracticeDays(change: (days: LearnerPracticeDays) => LearnerPracticeDays): Promise<LearnerPracticeDays>;
 }
 
 export interface DataStoreOptions {
@@ -277,6 +286,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return emptyWords(learnerId);
     const parsed = parseWords(safeJson(content));
     if (!parsed) throw new Error(`${WORDS} cannot be read`);
+    return parsed;
+  }
+
+  /** Exercises without a recording are only in it, so an unreadable file is an error here too. */
+  async function practiceDays(content: string | null): Promise<LearnerPracticeDays> {
+    if (content === null) return practiceDaysFromAttempts(await currentState((await storage.read(STATE))?.content ?? null));
+    const parsed = parsePracticeDays(safeJson(content));
+    if (!parsed) throw new Error(`${PRACTICE_DAYS} cannot be read`);
     return parsed;
   }
 
@@ -591,6 +608,24 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
         },
         "Update Word List",
+      );
+      return next!;
+    },
+
+    async readPracticeDays() {
+      return practiceDays((await storage.read(PRACTICE_DAYS))?.content ?? null);
+    },
+
+    async updatePracticeDays(change) {
+      let next: LearnerPracticeDays | null = null;
+      await update(
+        PRACTICE_DAYS,
+        async (content) => {
+          const current = await practiceDays(content);
+          next = change(current);
+          return next === current && content !== null ? content : `${JSON.stringify(next)}\n`;
+        },
+        "Update practice days",
       );
       return next!;
     },

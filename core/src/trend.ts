@@ -185,6 +185,20 @@ export function diagnosisTrend(catalogue: Catalogue, diagnoses: readonly Diagnos
   });
 }
 
+/** Every hard item of a series together: how often the Learner makes any of the errors that Azure measures reliably. */
+export function hardErrorTrend(series: TrendSeries): TrendRow {
+  const hard = series.items.filter((i) => i.measure === "hard");
+  const counts = series.diagnoses.map((_, n) => sum(hard.flatMap((i) => i.points[n] ?? [])));
+  const [first, second] = series.diagnoses.flatMap((d, n) => (d.role === "baseline" ? [counts[n]] : []));
+  const band = first && second ? noiseBand(first, second) : null;
+  return {
+    band,
+    points: counts.map(
+      (c, n) => c && { ...c, rate: errorRate(c), change: series.diagnoses[n]!.role === "later" ? classifyChange(band, c) : null },
+    ),
+  };
+}
+
 function sum(counts: readonly ItemCounts[]): ItemCounts | null {
   if (counts.length === 0) return null;
   return {

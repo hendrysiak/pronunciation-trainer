@@ -863,3 +863,109 @@ button.caught:disabled {
 .add-word .scale {
   margin-top: 0.75rem;
 }
+
+/* Progress */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.streak-length {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.week {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.week li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.week-mark {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.week .done .week-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.week .open .week-mark {
+  border: 2px solid currentColor;
+}
+.week .ahead {
+  opacity: 0.5;
+}
+.due-list {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+.due-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.5rem 0;
+}
+.due-list li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.due-list .small {
+  grid-column: 1 / -1;
+}
+.trend-bars {
+  --bar: var(--accent);
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+.trend-bars li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 5.75rem;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3rem;
+}
+.trend-bars li > span {
+  white-space: nowrap;
+}
+.trend-role {
+  display: block;
+}
+.trend-track {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+.trend-bar {
+  height: 1rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar);
+}
+.trend-baseline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed color-mix(in srgb, currentColor 60%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .trend-bars {
+    --bar: #6ea8d8;
+  }
+}

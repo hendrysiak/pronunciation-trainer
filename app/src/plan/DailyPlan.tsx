@@ -48,6 +48,8 @@ export function DailyPlan(props: {
   /** The Word List, for the words due today. */
   words: WordListState;
   onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
+  /** Called when the warm-up round is finished, not stopped. */
+  onRound: () => void;
   range: LearnerRangeState;
   apiUrl: string;
   signIn: string;
@@ -60,7 +62,7 @@ export function DailyPlan(props: {
   talks: TalkQueue;
   onDone: () => void;
 }) {
-  const { targets: before, active, checks, words, onReview, range, save, talks, onDone, ...exercise } = props;
+  const { targets: before, active, checks, words, onReview, onRound, range, save, talks, onDone, ...exercise } = props;
   const t = strings.plan;
   const [targets, setTargets] = useState(before);
   const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
@@ -135,6 +137,7 @@ export function DailyPlan(props: {
             targets={targets}
             words={words.words}
             onReview={onReview}
+            onRound={onRound}
             warmUp={step}
             onDone={(now, cards) => {
               setTargets(now);

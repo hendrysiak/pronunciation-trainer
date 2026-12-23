@@ -30,11 +30,17 @@ import { createTextQueue } from "./text-queue";
 import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
+import { submitPracticeDay } from "./progress/api";
+import { createPracticeDay, usePracticeTimer } from "./progress/practice-day";
+import { ProgressView } from "./progress/ProgressView";
 import { Practice } from "./practice/Practice";
 import { Round } from "./practice/Round";
 import { useWords } from "./words/use-words";
 import { WordsView } from "./words/WordsView";
 import { browserModelVoice } from "./practice/model-voice";
+
+/** Screens to look at or choose from. On every other one the Learner exercises, and the time counts for the streak. */
+const NOT_EXERCISES: readonly string[] = ["progress", "profile", "targets", "words", "grammar", "talk", "test", "settings", "trend"];
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
   const [state, setState] = useState<SessionState | "loading">("loading");
@@ -118,7 +124,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTarget, setGrammarTarget] = useState<GrammarTargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
@@ -134,6 +140,12 @@ function SignedIn(props: {
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
   const words = useWords(apiUrl, load);
+  /** Where the trend was opened from. */
+  const [trendFrom, setTrendFrom] = useState<"profile" | "progress">("profile");
+  /** A book is open, not only the library. */
+  const [reading, setReading] = useState(false);
+  const practice = useMemo(() => createPracticeDay({ send: (day) => submitPracticeDay(apiUrl, day) }), [apiUrl]);
+  usePracticeTimer(practice, screen === "reading" ? reading : !NOT_EXERCISES.includes(screen));
 
   // GET /state feeds the profile, the Targets and the diagnosis card.
   useEffect(() => {
@@ -152,7 +164,13 @@ function SignedIn(props: {
     setUnchecked(grammar.waiting());
     void grammar.flush();
     void talks.flush();
-  }, [grammar, talks]);
+    void practice.flush();
+  }, [grammar, talks, practice]);
+
+  function openTrend(from: typeof trendFrom) {
+    setTrendFrom(from);
+    setScreen("trend");
+  }
 
   function leaveDiagnosis() {
     setScreen("profile");
@@ -200,6 +218,7 @@ function SignedIn(props: {
           checks={learner.parked.forStart}
           words={words}
           onReview={reviewed}
+          onRound={practice.roundDone}
           range={range}
           apiUrl={apiUrl}
           signIn={signIn}
@@ -232,6 +251,7 @@ function SignedIn(props: {
           onlyWords={screen === "word-round"}
           words={words.words}
           onReview={reviewed}
+          onRound={practice.roundDone}
           targets={learner !== "loading" && learner.kind === "loaded" ? learner.targets : []}
           apiUrl={apiUrl}
           signIn={signIn}
@@ -270,7 +290,7 @@ function SignedIn(props: {
           }}
         />
       ) : screen === "trend" && learner !== "loading" && learner.kind === "loaded" ? (
-        <TrendView trend={learner.trend} onBack={() => setScreen("profile")} />
+        <TrendView trend={learner.trend} onBack={() => setScreen(trendFrom)} />
       ) : screen === "diagnosis" && scorer ? (
         <Diagnosis
           apiUrl={apiUrl}
@@ -291,7 +311,7 @@ function SignedIn(props: {
               </button>
             </div>
           </section>
-          <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => setScreen("trend")} />
+          <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => openTrend("profile")} />
           <section class="card">
             <h2>{strings.round.title}</h2>
             <p class="muted small">{strings.round.cardBody}</p>
@@ -300,14 +320,14 @@ function SignedIn(props: {
             </div>
           </section>
           <nav class="tabs" aria-label={strings.navLabel}>
-            {(["profile", "targets", "words", "grammar", "talk", "reading", "test"] as const).map((s) => (
+            {(["progress", "profile", "targets", "words", "grammar", "talk", "reading", "test"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-current={screen === s ? "page" : undefined}
                 onClick={() => {
                   // The state may have changed since (practice, Reading Room): read it again.
-                  if (s === "profile" || s === "targets" || s === "words") reload();
+                  if (s === "progress" || s === "profile" || s === "targets" || s === "words") reload();
                   if (s === "grammar") void grammar.flush();
                   setScreen(s);
                 }}
@@ -316,6 +336,17 @@ function SignedIn(props: {
               </button>
             ))}
           </nav>
+          {screen === "progress" && (
+            <ProgressView
+              learner={learner}
+              words={words}
+              practice={practice}
+              apiUrl={apiUrl}
+              signIn={signIn}
+              reload={reload}
+              showTrend={() => openTrend("progress")}
+            />
+          )}
           {screen === "profile" && <ErrorProfileView state={learner} reload={reload} signIn={signIn} />}
           {screen === "targets" &&
             (learner !== "loading" && learner.kind === "loaded" ? (
@@ -365,7 +396,7 @@ function SignedIn(props: {
               />
             </>
           )}
-          {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} />}
+          {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} onReading={setReading} />}
           {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
         </>
       )}

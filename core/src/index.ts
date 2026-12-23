@@ -460,6 +460,7 @@ export {
   classifyChange,
   diagnosisResults,
   diagnosisTrend,
+  hardErrorTrend,
   nextDiagnosis,
   noiseBand,
   type Change,
@@ -471,6 +472,20 @@ export {
   type TrendRow,
   type TrendSeries,
 } from "./trend";
+export {
+  FREE_DAYS_A_WEEK,
+  MAX_LATE_DAYS,
+  PRACTICE_DAY_SECONDS,
+  addPracticeDay,
+  dayStreak,
+  parsePracticeDay,
+  parsePracticeDays,
+  practiceDaysFromAttempts,
+  type DayStreak,
+  type LearnerPracticeDays,
+  type PracticeDaysResponse,
+  type StreakDayState,
+} from "./streak";
 export {
   FEEDBACK_SCOPES,
   MAX_TIP_LENGTH,

@@ -69,6 +69,8 @@ export function Round(
     words: ListedWord[];
     /** Takes in the Word List and the Azure usage after each review. */
     onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
+    /** Called when a round is finished: no cards left and at least one of them scored. */
+    onRound: () => void;
     /** A round of due words alone. */
     onlyWords?: boolean;
     /** The daily plan's warm-up: how many cards, how many of them due words, and which Targets the others may train. */
@@ -93,13 +95,14 @@ function OneRound(
     setTargets: (targets: TargetView[]) => void;
     words: ListedWord[];
     onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
+    onRound: () => void;
     onlyWords?: boolean;
     warmUp?: { cards: number; words: number; targets: string[] };
     again: () => void;
     onDone: (targets: TargetView[], cards: number) => void;
   },
 ) {
-  const { targets, setTargets, words, onReview, onlyWords = false, warmUp, again, onDone, ...exercise } = props;
+  const { targets, setTargets, words, onReview, onRound, onlyWords = false, warmUp, again, onDone, ...exercise } = props;
   const r = strings.round;
   const id = useMemo(() => crypto.randomUUID(), []);
   const [queue, setQueue] = useState(() => {
@@ -172,6 +175,10 @@ function OneRound(
   }
 
   const current = queue[0];
+  const finished = !current && done.length > 0;
+  useEffect(() => {
+    if (finished) onRound();
+  }, [finished]);
   if (current && !stopped) {
     return (
       <section class="card practice">
