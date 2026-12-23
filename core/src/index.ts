@@ -101,6 +101,17 @@ export {
   type PracticeSubmission,
   type RoundOutcome,
 } from "./practice";
+export {
+  buildPlan,
+  DEFAULT_PLAN_MINUTES,
+  PLAN_MINUTES,
+  planProgress,
+  scenarioQueue,
+  TALK_MINUTES,
+  TARGET_MINUTES,
+  type PlanStep,
+  type TargetProgress,
+} from "./plan";
 export { MAX_RETURNS, RETURN_AFTER, ROUND_CARDS, ROUND_PASS_SCORE, buildRound, nextCards, type RoundCard } from "./round";
 export { phonemeOpportunities } from "./detector";
 export {

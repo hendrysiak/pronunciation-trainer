@@ -1,10 +1,12 @@
-import type { DiagnosisSummary, ErrorProfile, NextDiagnosis, ProfileEntry, StateResponse, TargetView, TrendSeries } from "@pronunciation-trainer/core";
+import type { ActiveTarget, DiagnosisSummary, ErrorProfile, NextDiagnosis, ProfileEntry, StateResponse, TargetView, TrendSeries } from "@pronunciation-trainer/core";
 
 export type ProfileState =
   | {
       kind: "loaded";
       profile: ErrorProfile;
       targets: TargetView[];
+      /** The same Targets as stored, with their latest sessions: what the daily plan is built from. */
+      active: ActiveTarget[];
       openDiagnosis: DiagnosisSummary | null;
       keepRecordings: boolean;
       /** Null from a server from before the reminder existed. */
@@ -37,11 +39,13 @@ export async function loadProfile(apiUrl: string, fetchFn: typeof fetch = (...ar
   const openDiagnosis =
     typeof open === "object" && open !== null && typeof (open as DiagnosisSummary).id === "string" ? (open as DiagnosisSummary) : null;
   // On by default, also with a server from before the setting existed.
-  const keepRecordings = (fields.state as StateResponse["state"] | undefined)?.settings?.keepRecordings ?? true;
+  const state = fields.state as StateResponse["state"] | undefined;
+  const keepRecordings = state?.settings?.keepRecordings ?? true;
   return {
     kind: "loaded",
     profile,
     targets: fields.targets as TargetView[],
+    active: state?.targets?.active ?? [],
     openDiagnosis,
     keepRecordings,
     nextDiagnosis: (fields.nextDiagnosis as NextDiagnosis | undefined) ?? null,

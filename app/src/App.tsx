@@ -23,6 +23,7 @@ import { createTokenSource, type TokenSource } from "./scoring/azure-token";
 import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
 import { day, strings } from "./strings";
+import { DailyPlan } from "./plan/DailyPlan";
 import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
@@ -112,11 +113,11 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "grammar" | "grammar-check" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"profile" | "plan" | "targets" | "grammar" | "grammar-check" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
-  const range = useRange(apiUrl, screen === "talk");
+  const range = useRange(apiUrl, screen === "talk" || screen === "plan");
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
@@ -167,7 +168,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && screen !== "grammar-check" && (
+        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && screen !== "grammar-check" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -175,7 +176,23 @@ function SignedIn(props: {
           </div>
         )}
       </section>
-      {screen === "practice" && scorer && practising ? (
+      {screen === "plan" && scorer && learner !== "loading" && learner.kind === "loaded" ? (
+        <DailyPlan
+          targets={learner.targets}
+          active={learner.active}
+          range={range}
+          apiUrl={apiUrl}
+          signIn={signIn}
+          scorer={scorer}
+          voice={voice}
+          save={saveBatch}
+          analyse={grammar.add}
+          onDone={() => {
+            setScreen("profile");
+            reload();
+          }}
+        />
+      ) : screen === "practice" && scorer && practising ? (
         <Practice
           target={practising}
           apiUrl={apiUrl}
@@ -238,6 +255,15 @@ function SignedIn(props: {
         />
       ) : (
         <>
+          <section class="card start-card">
+            <h2>{strings.plan.cardTitle}</h2>
+            <p class="muted small">{strings.plan.cardBody}</p>
+            <div class="actions">
+              <button type="button" class="primary" disabled={learner === "loading" || learner.kind !== "loaded" || !scorer} onClick={() => setScreen("plan")}>
+                {strings.plan.start}
+              </button>
+            </div>
+          </section>
           <DiagnosisCard learner={learner} start={() => setScreen("diagnosis")} showTrend={() => setScreen("trend")} />
           <section class="card">
             <h2>{strings.round.title}</h2>

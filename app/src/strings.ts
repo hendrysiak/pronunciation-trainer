@@ -255,6 +255,39 @@ export const strings = {
     },
   },
 
+  // 'Start' and the daily plan
+  plan: {
+    title: "Today's plan",
+    cardTitle: "Today's practice",
+    cardBody: "One session made for you: a warm-up, your Targets and a short conversation, to fit the time you have.",
+    start: "Start",
+    howLong: "How much time do you have?",
+    short: (minutes: number) => `I have ${minutes} min`,
+    minutes: (n: number) => `${n} min`,
+    steps: { "warm-up": "Warm-up", conversation: "Conversation" },
+    cards: (n: number) => (n === 1 ? "1 quick card" : `${n} quick cards`),
+    noTargets: "Your Targets join the plan after your first Pronunciation Diagnosis.",
+    otherScenario: "Another situation",
+    go: "Let's go",
+    startStep: "Start this step",
+    skip: "Skip step",
+    stop: "Finish for today",
+    back: "Back",
+    continue: "Continue",
+    stepOf: (n: number, count: number, minutes: number) => `Step ${n} of ${count} · about ${minutes} min`,
+    outcomes: { done: "done", skipped: "skipped" },
+    endTitle: "Done for today",
+    endNothing: "Nothing done this time",
+    progressTitle: "Your Targets",
+    changes: {
+      none: "Not practised in this session.",
+      "moved-up": "Moved up a step. Well done!",
+      finished: "Finished the ladder and moved to consolidation. Well done!",
+      started: "New: it took a free place.",
+    },
+    close: "Close",
+  },
+
   // Quick rounds of cards
   round: {
     title: "Quick round",
