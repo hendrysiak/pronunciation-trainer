@@ -809,7 +809,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           if (error instanceof InvalidSubmission) return json({ error: "invalid_pace", details: error.message }, 400);
           throw error;
         }
-        return changeRange(deps, data, (r, context) => ("pace" in request ? setRangePace(r, request.pace) : takeExtraItem(refreshRange(r, context), context)));
+        return changeRange(deps, data, (r, context) => ("pace" in request ? setRangePace(r, request.pace, context.now) : takeExtraItem(refreshRange(r, context), context)));
       }),
   },
   "/range/swap": {

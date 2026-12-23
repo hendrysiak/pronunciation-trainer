@@ -162,7 +162,7 @@ describe("the records", () => {
 
   it("add up to the Range Profile, whatever order they come in and however often", () => {
     const profile = deriveRangeProfile([second, first, first]);
-    expect(profile.items.RP2).toEqual({ chances: 3, uses: 1, tries: 1, lastChance: "2027-01-06", lastUse: "2027-01-04", lastTry: "2027-01-06" });
+    expect(profile.items.RP2).toEqual({ chances: 3, uses: 1, tries: 1, lastChance: "2027-01-06", lastUse: "2027-01-04", lastTry: "2027-01-06", lastSentence: "It turned out fine." });
     expect([second, first, second].reduce(countRangeRecord, emptyRangeProfile()).items).toEqual(profile.items);
   });
 

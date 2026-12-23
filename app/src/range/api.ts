@@ -3,7 +3,7 @@ import { callApi, postJson, type ApiResult } from "../api";
 
 const readRange = ({ range }: Record<string, unknown>): RangeView | null => {
   const view = range as RangeView | null | undefined;
-  return Array.isArray(view?.focus) && Array.isArray(view.conversation) && typeof view.pace === "number" ? view : null;
+  return Array.isArray(view?.focus) && Array.isArray(view.acquired) && Array.isArray(view.conversation) && typeof view.pace === "number" ? view : null;
 };
 
 /** The Range Pace and the Focus Items as they stand now. */

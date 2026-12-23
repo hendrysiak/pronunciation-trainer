@@ -74,12 +74,29 @@ describe("buildPlan", () => {
   it("works before the first diagnosis, without Targets", () => {
     expect(buildPlan({ targets: [], minutes: 5 })).toEqual([
       { kind: "warm-up", minutes: 1, cards: 4, words: 0, targets: [] },
-      { kind: "conversation", minutes: 4 },
+      { kind: "conversation", minutes: 4, focusItems: [] },
     ]);
   });
 
   it("is one round when nothing else fits", () => {
     expect(buildPlan({ targets: three, minutes: 3 })).toEqual([{ kind: "warm-up", minutes: 3, cards: ROUND_CARDS, words: 0, targets: ["G4", "G5", "G3"] }]);
+  });
+
+  it("brings Focus Items into the conversation and adds no step or time for them", () => {
+    const focusItems = ["RS1", "RP2"];
+    for (const minutes of PLAN_MINUTES) {
+      for (const targets of [three, []]) {
+        const plan = buildPlan({ targets, focusItems, minutes });
+        const without = buildPlan({ targets, minutes });
+        expect(plan).toEqual(without.map((s) => (s.kind === "conversation" ? { ...s, focusItems } : s)));
+      }
+    }
+  });
+
+  it("leaves Focus Items out of the 5 minutes unless there is a conversation", () => {
+    const carried = (targets: typeof three) => buildPlan({ targets, focusItems: ["RS1"], minutes: 5 }).flatMap((s) => (s.kind === "conversation" ? s.focusItems : []));
+    expect(carried(three)).toEqual([]);
+    expect(carried([])).toEqual(["RS1"]);
   });
 
   it("does not change the Targets it is given", () => {

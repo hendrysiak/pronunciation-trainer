@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadRange, markIntroduced, setPace, swapItem, takeExtra } from "../src/range/api";
 
 const API = "https://api.example.com";
-const view = { pace: 2, focus: [], conversation: ["RS1"], canTakeExtra: true };
+const view = { pace: 2, paceChange: null, focus: [], acquired: [], conversation: ["RS1"], canTakeExtra: true };
 
 function fake(answer: unknown, status = 200) {
   const calls: { method: string | undefined; path: string; body: unknown }[] = [];
