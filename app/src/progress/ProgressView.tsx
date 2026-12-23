@@ -5,6 +5,8 @@ import { ErrorProfileView } from "../ErrorProfileView";
 import type { ProfileState } from "../profile";
 import { GrammarTrend } from "../grammar/GrammarTrend";
 import { day, strings } from "../strings";
+import { RangeProgress } from "../range/RangeProgress";
+import type { LearnerRangeState } from "../range/use-range";
 import { TargetStanding } from "../TargetsView";
 import type { WordListState } from "../words/use-words";
 import { loadPracticeDays } from "./api";
@@ -15,17 +17,18 @@ const SHOWN_DIAGNOSES = 6;
 
 type Loaded = Extract<ProfileState, { kind: "loaded" }>;
 
-/** Where the Learner stands: the streak, what is due today, the Targets, the diagnosis trend and the CEFR levels. */
+/** Where the Learner stands: the streak, what is due today, the Targets, the diagnosis trend, grammar, phrases and structures, and the CEFR levels. */
 export function ProgressView(props: {
   learner: ProfileState | "loading";
   words: WordListState;
   practice: PracticeDay;
+  range: LearnerRangeState;
   apiUrl: string;
   signIn: string;
   reload: () => void;
   showTrend: () => void;
 }) {
-  const { learner, words, practice, apiUrl, signIn, reload, showTrend } = props;
+  const { learner, words, practice, range, apiUrl, signIn, reload, showTrend } = props;
   const loaded = learner !== "loading" && learner.kind === "loaded" ? learner : null;
   return (
     <>
@@ -40,6 +43,7 @@ export function ProgressView(props: {
         <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
       )}
       <GrammarTrend apiUrl={apiUrl} signIn={signIn} />
+      <RangeProgress state={range} />
       <section class="card">
         <h2>{strings.progress.levelsTitle}</h2>
         <p class="notice">{strings.progress.noAudit}</p>

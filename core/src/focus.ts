@@ -53,11 +53,22 @@ export interface PaceWeek {
   chances: boolean;
 }
 
+/** Why the pace last changed: items were acquired quickly, none was used despite chances, or the Learner set it. */
+export const PACE_REASONS = ["acquired", "not-used", "learner"] as const;
+
+export interface PaceChange {
+  /** `YYYY-MM-DD`. */
+  on: string;
+  reason: (typeof PACE_REASONS)[number];
+}
+
 /** One document in the data repo. */
 export interface LearnerRange {
   learnerId: string;
   schemaVersion: typeof SCHEMA_VERSION;
   pace: number;
+  /** Null while it has not changed, and for a change from before this was noted. */
+  paceChange: PaceChange | null;
   focus: FocusItem[];
   /**
    * The end of the queue: codes that were swapped or not acquired in time, the
@@ -83,14 +94,18 @@ export interface PickContext {
 /** What the app shows. */
 export interface RangeView {
   pace: number;
-  focus: { item: RangeItem; isNew: boolean }[];
+  paceChange: PaceChange | null;
+  /** `usedDays` of the 2 it takes to acquire it; `sentence` is the Learner's own, from the last correct use. */
+  focus: { item: RangeItem; isNew: boolean; usedDays: number; sentence: string | null }[];
+  /** The latest first. */
+  acquired: { code: string; title: string; since: string; sentence: string | null }[];
   /** Codes the next conversation carries. */
   conversation: string[];
   canTakeExtra: boolean;
 }
 
 export function emptyRange(learnerId: string): LearnerRange {
-  return { learnerId, schemaVersion: SCHEMA_VERSION, pace: RANGE_PACE.start, focus: [], deferred: [], acquired: [], week: null, profile: emptyRangeProfile() };
+  return { learnerId, schemaVersion: SCHEMA_VERSION, pace: RANGE_PACE.start, paceChange: null, focus: [], deferred: [], acquired: [], week: null, profile: emptyRangeProfile() };
 }
 
 /** The range as it stands now: the pace is looked at once a week, unused Acquired Items return to the queue and free places are filled. Pure. */
@@ -106,7 +121,7 @@ export function refreshRange(range: LearnerRange, context: PickContext): Learner
   if (!next.week || daysBetween(next.week.from, today) >= PACE_REVIEW.everyDays) {
     const pace = next.week ? reviewedPace(next.pace, next.week) : next.pace;
     // Only when it changes: setting it again would take an extra item away.
-    if (pace !== next.pace) next = setRangePace(next, pace);
+    if (pace !== next.pace) next = withPace(next, pace, { on: today, reason: pace > next.pace ? "acquired" : "not-used" });
     next = { ...next, week: { from: today, talkDays: [], acquired: 0, used: false, chances: false } };
   }
   while (next.focus.length < next.pace) {
@@ -214,10 +229,14 @@ export function swapFocusItem(range: LearnerRange, code: string, context: PickCo
  * rule goes on from here with a new week. Free places are filled by
  * `refreshRange`. Pure.
  */
-export function setRangePace(range: LearnerRange, pace: number): LearnerRange {
+export function setRangePace(range: LearnerRange, pace: number, now: Date): LearnerRange {
+  return withPace(range, pace, pace === range.pace ? range.paceChange : { on: dayOf(now), reason: "learner" });
+}
+
+function withPace(range: LearnerRange, pace: number, paceChange: PaceChange | null): LearnerRange {
   const progress = (f: FocusItem) => (f.usedOn.length > 0 ? 4 : 0) + (f.lastCarriedAt ? 2 : 0) + (f.introducedAt ? 1 : 0);
   const kept = new Set([...range.focus].sort((a, b) => progress(b) - progress(a)).slice(0, pace));
-  return { ...range, pace, focus: range.focus.filter((f) => kept.has(f)), week: null };
+  return { ...range, pace, paceChange, focus: range.focus.filter((f) => kept.has(f)), week: null };
 }
 
 /** One item more than the pace, once: its place is not filled again. Pure. */
@@ -247,12 +266,21 @@ export function carryFocusItems(range: LearnerRange, codes: readonly string[], n
 }
 
 export function rangeView(range: LearnerRange, catalogue: RangeCatalogue): RangeView {
+  const known = new Map(catalogue.items.map((i) => [i.code, i]));
+  const sentence = (code: string) => range.profile.items[code]?.lastSentence ?? null;
   return {
     pace: range.pace,
+    paceChange: range.paceChange,
     focus: range.focus.flatMap((f) => {
-      const item = catalogue.items.find((i) => i.code === f.code);
-      return item ? [{ item, isNew: f.introducedAt === null }] : [];
+      const item = known.get(f.code);
+      return item ? [{ item, isNew: f.introducedAt === null, usedDays: f.usedOn.length, sentence: sentence(f.code) }] : [];
     }),
+    acquired: range.acquired
+      .flatMap(({ code, since }) => {
+        const item = known.get(code);
+        return item ? [{ code, title: item.title, since, sentence: sentence(code) }] : [];
+      })
+      .sort((a, b) => b.since.localeCompare(a.since)),
     conversation: conversationFocus(range),
     canTakeExtra: canTakeExtra(range),
   };
@@ -269,11 +297,12 @@ export function parsePaceRequest(body: unknown): { pace: number } | { extra: tru
 
 /**
  * Reads a stored range; null if it is not one, so the caller never writes over
- * it. One from before the use of items was counted starts with nothing counted.
+ * it. One from before the use of items was counted starts with nothing counted,
+ * and one from before pace changes were noted has none.
  */
 export function parseRange(value: unknown): LearnerRange | null {
   if (!isRecord(value) || value.schemaVersion !== SCHEMA_VERSION || typeof value.learnerId !== "string" || !isPace(value.pace)) return null;
-  const { learnerId, pace, focus, deferred, acquired = [], week = null } = value;
+  const { learnerId, pace, focus, deferred, acquired = [], week = null, paceChange = null } = value;
   const date = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v));
   const dates = (v: unknown) => Array.isArray(v) && v.every(date);
   if (!Array.isArray(focus) || !focus.every(isRecord) || !Array.isArray(deferred) || !deferred.every((c) => typeof c === "string")) return null;
@@ -290,9 +319,11 @@ export function parseRange(value: unknown): LearnerRange | null {
   const isWeek = (w: unknown) =>
     isRecord(w) && date(w.from) && dates(w.talkDays) && Number.isInteger(w.acquired) && typeof w.used === "boolean" && typeof w.chances === "boolean";
   if (week !== null && !isWeek(week)) return null;
+  const isChange = (c: unknown) => isRecord(c) && date(c.on) && (PACE_REASONS as readonly unknown[]).includes(c.reason);
+  if (paceChange !== null && !isChange(paceChange)) return null;
   const profile = value.profile === undefined ? emptyRangeProfile() : parseRangeProfile(value.profile);
   if (!profile) return null;
-  return { learnerId, schemaVersion: SCHEMA_VERSION, pace, focus: items, deferred, acquired: acquired as AcquiredItem[], week: week as PaceWeek | null, profile };
+  return { learnerId, schemaVersion: SCHEMA_VERSION, pace, paceChange: paceChange as PaceChange | null, focus: items, deferred, acquired: acquired as AcquiredItem[], week: week as PaceWeek | null, profile };
 }
 
 function isPace(value: unknown): value is number {

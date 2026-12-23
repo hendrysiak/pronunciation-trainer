@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   carryFocusItems,
   conversationFocus,
+  deriveRangeProfile,
   emptyRange,
   introduceFocusItem,
   InvalidSubmission,
@@ -63,7 +64,7 @@ function talk(at: Date, carried: string[], items: Record<string, Marks> = {}): R
 }
 /** The range after a conversation was analysed, on the day it was held. */
 const after = (r: LearnerRange, n: number, carried: string[], items?: Record<string, Marks>) => refresh(recordRangeUse(refresh(r, day(n)), talk(day(n), carried, items)), day(n, 10));
-const start = (pace = 2, at = day(1)) => refreshRange(setRangePace(emptyRange("learner-1"), pace), { catalogue, now: at });
+const start = (pace = 2, at = day(1)) => refreshRange(setRangePace(emptyRange("learner-1"), pace, day(1)), { catalogue, now: at });
 
 describe("picking Focus Items", () => {
   it("starts at a pace of 2 with one structure and one phrase, the first of each in the catalogue", () => {
@@ -90,26 +91,26 @@ describe("picking Focus Items", () => {
 
   it("picks avoided items first: at least 3 chances and no correct use", () => {
     const range = after(start(1), 2, ["S1"], { S3: { chances: 3 }, S2: { chances: 2 } });
-    expect(codes(refresh(setRangePace(range, 5), day(2)))).toEqual(["S1", "P1", "S3", "P2", "S2"]);
+    expect(codes(refresh(setRangePace(range, 5, day(1)), day(2)))).toEqual(["S1", "P1", "S3", "P2", "S2"]);
     const used = after(range, 3, ["S1"], { S3: { uses: 1 } });
-    expect(codes(refresh(setRangePace(used, 5), day(3)))).toEqual(["S1", "P1", "S2", "P2", "S3"]);
+    expect(codes(refresh(setRangePace(used, 5, day(1)), day(3)))).toEqual(["S1", "P1", "S2", "P2", "S3"]);
   });
 
   it("does not count tries with a wrong form as chances", () => {
     const range = after(start(1), 2, ["S1"], { S3: { tries: 3 } });
-    expect(codes(refresh(setRangePace(range, 3), day(2)))).toEqual(["S1", "P1", "S2"]);
+    expect(codes(refresh(setRangePace(range, 3, day(1)), day(2)))).toEqual(["S1", "P1", "S2"]);
   });
 
   it("makes an item wait while a Grammar Target on the same form is active", () => {
     const blocked = refreshRange(emptyRange("learner-1"), { catalogue, now: day(1), activeGrammar: ["GR14"] });
     expect(codes(blocked)).toEqual(["S2", "P1"]);
     // The Target has left the active set: the item is the next structure.
-    expect(codes(refreshRange(setRangePace(blocked, 3), { catalogue, now: day(2) }))).toEqual(["S2", "P1", "S1"]);
+    expect(codes(refreshRange(setRangePace(blocked, 3, day(1)), { catalogue, now: day(2) }))).toEqual(["S2", "P1", "S1"]);
   });
 
   it("fills up with the other kind when one runs out, and stops when nothing is left", () => {
     const phrases = { ...catalogue, items: catalogue.items.filter((i) => i.kind === "phrase") };
-    expect(codes(refreshRange(setRangePace(emptyRange("x"), 6), { catalogue: phrases, now: day(1) }))).toEqual(["P1", "P2", "P3"]);
+    expect(codes(refreshRange(setRangePace(emptyRange("x"), 6, day(1)), { catalogue: phrases, now: day(1) }))).toEqual(["P1", "P2", "P3"]);
   });
 
   it("drops an item the catalogue no longer has", () => {
@@ -128,7 +129,7 @@ describe("the life of an item", () => {
     expect(codes(range)).toEqual(["P1", "S2"]);
     expect(range.acquired).toEqual([{ code: "S1", since: "2027-01-03" }]);
     // It is not picked again while it is acquired.
-    expect(codes(refresh(setRangePace(range, 6), day(3)))).not.toContain("S1");
+    expect(codes(refresh(setRangePace(range, 6, day(1)), day(3)))).not.toContain("S1");
   });
 
   it("counts a use also when the conversation carried other items", () => {
@@ -151,7 +152,7 @@ describe("the life of an item", () => {
     expect(range.deferred).toEqual(["S1"]);
     range = after(range, 6, ["P1"], { S3: { uses: 1 } });
     // Its earlier days are forgotten: it starts again when its turn comes.
-    expect(codes(refresh(setRangePace(range, 6), day(6)))).toEqual(["P1", "S2", "P2", "S3", "P3", "S1"]);
+    expect(codes(refresh(setRangePace(range, 6, day(1)), day(6)))).toEqual(["P1", "S2", "P2", "S3", "P3", "S1"]);
   });
 
   it("stays while no conversation carries it", () => {
@@ -170,7 +171,7 @@ describe("the life of an item", () => {
     expect(isAcquired(missed, 3 + 56)).toBe(false);
     const usedSince = after(missed, 30, [], { S1: { uses: 1 } });
     expect(isAcquired(usedSince, 3 + 56)).toBe(true);
-    expect(codes(refresh(setRangePace(refresh(missed, day(59)), 6), day(59)))).toContain("S1");
+    expect(codes(refresh(setRangePace(refresh(missed, day(59)), 6, day(1)), day(59)))).toContain("S1");
   });
 
   it("counts a conversation once, however often it is sent", () => {
@@ -188,14 +189,14 @@ describe("the life of an item", () => {
 
 describe("the Range Pace", () => {
   it("fills new places at once when it goes up", () => {
-    expect(codes(refreshRange(setRangePace(start(), 4), { catalogue, now: day(2) }))).toEqual(["S1", "P1", "S2", "P2"]);
+    expect(codes(refreshRange(setRangePace(start(), 4, day(1)), { catalogue, now: day(2) }))).toEqual(["S1", "P1", "S2", "P2"]);
   });
 
   it("when it goes down keeps the items already carried or introduced; the others are next in the queue again", () => {
     const four = carryFocusItems(introduceFocusItem(start(4), "P2", day(1)), ["S2"], day(1));
-    const two = refreshRange(setRangePace(four, 2), { catalogue, now: day(2) });
+    const two = refreshRange(setRangePace(four, 2, day(1)), { catalogue, now: day(2) });
     expect(codes(two)).toEqual(["S2", "P2"]);
-    expect(codes(refreshRange(setRangePace(two, 4), { catalogue, now: day(2) }))).toEqual(["S2", "P2", "S1", "P1"]);
+    expect(codes(refreshRange(setRangePace(two, 4, day(1)), { catalogue, now: day(2) }))).toEqual(["S2", "P2", "S1", "P1"]);
   });
 
   it("gives one extra item now, only one at a time, and does not refill its place", () => {
@@ -264,10 +265,24 @@ describe("the weekly look at the Range Pace", () => {
 
   it("goes on from a pace the Learner set, with a new week", () => {
     const acquired = after(after(start(), 2, ["S1"], { S1: { uses: 1 } }), 3, ["S1"], { S1: { uses: 1 } });
-    let range = refresh(setRangePace(acquired, 5), day(6));
+    let range = refresh(setRangePace(acquired, 5, day(1)), day(6));
     expect(review(range, 8)).toBe(5);
     range = after(after(range, 7, ["P1"], { P1: { chances: 1 } }), 9, ["P1"]);
     expect(review(range, 13)).toBe(4);
+  });
+
+  it("notes when and why the pace last changed", () => {
+    const why = (range: LearnerRange, n = 8) => rangeView(refresh(range, day(n)), catalogue).paceChange;
+    const fresh = refresh(emptyRange("learner-1"), day(1));
+    expect(why(fresh)).toBeNull();
+    const acquired = after(after(fresh, 2, ["S1"], { S1: { uses: 1 } }), 3, ["S1"], { S1: { uses: 1 } });
+    expect(why(acquired)).toEqual({ on: "2027-01-08", reason: "acquired" });
+    // A week without a change keeps the last one.
+    expect(why(refresh(acquired, day(8)), 20)).toEqual({ on: "2027-01-08", reason: "acquired" });
+    const missed = after(after(fresh, 2, ["S1"], { S1: { chances: 1 } }), 3, ["P1"]);
+    expect(why(missed)).toEqual({ on: "2027-01-08", reason: "not-used" });
+    expect(why(setRangePace(fresh, 4, day(5)), 5)).toEqual({ on: "2027-01-05", reason: "learner" });
+    expect(why(setRangePace(fresh, 2, day(5)), 5)).toBeNull();
   });
 
   it("keeps an extra item when the pace stays", () => {
@@ -327,6 +342,39 @@ describe("what the app shows", () => {
   });
 });
 
+describe("the Learner's sentences", () => {
+  /** A conversation with one correct use of S1 in these words. */
+  const said = (n: number, sentence: string, hour = 9) => ({ ...talk(day(n, hour), ["S1"]), items: { S1: { chances: 1, uses: [sentence], tries: [] } } });
+  const view = (r: LearnerRange) => rangeView(r, catalogue);
+
+  it("come with a Focus Item and stay when it is acquired, the last use first", () => {
+    let range = start();
+    expect(view(range).focus[0]).toMatchObject({ usedDays: 0, sentence: null });
+    range = recordRangeUse(range, said(2, "The first one."));
+    expect(view(range).focus[0]).toMatchObject({ usedDays: 1, sentence: "The first one." });
+    range = refresh(recordRangeUse(range, said(4, "The second one.")), day(4));
+    expect(view(range).acquired).toEqual([{ code: "S1", title: catalogue.items[0]!.title, since: "2027-01-04", sentence: "The second one." }]);
+    // One sent late, and one with only a chance, do not replace it.
+    range = recordRangeUse(recordRangeUse(range, said(3, "Sent late.")), talk(day(5), [], { S1: { chances: 1 } }));
+    expect(view(range).acquired[0]!.sentence).toBe("The second one.");
+  });
+
+  it("puts the item acquired last first", () => {
+    const acquired = [{ code: "S1", since: "2027-01-03" }, { code: "P1", since: "2027-01-05" }];
+    expect(view({ ...start(), acquired }).acquired.map((a) => a.code)).toEqual(["P1", "S1"]);
+  });
+
+  it("are missing in a profile from before they were kept, until it is rebuilt", () => {
+    const record = said(2, "The first one.");
+    const range = JSON.parse(JSON.stringify(recordRangeUse(start(), record)));
+    delete range.profile.items.S1.lastSentence;
+    delete range.paceChange;
+    const read = parseRange(range)!;
+    expect(view(read)).toMatchObject({ paceChange: null, focus: [{ usedDays: 1, sentence: null }, {}] });
+    expect(deriveRangeProfile([record]).items.S1!.lastSentence).toBe("The first one.");
+  });
+});
+
 describe("the stored document", () => {
   it("from before the use of items was counted is read with nothing counted", () => {
     const { acquired: _a, week: _w, profile: _p, focus, ...rest } = start();
@@ -337,7 +385,7 @@ describe("the stored document", () => {
   it("is read back, and refused when it is not one", () => {
     const range = carryFocusItems(after(start(), 2, ["S1"], { S1: { uses: 1 } }), ["S1"], day(2));
     expect(parseRange(JSON.parse(JSON.stringify(range)))).toEqual(range);
-    for (const bad of [null, {}, { ...range, schemaVersion: 99 }, { ...range, pace: 9 }, { ...range, focus: [{ code: "S1" }] }, { ...range, deferred: [1] }, { ...range, week: {} }, { ...range, profile: {} }, { ...range, acquired: [{}] }]) {
+    for (const bad of [null, {}, { ...range, schemaVersion: 99 }, { ...range, pace: 9 }, { ...range, focus: [{ code: "S1" }] }, { ...range, deferred: [1] }, { ...range, week: {} }, { ...range, profile: {} }, { ...range, acquired: [{}] }, { ...range, paceChange: { on: "2027-01-01", reason: "mood" } }]) {
       expect(parseRange(bad)).toBeNull();
     }
   });

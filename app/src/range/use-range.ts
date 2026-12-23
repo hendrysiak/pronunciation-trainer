@@ -11,19 +11,22 @@ export interface LearnerRangeState {
   busy: boolean;
   /** The last change did not get through. */
   changeFailed: boolean;
+  /** Reads it again, e.g. after a failure. */
+  reload: () => void;
   change: (request: Promise<ApiResult<RangeView>>) => Promise<void>;
 }
 
-/** The Learner's Focus Items, read again each time `shown` turns true. */
-export function useRange(apiUrl: string, shown: boolean): LearnerRangeState {
+/** The Learner's Focus Items, read again on each screen that shows them; `screen` is null on the others. */
+export function useRange(apiUrl: string, screen: string | null): LearnerRangeState {
   const [range, setRange] = useState<RangeState>("loading");
   const [busy, setBusy] = useState(false);
   const [changeFailed, setChangeFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   /** Only the answer to the latest request counts. */
   const latest = useRef(0);
 
   useEffect(() => {
-    if (!shown) return;
+    if (screen === null) return;
     const mine = ++latest.current;
     setChangeFailed(false);
     setRange((old) => (old === "failed" ? "loading" : old));
@@ -32,7 +35,7 @@ export function useRange(apiUrl: string, shown: boolean): LearnerRangeState {
       if (mine !== latest.current) return;
       setRange((old) => (r.kind === "ok" ? r.body : typeof old === "object" ? old : "failed"));
     });
-  }, [apiUrl, shown]);
+  }, [apiUrl, screen, tries]);
 
   async function change(request: Promise<ApiResult<RangeView>>) {
     const mine = ++latest.current;
@@ -44,5 +47,5 @@ export function useRange(apiUrl: string, shown: boolean): LearnerRangeState {
     if (r.kind === "ok") setRange(r.body);
   }
 
-  return { range, busy, changeFailed, change };
+  return { range, busy, changeFailed, reload: () => setTries((n) => n + 1), change };
 }

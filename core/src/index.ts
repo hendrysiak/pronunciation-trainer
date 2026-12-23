@@ -585,6 +585,7 @@ export {
   type AcquiredItem,
   type FocusItem,
   type LearnerRange,
+  type PaceChange,
   type PaceWeek,
   type PickContext,
   type RangeView,

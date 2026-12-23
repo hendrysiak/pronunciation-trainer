@@ -38,6 +38,7 @@ const { scenarios: builtIn } = loadScenarios(scenariosJson);
 
 /** How long the plan waits for the Learner's grammar before it goes without. */
 const GRAMMAR_WAIT_MS = 5000;
+const NO_ITEMS: readonly string[] = [];
 
 type Outcome = "done" | "skipped";
 
@@ -79,9 +80,11 @@ export function DailyPlan(props: {
   /** The Learner's grammar for the grammar step; without it the plan has none. */
   const [grammar, setGrammar] = useState<GrammarResponse | "loading" | null>("loading");
   const grammarStart = grammar === "loading" ? null : (grammar?.start ?? null);
+  // They can come after the plan is shown, or not at all: they change only what the conversation carries.
+  const focusItems = typeof range.range === "object" ? range.range.conversation : NO_ITEMS;
   const steps = useMemo(
-    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, minutes }),
-    [active, checks, dueWords, grammarStart, minutes],
+    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, focusItems, minutes }),
+    [active, checks, dueWords, grammarStart, focusItems, minutes],
   );
   /** How each step so far ended; the next one is at its length. */
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -158,6 +161,13 @@ export function DailyPlan(props: {
     return view ? (strings.targets.rungs[view.rung] ?? view.rung) : "";
   }
 
+  /** The Focus Items of the conversation, by title. */
+  function toUse(s: PlanStep): { title: string; isNew: boolean }[] {
+    if (s.kind !== "conversation" || typeof range.range !== "object") return [];
+    const { focus } = range.range;
+    return s.focusItems.flatMap((code) => focus.filter((f) => f.item.code === code).map((f) => ({ title: f.item.title, isNew: f.isNew })));
+  }
+
   if (stage === "step" && step) {
     return (
       <section ref={top} class="plan">
@@ -209,7 +219,7 @@ export function DailyPlan(props: {
             }}
           />
         ) : (
-          <FocusStart {...exercise} talks={talks} state={range} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
+          <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}
       </section>
     );
@@ -223,6 +233,12 @@ export function DailyPlan(props: {
           <span>
             {title(s)}
             <span class="muted small plan-detail">{detail(s, outcomes[i])}</span>
+            {toUse(s).map((f) => (
+              <span key={f.title} class="muted small plan-detail">
+                • <span lang="en">{f.title}</span>
+                {f.isNew && !outcomes[i] && ` (${strings.focus.isNew})`}
+              </span>
+            ))}
           </span>
           <span class="muted small">{outcomes[i] ? t.outcomes[outcomes[i]] : t.minutes(s.minutes)}</span>
         </li>

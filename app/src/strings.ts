@@ -630,6 +630,25 @@ export const strings = {
     later: "Skip for now",
     hide: "Hide phrases",
     show: (n: number) => `Show phrases (${n})`,
+    progress: {
+      title: "Phrases and structures",
+      failed: "Your phrases and structures could not be loaded.",
+      now: "Trying to use now",
+      nothingNow: "Nothing at the moment.",
+      /** How far an item is, by correct uses on different days. */
+      usedOn: (days: number, needed: number) => (days === 0 ? "Not used correctly in a conversation yet." : `Used correctly on ${days} of ${needed} days.`),
+      acquired: (n: number) => `Yours now (${n})`,
+      noneAcquired: (needed: number) => `None yet. One gets here when you use it correctly in conversations on ${needed} different days.`,
+      since: (date: string) => `since ${date}`,
+      older: (n: number) => `${n} more`,
+      pace: (n: number) => `Pace: ${n} at once`,
+      paceReasons: {
+        acquired: (date: string) => `It went up on ${date}: the week before, you made at least half of them yours.`,
+        "not-used": (date: string) => `It went down on ${date}: the week before, they would have fitted what you said, but you used none.`,
+        learner: (date: string) => `You set it on ${date}.`,
+      },
+      paceRule: "Once a week it goes up if you made at least half of them yours, and down if you used none although they would have fitted. You can change it on the Conversation screen.",
+    },
   },
 
   // Pronunciation Diagnosis

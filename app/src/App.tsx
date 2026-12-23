@@ -129,7 +129,7 @@ function SignedIn(props: {
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
-  const range = useRange(apiUrl, screen === "talk" || screen === "plan");
+  const range = useRange(apiUrl, screen === "talk" || screen === "plan" || screen === "progress" ? screen : null);
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const talks = useMemo(
@@ -341,6 +341,7 @@ function SignedIn(props: {
               learner={learner}
               words={words}
               practice={practice}
+              range={range}
               apiUrl={apiUrl}
               signIn={signIn}
               reload={reload}

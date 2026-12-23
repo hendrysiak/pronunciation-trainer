@@ -35,7 +35,8 @@ export type PlanStep =
   | { kind: "target"; minutes: number; code: string }
   /** A session of an active Grammar Target on its rung, or a Target Check of one that finished the ladder. */
   | { kind: "grammar"; minutes: number; start: GrammarStart }
-  | { kind: "conversation"; minutes: number };
+  /** `focusItems`: the codes it carries. They are part of it, never a step of their own. */
+  | { kind: "conversation"; minutes: number; focusItems: readonly string[] };
 
 /**
  * The steps for the time available, in order: Return Checks after a break, a
@@ -57,9 +58,11 @@ export function buildPlan(input: {
   words?: number;
   /** As `grammarForStart` gives it. */
   grammar?: GrammarStart | null;
+  /** Codes of the Focus Items the next conversation carries (`RangeView.conversation`); a plan without a conversation leaves them out. */
+  focusItems?: readonly string[];
   minutes: number;
 }): PlanStep[] {
-  const { targets, checks = [], words = 0, grammar = null } = input;
+  const { targets, checks = [], words = 0, grammar = null, focusItems = [] } = input;
   const returning = checks.filter((c) => c.status === "active").slice(0, Math.floor(input.minutes / CHECK_MINUTES));
   // The rest is planned as a session that is shorter by the Return Checks.
   const minutes = input.minutes - returning.length * CHECK_MINUTES;
@@ -108,7 +111,7 @@ export function buildPlan(input: {
     ...dueNow.map(checkStep),
     ...chosen.map((code): PlanStep => ({ kind: "target", minutes: TARGET_MINUTES, code })),
     ...(hasGrammar ? [{ kind: "grammar", minutes: GRAMMAR_MINUTES, start: grammar } as const] : []),
-    ...(talks ? [{ kind: "conversation", minutes: talk } as const] : []),
+    ...(talks ? [{ kind: "conversation", minutes: talk, focusItems } as const] : []),
   ];
 }
 

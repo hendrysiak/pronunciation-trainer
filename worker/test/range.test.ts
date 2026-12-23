@@ -73,7 +73,7 @@ describe("changing the Focus Items", () => {
     const { body } = await call(postJson("/range/introduced", { code: "RS1" }));
     expect(body.range.focus.map((f) => f.isNew)).toEqual([false, true, true]);
     const slower = await call(postJson("/range/pace", { pace: 1 }));
-    expect(slower.body.range).toMatchObject({ pace: 1, conversation: ["RS1"] });
+    expect(slower.body.range).toMatchObject({ pace: 1, paceChange: { on: "2027-01-04", reason: "learner" }, conversation: ["RS1"] });
   });
 
   it("is 400 for a pace out of range or an unknown item", async () => {
@@ -196,13 +196,17 @@ describe("POST /range/analyse", () => {
   });
 
   it("acquires an item used on 2 different days and picks the next one at once", async () => {
-    const { call, analyse, focus, stored, travel } = analysing();
+    const { call, analyse, stored, travel } = analysing();
     await call(range());
     await analyse();
     travel("2027-01-05T09:00:00.000Z");
     await analyse({ id: "talk-0002", at: "2027-01-05T08:55:00.000Z" });
     expect(stored().acquired).toEqual([{ code: "RP2", since: "2027-01-05" }]);
-    expect(await focus(range())).toEqual(["RS1", "RP23"]);
+    const { body } = await call(range());
+    expect(body.range.focus.map((f) => f.item.code)).toEqual(["RS1", "RP23"]);
+    expect(body.range.acquired).toEqual([
+      { code: "RP2", title: "It turns out / it turned out", since: "2027-01-05", sentence: "It turned out that the backup was empty." },
+    ]);
   });
 
   it("does not count warm-up sentences or a suggestion said aloud", async () => {

@@ -57,6 +57,8 @@ export interface ItemTotals {
   lastChance: string | null;
   lastUse: string | null;
   lastTry: string | null;
+  /** The Learner's sentence from the last use; null for one counted before sentences were kept, until the profile is rebuilt. */
+  lastSentence: string | null;
 }
 
 export interface RangeProfile {
@@ -87,7 +89,7 @@ export function countRangeRecord(profile: RangeProfile, record: RangeRecord): Ra
   const latest = (last: string | null, n: number) => (n > 0 && (last === null || day > last) ? day : last);
   const items = { ...profile.items };
   for (const [code, { chances, uses, tries }] of Object.entries(record.items)) {
-    const t = items[code] ?? { chances: 0, uses: 0, tries: 0, lastChance: null, lastUse: null, lastTry: null };
+    const t = items[code] ?? { chances: 0, uses: 0, tries: 0, lastChance: null, lastUse: null, lastTry: null, lastSentence: null };
     items[code] = {
       chances: t.chances + chances,
       uses: t.uses + uses.length,
@@ -95,6 +97,7 @@ export function countRangeRecord(profile: RangeProfile, record: RangeRecord): Ra
       lastChance: latest(t.lastChance, chances),
       lastUse: latest(t.lastUse, uses.length),
       lastTry: latest(t.lastTry, tries.length),
+      lastSentence: uses.length > 0 && (t.lastUse === null || day >= t.lastUse) ? uses[0]! : t.lastSentence,
     };
   }
   return { items, counted: [...profile.counted, record.id].slice(-MAX_COUNTED) };
@@ -118,14 +121,15 @@ export function parseRangeRecord(value: unknown): RangeRecord | null {
   return items && suggestions ? (value as unknown as RangeRecord) : null;
 }
 
-/** Reads a stored profile; null if it is not one. */
+/** Reads a stored profile; null if it is not one. One from before sentences were kept has none. */
 export function parseRangeProfile(value: unknown): RangeProfile | null {
   if (!isRecord(value) || !isRecord(value.items) || !isTexts(value.counted)) return null;
-  const day = (v: unknown) => v === null || typeof v === "string";
-  const items = Object.values(value.items).every(
-    (t) => isRecord(t) && isCount(t.chances) && isCount(t.uses) && isCount(t.tries) && day(t.lastChance) && day(t.lastUse) && day(t.lastTry),
+  const textOrNull = (v: unknown) => v === null || typeof v === "string";
+  const items = Object.entries(value.items).map(([code, t]) => [code, isRecord(t) ? { ...t, lastSentence: t.lastSentence ?? null } : t] as const);
+  const valid = items.every(
+    ([, t]) => isRecord(t) && isCount(t.chances) && isCount(t.uses) && isCount(t.tries) && textOrNull(t.lastChance) && textOrNull(t.lastUse) && textOrNull(t.lastTry) && textOrNull(t.lastSentence),
   );
-  return items ? (value as unknown as RangeProfile) : null;
+  return valid ? ({ items: Object.fromEntries(items), counted: value.counted } as RangeProfile) : null;
 }
 
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
