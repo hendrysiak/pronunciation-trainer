@@ -21,8 +21,14 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /practice": 60,
   // One per quick round card of a Target: ~10 a round, several rounds a day.
   "POST /practice/cards": 300,
+  // At most 2 a session.
+  "POST /practice/checks": 20,
   // At most one per quick round.
   "POST /practice/assessment": 60,
+  // One per Word List card in a quick round, returns included.
+  "POST /words/reviews": 300,
+  "POST /words": 60,
+  "POST /words/remove": 60,
   // One Haiku call per recording with a weak sound, and one per indicative session: ~50 on a long practice day.
   "POST /feedback": 150,
   // One per utterance: two conversations of ~20 turns a day.

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildPlan,
   buildRound,
+  emptyWords,
+  listedWords,
   loadCatalogue,
   loadExerciseSets,
   loadScenarios,
@@ -34,7 +36,7 @@ describe("buildPlan", () => {
   it("fits 5 minutes: a short warm-up and the Target practised longest ago", () => {
     const plan = buildPlan({ targets: three, minutes: 5 });
     expect(plan).toEqual([
-      { kind: "warm-up", minutes: 1, cards: 4, targets: ["G5", "G3"] },
+      { kind: "warm-up", minutes: 1, cards: 4, words: 0, targets: ["G5", "G3"] },
       { kind: "target", minutes: 4, code: "G4" },
     ]);
   });
@@ -71,13 +73,13 @@ describe("buildPlan", () => {
 
   it("works before the first diagnosis, without Targets", () => {
     expect(buildPlan({ targets: [], minutes: 5 })).toEqual([
-      { kind: "warm-up", minutes: 1, cards: 4, targets: [] },
+      { kind: "warm-up", minutes: 1, cards: 4, words: 0, targets: [] },
       { kind: "conversation", minutes: 4 },
     ]);
   });
 
   it("is one round when nothing else fits", () => {
-    expect(buildPlan({ targets: three, minutes: 3 })).toEqual([{ kind: "warm-up", minutes: 3, cards: ROUND_CARDS, targets: ["G4", "G5", "G3"] }]);
+    expect(buildPlan({ targets: three, minutes: 3 })).toEqual([{ kind: "warm-up", minutes: 3, cards: ROUND_CARDS, words: 0, targets: ["G4", "G5", "G3"] }]);
   });
 
   it("does not change the Targets it is given", () => {
@@ -93,12 +95,45 @@ describe("buildPlan", () => {
     const round = buildRound({
       catalogue,
       sets: loadExerciseSets(setsJson, catalogue),
-      wordList: loadWordList(wordListJson, catalogue),
+      words: listedWords(loadWordList(wordListJson, catalogue), emptyWords("learner-1")),
+      wordsFirst: warmUp.words,
       targets: warmUp.targets.map((code) => ({ code, rung: "minimal-pairs" as const })),
       random: () => 0.3,
       count: warmUp.cards,
     });
-    expect(round.map((c) => c.target?.code ?? "word")).toEqual(["G5", "G3", "word", "G5"]);
+    expect(round.map((c) => c.target?.code ?? "word")).toEqual(["G5", "G3", "G5", "G3"]);
+  });
+
+  describe("with due words", () => {
+    const warmUp = (words: number, minutes: number, targets = three) => {
+      const step = buildPlan({ targets, words, minutes })[0]!;
+      if (step.kind !== "warm-up") throw new Error("no warm-up");
+      return step;
+    };
+
+    it("reviews them in the warm-up, ahead of the Targets' cards", () => {
+      expect(warmUp(2, 5)).toMatchObject({ minutes: 1, cards: 4, words: 2, targets: ["G5", "G3"] });
+      expect(warmUp(30, 5)).toMatchObject({ minutes: 1, cards: 4, words: 4 });
+    });
+
+    it("gives them the time that is spare, up to 15 words", () => {
+      expect(warmUp(8, 15)).toMatchObject({ minutes: 2, words: 8 });
+      expect(warmUp(30, 15)).toMatchObject({ minutes: 3, cards: 12, words: 12 });
+      expect(warmUp(30, 20)).toMatchObject({ minutes: 4, cards: 15, words: 15 });
+      expect(warmUp(30, 20, [])).toMatchObject({ minutes: 4, cards: 15, words: 15 });
+    });
+
+    it("still keeps within the time, with the Targets and the conversation", () => {
+      for (const minutes of PLAN_MINUTES) {
+        const plan = buildPlan({ targets: three, words: 30, minutes });
+        expect(total(plan)).toBe(minutes);
+        expect(outline(plan).filter((s) => s !== "warm-up")).toEqual(outline(buildPlan({ targets: three, minutes })).filter((s) => s !== "warm-up"));
+      }
+    });
+  });
+
+  it("warms up with the session's own Targets when there is nothing else", () => {
+    expect(buildPlan({ targets: [target("G3", 22)], minutes: 10 })[0]).toMatchObject({ kind: "warm-up", words: 0, targets: ["G3"] });
   });
 });
 
@@ -123,6 +158,14 @@ describe("planProgress", () => {
     const before = [view("G3"), view("G4", { rung: "free-response", rungNumber: 4 })];
     const after = [view("G3", { rung: "reading-aloud", rungNumber: 2, sessionCount: 1 }), view("G6")];
     expect(changes(before, after)).toEqual([["G3", "moved-up"], ["G4", "finished"], ["G6", "started"]]);
+  });
+});
+
+describe("planProgress after checks", () => {
+  it("tells a Target that came back or moved down from the others", () => {
+    const before = [view("G3", { rung: "shadowing", rungNumber: 3 })];
+    const after = [view("G3", { rung: "reading-aloud", rungNumber: 2 }), view("G4", { demoted: true })];
+    expect(planProgress(before, after).map((p) => p.change)).toEqual(["moved-down", "returned"]);
   });
 });
 

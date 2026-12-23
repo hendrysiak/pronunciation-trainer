@@ -1,6 +1,6 @@
 // Targets: the 2–3 Error Catalogue items the Learner works on, picked from
 // the Error Profile. This module owns the selection and the stored shape;
-// promotion up the Exercise Ladder and Target Checks build on it.
+// promotion up the Exercise Ladder is here too; Target Checks are in target-checks.ts.
 import { catalogueItem, type Catalogue, type Measure } from "./content/catalogue";
 import { errorProfile, type ErrorProfile } from "./error-profile";
 import type { LearnerState } from "./records";
@@ -74,7 +74,7 @@ export interface TargetSession {
   passed: boolean;
 }
 
-/** A Target outside the active set: demoted and waiting for a place, consolidating or mastered. */
+/** A Target outside the active set: demoted and waiting for a place, or one of the two below. */
 export interface ParkedTarget {
   code: string;
   /** ISO 8601: when it got its current status. */
@@ -83,12 +83,45 @@ export interface ParkedTarget {
   lastSession?: string;
 }
 
+export interface ConsolidatingTarget extends ParkedTarget {
+  /** Scheduled Target Checks passed so far: the place in CHECK_WEEKS of the next one. */
+  passed: number;
+  /** ISO 8601: its latest check; the next one is counted from it, or from `since` before the first. */
+  checkedAt?: string;
+}
+
+export interface MasteredTarget extends ParkedTarget {
+  /** ISO 8601: its latest check, at first the one that made it mastered. */
+  checkedAt: string;
+}
+
+/** One Target Check that gave a result. */
+export interface TargetCheck {
+  /** Chosen by the app, so a resent check is counted once. */
+  id: string;
+  code: string;
+  /** ISO 8601. */
+  at: string;
+  /** Average score of the item's phonemes; null for an item that is not phoneme-based. */
+  score: number | null;
+  passed: boolean;
+  /** `active`: a Return Check of an active Target. */
+  from: "consolidating" | "mastered" | "active";
+  /** `active` from another state comes back at DEMOTED_RUNG, once there is a free place. */
+  to: "consolidating" | "mastered" | "active";
+}
+
+/** Target Checks kept: months of them, still small in the state file. */
+export const MAX_KEPT_CHECKS = 60;
+
 export interface Targets {
   active: ActiveTarget[];
   /** Failed a Target Check and waits for a free place; comes back before any new item. */
   demoted: ParkedTarget[];
-  consolidating: ParkedTarget[];
-  mastered: ParkedTarget[];
+  consolidating: ConsolidatingTarget[];
+  mastered: MasteredTarget[];
+  /** The latest Target Checks, oldest first, at most MAX_KEPT_CHECKS. */
+  checks: TargetCheck[];
 }
 
 /** Learner settings kept in the derived state. */
@@ -100,7 +133,7 @@ export interface Settings {
 }
 
 export function noTargets(): Targets {
-  return { active: [], demoted: [], consolidating: [], mastered: [] };
+  return { active: [], demoted: [], consolidating: [], mastered: [], checks: [] };
 }
 
 export function defaultSettings(): Settings {
@@ -143,7 +176,7 @@ export function selectTargets(catalogue: Catalogue, profile: ErrorProfile, targe
     }
   }
 
-  return { active, demoted, consolidating: [...targets.consolidating], mastered: [...targets.mastered] };
+  return { ...targets, active, demoted };
 }
 
 /**
@@ -202,7 +235,7 @@ export function recordSession(
     targets: {
       ...targets,
       active: targets.active.filter((t) => t.code !== code),
-      consolidating: [...targets.consolidating, { code, since: now.toISOString(), lastSession: session.id }],
+      consolidating: [...targets.consolidating, { code, since: now.toISOString(), lastSession: session.id, passed: 0 }],
     },
     promotion: { code, from: target.rung, to: "consolidating" },
   };
@@ -300,7 +333,38 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
   const consolidating = parked(value.consolidating);
   const mastered = parked(value.mastered);
   if (!demoted || !consolidating || !mastered) return null;
-  return { active, demoted, consolidating, mastered };
+  // What Target Checks need is newer than the lists: without it, a Target counts as not checked yet.
+  const raw = (list: unknown, i: number) => (list as Record<string, unknown>[])[i]!;
+  return {
+    active,
+    demoted,
+    consolidating: consolidating.map((t, i) => {
+      const { passed, checkedAt } = raw(value.consolidating, i);
+      return { ...t, passed: Number.isInteger(passed) && (passed as number) >= 0 ? (passed as number) : 0, ...(isDate(checkedAt) ? { checkedAt } : {}) };
+    }),
+    mastered: mastered.map((t, i) => {
+      const { checkedAt } = raw(value.mastered, i);
+      return { ...t, checkedAt: isDate(checkedAt) ? checkedAt : t.since };
+    }),
+    checks: Array.isArray(value.checks) ? value.checks.filter(isTargetCheck).slice(-MAX_KEPT_CHECKS) : [],
+  };
+}
+
+function isTargetCheck(c: unknown): c is TargetCheck {
+  return (
+    isRecord(c) &&
+    typeof c.id === "string" &&
+    typeof c.code === "string" &&
+    isDate(c.at) &&
+    (c.score === null || isScore(c.score)) &&
+    typeof c.passed === "boolean" &&
+    isStatus(c.from) &&
+    isStatus(c.to)
+  );
+}
+
+function isStatus(value: unknown): value is TargetCheck["to"] {
+  return value === "consolidating" || value === "mastered" || value === "active";
 }
 
 function parseOpenSession(value: unknown): OpenSession | null {

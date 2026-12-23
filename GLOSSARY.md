@@ -62,6 +62,9 @@ A **Consolidating Target** that passed all scheduled **Target Checks**; still ch
 A short in-session check of a **Consolidating Target** or **Mastered Target**; a weak score moves the **Target** back.
 _Avoid_: confusing it with a **Pronunciation Diagnosis**, which covers the whole **Error Catalogue**
 
+**Return Check**:
+A **Target Check** of an active **Target** on its own rung, on the first day back after more than 7 days off; a weak score moves the **Target** back one rung.
+
 ## Grammar
 
 **Grammar Catalogue**:

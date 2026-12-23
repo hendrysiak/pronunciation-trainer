@@ -1,18 +1,23 @@
 import {
   buildRound,
   cardScore,
+  cardText,
   catalogueItem,
   loadCatalogue,
   loadExerciseSets,
-  loadWordList,
   MAX_RETURNS,
   nextCards,
   ROUND_PASS_SCORE,
   SELF_ASSESSMENTS,
   SESSION_CARDS,
   SUBMISSION_LIMITS,
+  wordQueue,
+  wordStats,
   type AttemptSubmission,
+  type AzureUsage,
   type CatalogueItem,
+  type LearnerWords,
+  type ListedWord,
   type RoundCard,
   type RoundResponse,
   type SelfAssessment,
@@ -21,10 +26,9 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
 import setsJson from "../../../content/exercise-sets.v1.json";
-import wordListJson from "../../../content/word-list.v1.json";
-import type { SaveResult } from "../attempts";
 import { SavingNote } from "../conversation/SavingNote";
-import { createOutbox, type Batch, type OutboxStatus } from "../conversation/outbox";
+import { submitWordReview } from "../words/api";
+import { createOutbox, type OutboxStatus } from "../conversation/outbox";
 import { requestFeedback } from "../feedback/api";
 import { Tip } from "../feedback/Tip";
 import type { Scorer } from "../scoring/scorer";
@@ -36,7 +40,6 @@ import { RecorderControls, useRecorder } from "./recorder";
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
-const wordList = loadWordList(wordListJson, catalogue);
 
 /** How long a score stays before the next card; longer for a weak one, to leave time for "Why?". */
 const ADVANCE_MS = { good: 1600, weak: 3000 };
@@ -62,10 +65,14 @@ interface Exercise {
 export function Round(
   props: Exercise & {
     targets: TargetView[];
-    /** Stores Word List cards; Target cards go to their own endpoint. */
-    save: (batch: Batch) => Promise<SaveResult>;
-    /** The daily plan's warm-up: how many cards, and which Targets they may train. */
-    warmUp?: { cards: number; targets: string[] };
+    /** The Word List as it stands now. */
+    words: ListedWord[];
+    /** Takes in the Word List and the Azure usage after each review. */
+    onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
+    /** A round of due words alone. */
+    onlyWords?: boolean;
+    /** The daily plan's warm-up: how many cards, how many of them due words, and which Targets the others may train. */
+    warmUp?: { cards: number; words: number; targets: string[] };
     /** Called with where the round left the Targets and how many cards were scored. */
     onDone: (targets: TargetView[], cards: number) => void;
   },
@@ -84,25 +91,30 @@ function OneRound(
   props: Exercise & {
     targets: TargetView[];
     setTargets: (targets: TargetView[]) => void;
-    save: (batch: Batch) => Promise<SaveResult>;
-    warmUp?: { cards: number; targets: string[] };
+    words: ListedWord[];
+    onReview: (words: LearnerWords, usage: AzureUsage | null) => void;
+    onlyWords?: boolean;
+    warmUp?: { cards: number; words: number; targets: string[] };
     again: () => void;
     onDone: (targets: TargetView[], cards: number) => void;
   },
 ) {
-  const { targets, setTargets, save, warmUp, again, onDone, ...exercise } = props;
+  const { targets, setTargets, words, onReview, onlyWords = false, warmUp, again, onDone, ...exercise } = props;
   const r = strings.round;
   const id = useMemo(() => crypto.randomUUID(), []);
-  const [queue, setQueue] = useState(() =>
-    buildRound({
+  const [queue, setQueue] = useState(() => {
+    const now = new Date();
+    // The due words are the first ones of the queue.
+    const ordered = wordQueue(words, now, Math.random).slice(0, onlyWords ? wordStats(words, now).due : undefined);
+    return buildRound({
       catalogue,
       sets,
-      wordList,
-      targets: warmUp ? targets.filter((t) => warmUp.targets.includes(t.code)) : targets,
+      words: ordered,
+      targets: onlyWords ? [] : warmUp ? targets.filter((t) => warmUp.targets.includes(t.code)) : targets,
       random: Math.random,
-      ...(warmUp ? { count: warmUp.cards } : {}),
-    }),
-  );
+      ...(warmUp ? { count: warmUp.cards, wordsFirst: warmUp.words } : {}),
+    });
+  });
   const [done, setDone] = useState<Done[]>([]);
   const [turn, setTurn] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -110,8 +122,8 @@ function OneRound(
   const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
   const live = useRef(true);
   useEffect(() => () => void (live.current = false), []);
-  /** Which Target each batch on its way belongs to; Word List cards are not here. */
-  const cardTargets = useRef(new Map<string, NonNullable<RoundCard["target"]>>());
+  /** The card each batch on its way was recorded for. */
+  const cards = useRef(new Map<string, RoundCard>());
   const sent = useRef(0);
   const titles = useRef(new Map(targets.map((t) => [t.code, t.title])));
 
@@ -130,8 +142,13 @@ function OneRound(
     () =>
       createOutbox(
         async (batch) => {
-          const target = cardTargets.current.get(batch.batchId);
-          if (!target) return save(batch);
+          const { card, target } = cards.current.get(batch.batchId)!;
+          if (!target) {
+            const result = await submitWordReview(exercise.apiUrl, { reviewId: batch.batchId, word: cardText(card), attempts: batch.attempts });
+            if (result.kind !== "ok") return result;
+            onReview(result.body.words, result.body.azureUsage);
+            return { kind: "saved", azureUsage: result.body.azureUsage };
+          }
           const result = await submitCard(exercise.apiUrl, { cardId: batch.batchId, ...target, attempts: batch.attempts });
           if (result.kind !== "ok") return result;
           moved(result.body, target.code);
@@ -142,11 +159,11 @@ function OneRound(
     [],
   );
 
-  function keep({ target }: RoundCard, submission: AttemptSubmission, score: number | null) {
+  function keep(card: RoundCard, submission: AttemptSubmission, score: number | null) {
     const batchId = `${id}-${++sent.current}`;
-    if (target) cardTargets.current.set(batchId, target);
+    cards.current.set(batchId, card);
     outbox.add({ batchId, attempts: [submission] });
-    setDone((d) => [...d, { code: target?.code ?? null, score, submission }]);
+    setDone((d) => [...d, { code: card.target?.code ?? null, score, submission }]);
   }
 
   function next(rest: RoundCard[]) {
@@ -158,7 +175,7 @@ function OneRound(
   if (current && !stopped) {
     return (
       <section class="card practice">
-        <h2>{r.title}</h2>
+        <h2>{onlyWords ? r.wordsTitle : r.title}</h2>
         <p class="muted small">{r.left(done.length, queue.length)}</p>
         <QuickCard
           key={turn}
@@ -190,7 +207,7 @@ function OneRound(
 
   return (
     <section class="card practice">
-      <h2>{done.length === 0 ? r.nothing : r.doneTitle(done.length)}</h2>
+      <h2>{done.length === 0 ? (onlyWords ? r.noneDue : r.nothing) : r.doneTitle(done.length)}</h2>
       <ul class="entries">
         {groups.map((g) => (
           <li key={g.code ?? "words"} class={`entry ${g.average === null ? "" : g.average >= ROUND_PASS_SCORE ? "good" : "fair"}`}>

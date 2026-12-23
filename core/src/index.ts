@@ -32,7 +32,7 @@ export {
   type ErrorExample,
   type ItemDetection,
 } from "./detection";
-export { SCHEMA_VERSION, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
+export { SCHEMA_VERSION, type CheckResponse, type WordReviewResponse, type ConversationTurnResponse, type DiagnosisResponse, type FeedbackResponse, type PracticeResponse, type RangeResponse, type RoundResponse, type SessionInfo, type SettingsResponse, type StateResponse, type WhisperResponse } from "./session";
 export {
   AZURE_EN_US_CONSONANTS,
   AZURE_EN_US_PHONEMES,
@@ -74,7 +74,7 @@ export {
   type WordPairDetector,
   type WordStressDetector,
 } from "./content/catalogue";
-export { loadWordList, type WordList, type WordListEntry, type WordTag } from "./content/word-list";
+export { loadWordList, type WordList, type WordListEntry, type WordTag, WORD_TAGS } from "./content/word-list";
 export { loadLexicon, missingWords, pronunciations, trustedLexicon, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
 export { MIN_LINES_PER_ITEM, MIN_PAIRS_PER_HARD_ITEM, MIN_PROMPTS_PER_ITEM, loadExerciseSets, type ExerciseSet, type ExerciseSets } from "./content/exercise-sets";
@@ -103,6 +103,7 @@ export {
 } from "./practice";
 export {
   buildPlan,
+  CHECK_MINUTES,
   DEFAULT_PLAN_MINUTES,
   PLAN_MINUTES,
   planProgress,
@@ -314,6 +315,7 @@ export {
   EXERCISE_LADDER,
   MAX_ACTIVE_TARGETS,
   MAX_INDICATIVE_TARGETS,
+  MAX_KEPT_CHECKS,
   MAX_TARGET_SESSIONS,
   PROMOTION_SESSIONS,
   SELF_ASSESSMENTS,
@@ -328,16 +330,68 @@ export {
   targetViews,
   thresholdFor,
   type ActiveTarget,
+  type ConsolidatingTarget,
+  type MasteredTarget,
   type OpenSession,
   type ParkedTarget,
   type Promotion,
   type Rung,
   type SelfAssessment,
+  type TargetCheck,
   type TargetSession,
   type Settings,
   type TargetView,
   type Targets,
 } from "./targets";
+export {
+  CHECK_CARDS,
+  CHECK_WEEKS,
+  MASTERED_CHECK_DAYS,
+  BREAK_DAYS,
+  MAX_SESSION_CHECKS,
+  RETURN_CARDS,
+  checkCards,
+  checkPrompt,
+  checksForStart,
+  dueChecks,
+  errorIsRising,
+  isBackFromBreak,
+  nextCheckOn,
+  parkedTargets,
+  parseCheckSubmission,
+  recordTargetCheck,
+  scoreCheck,
+  type CheckSubmission,
+  type DueCheck,
+  type ParkedTargets,
+  type ParkedView,
+} from "./target-checks";
+export {
+  MASTERED_WORD_DAYS,
+  MAX_SESSION_WORDS,
+  WORD_GRADES,
+  addWord,
+  emptyWords,
+  lexiconIpa,
+  listedWords,
+  parseNewWord,
+  parseWordRemoval,
+  parseWordReview,
+  parseWords,
+  removeWord,
+  reviewWord,
+  wordKey,
+  wordQueue,
+  wordScore,
+  wordStats,
+  type LearnerWords,
+  type ListedWord,
+  type OwnWord,
+  type WordCard,
+  type WordReviewSubmission,
+  type WordStats,
+  type WordsResponse,
+} from "./word-reviews";
 export {
   CONFIDENCE_RANGE,
   DiagnosisConflict,

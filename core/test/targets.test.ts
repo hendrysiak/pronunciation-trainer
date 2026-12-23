@@ -127,8 +127,8 @@ describe("selectTargets", () => {
     const [a, b, c] = hardCodes;
     const current: Targets = {
       ...noTargets(),
-      consolidating: [{ code: a!, since: NOW.toISOString() }],
-      mastered: [{ code: b!, since: NOW.toISOString() }],
+      consolidating: [{ code: a!, since: NOW.toISOString(), passed: 0 }],
+      mastered: [{ code: b!, since: NOW.toISOString(), checkedAt: NOW.toISOString() }],
     };
     const picked = selectTargets(catalogue, profile([entry(a!, 9), entry(b!, 8), entry(c!, 1)]), current, NOW);
     expect(codes(picked)).toEqual([c]);
@@ -218,7 +218,7 @@ describe("recordSession", () => {
     ({ targets, promotion } = recordSession(targets, a!, session("s2", 90, true, "free-response"), NOW));
     expect(promotion).toEqual({ code: a, from: "free-response", to: "consolidating" });
     expect(codes(targets)).toEqual([b]);
-    expect(targets.consolidating).toEqual([{ code: a, since: NOW.toISOString(), lastSession: "s2" }]);
+    expect(targets.consolidating).toEqual([{ code: a, since: NOW.toISOString(), lastSession: "s2", passed: 0 }]);
   });
 
   it("keeps the latest sessions only", () => {

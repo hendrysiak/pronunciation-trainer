@@ -25,6 +25,8 @@ export interface WordListEntry {
   basis: WordBasis;
   /** Numbers in the list's `references`; required for research words. */
   sources: number[];
+  /** Only reviewed, never said in a diagnosis: words added later must not make diagnoses longer or change what they measure. */
+  reviewOnly?: boolean;
   remark?: string;
 }
 
@@ -57,7 +59,7 @@ export function loadWordList(data: unknown, catalogue: Catalogue): WordList {
 
   const words = r.array(root.words, "wordList.words", (value, path): WordListEntry => {
     const o = r.object(value, path);
-    r.noExtraKeys(o, ["word", "ipa", "alternatives", "tag", "typicalError", "codes", "spelling", "basis", "sources", "remark"], path);
+    r.noExtraKeys(o, ["word", "ipa", "alternatives", "tag", "typicalError", "codes", "spelling", "basis", "sources", "reviewOnly", "remark"], path);
     const ipa = r.string(o.ipa, `${path}.ipa`);
     checkIpa(r, ipa, `${path}.ipa`);
     const alternatives = r.optionalArray(o.alternatives, `${path}.alternatives`, (v, p) => {
@@ -79,6 +81,7 @@ export function loadWordList(data: unknown, catalogue: Catalogue): WordList {
       return n;
     });
     if (basis === "research" && sources.length === 0) r.fail(`${path}.sources`, "a research word needs at least one source");
+    const reviewOnly = o.reviewOnly === undefined ? undefined : r.boolean(o.reviewOnly, `${path}.reviewOnly`);
     const remark = r.optionalString(o.remark, `${path}.remark`);
     return {
       word: r.string(o.word, `${path}.word`),
@@ -90,6 +93,7 @@ export function loadWordList(data: unknown, catalogue: Catalogue): WordList {
       spelling,
       basis,
       sources,
+      ...(reviewOnly === undefined ? {} : { reviewOnly }),
       ...(remark === undefined ? {} : { remark }),
     };
   }, { minLength: 1 });

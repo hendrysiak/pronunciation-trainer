@@ -8,7 +8,7 @@ import type { Lexicon } from "./content/lexicon";
 import type { Annotation } from "./content/passage";
 import { addDetections, detectErrors, segmentsOf } from "./detection";
 import { phonemeOpportunities } from "./detector";
-import { InvalidSubmission, parseSubmissions, type AttemptSubmission } from "./records";
+import { InvalidSubmission, parseSubmissions, type Activity, type AttemptSubmission } from "./records";
 import {
   EXERCISE_LADDER,
   recordSession,
@@ -179,7 +179,7 @@ interface Counts {
   opportunities: number;
 }
 
-function itemCounts(catalogue: Catalogue, code: string, submissions: readonly AttemptSubmission[], lexicon?: Lexicon | undefined): Counts {
+export function itemCounts(catalogue: Catalogue, code: string, submissions: readonly AttemptSubmission[], lexicon?: Lexicon | undefined): Counts {
   const found = addDetections(
     submissions.map((s) => detectErrors(catalogue, s.attempt, {
       ...(lexicon ? { lexicon } : {}),
@@ -189,7 +189,7 @@ function itemCounts(catalogue: Catalogue, code: string, submissions: readonly At
   return found ?? { errors: 0, opportunities: 0 };
 }
 
-function supports({ errors, opportunities }: Counts, threshold: number): boolean {
+export function supports({ errors, opportunities }: Counts, threshold: number): boolean {
   return opportunities > 0 && (errors / opportunities) * 100 <= 100 - threshold;
 }
 
@@ -240,32 +240,33 @@ export function parseAssessment(body: unknown, catalogue: Catalogue): Assessment
   return { sessionId: idOf(o, "sessionId"), code: codeOf(o, catalogue), ...evidenceOf(o) };
 }
 
-function fields(body: unknown, known: readonly string[]): Record<string, unknown> {
+export function fields(body: unknown, known: readonly string[]): Record<string, unknown> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new InvalidSubmission("body", "must be an object");
   for (const key of Object.keys(body)) if (!known.includes(key)) throw new InvalidSubmission(`body.${key}`, "is not a known field");
   return body as Record<string, unknown>;
 }
 
-function idOf(o: Record<string, unknown>, key: string): string {
+export function idOf(o: Record<string, unknown>, key: string): string {
   const id = o[key];
   if (typeof id !== "string" || !SESSION_ID.test(id)) throw new InvalidSubmission(key, "must be 8–48 lowercase letters, digits or dashes");
   return id;
 }
 
-function codeOf({ code }: Record<string, unknown>, catalogue: Catalogue): string {
+export function codeOf({ code }: Record<string, unknown>, catalogue: Catalogue): string {
   if (typeof code !== "string" || !catalogue.items.some((i) => i.code === code)) throw new InvalidSubmission("code", "is not a catalogue code");
   return code;
 }
 
-function practiceAttempts(o: Record<string, unknown>): AttemptSubmission[] {
+/** The Attempts of a submission, all recorded as one activity. */
+export function practiceAttempts(o: Record<string, unknown>, activity: Activity = "targeted-practice"): AttemptSubmission[] {
   const attempts = parseSubmissions({ attempts: o.attempts });
   attempts.forEach((a, i) => {
-    if (a.activity !== "targeted-practice") throw new InvalidSubmission(`attempts[${i}].activity`, 'must be "targeted-practice"');
+    if (a.activity !== activity) throw new InvalidSubmission(`attempts[${i}].activity`, `must be "${activity}"`);
   });
   return attempts;
 }
 
-function evidenceOf(o: Record<string, unknown>): Pick<PracticeSubmission, "selfAssessment" | "claudeAgrees"> {
+export function evidenceOf(o: Record<string, unknown>): Pick<PracticeSubmission, "selfAssessment" | "claudeAgrees"> {
   const selfAssessment = o.selfAssessment ?? null;
   if (selfAssessment !== null && !(SELF_ASSESSMENTS as readonly unknown[]).includes(selfAssessment)) {
     throw new InvalidSubmission("selfAssessment", `must be one of ${SELF_ASSESSMENTS.join(", ")} or null`);

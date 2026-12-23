@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PracticeSubmission } from "@pronunciation-trainer/core";
-import { submitAssessment, submitCard, submitPractice } from "../src/practice/api";
+import { submitAssessment, submitCard, submitCheck, submitPractice } from "../src/practice/api";
 
 const API = "https://api.example.com/";
 const session: PracticeSubmission = { sessionId: "session-0001", code: "G3", attempts: [], selfAssessment: null, claudeAgrees: null };
@@ -43,5 +43,16 @@ describe("quick round requests", () => {
     expect(await submitCard(API, { cardId: "round-0001-1", code: "G3", rung: "minimal-pairs", attempts: [] }, fn)).toEqual({ kind: "ok", body: round });
     await submitAssessment(API, { sessionId: "round-0001", code: "G1", selfAssessment: "good", claudeAgrees: true }, fn);
     expect(calls.map((c) => c.url)).toEqual([`${API}practice/cards`, `${API}practice/assessment`]);
+  });
+});
+
+describe("submitCheck", () => {
+  it("sends a Target Check to its endpoint and reports one that is not due", async () => {
+    const { fn, calls } = fakeFetch(() => Response.json({ check: null, targets: [] }, { status: 201 }));
+    const check = { checkId: "check-0001", code: "G3", attempts: [], selfAssessment: null, claudeAgrees: null };
+    expect(await submitCheck(API, check, fn)).toEqual({ kind: "ok", body: { check: null, targets: [] } });
+    expect(calls[0]!.url).toBe(`${API}practice/checks`);
+    const gone = fakeFetch(() => Response.json({ error: "not_due" }, { status: 409 }));
+    expect(await submitCheck(API, check, gone.fn)).toEqual({ kind: "error", status: 409, error: "not_due" });
   });
 });

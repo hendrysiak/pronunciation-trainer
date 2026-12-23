@@ -70,10 +70,12 @@ function finished(): DiagnosisRecord {
 }
 
 describe("planDiagnosis", () => {
-  it("says every Word List word in the first diagnosis, a few words per recording", () => {
+  const measured = wordList.words.filter((w) => !w.reviewOnly);
+
+  it("says every Word List word that is not only for reviews in the first diagnosis, a few words per recording", () => {
     expect(plan.passageVersion).toBe(passage.version);
     expect(plan.chunkCount).toBe(passage.chunks.length);
-    expect(plan.wordGroups.flat()).toEqual(wordList.words.map((w) => w.word));
+    expect(plan.wordGroups.flat()).toEqual(measured.map((w) => w.word));
     expect(plan.wordGroups.every((g) => g.length <= WORDS_PER_RECORDING)).toBe(true);
     expect(plan.topic).toEqual(topics.topics[0]);
   });
@@ -82,9 +84,9 @@ describe("planDiagnosis", () => {
     const code = wordList.words[0]!.codes[0]!;
     const targets: Targets = { ...noTargets(), active: [{ code, rung: "minimal-pairs", since: START.toISOString(), demoted: false, sessions: [], practised: 0 }] };
     const later = planDiagnosis({ passage, fresh: null, wordList, topics, targets, completed: 1, keepRecording: null });
-    const expected = wordList.words.filter((w) => w.codes.includes(code)).map((w) => w.word);
+    const expected = measured.filter((w) => w.codes.includes(code)).map((w) => w.word);
     expect(later.wordGroups.flat()).toEqual(expected);
-    expect(expected.length).toBeLessThan(wordList.words.length);
+    expect(expected.length).toBeLessThan(measured.length);
     expect(later.topic).toEqual(topics.topics[1]);
   });
 });

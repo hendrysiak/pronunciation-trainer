@@ -69,11 +69,17 @@ export function noiseBand(first: ItemCounts, second: ItemCounts): NoiseBand | nu
   if (a === null || b === null) return null;
   const opportunities = first.opportunities + second.opportunities;
   const errors = Math.min(opportunities, first.errors + second.errors);
+  return { rate: errors / opportunities, noise: Math.max(Math.abs(a - b), chanceNoise(first, second)) };
+}
+
+/** How far two error rates can be apart by chance: one standard error of the difference, and at least one error in the smaller count. */
+export function chanceNoise(first: ItemCounts, second: ItemCounts): number {
+  const opportunities = first.opportunities + second.opportunities;
+  const errors = Math.min(opportunities, first.errors + second.errors);
   // Smoothed, so no errors at all does not mean no noise at all.
   const p = (errors + 1) / (opportunities + 2);
   const chance = Math.sqrt(p * (1 - p) * (1 / first.opportunities + 1 / second.opportunities));
-  const oneError = 1 / Math.min(first.opportunities, second.opportunities);
-  return { rate: errors / opportunities, noise: Math.max(Math.abs(a - b), chance, oneError) };
+  return Math.max(chance, 1 / Math.min(first.opportunities, second.opportunities));
 }
 
 /** A later result against the Baseline; null without a band or with too few opportunities. */
@@ -216,6 +222,7 @@ export function nextDiagnosis(diagnoses: readonly DiagnosisSummary[], passageVer
   return { kind, dueOn, due: today >= dueOn, newPassage: false };
 }
 
-function addDays(day: string, days: number): string {
+/** The UTC day `days` after `day`, both `YYYY-MM-DD`. */
+export function addDays(day: string, days: number): string {
   return dayOf(new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000));
 }

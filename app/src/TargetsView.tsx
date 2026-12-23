@@ -1,9 +1,16 @@
-import { SESSION_CARDS, type TargetView } from "@pronunciation-trainer/core";
-import { strings } from "./strings";
+import { SESSION_CARDS, type ParkedTargets, type ParkedView, type TargetView } from "@pronunciation-trainer/core";
+import type { ComponentChildren } from "preact";
+import { day, strings } from "./strings";
 
-/** The active Targets: each one's rung on the Exercise Ladder and its last score against the threshold. */
-export function TargetsView({ targets, practise }: { targets: TargetView[]; practise: ((target: TargetView) => void) | null }) {
+/**
+ * The active Targets, each with its rung on the Exercise Ladder and its last
+ * score against the threshold, then the ones that left the ladder and when
+ * they are checked.
+ */
+export function TargetsView({ targets, parked, practise }: { targets: TargetView[]; parked: ParkedTargets; practise: ((target: TargetView) => void) | null }) {
   const t = strings.targets;
+  const { waiting, consolidating, mastered, due } = parked;
+  const dueNow = (code: string) => due.find((d) => d.code === code);
   return (
     <section class="card targets">
       <h2>{t.title}</h2>
@@ -30,7 +37,45 @@ export function TargetsView({ targets, practise }: { targets: TargetView[]; prac
           ))}
         </ol>
       )}
+      <Parked title={t.waitingTitle} intro={t.waitingIntro} list={waiting} detail={() => null} />
+      <Parked
+        title={t.consolidatingTitle}
+        intro={t.consolidatingIntro}
+        list={consolidating}
+        detail={({ code, checksPassed, checkCount, nextCheckOn }) => {
+          const check = dueNow(code);
+          return `${t.checksPassed(checksPassed, checkCount)} · ${check ? (check.early ? t.checkEarly : t.checkDue) : t.nextCheck(day(nextCheckOn))}`;
+        }}
+      />
+      <Parked
+        title={t.masteredTitle}
+        intro={t.masteredIntro}
+        list={mastered}
+        detail={({ code, checkedOn }) => `${t.lastCheck(day(checkedOn))}${dueNow(code) ? ` · ${t.checkDue}` : ""}`}
+      />
     </section>
+  );
+}
+
+/** Targets in one state outside the active ones; nothing when there are none. */
+function Parked<T extends ParkedView>(props: { title: string; intro: string; list: T[]; detail: (target: T) => ComponentChildren }) {
+  const { title, intro, list, detail } = props;
+  if (list.length === 0) return null;
+  return (
+    <>
+      <h3>{title}</h3>
+      <p class="muted small">{intro}</p>
+      <ul class="entries">
+        {list.map((target) => (
+          <li key={target.code} class="entry target">
+            <p class="entry-title">
+              {target.measure === "indicative" && <span class="badge">{strings.indicativeBadge}</span>} <strong>{target.title}</strong>
+            </p>
+            <p class="small">{detail(target)}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

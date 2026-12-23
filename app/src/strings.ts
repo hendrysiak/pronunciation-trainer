@@ -36,7 +36,7 @@ export const strings = {
   },
 
   // Navigation
-  nav: { profile: "Error Profile", targets: "Targets", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
+  nav: { profile: "Error Profile", targets: "Targets", words: "Words", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Settings screen
@@ -228,7 +228,49 @@ export const strings = {
     roundCards: (cards: number, needed: number) => `Quick rounds: ${cards} of ${needed} cards towards a session.`,
     inARow: (n: number) => (n === 1 ? "1 passed session: one more in a row moves it up." : ""),
     practise: "Practise",
+    waitingTitle: "Waiting to come back",
+    waitingIntro: "These did not pass a check. They come back at reading aloud as soon as there is a free place, before anything new.",
+    consolidatingTitle: "Consolidating",
+    consolidatingIntro: "These finished all the steps. Start checks them after 1, 2, 4 and 8 weeks: below the threshold, they come back to practice.",
+    checksPassed: (passed: number, count: number) => `${passed} of ${count} checks passed`,
+    nextCheck: (date: string) => `next check on ${date}`,
+    checkDue: "check due: Start will bring it soon",
+    checkEarly: "check due early: the error is back in your natural speech",
+    masteredTitle: "Mastered",
+    masteredIntro: "These passed the check after 8 weeks. Start still checks one of them every week.",
+    lastCheck: (date: string) => `last check on ${date}`,
     indicativeRule: "Azure cannot measure this one well. It moves up after two sessions in a row that you rate as good, with Claude's comment and Azure's hints agreeing.",
+  },
+
+  // Word List screen
+  words: {
+    title: "Word List",
+    intro: "Words Polish speakers often mispronounce, and your own. Each one comes back just before you would forget it: the better it goes, the longer the break.",
+    loading: "Loading your words…",
+    loadFailed: "Your words could not be loaded. Your sign-in may have expired.",
+    stats: ({ total, due, isNew, mastered }: { total: number; due: number; isNew: number; mastered: number }) =>
+      `${total} words · ${due} due${isNew > 0 ? ` (${isNew} new)` : ""} · ${mastered} mastered`,
+    review: (due: number) => (due === 0 ? "No words due" : "Review due words"),
+    addTitle: "Add a word",
+    word: "Word or short phrase",
+    tag: "Tag",
+    tags: { it: "IT", everyday: "Everyday" },
+    add: "Add",
+    added: (word: string) => `“${word}” is on your list.`,
+    remove: "Remove",
+    removeLabel: (word: string) => `Remove “${word}”`,
+    isNew: "new",
+    dueNow: "due now",
+    dueOn: (date: string) => `next on ${date}`,
+    mastered: "mastered",
+    failure: {
+      invalid_word: "Use one to four English words: letters, hyphens and apostrophes only.",
+      list_full: "Your list is full. Remove a word first.",
+      daily_limit: "Today's limit for changes to the list is reached.",
+      "signed-out": "Your sign-in has expired. Sign in again, then retry.",
+      unreachable: "The trainer's server did not answer. Nothing may have changed: try again.",
+      server: (status: number) => `The list could not be changed (error ${status}). Try again.`,
+    },
   },
 
   // Claude's tip on a recording, and the word in real recordings
@@ -298,9 +340,28 @@ export const strings = {
       "signed-out": "Your sign-in has expired. Sign in again; this session is kept until you leave.",
       unreachable: "The server cannot be reached. Check your connection and try again.",
       not_active: "This item is no longer an active Target.",
+      not_due: "This check is already done, perhaps on another device.",
       daily_limit: "Today's limit for practice sessions is reached.",
       server: (status: number) => `The session could not be saved (error ${status}). Try again.`,
     },
+  },
+
+  // Target Checks
+  check: {
+    title: (name: string) => `Check: ${name}`,
+    intro: { consolidating: "You finished this one. Three cards to see if it holds.", mastered: "You mastered this one. Three cards to see if it still holds.", active: "You had a few days off. A short check before you go on." },
+    early: "It comes early, because the error is back in your natural speech.",
+    finish: "Finish check",
+    score: (score: number) => `Check score: ${score}`,
+    kept: "It holds. The next check comes later.",
+    keptMastered: "It holds.",
+    mastered: "It holds after 8 weeks: this one is mastered. Well done!",
+    consolidating: "It slipped a little. The next check is in a week.",
+    active: "It slipped, so it comes back to practice, starting with reading aloud.",
+    keptActive: "It holds. Go on from where you were.",
+    movedBack: (rung: string) => `It slipped a little during the break, so it goes back to ${rung}.`,
+    sameRung: "It slipped a little during the break. Practise it on the same step.",
+    unclear: "This check gave no clear result, so nothing changes. It will come again.",
   },
 
   // 'Start' and the daily plan
@@ -313,7 +374,11 @@ export const strings = {
     short: (minutes: number) => `I have ${minutes} min`,
     minutes: (n: number) => `${n} min`,
     steps: { "warm-up": "Warm-up", conversation: "Conversation" },
-    cards: (n: number) => (n === 1 ? "1 quick card" : `${n} quick cards`),
+    check: "Check: does it still hold?",
+    returnCheck: "Check after your break",
+    checkResults: { passed: "It holds", failed: "It slipped", unclear: "No clear result" },
+    cards: (n: number, words: number) =>
+      `${n === 1 ? "1 quick card" : `${n} quick cards`}${words === 0 ? "" : words === n ? " from your Word List" : `, ${words} from your Word List`}`,
     noTargets: "Your Targets join the plan after your first Pronunciation Diagnosis.",
     otherScenario: "Another situation",
     go: "Let's go",
@@ -330,8 +395,10 @@ export const strings = {
     changes: {
       none: "Not practised in this session.",
       "moved-up": "Moved up a step. Well done!",
+      "moved-down": "Back one step after your break.",
       finished: "Finished the ladder and moved to consolidation. Well done!",
       started: "New: it took a free place.",
+      returned: "Back to practice after its check.",
     },
     close: "Close",
   },
@@ -341,6 +408,8 @@ export const strings = {
     title: "Quick round",
     cardBody: "Cards for your Targets and words from the Word List, one tap each. Stop whenever you like: every card counts.",
     start: "Start a round",
+    wordsTitle: "Word review",
+    noneDue: "No more words are due.",
     left: (done: number, left: number) => `${done} done · ${left} to go`,
     speak: "Speak",
     words: "Word List",

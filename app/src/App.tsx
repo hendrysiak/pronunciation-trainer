@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage, GrammarTargetView, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
+import type { Activity, AzureUsage, GrammarTargetView, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextRequest, TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ClaudeSpendView } from "./ClaudeSpendView";
@@ -32,6 +32,8 @@ import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
 import { Practice } from "./practice/Practice";
 import { Round } from "./practice/Round";
+import { useWords } from "./words/use-words";
+import { WordsView } from "./words/WordsView";
 import { browserModelVoice } from "./practice/model-voice";
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
@@ -116,7 +118,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "plan" | "targets" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTarget, setGrammarTarget] = useState<GrammarTargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
@@ -131,6 +133,7 @@ function SignedIn(props: {
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
+  const words = useWords(apiUrl, load);
 
   // GET /state feeds the profile, the Targets and the diagnosis card.
   useEffect(() => {
@@ -164,6 +167,11 @@ function SignedIn(props: {
     return counted(await saveAttempts(apiUrl, batch));
   }
 
+  function reviewed(next: LearnerWords, azureUsage: AzureUsage | null) {
+    words.set(next);
+    if (azureUsage) setUsage(azureUsage);
+  }
+
   /** Shows the new Azure usage that comes with a saved recording. */
   function counted(result: SaveResult): SaveResult {
     if (result.kind === "saved" && result.azureUsage) setUsage(result.azureUsage);
@@ -177,7 +185,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && (
+        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -189,6 +197,9 @@ function SignedIn(props: {
         <DailyPlan
           targets={learner.targets}
           active={learner.active}
+          checks={learner.parked.forStart}
+          words={words}
+          onReview={reviewed}
           range={range}
           apiUrl={apiUrl}
           signIn={signIn}
@@ -215,16 +226,19 @@ function SignedIn(props: {
             reload();
           }}
         />
-      ) : screen === "round" && scorer ? (
+      ) : (screen === "round" || screen === "word-round") && scorer ? (
         <Round
+          key={screen}
+          onlyWords={screen === "word-round"}
+          words={words.words}
+          onReview={reviewed}
           targets={learner !== "loading" && learner.kind === "loaded" ? learner.targets : []}
           apiUrl={apiUrl}
           signIn={signIn}
           scorer={scorer}
           voice={voice}
-          save={saveBatch}
           onDone={() => {
-            setScreen("targets");
+            setScreen(screen === "word-round" ? "words" : "targets");
             reload();
           }}
         />
@@ -272,7 +286,7 @@ function SignedIn(props: {
             <h2>{strings.plan.cardTitle}</h2>
             <p class="muted small">{strings.plan.cardBody}</p>
             <div class="actions">
-              <button type="button" class="primary" disabled={learner === "loading" || learner.kind !== "loaded" || !scorer} onClick={() => setScreen("plan")}>
+              <button type="button" class="primary" disabled={learner === "loading" || learner.kind !== "loaded" || words.status === "loading" || !scorer} onClick={() => setScreen("plan")}>
                 {strings.plan.start}
               </button>
             </div>
@@ -282,18 +296,18 @@ function SignedIn(props: {
             <h2>{strings.round.title}</h2>
             <p class="muted small">{strings.round.cardBody}</p>
             <div class="actions">
-              <button type="button" class="primary" disabled={learner === "loading" || !scorer} onClick={() => setScreen("round")}>{strings.round.start}</button>
+              <button type="button" class="primary" disabled={learner === "loading" || words.status === "loading" || !scorer} onClick={() => setScreen("round")}>{strings.round.start}</button>
             </div>
           </section>
           <nav class="tabs" aria-label={strings.navLabel}>
-            {(["profile", "targets", "grammar", "talk", "reading", "test"] as const).map((s) => (
+            {(["profile", "targets", "words", "grammar", "talk", "reading", "test"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-current={screen === s ? "page" : undefined}
                 onClick={() => {
                   // The state may have changed since (practice, Reading Room): read it again.
-                  if (s === "profile" || s === "targets") reload();
+                  if (s === "profile" || s === "targets" || s === "words") reload();
                   if (s === "grammar") void grammar.flush();
                   setScreen(s);
                 }}
@@ -307,6 +321,7 @@ function SignedIn(props: {
             (learner !== "loading" && learner.kind === "loaded" ? (
               <TargetsView
                 targets={learner.targets}
+                parked={learner.parked}
                 practise={
                   scorer
                     ? (target) => {
@@ -319,6 +334,9 @@ function SignedIn(props: {
             ) : (
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}
+          {screen === "words" && (
+            <WordsView apiUrl={apiUrl} state={words} signIn={signIn} reload={reload} review={scorer && learner !== "loading" ? () => setScreen("word-round") : null} />
+          )}
           {screen === "grammar" && (
             <GrammarView
               apiUrl={apiUrl}

@@ -5,7 +5,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | File | What it is |
 | --- | --- |
 | `error-catalogue.v1.json` | Error Catalogue v1: the 20 items of research note 11 in priority order, each with a detector |
-| `word-list.v1.json` | Word List v1: the 52 starter words (24 IT, 28 everyday) |
+| `word-list.v1.json` | Word List v1: 140 words: the 52 starter words (24 IT, 28 everyday), and 88 more everyday words marked `reviewOnly` |
 | `lexicon/lexicon.v1.json` | Pronunciation lexicon: the CMU Pronouncing Dictionary in Azure en-US IPA, plus reviewed additions. Generated, do not edit by hand |
 | `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
 | `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
@@ -22,7 +22,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 
 Every file carries a `version`; the filename carries it too. A change that alters what is measured (an item's detector, a word's IPA) is a new version, because it changes what results mean. The Word List names the `catalogueVersion` it was written for, and loading fails if the two do not match.
 
-Catalogue items and Word List words name their sources as numbers into the file's `references`, which repeat the source list of `docs/research/11-error-catalogue-and-word-list.md`. A Word List word with `"basis": "own-selection"` has no study behind it: it is a hypothesis for the diagnosis to confirm.
+Catalogue items and Word List words name their sources as numbers into the file's `references`, which repeat the source list of `docs/research/11-error-catalogue-and-word-list.md`. A Word List word with `"basis": "own-selection"` has no study behind it: it is a hypothesis for the diagnosis to confirm. A word with `"reviewOnly": true` comes up in reviews but is never said in a diagnosis, so adding one does not make diagnoses longer or change what they measure, and needs no new version.
 
 ## Notation
 

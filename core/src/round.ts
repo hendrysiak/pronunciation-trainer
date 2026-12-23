@@ -3,9 +3,9 @@
 // towards promotion is in practice.ts (recordCard).
 import type { Catalogue } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
-import type { WordList } from "./content/word-list";
 import { practiceCards, type PracticeCard } from "./practice";
 import { DEFAULT_THRESHOLD, type Rung, type TargetView } from "./targets";
+import type { ListedWord } from "./word-reviews";
 
 /** Different cards in one round; weak ones add to it when they come back. */
 export const ROUND_CARDS = 12;
@@ -25,31 +25,40 @@ export interface RoundCard {
 }
 
 /**
- * The cards of a new round, in random order within each source: every active
- * Target with cards on its rung (free response has none: it is not a card) and
- * the Word List take turns, until there are `count` or nothing is left.
+ * The cards of a new round. Every active Target with cards on its rung (free
+ * response has none: it is not a card), in random order, and the words, in the
+ * order given, take turns until there are `count` or nothing is left. With
+ * `wordsFirst`, that many words come before the Targets' cards, and other words
+ * only when those run out.
  */
 export function buildRound(input: {
   catalogue: Catalogue;
   sets: ExerciseSets;
-  wordList: WordList;
+  /** As `wordQueue` orders them. */
+  words: readonly ListedWord[];
+  wordsFirst?: number;
   targets: readonly Pick<TargetView, "code" | "rung">[];
   /** From 0 up to 1, like Math.random. */
   random: () => number;
   count?: number;
 }): RoundCard[] {
-  const { catalogue, sets, wordList, targets, random, count = ROUND_CARDS } = input;
-  const sources = [
-    ...targets.map(({ code, rung }) =>
-      practiceCards(catalogue, sets, code, rung).map((card): RoundCard => ({ card, target: { code, rung }, returns: 0 })),
-    ),
-    wordList.words.map(({ word, ipa }): RoundCard => ({ card: { kind: "phrase", text: word, ipa }, target: null, returns: 0 })),
-  ].map((cards) => shuffled(cards, random));
-  const round: RoundCard[] = [];
-  for (let i = 0; round.length < count && sources.some((s) => i < s.length); i++) {
-    round.push(...sources.flatMap((s) => s.slice(i, i + 1)));
-  }
-  return round.slice(0, count);
+  const { catalogue, sets, words, wordsFirst, targets, random, count = ROUND_CARDS } = input;
+  const wordCards = words.map(({ word, ipa }): RoundCard => ({
+    card: { kind: "phrase", text: word, ...(ipa === undefined ? {} : { ipa }) },
+    target: null,
+    returns: 0,
+  }));
+  const targetCards = targets.map(({ code, rung }) =>
+    shuffled(practiceCards(catalogue, sets, code, rung).map((card): RoundCard => ({ card, target: { code, rung }, returns: 0 })), random),
+  );
+  if (wordsFirst === undefined) return inTurns([...targetCards, wordCards]).slice(0, count);
+  return [...wordCards.slice(0, wordsFirst), ...inTurns(targetCards), ...wordCards.slice(wordsFirst)].slice(0, count);
+}
+
+/** The first of each list, then the second of each, and so on. */
+function inTurns<T>(lists: readonly (readonly T[])[]): T[] {
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  return Array.from({ length: longest }, (_, i) => lists.flatMap((l) => l.slice(i, i + 1))).flat();
 }
 
 /**

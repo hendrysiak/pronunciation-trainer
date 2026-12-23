@@ -78,6 +78,24 @@ import {
   recordSession,
   scoreSession,
   thresholdFor,
+  dueChecks,
+  parkedTargets,
+  parseCheckSubmission,
+  recordTargetCheck,
+  scoreCheck,
+  addWord,
+  lexiconIpa,
+  parseNewWord,
+  parseWordRemoval,
+  parseWordReview,
+  removeWord,
+  reviewWord,
+  wordScore,
+  type LearnerWords,
+  type WordReviewResponse,
+  type WordsResponse,
+  type CheckResponse,
+  type TargetCheck,
   type PracticeResponse,
   type RoundOutcome,
   type RoundResponse,
@@ -501,6 +519,73 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         return roundResponse(deps, data, now(deps), (targets, context) => assessRound(targets, assessment, context));
       }),
   },
+  "/practice/checks": {
+    // One finished Target Check: it moves a Consolidating or Mastered Target. Only a check that is due
+    // counts, so the same one done on two devices does not count twice.
+    POST: (req, { deps }) =>
+      withData(deps, "target check not stored", async (data) => {
+        const submission = await readPractice(req, deps, parseCheckSubmission);
+        if (submission instanceof Response) return submission;
+        const { checkId, code, attempts } = submission;
+        const at = now(deps);
+        const answer = (check: TargetCheck | null, { targets, settings }: LearnerState, status: number) =>
+          json({ check, targets: targetViews(deps.catalogue, targets, settings) } satisfies CheckResponse, status);
+
+        const state = await data.readState();
+        // Sent again after a lost answer.
+        const counted = state.targets.checks.find((c) => c.id === checkId);
+        if (counted) return answer(counted, state, 200);
+        if (!dueChecks(state, deps.catalogue, at).some((d) => d.code === code)) return json({ error: "not_due" }, 409);
+
+        // The Attempts first, with ids from the check, so a resent check stores them once.
+        await data.appendAttempts(
+          attempts.map((s, i) => toRecord(s, { id: `${checkId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code })),
+        );
+        const result = scoreCheck(deps.catalogue, submission, { threshold: thresholdFor(state.settings, code), lexicon: deps.content.lexicon });
+        if (!result) return answer(null, state, 201);
+        let check: TargetCheck | null = null;
+        const next = await data.updateState((s) => {
+          check = s.targets.checks.find((c) => c.id === checkId) ?? null;
+          // Another device may have done this check meanwhile; then this one changes nothing.
+          const due = check ? undefined : dueChecks(s, deps.catalogue, at).find((d) => d.code === code);
+          if (!due) return s;
+          const recorded = recordTargetCheck(s.targets, due, { id: checkId, ...result }, at);
+          check = recorded.check;
+          return { ...s, targets: recorded.targets };
+        });
+        return check ? answer(check, next, 201) : json({ error: "not_due" }, 409);
+      }),
+  },
+  "/words": {
+    // The Learner's changes to the Word List and its reviews. The built-in words are in the app, which
+    // also works out what is due.
+    GET: (_req, { deps }) => withData(deps, "words not read", async (data) => json({ words: await data.readWords() } satisfies WordsResponse)),
+    // Adds a word, or brings back a removed one.
+    POST: (req, { deps }) =>
+      changeWords(req, deps, parseNewWord, (words, word) => {
+        const ipa = lexiconIpa(word.word, deps.content.lexicon);
+        return addWord(words, deps.content.wordList, { ...word, ...(ipa === undefined ? {} : { ipa }) }, now(deps));
+      }),
+  },
+  "/words/remove": {
+    POST: (req, { deps }) => changeWords(req, deps, parseWordRemoval, (words, word) => removeWord(words, deps.content.wordList, word)),
+  },
+  "/words/reviews": {
+    // One scored Word List card: its Attempt is stored and FSRS sets when the word comes back.
+    POST: (req, { deps }) =>
+      withData(deps, "word review not stored", async (data) => {
+        const review = await readPractice(req, deps, parseWordReview, "invalid_review");
+        if (review instanceof Response) return review;
+        const { reviewId: id, word, attempts } = review;
+        const at = now(deps);
+        // The Attempts first, with ids from the review, so a resent review stores them once.
+        const { state } = await data.appendAttempts(
+          attempts.map((s, i) => toRecord(s, { id: `${id}-${i}`, learnerId: deps.config.learnerId, createdAt: at })),
+        );
+        const words = await data.updateWords((w) => reviewWord(w, deps.content.wordList, { id, word, score: wordScore(review) }, at));
+        return json({ words, azureUsage: state && azureUsage(state, at) } satisfies WordReviewResponse, 201);
+      }),
+  },
   "/feedback": {
     // A Polish tip on one recording, or a comment on a finished session with a verdict for the
     // indicative promotion rule. The tip is kept in the data repo with its prompt version.
@@ -916,15 +1001,29 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
 };
 
 /** The body of a practice request, read with its parser; a Response when it is refused. */
-async function readPractice<T extends object>(req: Request, deps: Deps, parse: (body: unknown, catalogue: Catalogue) => T): Promise<T | Response> {
+async function readPractice<T extends object | string>(req: Request, deps: Deps, parse: (body: unknown, catalogue: Catalogue) => T, invalid = "invalid_session"): Promise<T | Response> {
   const body = await readJson(req);
   if ("error" in body) return json({ error: body.error }, body.status);
   try {
     return parse(body.value, deps.catalogue);
   } catch (error) {
-    if (error instanceof InvalidSubmission) return json({ error: "invalid_session", details: error.message }, 400);
+    if (error instanceof InvalidSubmission) return json({ error: invalid, details: error.message }, 400);
     throw error;
   }
+}
+
+/** Adds or removes a word, and answers with the changed list. */
+function changeWords<T extends object | string>(req: Request, deps: Deps, parse: (body: unknown) => T, change: (words: LearnerWords, value: T) => LearnerWords): Promise<Response> {
+  return withData(deps, "word list not changed", async (data) => {
+    const value = await readPractice(req, deps, parse, "invalid_word");
+    if (value instanceof Response) return value;
+    try {
+      return json({ words: await data.updateWords((words) => change(words, value)) } satisfies WordsResponse, 201);
+    } catch (error) {
+      if (error instanceof InvalidSubmission) return json({ error: "list_full", details: error.message }, 409);
+      throw error;
+    }
+  });
 }
 
 /** Changes the stored Targets with a round card or its assessment, and answers with where they stand. */
@@ -952,6 +1051,7 @@ function stateBody(state: LearnerState, deps: Deps): StateResponse {
     azureUsage: azureUsage(state, at),
     errorProfile: errorProfile(deps.catalogue, state, at),
     targets: targetViews(deps.catalogue, state.targets, state.settings),
+    parkedTargets: parkedTargets(state, deps.catalogue, at),
     openDiagnosis: [...state.diagnoses].reverse().find((d) => isResumable(d, at) && d.passageVersion === passageVersion) ?? null,
     nextDiagnosis: nextDiagnosis(state.diagnoses, passageVersion, at),
     trend: diagnosisTrend(deps.catalogue, state.diagnoses),
