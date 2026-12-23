@@ -658,3 +658,4 @@ export {
   type ClaudeTokens,
   type PurposeSpend,
 } from "./claude-spend";
+export { PAUSE_SECONDS, speechPace, spokenWords, type Pace, type SpokenWord } from "./speech-pace";
