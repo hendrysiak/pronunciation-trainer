@@ -111,9 +111,9 @@ describe("Word List v1", () => {
     expect(measured.filter((w) => w.tag === "everyday")).toHaveLength(28);
   });
 
-  it("has 65 more everyday words, only for reviews", () => {
+  it("has 88 more everyday words, only for reviews", () => {
     const added = wordList.words.filter((w) => w.reviewOnly);
-    expect(added).toHaveLength(65);
+    expect(added).toHaveLength(88);
     expect(added.every((w) => w.tag === "everyday")).toBe(true);
   });
 

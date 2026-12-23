@@ -270,22 +270,27 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 | receipt | /rɪˈsit/ | [reˈsipt] | spelling (silent letter) |
 | Wednesday | /ˈwɛnzdeɪ/ | [ˈwednezdej] | spelling, G9 |
 
-### Everyday, added 2026-12-23 (65, only for reviews)
+### Everyday, added 2026-12-23 (88, only for reviews)
 
-Łukasz asked for more words outside IT. All are own selection using the same mechanisms, with no study cited for them, and the typical errors are expected ones. IPA comes from the lexicon. They are not said in diagnoses, so the diagnosis stays as long as it was and its results stay comparable.
+Łukasz asked for more words outside IT. 33 come from two studies, checked in the full texts:
 
-| Word | GA IPA | Typical error | Code |
+- [24]: the rest of the 50 test words that are not names and are useful on their own. The typical errors are the article's (*mountain* is there as *mountains*). Left out: *separate*, because a card with one word cannot show whether the adjective or the verb is meant.
+- [27]: Polish English-studies students read *old* correctly in 6% of cases, *comb* 9%, *southern* 23%, *above* 29%, *dough* and *accurate* 34%, *abroad*, *knowledge* and *pronounce* 38%, *thousand* 42%, *world* 53%; 20% recognised the correct *pint*. The article does not transcribe most of these errors, so the ones below are expected errors.
+
+The other 55, without a number, are own selection using the same mechanisms, with expected errors. IPA comes from the lexicon. None of them is said in diagnoses, so the diagnosis stays as long as it was and its results stay comparable.
+
+| Word | GA IPA | Typical error | Code / source |
 |---|---|---|---|
-| comb | /koʊm/ | [komp] | G6/spelling |
+| comb | /koʊm/ | [komp] | G6/spelling [27] |
 | clothes | /kloʊðz/ | [ˈklowdzis] | G6/G11/spelling |
 | recipe | /ˈrɛsəpi/ | [reˈsajp] | spelling |
 | doubt | /daʊt/ | [dawpt] | spelling |
 | debt | /dɛt/ | [dept] | spelling |
-| pint | /paɪnt/ | [pint] | spelling |
-| thousand | /ˈθaʊzənd/ | [ˈtawzent] | G2/G10/G11 |
-| southern | /ˈsʌðɚn/ | [ˈsawtern] | G5/G7/G11/spelling |
-| world | /wɝld/ | [world] | G5 |
-| knowledge | /ˈnɑlɪdʒ/ | [ˈnowletʃ] | G2/spelling |
+| pint | /paɪnt/ | [pint] | spelling [27] |
+| thousand | /ˈθaʊzənd/ | [ˈtawzent] | G2/G10/G11 [27] |
+| southern | /ˈsʌðɚn/ | [ˈsawtern] | G5/G7/G11/spelling [27] |
+| world | /wɝld/ | [world] | G5 [27] |
+| knowledge | /ˈnɑlɪdʒ/ | [ˈnowletʃ] | G2/spelling [27] |
 | half | /hæf/ | [half] | G4/spelling |
 | salmon | /ˈsæmən/ | [ˈsalmon] | G4/G10/spelling |
 | island | /ˈaɪlənd/ | [ˈisland] | spelling |
@@ -307,7 +312,7 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 | necessary | /ˈnɛsəˌsɛri/ | [neseˈsari] | A1 |
 | village | /ˈvɪlɪdʒ/ | [ˈvilejtʃ] | G2/spelling |
 | average | /ˈævɚɪdʒ/ | [ˈaverejtʃ] | G2/G4/spelling |
-| mountain | /ˈmaʊntən/ | [ˈmawntejn] | G10/spelling |
+| mountain | /ˈmaʊntən/ | [mowtajn] | G10/spelling [24] |
 | certain | /ˈsɝtən/ | [ˈsertejn] | G5/G10/spelling |
 | famous | /ˈfeɪməs/ | [ˈfejmows] | G10 |
 | chocolate | /ˈtʃɔklət/ | [tʃokoˈlejt] | A1/G10/spelling |
@@ -319,15 +324,14 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 | theater | /ˈθiətɚ/ | [teˈater] | A1/G5/G11/spelling |
 | vehicle | /ˈvihɪkəl/ | [veˈxikl] | A1/spelling |
 | psychology | /saɪˈkɑlədʒi/ | [psixoˈlogi] | A1/spelling |
-| opposite | /ˈɑpəzət/ | [ˈopozajt] | G10/spelling |
+| opposite | /ˈɑpəzət/ | [ˈopozajt] | G10/spelling [24] |
 | engine | /ˈɛndʒən/ | [ˈendʒajn] | spelling |
 | promise | /ˈprɑməs/ | [ˈpromajs] | spelling |
 | purchase | /ˈpɝtʃəs/ | [ˈpurtʃejs] | G5/G10/spelling |
-| danger | /ˈdeɪndʒɚ/ | [ˈdandʒer] | G5/spelling |
 | aisle | /aɪl/ | [ejsl] | spelling |
 | sword | /sɔrd/ | [sword] | spelling |
 | listen | /ˈlɪsən/ | [ˈlisten] | G10/spelling |
-| castle | /ˈkæsəl/ | [ˈkastel] | G4/G10/spelling |
+| castle | /ˈkæsəl/ | [ˈkastel] | G4/G10/spelling [24] |
 | iron | /ˈaɪɚn/ | [ˈajron] | G5/spelling |
 | daughter | /ˈdɔtɚ/ | [ˈdawter] | G5/G6/spelling |
 | laugh | /læf/ | [lawf] | G4/spelling |
@@ -341,6 +345,30 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 | calm | /kɑm/ | [kalm] | spelling |
 | allergy | /ˈælɚdʒi/ | [aˈlerdʒi] | A1/G4/G5 |
 | photographer | /fəˈtɑgrəfɚ/ | [fotoˈgrafer] | A1/G5/G10 |
+| dead | /dɛd/ | [dit] | G2/spelling [24] |
+| soup | /sup/ | [sowp] | spelling [24] |
+| their | /ðɛr/ | [dej] | G11/spelling [24] |
+| examine | /ɪgˈzæmɪn/ | [ˈegzemajn] | A1/G4/spelling [24] |
+| meadow | /ˈmɛdoʊ/ | [ˈmidow] | spelling [24] |
+| capable | /ˈkeɪpəbəl/ | [keˈpejbl] | A1/G10/spelling [24] |
+| preface | /ˈprɛfəs/ | [preˈfejs] | A1/G10/spelling [24] |
+| author | /ˈɔθɚ/ | [ˈawtor] | G5/G6/G11/spelling [24] |
+| butcher | /ˈbʊtʃɚ/ | [ˈbatʃer] | G5/spelling [24] |
+| lawyer | /ˈlɔjɚ/ | [ˈlajer] | G5/G6/spelling [24] |
+| favorite | /ˈfeɪvɚɪt/ | [ˈfeverit] | G10/spelling [24] |
+| damaged | /ˈdæmədʒd/ | [deˈmejtʃt] | A1/G2/G4/spelling [24] |
+| dangerous | /ˈdeɪndʒɚəs/ | [ˈdendʒerows] | G5/G10/spelling [24] |
+| wolf | /wʊlf/ | [wolf] | spelling [24] |
+| occur | /əˈkɝ/ | [oˈkjur] | G5/G10/spelling [24] |
+| instead | /ɪnˈstɛd/ | [inˈstit] | G2/spelling [24] |
+| journey | /ˈdʒɝni/ | [ˈdʒurnej] | G5/spelling [24] |
+| radar | /ˈreɪdɑr/ | [ˈradar] | spelling [24] |
+| old | /oʊld/ | [old] | G6 [27] |
+| above | /əˈbʌv/ | [eˈbow] | G7/spelling [27] |
+| abroad | /əˈbrɔd/ | [eˈbrowt] | G2/G6/spelling [27] |
+| accurate | /ˈækjɚət/ | [ˈakjurejt] | G4/G10/spelling [27] |
+| dough | /doʊ/ | [dof] | G6/spelling [27] |
+| pronounce | /prəˈnaʊns/ | [proˈnons] | G10/spelling [27] |
 
 ## Open questions (to check at build time)
 
@@ -378,3 +406,4 @@ Sources: [24] = Szpyra-Kozłowska and Stasiak's list of 50 words (with the erron
 24. https://czasopisma.uni.lodz.pl/research/article/download/8288/8195/21374 (Szpyra-Kozłowska and Stasiak 2010, "From focus on sounds to focus on words")
 25. https://hrcak.srce.hr/file/244993 (S; Josipović Smojver, review of Szpyra-Kozłowska *Pronunciation in EFL Instruction*)
 26. https://rd.springer.com/chapter/10.1007/978-3-319-11092-9_10 (Porzuczek 2015, global and local errors; abstract only, based on Sobkowiak's 2001 list)
+27. https://czasopisma.uni.lodz.pl/research/article/download/2351/1970/8484 (Nowacka 2016, "English spelling among the top priorities in pronunciation teaching"; words from Sobkowiak's list)
