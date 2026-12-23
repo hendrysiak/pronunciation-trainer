@@ -45,6 +45,10 @@ import {
   parseRangeText,
   rangeFeedback,
   rangeQuestion,
+  reviewUsedPhrases,
+  nextTake,
+  takeOf,
+  type Behaviours,
   recordRangeUse,
   rangeView,
   refreshRange,
@@ -176,7 +180,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -705,7 +709,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       const body = await readJson(req);
       if ("error" in body) return json({ error: body.error }, body.status);
       try {
-        const turn = parseTurnRequest(body.value, deps.content.scenarios, deps.content.range);
+        const turn = parseTurnRequest(body.value, deps.content);
         const line = await partnerLine({ llm: deps.llm, prompt: deps.content.partnerPrompt, turn, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
         return json({ line } satisfies ConversationTurnResponse);
       } catch (error) {
@@ -823,17 +827,17 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   "/range/analyse": {
     // Haiku marks where the items fitted, were used or tried in a finished conversation, and suggests
     // richer versions of the Learner's sentences. The app chooses the id: a conversation sent again
-    // is not analysed or counted twice.
+    // is not analysed or counted twice. The latest conversation is kept for a Second Take.
     POST: (req, { deps }) =>
       withData(deps, "range analysis not stored", async (data) => {
         const { llm } = deps;
         if (!llm) return json({ error: "llm_not_configured" }, 503);
         const body = await readJson(req);
         if ("error" in body) return json({ error: body.error }, body.status);
-        const { range: catalogue, rangePrompt } = deps.content;
+        const { range: catalogue, phraseSets, rangePrompt } = deps.content;
         let talk: RangeTextRequest;
         try {
-          talk = parseRangeText(body.value, catalogue, now(deps));
+          talk = parseRangeText(body.value, deps.content, now(deps));
         } catch (error) {
           if (error instanceof InvalidSubmission) return json({ error: "invalid_text", details: error.message }, 400);
           throw error;
@@ -841,7 +845,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         const known = await data.findRangeRecord(talk.id, dayOf(talk.at));
         let record = known;
         if (!record) {
-          const question = rangeQuestion(await data.readRange(), talk.focusItems, catalogue);
+          const [range, phrases] = await Promise.all([data.readRange(), data.readPhrases()]);
+          const question = rangeQuestion({ range, phrases }, talk.openings, deps.content);
           try {
             const analysis = await analyseRange({ llm, prompt: rangePrompt, lines: talk.lines, question, signal: AbortSignal.timeout(ANALYSIS_DEADLINE_MS) });
             record = {
@@ -852,7 +857,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
               catalogueVersion: catalogue.version,
               promptVersion: rangePrompt.version,
               model: rangePrompt.model,
-              carried: talk.focusItems,
+              carried: talk.openings.filter((o) => o.kind === "focus").map((o) => o.code),
               practised: [...question.focus, ...question.acquired].map((i) => i.code),
               ...analysis,
             };
@@ -864,14 +869,21 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         // Also when it is known: the earlier try may have failed before it was counted.
         const counted = record;
         const context = await pickContext(deps, data);
-        await data.updateRange((r) => refreshRange(recordRangeUse(refreshRange(r, context), counted), context));
-        return json({ feedback: rangeFeedback(record, catalogue) } satisfies RangeAnalysisResponse, known ? 200 : 201);
+        const feedback = rangeFeedback(counted, deps.content);
+        const take = takeOf(talk, feedback);
+        await data.updateRange((r) => {
+          const next = refreshRange(recordRangeUse(refreshRange(r, context), counted), context);
+          return take ? { ...next, take: nextTake(next.take, take, talk.take!.isSecond) } : next;
+        });
+        // A Phrase Set item used correctly is a good review; also one sent again counts once.
+        if (counted.phrases.length > 0) await data.updatePhrases((p) => reviewUsedPhrases(p, phraseSets, counted));
+        return json({ feedback } satisfies RangeAnalysisResponse, known ? 200 : 201);
       }),
   },
   "/range/rebuild": {
     // Counts the Range Profile again from the records.
     POST: (_req, { deps }) =>
-      withData(deps, "range not rebuilt", async (data) => json({ range: rangeView(await data.rebuildRange(), deps.content.range) } satisfies RangeResponse)),
+      withData(deps, "range not rebuilt", async (data) => json({ range: rangeView(await data.rebuildRange(), deps.content.range, now(deps)) } satisfies RangeResponse)),
   },
   "/grammar": {
     // The Grammar Profile of the last 4 weeks with its trend, the Grammar Targets and their checks; free
@@ -1280,7 +1292,7 @@ type RangeChange = (range: LearnerRange, context: PickContext) => LearnerRange;
 async function changeRange(deps: Deps, data: DataStore, change: RangeChange): Promise<Response> {
   const context = await pickContext(deps, data);
   const range = await data.updateRange((r) => refreshRange(change(r, context), context));
-  return json({ range: rangeView(range, context.catalogue) } satisfies RangeResponse);
+  return json({ range: rangeView(range, context.catalogue, context.now) } satisfies RangeResponse);
 }
 
 /** An item on the same form as an active Grammar Target waits. */

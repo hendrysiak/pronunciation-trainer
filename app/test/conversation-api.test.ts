@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OwnScenario, Scenario, Turn } from "@pronunciation-trainer/core";
+import type { Opening, OwnScenario, Scenario, Turn } from "@pronunciation-trainer/core";
 import { createScenario, loadLibrary, nextLine, recordTalk, removeScenario } from "../src/conversation/api";
 
 const history: Turn[] = [{ speaker: "partner", text: "Hi!" }, { speaker: "learner", text: "Hello." }];
@@ -8,6 +8,14 @@ const text = { title: "Small talk", brief: "Chat.", partner: "Jess.", opening: "
 const builtIn: Scenario = { ...text, id: "small-talk", area: "work" };
 const own: OwnScenario = { ...builtIn, id: "own-1", origin: "topic", topic: "x", createdAt: "", promptVersion: 1, model: "m", removed: false };
 
+const plain = { openings: [], behaviour: null, interrupted: false };
+const openings: Opening[] = [
+  { kind: "focus", code: "RS1", title: "a" },
+  { kind: "focus", code: "RP2", title: "b" },
+  { kind: "grammar", code: "GR1", title: "c" },
+  { kind: "phrase", code: "PV1", title: "d" },
+];
+
 describe("nextLine", () => {
   it("sends the scenario and the history, and returns the partner's line", async () => {
     let sent: { url: string; body: unknown } | null = null;
@@ -15,18 +23,28 @@ describe("nextLine", () => {
       sent = { url: String(url), body: JSON.parse(String(init?.body)) };
       return Response.json({ line: "How are you?" });
     }) as typeof fetch;
-    expect(await nextLine("https://api.example.com", builtIn, history, [], fn)).toEqual({ kind: "ok", body: "How are you?" });
+    expect(await nextLine("https://api.example.com", builtIn, history, plain, fn)).toEqual({ kind: "ok", body: "How are you?" });
     expect(sent).toEqual({ url: "https://api.example.com/conversation/turn", body: { scenarioId: "small-talk", history } });
   });
 
-  it("names the Focus Items the conversation carries", async () => {
+  it("names what the partner makes room for", async () => {
     let body: unknown;
     const fn = (async (_url: unknown, init?: RequestInit) => {
       body = JSON.parse(String(init?.body));
       return Response.json({ line: "OK." });
     }) as typeof fetch;
-    await nextLine("https://api.example.com", builtIn, history, ["RS1", "RP2"], fn);
-    expect(body).toEqual({ scenarioId: "small-talk", history, focusItems: ["RS1", "RP2"] });
+    await nextLine("https://api.example.com", builtIn, history, { ...plain, openings }, fn);
+    expect(body).toEqual({ scenarioId: "small-talk", history, focusItems: ["RS1", "RP2"], phrases: ["PV1"], grammar: "GR1" });
+  });
+
+  it("says how the partner makes it harder, and when they cut the Learner off", async () => {
+    let body: unknown;
+    const fn = (async (_url: unknown, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ line: "OK." });
+    }) as typeof fetch;
+    await nextLine("https://api.example.com", builtIn, history, { ...plain, behaviour: "cuts-in", interrupted: true }, fn);
+    expect(body).toEqual({ scenarioId: "small-talk", history, behaviour: "cuts-in", interrupted: true });
   });
 
   it("sends the text of a scenario Claude wrote, which the server does not have at hand", async () => {
@@ -35,13 +53,13 @@ describe("nextLine", () => {
       body = JSON.parse(String(init?.body));
       return Response.json({ line: "OK." });
     }) as typeof fetch;
-    await nextLine("https://api.example.com", own, history, [], fn);
+    await nextLine("https://api.example.com", own, history, plain, fn);
     expect(body).toEqual({ scenario: text, history });
   });
 
   it("reports why there is no line", async () => {
     const fn = (async () => Response.json({ error: "llm_unavailable" }, { status: 502 })) as typeof fetch;
-    expect(await nextLine("https://api.example.com", builtIn, history, [], fn)).toEqual({ kind: "error", status: 502, error: "llm_unavailable" });
+    expect(await nextLine("https://api.example.com", builtIn, history, plain, fn)).toEqual({ kind: "error", status: 502, error: "llm_unavailable" });
   });
 });
 

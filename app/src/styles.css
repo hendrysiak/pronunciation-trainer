@@ -999,3 +999,32 @@ button.hint-button {
     --bar: #6ea8d8;
   }
 }
+
+/* Challenging Dialogue and Second Take */
+.end-actions {
+  flex-wrap: wrap;
+}
+.behaviours input {
+  flex: none;
+}
+.behaviours {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.behaviour-brief {
+  display: block;
+}
+.take-changes table {
+  border-collapse: collapse;
+}
+.take-changes :is(th, td) {
+  padding: 0.25rem 1rem 0.25rem 0;
+  text-align: left;
+  font-weight: normal;
+}
+.take-changes td {
+  font-weight: 600;
+}

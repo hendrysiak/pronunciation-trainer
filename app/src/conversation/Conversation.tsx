@@ -5,12 +5,18 @@ import {
   freeSpeechSubmissions,
   loadCatalogue,
   loadExerciseSets,
+  openingCodes,
   roundWords,
+  speechPace,
+  takeWeakWords,
   transcriptPieces,
   type AttemptSubmission,
+  type Behaviour,
   type CaughtWord,
+  type Opening,
   type PracticeCard,
-  type RangeItem,
+  type SpokenWord,
+  type Take,
   type TranscriptPiece,
   type Turn,
 } from "@pronunciation-trainer/core";
@@ -31,12 +37,13 @@ import { strings } from "../strings";
 import { nextLine, recordTalk, type AnyScenario } from "./api";
 import { createOutbox, type Batch, type OutboxStatus } from "./outbox";
 import { SavingNote } from "./SavingNote";
+import { TakeChanges } from "./TakeChanges";
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 
 /** One line of the talk: the partner's may be revealed in listening mode; the Learner's own holds its score and its weak words. */
-type Line = Turn & { revealed?: boolean; score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[] };
+type Line = Turn & { revealed?: boolean; score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[]; /** The partner cut the Learner off. */ cut?: boolean };
 
 type Phase =
   | { kind: "idle" }
@@ -54,12 +61,18 @@ type Stage = "talk" | "end" | "round" | "round-done";
  * the partner answers. The partner's lines are spoken; in listening mode their
  * text is hidden until the Learner reveals it. Weak words are underlined; a tap
  * opens a mini-exercise, and all of them make a short round at the end. The
- * Focus Items stay in sight unless the Learner hides them.
+ * openings stay in sight unless the Learner hides them. A partner who cuts in
+ * gives each turn a short time limit. After the feedback the same conversation
+ * can be had again, and is then compared with the one before.
  */
 export function Conversation(props: {
   scenario: AnyScenario;
   /** What the partner makes room for; empty for a plain conversation. */
-  focusItems: RangeItem[];
+  openings: Opening[];
+  /** How the partner makes it harder; null: they don't. */
+  behaviour: Behaviour | null;
+  /** The earlier take of this conversation, to compare with. */
+  first: Take | null;
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
@@ -71,10 +84,12 @@ export function Conversation(props: {
   talks: TalkQueue;
   /** True as a step of the daily plan: leaving goes on with the plan. */
   inPlan?: boolean;
+  /** Has the same conversation again, compared with this one. */
+  onAgain: (take: Take) => void;
   /** Called with whether the Learner said anything. */
   onDone: (spoke: boolean) => void;
 }) {
-  const { scenario, focusItems, apiUrl, signIn, scorer, voice, save, analyse, talks, inPlan = false, onDone } = props;
+  const { scenario, openings, behaviour, first, apiUrl, signIn, scorer, voice, save, analyse, talks, inPlan = false, onAgain, onDone } = props;
   const t = strings.talk;
   const leaveLabel = inPlan ? strings.plan.continue : t.leave;
   const id = useMemo(() => crypto.randomUUID(), []);
@@ -89,7 +104,10 @@ export function Conversation(props: {
   const grammar = useGrammarAnalysis(analyse);
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
-  const focusCodes = focusItems.map((i) => i.code);
+  /** The words' times, one list for each utterance. */
+  const recordings = useRef<SpokenWord[][]>([]);
+  /** This conversation once it has ended; its suggestions come later. */
+  const [take, setTake] = useState<Take | null>(null);
   const batches = useRef(0);
   const talkNoted = useRef(false);
   /** How many lines the voice has dealt with, so each is spoken by itself once. */
@@ -153,14 +171,19 @@ export function Conversation(props: {
     setNow(Date.now());
     setPhase({ kind: "speaking", stop, cancel, startedAt: Date.now(), heard: null });
     let attempts: AttemptSubmission[];
+    let cut: boolean;
     try {
       const scored = await scorer.scoreFreeSpeech({
         stop: stop.signal,
         cancel: cancel.signal,
-        maxSeconds: CONVERSATION_LIMITS.utteranceSeconds,
+        maxSeconds: behaviour?.turnSeconds ?? CONVERSATION_LIMITS.utteranceSeconds,
+        onListening: () => live.current && setPhase((p) => (p.kind === "speaking" ? { ...p, startedAt: Date.now() } : p)),
         onPhrase: (heard) => live.current && setPhase((p) => (p.kind === "speaking" ? { ...p, heard } : p)),
       });
       attempts = freeSpeechSubmissions(scored, "free-practice");
+      // It ended by itself: the time was up. What was said until then counts like any other utterance.
+      cut = behaviour?.turnSeconds !== undefined && !stop.signal.aborted;
+      recordings.current.push(scored.flatMap((s) => s.timings));
     } catch (error) {
       if (!live.current) return;
       if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
@@ -169,15 +192,19 @@ export function Conversation(props: {
     if (!live.current) return;
     store(attempts);
     // So Claude suggests something new, and other Focus Items have their turn, next time. If it fails, the next utterance tries again.
-    if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id, focusCodes).then((ok) => (talkNoted.current ||= ok));
-    const said = learnerLine(attempts);
+    if (!talkNoted.current) void recordTalk(apiUrl, id, scenario.id, openingCodes(openings).focusItems ?? []).then((ok) => (talkNoted.current ||= ok));
+    const said = { ...learnerLine(attempts), cut };
     setLines((all) => [...all, said]);
     await answer([...lines, said]);
   }
 
   async function answer(history: Line[]) {
     setPhase({ kind: "thinking" });
-    const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })), focusCodes);
+    const result = await nextLine(apiUrl, scenario, history.map(({ speaker, text }) => ({ speaker, text })), {
+      openings,
+      behaviour: behaviour?.id ?? null,
+      interrupted: history.at(-1)?.cut ?? false,
+    });
     if (!live.current) return;
     if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
     // Not from `history`: a line may have been revealed meanwhile.
@@ -189,7 +216,10 @@ export function Conversation(props: {
     voice.stop();
     if (utterances === 0) return onDone(false);
     const said = lines.map(({ speaker, text }) => ({ speaker, text }));
-    phrases.start({ id, at: new Date().toISOString(), lines: said, focusItems: focusCodes });
+    const at = new Date().toISOString();
+    const measures = { behaviour: behaviour?.id ?? null, pace: speechPace(recordings.current), weakWords: takeWeakWords(caught.map((c) => c.word)) };
+    phrases.start({ id, at, lines: said, ...openingCodes(openings), take: { scenarioId: scenario.id, isSecond: first !== null, ...measures } });
+    setTake({ id, at, scenarioId: scenario.id, openings, suggestions: [], ...measures });
     grammar.analyse({ id, source: "conversation", lines: said });
     setStage("end");
   }
@@ -204,6 +234,22 @@ export function Conversation(props: {
   const exercise = { apiUrl, scorer, voice, signIn, keep: (submission: AttemptSubmission) => store([submission]) };
   const saved = <SavingNote status={saving} retry={() => void outbox.flush()} />;
 
+  const { outcome } = phrases;
+  const feedback = outcome !== null && outcome !== "working" && outcome.kind === "ok" ? outcome.body : null;
+  const changes = first && take && (
+    <TakeChanges
+      first={first}
+      second={{ ...take, said: lines.filter((l) => l.speaker === "learner").map((l) => l.text).join(" "), used: feedback && feedback.uses.map((u) => u.title) }}
+      working={outcome === "working"}
+    />
+  );
+  // After the feedback, so that it can be used.
+  const again = take && outcome !== "working" && (
+    <button type="button" onClick={() => onAgain({ ...take, suggestions: (feedback?.suggestions ?? []).map(({ title, sentence, richer }) => ({ title, sentence, richer })) })}>
+      {t.again.now}
+    </button>
+  );
+
   if (stage === "round" || stage === "round-done") {
     return (
       <section class="card practice">
@@ -214,11 +260,13 @@ export function Conversation(props: {
           <>
             <p class="notice good">{t.roundDone}</p>
             {saved}
+            {changes}
             <CaughtGrammar analysis={grammar.analysis} {...exercise} />
             <TalkFeedback analysis={phrases} {...exercise} />
           </>
         )}
-        <div class="actions">
+        <div class="actions end-actions">
+          {stage === "round-done" && again}
           <button type="button" onClick={() => onDone(true)}>{leaveLabel}</button>
         </div>
       </section>
@@ -229,6 +277,7 @@ export function Conversation(props: {
     return (
       <section class="card">
         <h2>{t.endTitle}</h2>
+        {changes}
         {round.length === 0 ? (
           <p>{t.nothingCaught}</p>
         ) : (
@@ -240,8 +289,10 @@ export function Conversation(props: {
         <CaughtGrammar analysis={grammar.analysis} {...exercise} />
         <TalkFeedback analysis={phrases} {...exercise} />
         {saved}
-        <div class="actions">
+        {again && first === null && <p class="muted small">{t.again.hint}</p>}
+        <div class="actions end-actions">
           {round.length > 0 && <button type="button" class="primary" onClick={() => setStage("round")}>{t.startRound}</button>}
+          {again}
           <button type="button" onClick={() => onDone(true)}>{leaveLabel}</button>
         </div>
       </section>
@@ -253,6 +304,7 @@ export function Conversation(props: {
     <section class="card talk">
       <h2>{scenario.title}</h2>
       <p class="muted small">{scenario.brief}</p>
+      {behaviour && <p class="small"><strong>{behaviour.title}:</strong> {behaviour.brief}</p>}
       <label class="check">
         <input type="checkbox" checked={listening} onChange={(e) => listenOnly(e.currentTarget.checked)} />
         <span>{t.listeningMode}</span>
@@ -260,7 +312,7 @@ export function Conversation(props: {
       <ol class="chat" aria-live="polite">
         {lines.map((line, i) => (
           <li key={i} class={line.speaker}>
-            <span class="muted small">{line.speaker === "partner" ? t.partner : t.you(line.score ?? 0)}</span>
+            <span class="muted small">{line.speaker === "partner" ? t.partner : t.you(line.score ?? 0)}{line.cut && ` · ${t.cutOff}`}</span>
             {listening && line.speaker === "partner" && !line.revealed ? (
               <p><button type="button" class="link" onClick={() => reveal(i)}>{t.reveal}</button></p>
             ) : (
@@ -285,7 +337,7 @@ export function Conversation(props: {
           </li>
         ))}
       </ol>
-      {focusItems.length > 0 && <FocusReminder items={focusItems} />}
+      {openings.length > 0 && <Reminder items={openings} />}
 
       {mini ? (
         <MiniExercise key={`${mini.word}-${mini.index}`} word={mini} {...exercise} close={() => practise(null)} />
@@ -300,7 +352,7 @@ export function Conversation(props: {
         </div>
       ) : phase.kind === "speaking" ? (
         <div class="notice">
-          <p class="listening">{strings.diagnosis.freeElapsed((now - phase.startedAt) / 1000)}</p>
+          <p class="listening">{behaviour?.turnSeconds === undefined ? strings.diagnosis.freeElapsed((now - phase.startedAt) / 1000) : t.timeLeft(Math.max(0, Math.min(behaviour.turnSeconds, behaviour.turnSeconds - (now - phase.startedAt) / 1000)))}</p>
           {phase.heard && <p class="muted small" lang="en">… {phase.heard}</p>}
           <div class="actions">
             <button type="button" class="primary" onClick={() => phase.stop.abort()}>{t.done}</button>
@@ -388,8 +440,8 @@ function MiniExercise({ word, close, ...exercise }: Exercise & { word: CaughtWor
   );
 }
 
-/** The Focus Items to try in this conversation; hidden, they can be tried from memory. */
-function FocusReminder({ items }: { items: RangeItem[] }) {
+/** What to try to use in this conversation; hidden, they can be tried from memory. */
+function Reminder({ items }: { items: Opening[] }) {
   const t = strings.focus;
   const [shown, setShown] = useState(true);
   return (

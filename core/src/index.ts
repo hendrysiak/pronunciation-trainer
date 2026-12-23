@@ -445,6 +445,7 @@ export {
   phraseStats,
   readPhraseCheck,
   reviewPhrase,
+  reviewUsedPhrases,
   takePhraseSet,
   type LearnerPhrases,
   type ListedPhrase,
@@ -564,7 +565,6 @@ export {
   CONVERSATION_LIMITS,
   PARTNER_LINE_SCHEMA,
   caughtWords,
-  parseFocusCodes,
   parseTurnRequest,
   readPartnerLine,
   roundWords,
@@ -572,8 +572,37 @@ export {
   type CaughtWord,
   type TranscriptPiece,
   type Turn,
+  type TurnContent,
   type TurnRequest,
 } from "./conversation";
+export { BEHAVIOUR_IDS, loadBehaviours, type Behaviour, type BehaviourId, type Behaviours } from "./content/behaviours";
+export {
+  MAX_CONVERSATION_FOCUS,
+  MAX_OPENINGS,
+  chooseOpenings,
+  grammarOpening,
+  openingCodes,
+  parseFocusCodes,
+  parseOpenings,
+  type Opening,
+  type OpeningContent,
+  type Openings,
+} from "./openings";
+export {
+  MAX_WEAK_WORDS,
+  SECOND_TAKE_HOURS,
+  compareTakes,
+  nextTake,
+  offeredTake,
+  parseTake,
+  parseTakeSubmission,
+  takeWeakWords,
+  type PaceView,
+  type Take,
+  type TakeComparison,
+  type TakeSubmission,
+  type TakeSuggestion,
+} from "./second-take";
 export {
   MAX_TOPIC_LENGTH,
   OPEN_SUGGESTIONS,
@@ -595,7 +624,6 @@ export {
   type Talk,
 } from "./scenario-library";
 export {
-  MAX_CONVERSATION_FOCUS,
   DAYS_IN_FOCUS,
   DAYS_TO_ACQUIRE,
   PACE_REVIEW,
@@ -631,6 +659,7 @@ export {
   parseRangeRecord,
   type ItemTotals,
   type ItemUse,
+  type PhraseUse,
   type RangeCounts,
   type RangeProfile,
   type RangeRecord,
@@ -644,10 +673,12 @@ export {
   rangeFeedback,
   rangeQuestion,
   readRangeAnalysis,
+  takeOf,
   type RangeAnalysisResponse,
   type RangeFeedback,
   type RangeQuestion,
   type RangeTextRequest,
+  type RangeTextSubmission,
 } from "./range-analysis";
 export {
   CLAUDE_PURPOSES,
@@ -658,3 +689,4 @@ export {
   type ClaudeTokens,
   type PurposeSpend,
 } from "./claude-spend";
+export { MIN_PACE_WORDS, PAUSE_SECONDS, speechPace, spokenWords, type Pace, type SpokenWord } from "./speech-pace";

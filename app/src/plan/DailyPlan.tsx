@@ -219,7 +219,7 @@ export function DailyPlan(props: {
             }}
           />
         ) : (
-          <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
+          <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} behaviour={null} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}
       </section>
     );

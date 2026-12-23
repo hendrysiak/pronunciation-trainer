@@ -8,6 +8,8 @@ import {
   loadExerciseSets,
   loadGrammarCatalogue,
   loadRangeCatalogue,
+  loadBehaviours,
+  loadPhraseSets,
   loadScenarios,
   parseAttemptBatch,
   parseTurnRequest,
@@ -23,12 +25,16 @@ import catalogueJson from "../../content/error-catalogue.v1.json" with { type: "
 import setsJson from "../../content/exercise-sets.v1.json" with { type: "json" };
 import grammarJson from "../../content/grammar-catalogue.v1.json" with { type: "json" };
 import rangeJson from "../../content/range-catalogue.v1.json" with { type: "json" };
+import behavioursJson from "../../content/partner-behaviours.v1.json" with { type: "json" };
+import phraseSetsJson from "../../content/phrase-sets.v1.json" with { type: "json" };
 import scenariosJson from "../../content/scenarios.v1.json" with { type: "json" };
 
 const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 const scenarios = loadScenarios(scenariosJson);
-const range = loadRangeCatalogue(rangeJson, loadGrammarCatalogue(grammarJson));
+const grammar = loadGrammarCatalogue(grammarJson);
+const range = loadRangeCatalogue(rangeJson, grammar);
+const content = { scenarios, behaviours: loadBehaviours(behavioursJson), range, grammar, phraseSets: loadPhraseSets(phraseSetsJson, range) };
 
 type P = [phoneme: string, accuracy?: number, heard?: string];
 type W = [word: string, phonemes: P[], accuracy?: number];
@@ -49,9 +55,9 @@ function attempt(...words: W[]): Attempt {
 }
 
 describe("loadScenarios", () => {
-  it("has work and everyday scenarios, the ones in the spec among them", () => {
+  it("has work, everyday and difficult scenarios, the ones in the spec among them", () => {
     expect(scenarios.scenarios.map((s) => s.id)).toEqual(expect.arrayContaining(["stand-up", "defend-decision", "small-talk"]));
-    expect(new Set(scenarios.scenarios.map((s) => s.area))).toEqual(new Set(["work", "everyday"]));
+    expect(new Set(scenarios.scenarios.map((s) => s.area))).toEqual(new Set(["work", "everyday", "difficult"]));
   });
 
   it("refuses a scenario without an opening, with an unknown area or a repeated id", () => {
@@ -66,15 +72,55 @@ describe("loadScenarios", () => {
   });
 });
 
+describe("loadBehaviours", () => {
+  it("has every partner behaviour once; only the one that cuts in limits the Learner's turn", () => {
+    expect(content.behaviours.behaviours.filter((b) => b.turnSeconds !== undefined).map((b) => b.id)).toEqual(["cuts-in"]);
+  });
+
+  it("refuses an unknown, repeated or missing one", () => {
+    const [first] = behavioursJson.behaviours;
+    try {
+      loadBehaviours({ version: 1, behaviours: [first, first, { ...first, id: "shouts", brief: "" }] });
+      expect.unreachable();
+    } catch (error) {
+      // Twice, unknown, no brief, the fallback for the unknown one, and the 3 missing ones.
+      expect((error as ContentError).problems.length).toBeGreaterThanOrEqual(6);
+    }
+  });
+});
+
 describe("parseTurnRequest", () => {
   const { id, opening } = scenarios.scenarios[0]!;
   const history = [{ speaker: "partner", text: opening }, { speaker: "learner", text: "I fixed the login bug." }];
 
   it("reads a scenario and a history that ends with the Learner", () => {
-    const turn = parseTurnRequest({ scenarioId: id, history }, scenarios, range);
+    const turn = parseTurnRequest({ scenarioId: id, history }, content);
     expect(turn.scenario.opening).toBe(opening);
     expect(turn.history).toEqual(history);
-    expect(turn.focusItems).toEqual([]);
+    expect(turn).toMatchObject({ behaviour: null, interrupted: false, openings: { focusItems: [], grammar: null, phrases: [] } });
+  });
+
+  it("reads the openings and how the partner behaves", () => {
+    const turn = parseTurnRequest({ scenarioId: id, history, focusItems: ["RS1"], phrases: ["PV1"], grammar: "GR1", behaviour: "cuts-in", interrupted: true }, content);
+    expect(turn.openings.focusItems.map((i) => i.code)).toEqual(["RS1"]);
+    expect(turn.openings).toMatchObject({ grammar: { code: "GR1" }, phrases: [{ code: "PV1" }] });
+    expect(turn).toMatchObject({ behaviour: { id: "cuts-in", turnSeconds: 20 }, interrupted: true });
+  });
+
+  it("refuses unknown or too many openings, and a cut-in by a partner who does not cut in", () => {
+    for (const bad of [
+      { phrases: ["PV999"] },
+      { phrases: ["PV1", "PV1"] },
+      { grammar: "GR99" },
+      { grammar: ["GR1"] },
+      { focusItems: ["RS1", "RP2", "RS2"], grammar: "GR1", phrases: ["PV1"] },
+      { behaviour: "shouts" },
+      { interrupted: true },
+      { behaviour: "disagrees", interrupted: true },
+      { behaviour: "cuts-in", interrupted: "yes" },
+    ]) {
+      expect(() => parseTurnRequest({ scenarioId: id, history, ...bad }, content)).toThrow(InvalidSubmission);
+    }
   });
 
   it("refuses anything that is not a conversation in this scenario", () => {
@@ -90,7 +136,7 @@ describe("parseTurnRequest", () => {
       { scenarioId: id, history, system: "x" },
       { scenarioId: id, history: Array.from({ length: CONVERSATION_LIMITS.utterances * 2 + 2 }, (_, i) => (i === 0 ? history[0] : line(i % 2 ? "learner" : "partner"))) },
     ]) {
-      expect(() => parseTurnRequest(bad, scenarios, range)).toThrow(InvalidSubmission);
+      expect(() => parseTurnRequest(bad, content)).toThrow(InvalidSubmission);
     }
   });
 });

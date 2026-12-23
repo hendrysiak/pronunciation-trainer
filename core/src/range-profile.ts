@@ -31,6 +31,12 @@ export interface RangeSuggestion {
   note: string;
 }
 
+/** A sentence of the Learner's that uses a Phrase Set item correctly. */
+export interface PhraseUse {
+  code: string;
+  sentence: string;
+}
+
 /** One analysed conversation: append-only, never changed after it is written. */
 export interface RangeRecord {
   id: string;
@@ -47,6 +53,8 @@ export interface RangeRecord {
   practised: string[];
   items: RangeCounts;
   suggestions: RangeSuggestion[];
+  /** Phrase Set items used correctly, each once; the reviews they count as are in the LearnerPhrases. */
+  phrases: PhraseUse[];
 }
 
 /** One item over all conversations. The dates are the last UTC day of each, `YYYY-MM-DD`. */
@@ -109,7 +117,7 @@ export function deriveRangeProfile(records: readonly RangeRecord[]): RangeProfil
   return unique.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).reduce(countRangeRecord, emptyRangeProfile());
 }
 
-/** Reads a stored record; null if it is not one. */
+/** Reads a stored record; null if it is not one. One from before Phrase Set items were looked for has none. */
 export function parseRangeRecord(value: unknown): RangeRecord | null {
   if (!isRecord(value) || value.schemaVersion !== SCHEMA_VERSION || typeof value.id !== "string" || typeof value.learnerId !== "string") return null;
   if (typeof value.createdAt !== "string" || Number.isNaN(Date.parse(value.createdAt))) return null;
@@ -118,7 +126,9 @@ export function parseRangeRecord(value: unknown): RangeRecord | null {
     (i) => isRecord(i) && isCount(i.chances) && isTexts(i.uses) && Array.isArray(i.tries) && i.tries.every((t) => hasTexts(t, ["sentence", "corrected"])),
   );
   const suggestions = Array.isArray(value.suggestions) && value.suggestions.every((s) => hasTexts(s, ["code", "sentence", "richer", "note"]));
-  return items && suggestions ? (value as unknown as RangeRecord) : null;
+  const { phrases = [] } = value;
+  const uses = Array.isArray(phrases) && phrases.every((p) => hasTexts(p, ["code", "sentence"]));
+  return items && suggestions && uses ? ({ ...value, phrases } as unknown as RangeRecord) : null;
 }
 
 /** Reads a stored profile; null if it is not one. One from before sentences were kept has none. */

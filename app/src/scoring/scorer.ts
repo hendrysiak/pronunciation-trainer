@@ -1,4 +1,4 @@
-import type { Attempt } from "@pronunciation-trainer/core";
+import type { Attempt, SpokenWord } from "@pronunciation-trainer/core";
 
 /** Why a recording has no score. A failed scoring is shown as one of these, never as a result. */
 export type ScoreFailure =
@@ -30,6 +30,8 @@ export interface Scored {
   audioSeconds: number;
   /** Azure's JSON as received, for recording test fixtures. Holds no audio. */
   raw: string;
+  /** When each word was said, from the start of the recording; the segments of one free speech share that start. */
+  timings: SpokenWord[];
   /** The recording itself, when asked for and the browser could record it. */
   audio?: Blob;
 }
@@ -51,5 +53,7 @@ export interface Scorer {
     maxSeconds: number;
     /** Each recognised phrase as it arrives, to show the Learner it is listening. */
     onPhrase?: (text: string) => void;
+    /** Called once the microphone is on; `maxSeconds` count from here. */
+    onListening?: () => void;
   }): Promise<Scored[]>;
 }

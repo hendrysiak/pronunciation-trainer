@@ -159,7 +159,8 @@ export function scenarioQueue(
     const talks = library?.talkCounts[id] ?? 0;
     return talks === 0 && isOwn.has(id) ? -1 : talks;
   };
-  return [...own, ...builtIn]
+  // A difficult talk is only ever picked by hand.
+  return [...own, ...builtIn.filter((s) => s.area !== "difficult")]
     .map((scenario) => ({ scenario, rank: rank(scenario), order: random() }))
     .sort((a, b) => a.rank - b.rank || a.order - b.order)
     .map(({ scenario }) => scenario);

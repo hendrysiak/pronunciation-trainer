@@ -1,4 +1,4 @@
-import type { OwnScenario, Scenario, ScenarioLibraryView, Turn } from "@pronunciation-trainer/core";
+import { openingCodes, type BehaviourId, type Opening, type OwnScenario, type Scenario, type ScenarioLibraryView, type Turn } from "@pronunciation-trainer/core";
 import { callApi, postJson, type ApiResult } from "../api";
 
 /** A built-in scenario, or one Claude wrote for the Learner. */
@@ -11,11 +11,24 @@ export function isOwn(scenario: AnyScenario): scenario is OwnScenario {
 /** Sent only when there are any, so a plain conversation asks as before. */
 const carrying = (focusItems: string[]) => (focusItems.length > 0 ? { focusItems } : {});
 
-/** Asks for the partner's next line; `history` ends with what the Learner just said, `focusItems` are the codes it carries. */
-export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], focusItems: string[], fetchFn?: typeof fetch): Promise<ApiResult<string>> {
+/** How a conversation is held, besides its scenario. */
+export interface TalkSetup {
+  /** What the partner makes room for. */
+  openings: readonly Opening[];
+  /** How the partner makes it harder; null in an ordinary conversation. */
+  behaviour: BehaviourId | null;
+}
+
+/**
+ * Asks for the partner's next line; `history` ends with what the Learner just
+ * said, `interrupted` says that the partner cut them off.
+ */
+export function nextLine(apiUrl: string, scenario: AnyScenario, history: Turn[], setup: TalkSetup & { interrupted: boolean }, fetchFn?: typeof fetch): Promise<ApiResult<string>> {
   const { title, brief, partner, opening } = scenario;
   const which = isOwn(scenario) ? { scenario: { title, brief, partner, opening } } : { scenarioId: scenario.id };
-  return postJson(apiUrl, "conversation/turn", { ...which, history, ...carrying(focusItems) }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
+  const { openings, behaviour, interrupted } = setup;
+  const harder = { ...(behaviour === null ? {} : { behaviour }), ...(interrupted ? { interrupted } : {}) };
+  return postJson(apiUrl, "conversation/turn", { ...which, history, ...openingCodes(openings), ...harder }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
 }
 
 const readLibrary = (fields: Record<string, unknown>): ScenarioLibraryView | null =>

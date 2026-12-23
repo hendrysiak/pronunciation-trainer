@@ -1,18 +1,32 @@
-import { loadScenarios, MAX_TOPIC_LENGTH, SCENARIO_AREAS, type OwnScenario, type ScenarioLibraryView } from "@pronunciation-trainer/core";
+import { loadScenarios, MAX_TOPIC_LENGTH, SCENARIO_AREAS, type Behaviour, type OwnScenario, type ScenarioLibraryView, type Take } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
 import scenariosJson from "../../../content/scenarios.v1.json";
 import type { ApiProblem } from "../api";
 import { strings } from "../strings";
+import { behaviourOf, behaviours } from "./behaviours";
 import { createScenario, loadLibrary, removeScenario, suggestScenarios, type AnyScenario } from "./api";
 
 const { scenarios: builtIn } = loadScenarios(scenariosJson);
 
+/** A conversation to start. */
+export interface PickedTalk {
+  scenario: AnyScenario;
+  /** How the partner makes it harder; null: they don't. */
+  behaviour: Behaviour | null;
+  /** The earlier conversation it repeats. */
+  again: Take | null;
+}
+
 /**
- * Where a conversation starts: the Learner's own topic, Claude's suggestions,
+ * Where a conversation starts: the last one again, the Learner's own topic, Claude's suggestions,
  * scenarios made from earlier topics, and the built-in ones, which also work
- * when the library cannot be loaded.
+ * when the library cannot be loaded. The Learner can make any of them harder;
+ * that is off each time this screen opens.
  */
-export function ScenarioPicker({ apiUrl, pick }: { apiUrl: string; pick: ((scenario: AnyScenario) => void) | null }) {
+export function ScenarioPicker(props: { apiUrl: string; /** The latest conversation, while it can be had again. */ last: Take | null; pick: ((talk: PickedTalk) => void) | null }) {
+  const { apiUrl, last } = props;
+  const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
+  const pick = props.pick && ((scenario: AnyScenario) => props.pick?.({ scenario, behaviour, again: null }));
   const t = strings.talk;
   const [library, setLibrary] = useState<ScenarioLibraryView | "loading" | "failed">("loading");
   const [suggesting, setSuggesting] = useState<"no" | "yes" | "failed">("no");
@@ -56,6 +70,8 @@ export function ScenarioPicker({ apiUrl, pick }: { apiUrl: string; pick: ((scena
   // A suggestion that was tried moves to the end, so the new ones stay on top.
   const suggested = own.filter((s) => s.origin === "suggestion").sort((a, b) => Number(talks(a) > 0) - Number(talks(b) > 0));
   const topics = own.filter((s) => s.origin === "topic");
+  const lastScenario = last && [...builtIn, ...own].find((s) => s.id === last.scenarioId);
+  const lastBehaviour = last && behaviourOf(last.behaviour);
 
   const ownItem = (s: OwnScenario) => (
     <li key={s.id} class="own-scenario">
@@ -65,44 +81,79 @@ export function ScenarioPicker({ apiUrl, pick }: { apiUrl: string; pick: ((scena
   );
 
   return (
-    <section class="card">
-      <h2>{t.title}</h2>
-      <p class="muted small">{t.intro}</p>
-      <TopicForm apiUrl={apiUrl} pick={pick} />
-      {library === "failed" && <p class="muted small" role="status">{t.libraryFailed}</p>}
-      {(suggested.length > 0 || suggesting !== "no") && (
-        <>
-          <h3>{t.suggested}</h3>
-          <ul class="books">{suggested.map(ownItem)}</ul>
-          {suggesting !== "no" && (
-            <p class="muted small" aria-busy={suggesting === "yes"} role="status">{suggesting === "yes" ? t.suggesting : t.noSuggestions}</p>
-          )}
-        </>
+    <>
+      {last && lastScenario && (
+        <section class="card">
+          <h2>{t.again.title}</h2>
+          <p><strong>{lastScenario.title}</strong>{lastBehaviour && <span class="muted small"> · {lastBehaviour.title}</span>}</p>
+          <p class="muted small">{t.again.body}</p>
+          <div class="actions">
+            <button type="button" disabled={!props.pick} onClick={() => props.pick?.({ scenario: lastScenario, behaviour: lastBehaviour, again: last })}>{t.again.start}</button>
+          </div>
+        </section>
       )}
-      {topics.length > 0 && (
-        <>
-          <h3>{t.own}</h3>
-          <ul class="books">{topics.map(ownItem)}</ul>
-        </>
-      )}
-      {SCENARIO_AREAS.map((area) => {
-        const list = builtIn.filter((s) => s.area === area).sort((a, b) => Number(talks(a) > 0) - Number(talks(b) > 0));
-        return (
-          <details key={area} class="area">
-            <summary>
-              <span>{t.areas[area]}</span> <span class="muted small">{list.length}</span>
-            </summary>
-            <ul class="books">
-              {list.map((s) => (
-                <li key={s.id}>
-                  <ScenarioButton scenario={s} talks={talks(s)} pick={pick} />
-                </li>
-              ))}
-            </ul>
-          </details>
-        );
-      })}
-    </section>
+      <section class="card">
+        <h2>{t.title}</h2>
+        <p class="muted small">{t.intro}</p>
+        <BehaviourChoice chosen={behaviour} choose={setBehaviour} />
+        <TopicForm apiUrl={apiUrl} pick={pick} />
+        {library === "failed" && <p class="muted small" role="status">{t.libraryFailed}</p>}
+        {(suggested.length > 0 || suggesting !== "no") && (
+          <>
+            <h3>{t.suggested}</h3>
+            <ul class="books">{suggested.map(ownItem)}</ul>
+            {suggesting !== "no" && (
+              <p class="muted small" aria-busy={suggesting === "yes"} role="status">{suggesting === "yes" ? t.suggesting : t.noSuggestions}</p>
+            )}
+          </>
+        )}
+        {topics.length > 0 && (
+          <>
+            <h3>{t.own}</h3>
+            <ul class="books">{topics.map(ownItem)}</ul>
+          </>
+        )}
+        {SCENARIO_AREAS.map((area) => {
+          const list = builtIn.filter((s) => s.area === area).sort((a, b) => Number(talks(a) > 0) - Number(talks(b) > 0));
+          return (
+            <details key={area} class="area">
+              <summary>
+                <span>{t.areas[area]}</span> <span class="muted small">{list.length}</span>
+              </summary>
+              <ul class="books">
+                {list.map((s) => (
+                  <li key={s.id}>
+                    <ScenarioButton scenario={s} talks={talks(s)} pick={pick} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </section>
+    </>
+  );
+}
+
+/** Makes the next conversation a Challenging Dialogue. */
+function BehaviourChoice({ chosen, choose }: { chosen: Behaviour | null; choose: (behaviour: Behaviour | null) => void }) {
+  const t = strings.talk.harder;
+  const option = (behaviour: Behaviour | null, title: string, brief: string) => (
+    <label class="check">
+      <input type="radio" name="behaviour" checked={chosen === behaviour} onChange={() => choose(behaviour)} />
+      <span>{title}<span class="muted small behaviour-brief">{brief}</span></span>
+    </label>
+  );
+  return (
+    <details class="area">
+      <summary>
+        <span>{t.title}</span> <span class="muted small">{chosen?.title ?? t.off}</span>
+      </summary>
+      <fieldset class="behaviours" aria-label={t.title}>
+        {option(null, t.off, t.offBrief)}
+        {behaviours.map((b) => option(b, b.title, b.brief))}
+      </fieldset>
+    </details>
   );
 }
 

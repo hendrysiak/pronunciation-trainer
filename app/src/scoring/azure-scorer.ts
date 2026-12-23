@@ -1,4 +1,4 @@
-import { attemptFromAzure, ScoringError, SUBMISSION_LIMITS } from "@pronunciation-trainer/core";
+import { attemptFromAzure, ScoringError, SUBMISSION_LIMITS, spokenWords } from "@pronunciation-trainer/core";
 import type { TokenSource } from "./azure-token";
 import { openMicrophone, stopStream } from "./microphone";
 import { recordStream } from "./recording";
@@ -88,15 +88,15 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
 
         const raw = result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult) ?? "";
         const audioSeconds = secondsSince(started);
-        const attempt = interpret(raw, referenceText);
+        const { attempt, timings } = interpret(raw, referenceText);
         const audio = (await recording?.stop()) ?? undefined;
-        return { attempt, audioSeconds, raw, ...(audio ? { audio } : {}) } satisfies Scored;
+        return { attempt, audioSeconds, raw, timings, ...(audio ? { audio } : {}) } satisfies Scored;
       } finally {
         close();
       }
     },
 
-    async scoreFreeSpeech({ stop, cancel, maxSeconds, onPhrase }) {
+    async scoreFreeSpeech({ stop, cancel, maxSeconds, onPhrase, onListening }) {
       const { sdk, recognizer, close } = await open("", cancel);
       const phrases: { raw: string; at: number }[] = [];
       let started = Date.now();
@@ -131,6 +131,7 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
             () => (started = Date.now()),
             (details) => end(new ScoreError({ kind: "azure", code: "error", details: String(details) })),
           );
+          onListening?.();
         });
       } finally {
         close();
@@ -143,16 +144,17 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
       let from = started;
       for (const { raw, at } of phrases) {
         const audioSeconds = Math.max(0.1, Math.round((at - from) / 100) / 10);
-        let attempt;
+        let read;
         try {
-          attempt = interpret(raw, "");
+          read = interpret(raw, "");
         } catch (error) {
           // A phrase of only fillers can have nothing to score; the rest still count.
           if (error instanceof ScoreError && error.failure.kind === "no-speech") continue;
           throw error;
         }
         from = at;
-        scored.push({ attempt: { ...attempt, referenceText: attempt.recognizedText }, audioSeconds, raw });
+        const { attempt, timings } = read;
+        scored.push({ attempt: { ...attempt, referenceText: attempt.recognizedText }, audioSeconds, raw, timings });
       }
       if (scored.length === 0) throw new ScoreError({ kind: "no-speech" });
       const last = scored.at(-1)!;
@@ -168,7 +170,8 @@ function secondsSince(started: number): number {
 
 function interpret(raw: string, referenceText: string) {
   try {
-    return attemptFromAzure(JSON.parse(raw) as unknown, referenceText);
+    const result = JSON.parse(raw) as unknown;
+    return { attempt: attemptFromAzure(result, referenceText), timings: spokenWords(result) };
   } catch (error) {
     if (error instanceof ScoringError && error.reason === "no_speech") throw new ScoreError({ kind: "no-speech" });
     throw new ScoreError({ kind: "unreadable", details: error instanceof Error ? error.message : String(error) });
