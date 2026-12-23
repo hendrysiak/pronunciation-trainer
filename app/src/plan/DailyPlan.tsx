@@ -1,0 +1,216 @@
+import {
+  buildPlan,
+  DEFAULT_PLAN_MINUTES,
+  loadScenarios,
+  PLAN_MINUTES,
+  planProgress,
+  scenarioQueue,
+  type ActiveTarget,
+  type PlanStep,
+  type TargetView,
+} from "@pronunciation-trainer/core";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import scenariosJson from "../../../content/scenarios.v1.json";
+import type { SaveResult } from "../attempts";
+import { loadLibrary } from "../conversation/api";
+import type { Batch } from "../conversation/outbox";
+import type { ModelVoice } from "../practice/model-voice";
+import { Practice } from "../practice/Practice";
+import { Round } from "../practice/Round";
+import { FocusStart } from "../range/FocusStart";
+import type { LearnerRangeState } from "../range/use-range";
+import type { Scorer } from "../scoring/scorer";
+import { strings } from "../strings";
+import { TargetStanding } from "../TargetsView";
+
+const { scenarios: builtIn } = loadScenarios(scenariosJson);
+
+type Outcome = "done" | "skipped";
+
+/**
+ * 'Start': asks for the time available, shows the plan for it and leads through
+ * its steps. Every step is one of the exercises that can be picked by hand and
+ * saves its own results, so skipping a step or stopping early loses nothing
+ * that was done. Ends with where the Targets stand.
+ */
+export function DailyPlan(props: {
+  targets: TargetView[];
+  active: ActiveTarget[];
+  range: LearnerRangeState;
+  apiUrl: string;
+  signIn: string;
+  scorer: Scorer;
+  voice: ModelVoice;
+  save: (batch: Batch) => Promise<SaveResult>;
+  onDone: () => void;
+}) {
+  const { targets: before, active, range, save, onDone, ...exercise } = props;
+  const t = strings.plan;
+  const [targets, setTargets] = useState(before);
+  const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
+  const steps = useMemo(() => buildPlan({ targets: active, minutes }), [active, minutes]);
+  /** How each step so far ended; the next one is at its length. */
+  const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  const [stage, setStage] = useState<"choose" | "between" | "step" | "end">("choose");
+  const [scenarios, setScenarios] = useState(() => scenarioQueue(builtIn, null, Math.random));
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  /** From the start of the conversation on, its scenario must not change. */
+  const talking = useRef(false);
+  const top = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let live = true;
+    // Without the library the built-in scenarios do.
+    void loadLibrary(exercise.apiUrl).then((r) => {
+      if (live && !talking.current && r.kind === "ok") setScenarios(scenarioQueue(builtIn, r.body, Math.random));
+    });
+    return () => {
+      live = false;
+    };
+  }, [exercise.apiUrl]);
+  useEffect(() => {
+    if (stage !== "choose") top.current?.scrollIntoView({ block: "start" });
+  }, [stage, outcomes.length]);
+
+  const index = outcomes.length;
+  const step = steps[index];
+  const scenario = scenarios[scenarioIndex % scenarios.length]!;
+  const viewOf = (code: string) => targets.find((v) => v.code === code);
+
+  function startStep() {
+    talking.current = step?.kind === "conversation";
+    setStage("step");
+  }
+
+  function finishStep(outcome: Outcome) {
+    setOutcomes([...outcomes, outcome]);
+    setStage(index + 1 < steps.length ? "between" : "end");
+  }
+
+  function title(s: PlanStep): string {
+    if (s.kind !== "target") return t.steps[s.kind];
+    const code = s.code;
+    return (viewOf(code) ?? before.find((v) => v.code === code))?.title ?? code;
+  }
+
+  /** A finished step keeps the rung it was practised on, even if the session moved the Target up. */
+  function detail(s: PlanStep, outcome: Outcome | undefined): string {
+    if (s.kind === "warm-up") return t.cards(s.cards);
+    if (s.kind === "conversation") return scenario.title;
+    const view = outcome ? before.find((v) => v.code === s.code) : viewOf(s.code);
+    return view ? (strings.targets.rungs[view.rung] ?? view.rung) : "";
+  }
+
+  if (stage === "step" && step) {
+    return (
+      <section ref={top} class="plan">
+        <p class="muted small">{t.stepOf(index + 1, steps.length, step.minutes)}</p>
+        {step.kind === "warm-up" ? (
+          <Round
+            {...exercise}
+            targets={targets}
+            save={save}
+            warmUp={step}
+            onDone={(now, cards) => {
+              setTargets(now);
+              finishStep(cards > 0 ? "done" : "skipped");
+            }}
+          />
+        ) : step.kind === "target" ? (
+          <TargetStep
+            key={step.code}
+            {...exercise}
+            target={viewOf(step.code)}
+            done={(now) => {
+              if (now) setTargets(now);
+              finishStep(now ? "done" : "skipped");
+            }}
+          />
+        ) : (
+          <FocusStart {...exercise} state={range} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
+        )}
+      </section>
+    );
+  }
+
+  const list = (
+    <ol class="plan-steps">
+      {steps.map((s, i) => (
+        <li key={i} class={outcomes[i] ?? ""} aria-current={stage === "between" && i === index ? "step" : undefined}>
+          <span class="plan-mark" aria-hidden="true">{outcomes[i] === "done" ? "✓" : outcomes[i] === "skipped" ? "–" : i + 1}</span>
+          <span>
+            {title(s)}
+            <span class="muted small plan-detail">{detail(s, outcomes[i])}</span>
+          </span>
+          <span class="muted small">{outcomes[i] ? t.outcomes[outcomes[i]] : t.minutes(s.minutes)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
+  if (stage === "end") {
+    const progress = planProgress(before, targets);
+    return (
+      <section class="card plan" ref={top}>
+        <h2>{outcomes.includes("done") ? t.endTitle : t.endNothing}</h2>
+        {list}
+        {progress.length > 0 && <h3>{t.progressTitle}</h3>}
+        <ul class="entries">
+          {progress.map(({ target, change }) => (
+            <li key={target.code} class={`entry target ${change === "moved-up" || change === "finished" ? "good" : ""}`}>
+              <p class="entry-title"><strong>{target.title}</strong></p>
+              {change !== "practised" && <p class="small">{t.changes[change]}</p>}
+              {change !== "finished" && <TargetStanding target={target} />}
+            </li>
+          ))}
+        </ul>
+        <div class="actions">
+          <button type="button" class="primary" onClick={onDone}>{t.close}</button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section class="card plan" ref={top}>
+      <h2>{t.title}</h2>
+      {stage === "choose" && (
+        <>
+          <p id="plan-time">{t.howLong}</p>
+          <div class="scale" role="group" aria-labelledby="plan-time">
+            {PLAN_MINUTES.map((m, i) => (
+              <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)}>{i === 0 ? t.short(m) : t.minutes(m)}</button>
+            ))}
+          </div>
+        </>
+      )}
+      {list}
+      {stage === "choose" && active.length === 0 && <p class="muted small">{t.noTargets}</p>}
+      {step?.kind === "conversation" && (
+        <div class="notice">
+          <strong>{scenario.title}</strong>
+          <p class="small">{scenario.brief}</p>
+          <button type="button" class="link small" onClick={() => setScenarioIndex(scenarioIndex + 1)}>{t.otherScenario}</button>
+        </div>
+      )}
+      <div class="actions">
+        <button type="button" class="primary" onClick={startStep}>{stage === "choose" ? t.go : t.startStep}</button>
+        {stage === "between" && <button type="button" onClick={() => finishStep("skipped")}>{t.skip}</button>}
+        <button type="button" onClick={() => (stage === "choose" ? onDone() : setStage("end"))}>{stage === "choose" ? t.back : t.stop}</button>
+      </div>
+    </section>
+  );
+}
+
+/** One Targeted Practice session; passed over when its Target left the active ones meanwhile, e.g. on another device. */
+function TargetStep(
+  props: Omit<Parameters<typeof Practice>[0], "target" | "inPlan" | "onDone"> & { target: TargetView | undefined; done: (targets: TargetView[] | null) => void },
+) {
+  const { target: current, done, ...exercise } = props;
+  // Fixed for the session, which may itself move the Target.
+  const [target] = useState(current);
+  useEffect(() => {
+    if (!target) done(null);
+  }, []);
+  return target ? <Practice {...exercise} target={target} inPlan onDone={done} /> : null;
+}

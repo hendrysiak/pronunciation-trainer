@@ -18,7 +18,7 @@ function carriedNow(range: RangeState): Carried | null {
 /** A conversation with the Focus Items whose turn it is; the new ones open with their card first. */
 export function FocusStart({ state, ...props }: { state: LearnerRangeState } & Omit<Parameters<typeof Conversation>[0], "focusItems">) {
   const t = strings.focus;
-  const { apiUrl, scenario, onDone } = props;
+  const { apiUrl, scenario, inPlan, onDone } = props;
   // Fixed once known: later changes are for the next conversation.
   const [carried, setCarried] = useState(() => carriedNow(state.range));
   const [card, setCard] = useState(0);
@@ -33,7 +33,7 @@ export function FocusStart({ state, ...props }: { state: LearnerRangeState } & O
         <p class="muted" aria-busy="true">{t.loading}</p>
         <div class="actions">
           <button type="button" onClick={() => setCarried([])}>{t.startWithout}</button>
-          <button type="button" onClick={onDone}>{strings.talk.leave}</button>
+          <button type="button" onClick={() => onDone(false)}>{inPlan ? strings.plan.skip : strings.talk.leave}</button>
         </div>
       </section>
     );

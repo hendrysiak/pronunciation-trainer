@@ -16,7 +16,7 @@ describe("loadProfile", () => {
     const next = nextDiagnosis([], 1, new Date("2026-12-18T10:00:00Z"));
     const trend = diagnosisTrend(catalogue, []);
     const body = { state, azureUsage: { month: "2026-12", seconds: 0, limitSeconds: 18_000 }, errorProfile: profile, targets: [], openDiagnosis, nextDiagnosis: next, trend };
-    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile, targets: [], openDiagnosis, keepRecordings: true, nextDiagnosis: next, trend });
+    expect(await loadProfile(API, respond(() => Response.json(body)))).toEqual({ kind: "loaded", profile, targets: [], active: [], openDiagnosis, keepRecordings: true, nextDiagnosis: next, trend });
   });
 
   it("still reads a server from before the trend and the settings existed", async () => {
