@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "situations": [
+    {
+      "id": "running-late",
+      "area": "everyday",
+      "title": "You are running late",
+      "situation": "You will be 20 minutes late. Say so, give a short reason and say what should happen in the meantime.",
+      "friend": "a friend waiting for you at a restaurant",
+      "colleague": "a colleague who is about to start a meeting with you",
+      "client": "a client waiting for your call"
+    },
+    {
+      "id": "missed-deadline",
+      "area": "work",
+      "title": "It will not be ready on time",
+      "situation": "Something you promised for Friday will be ready on Tuesday. Say so, explain briefly and offer something for now.",
+      "friend": "a friend you promised to help with their website",
+      "colleague": "a colleague who is waiting for your part",
+      "client": "a client who expects the finished feature"
+    },
+    {
+      "id": "say-no",
+      "area": "work",
+      "title": "Say no to extra work",
+      "situation": "You are asked to take on something extra this week and you have no time. Refuse, and suggest another way.",
+      "friend": "a friend who wants help with moving house",
+      "colleague": "a colleague who wants you to take over a task",
+      "client": "a client who wants one more feature in this release"
+    },
+    {
+      "id": "cancel-plans",
+      "area": "everyday",
+      "title": "Cancel at the last minute",
+      "situation": "You have to cancel something planned for today. Apologize and suggest a new time.",
+      "friend": "a friend you were going to the movies with",
+      "colleague": "a colleague you were going to have lunch with",
+      "client": "a client who has a demo booked with you"
+    },
+    {
+      "id": "disagree",
+      "area": "work",
+      "title": "Disagree with an idea",
+      "situation": "You are told about a plan that you think will not work. Say so, and explain what worries you.",
+      "friend": "a friend who wants to quit their job tomorrow",
+      "colleague": "a colleague who wants to rewrite the whole service",
+      "client": "a client who wants to launch without testing"
+    },
+    {
+      "id": "noisy",
+      "area": "everyday",
+      "title": "Too much noise",
+      "situation": "You can hardly hear anything because of noise on the other side. Ask them to do something about it.",
+      "friend": "a friend who is calling you from a loud bar",
+      "colleague": "a colleague who is on speakerphone next to your desk",
+      "client": "a client who joined the video call from a busy cafe"
+    },
+    {
+      "id": "your-mistake",
+      "area": "work",
+      "title": "Admit your own mistake",
+      "situation": "You sent the wrong file yesterday, and they have already used it. Admit it and say how you will fix it.",
+      "friend": "a friend who printed the wrong tickets",
+      "colleague": "a colleague who built a report on it",
+      "client": "a client who showed it to their boss"
+    },
+    {
+      "id": "borrow-money",
+      "area": "everyday",
+      "title": "Ask for money back",
+      "situation": "They owe you a payment and it is two weeks late. Remind them.",
+      "friend": "a friend who borrowed 50 dollars",
+      "colleague": "a colleague you paid for at a team dinner",
+      "client": "a client with an unpaid invoice"
+    },
+    {
+      "id": "no-answer",
+      "area": "work",
+      "title": "Remind them to reply",
+      "situation": "You asked an important question three days ago and got no answer. Ask again and say when you need it.",
+      "friend": "a friend who has not said if they are coming on the trip",
+      "colleague": "a colleague who has not reviewed your code",
+      "client": "a client who has not approved the design"
+    },
+    {
+      "id": "thank-you",
+      "area": "everyday",
+      "title": "Say thank you properly",
+      "situation": "They helped you a lot with something last week. Thank them and say what difference it made.",
+      "friend": "a friend who drove you to the airport at 4 a.m.",
+      "colleague": "a colleague who stayed late to fix a bug with you",
+      "client": "a client who recommended you to another company"
+    },
+    {
+      "id": "bad-news",
+      "area": "work",
+      "title": "Give bad news",
+      "situation": "The thing they were counting on is not going to happen. Tell them, and say what is still possible.",
+      "friend": "a friend who hoped you could get concert tickets",
+      "colleague": "a colleague who hoped to get a new laptop this year",
+      "client": "a client who hoped for a discount"
+    },
+    {
+      "id": "not-clear",
+      "area": "work",
+      "title": "You did not understand",
+      "situation": "They have explained something complicated and you are lost. Ask them to explain it again, and say which part.",
+      "friend": "a friend explaining the rules of a board game",
+      "colleague": "a colleague explaining how the payment system works",
+      "client": "a client explaining what the new report should show"
+    },
+    {
+      "id": "ask-favor",
+      "area": "everyday",
+      "title": "Ask for a favor",
+      "situation": "You need something from them by tomorrow and you know it is short notice. Ask.",
+      "friend": "a friend who could feed your cat this weekend",
+      "colleague": "a colleague who could cover your shift",
+      "client": "a client who could send you their data a day early"
+    },
+    {
+      "id": "push-meeting",
+      "area": "work",
+      "title": "Move a meeting",
+      "situation": "The time you agreed on no longer works. Ask to move it and offer two other times.",
+      "friend": "a friend you play tennis with",
+      "colleague": "a colleague you have a weekly call with",
+      "client": "a client you are meeting for the first time"
+    },
+    {
+      "id": "food-complaint",
+      "area": "everyday",
+      "title": "The food was not good",
+      "situation": "They ask how you liked the food, and you did not like it. Be honest without hurting them.",
+      "friend": "a friend who cooked dinner for you",
+      "colleague": "a colleague who chose the place for the team lunch",
+      "client": "a client who took you to their favorite restaurant"
+    },
+    {
+      "id": "wrong-numbers",
+      "area": "work",
+      "title": "Their numbers are wrong",
+      "situation": "You have noticed a mistake in the numbers they sent. Point it out and say what you think happened.",
+      "friend": "a friend who split the bill for the trip",
+      "colleague": "a colleague who prepared the budget",
+      "client": "a client who sent you their sales figures"
+    },
+    {
+      "id": "leave-early",
+      "area": "everyday",
+      "title": "Leave early",
+      "situation": "You have to go before the end. Say so, explain briefly and say goodbye.",
+      "friend": "a friend whose birthday party it is",
+      "colleague": "a colleague who is running a workshop",
+      "client": "a client who is showing you around their office"
+    },
+    {
+      "id": "late-again",
+      "area": "work",
+      "title": "They are always late",
+      "situation": "They have been late for the third time in a row, and it causes you trouble. Bring it up.",
+      "friend": "a friend you share rides with",
+      "colleague": "a colleague you prepare the demo with",
+      "client": "a client who joins your calls 15 minutes late"
+    },
+    {
+      "id": "recommend",
+      "area": "everyday",
+      "title": "Recommend something",
+      "situation": "They ask you to recommend a place to eat for a special evening. Suggest one and say why.",
+      "friend": "a friend planning an anniversary",
+      "colleague": "a colleague who is new in town",
+      "client": "a client who is visiting for two days"
+    },
+    {
+      "id": "outage",
+      "area": "work",
+      "title": "It stopped working",
+      "situation": "Something they use every day has just stopped working. Tell them what you know, what you do not know yet and when you will tell them more.",
+      "friend": "a friend whose computer you were repairing",
+      "colleague": "a colleague whose test environment is down",
+      "client": "a client whose online store is down"
+    },
+    {
+      "id": "change-topic",
+      "area": "work",
+      "title": "Get back to the point",
+      "situation": "They have been talking about something else for ten minutes, and you have little time. Bring them back to the point.",
+      "friend": "a friend you are planning a trip with",
+      "colleague": "a colleague in a planning call",
+      "client": "a client who should choose one of two designs"
+    },
+    {
+      "id": "too-expensive",
+      "area": "everyday",
+      "title": "It costs too much",
+      "situation": "They suggest something that costs more than you want to spend. Say so and suggest a cheaper option.",
+      "friend": "a friend who found a hotel for your trip",
+      "colleague": "a colleague collecting money for a farewell gift",
+      "client": "a client who wants you to travel to their office every week"
+    },
+    {
+      "id": "sick-day",
+      "area": "work",
+      "title": "You are sick",
+      "situation": "You are sick and cannot do what you agreed to do today. Say so, and say who or what can help instead.",
+      "friend": "a friend you were going hiking with",
+      "colleague": "a colleague you were going to present with",
+      "client": "a client you were going to train today"
+    },
+    {
+      "id": "good-news",
+      "area": "everyday",
+      "title": "Congratulate them",
+      "situation": "They have just told you some great news. Congratulate them and ask one question about it.",
+      "friend": "a friend who is getting married",
+      "colleague": "a colleague who got promoted",
+      "client": "a client whose company has won an award"
+    }
+  ]
+}

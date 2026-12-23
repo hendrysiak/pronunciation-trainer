@@ -5,6 +5,7 @@ import type { Scenario } from "./content/scenarios";
 import type { GrammarStart } from "./grammar-checks";
 import { ROUND_CARDS } from "./round";
 import type { OwnScenario, ScenarioLibraryView } from "./scenario-library";
+import type { ExtraOffer } from "./speaking";
 import type { DueCheck } from "./target-checks";
 import type { ActiveTarget, TargetView } from "./targets";
 import { MAX_SESSION_WORDS } from "./word-reviews";
@@ -36,18 +37,21 @@ export type PlanStep =
   /** A session of an active Grammar Target on its rung, or a Target Check of one that finished the ladder. */
   | { kind: "grammar"; minutes: number; start: GrammarStart }
   /** `focusItems`: the codes it carries. They are part of it, never a step of their own. */
-  | { kind: "conversation"; minutes: number; focusItems: readonly string[] };
+  | { kind: "conversation"; minutes: number; focusItems: readonly string[] }
+  /** One of Phrase Sets, Three Ways, Retelling and Without the Word: at most one a session. */
+  | { kind: "extra"; minutes: number; offer: ExtraOffer };
 
 /**
  * The steps for the time available, in order: Return Checks after a break, a
  * warm-up, Target Checks, the active Targets (the one practised longest ago
- * first), grammar, a conversation. When time is short a Target comes before the
+ * first), grammar, a conversation, one more speaking exercise. When time is short a Target comes before the
  * conversation, and the conversation before a second Target. The grammar step
  * is there when its 3 minutes are at most a fifth of the session (15 minutes
  * and up), and then it comes before a second Target too. Target Checks take
  * spare time, then time from the warm-up, never from a Target; one that does
- * not fit stays due for the next session. What is spare after that goes to due
- * words, then to the conversation. The steps never add up to more than
+ * not fit stays due for the next session. The first speaking exercise that fits
+ * gets its time in the same way, and only in a session with a conversation.
+ * What is spare after that goes to due words, then to the conversation. The steps never add up to more than
  * `minutes`. Pure.
  */
 export function buildPlan(input: {
@@ -60,9 +64,11 @@ export function buildPlan(input: {
   grammar?: GrammarStart | null;
   /** Codes of the Focus Items the next conversation carries (`RangeView.conversation`); a plan without a conversation leaves them out. */
   focusItems?: readonly string[];
+  /** As `extraOffers` gives them, best first. */
+  extras?: readonly ExtraOffer[];
   minutes: number;
 }): PlanStep[] {
-  const { targets, checks = [], words = 0, grammar = null, focusItems = [] } = input;
+  const { targets, checks = [], words = 0, grammar = null, focusItems = [], extras = [] } = input;
   const returning = checks.filter((c) => c.status === "active").slice(0, Math.floor(input.minutes / CHECK_MINUTES));
   // The rest is planned as a session that is shorter by the Return Checks.
   const minutes = input.minutes - returning.length * CHECK_MINUTES;
@@ -92,6 +98,12 @@ export function buildPlan(input: {
     else break;
     dueNow.push(check);
   }
+  const extra = talks ? extras.find((e) => e.minutes <= left + Math.max(0, warmUp - 1)) : undefined;
+  if (extra) {
+    const spare = Math.min(left, extra.minutes);
+    left -= spare;
+    warmUp -= extra.minutes - spare;
+  }
   while (left > 0 && warmUp * CARDS_PER_MINUTE < Math.min(words, MAX_SESSION_WORDS)) {
     warmUp++;
     left--;
@@ -112,6 +124,7 @@ export function buildPlan(input: {
     ...chosen.map((code): PlanStep => ({ kind: "target", minutes: TARGET_MINUTES, code })),
     ...(hasGrammar ? [{ kind: "grammar", minutes: GRAMMAR_MINUTES, start: grammar } as const] : []),
     ...(talks ? [{ kind: "conversation", minutes: talk, focusItems } as const] : []),
+    ...(extra ? [{ kind: "extra", minutes: extra.minutes, offer: extra } as const] : []),
   ];
 }
 

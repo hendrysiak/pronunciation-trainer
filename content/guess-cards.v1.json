@@ -1,0 +1,834 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "deadline",
+      "area": "work",
+      "word": "deadline",
+      "banned": [
+        "date",
+        "finish",
+        "time"
+      ],
+      "accept": [
+        "due date",
+        "cutoff",
+        "time limit"
+      ],
+      "example": "It's the last possible day to hand something in. If you miss it, somebody will be waiting for your work."
+    },
+    {
+      "id": "umbrella",
+      "area": "everyday",
+      "word": "umbrella",
+      "banned": [
+        "rain",
+        "wet",
+        "weather"
+      ],
+      "forms": [
+        "rainy",
+        "raincoat"
+      ],
+      "example": "You open it above your head when it starts pouring, and you always leave it on the bus."
+    },
+    {
+      "id": "invoice",
+      "area": "work",
+      "word": "invoice",
+      "banned": [
+        "pay",
+        "money",
+        "bill"
+      ],
+      "forms": [
+        "paid",
+        "payment"
+      ],
+      "example": "It's a document you send to a customer after the job is done, so that they know how much they owe you."
+    },
+    {
+      "id": "landlord",
+      "area": "everyday",
+      "word": "landlord",
+      "banned": [
+        "rent",
+        "apartment",
+        "owner"
+      ],
+      "forms": [
+        "own",
+        "flat",
+        "house"
+      ],
+      "accept": [
+        "landlady"
+      ],
+      "example": "He's the person who lets you live in his place, and you call him when the heating breaks down."
+    },
+    {
+      "id": "backup",
+      "area": "work",
+      "word": "backup",
+      "banned": [
+        "copy",
+        "save",
+        "data"
+      ],
+      "accept": [
+        "back up",
+        "back-up"
+      ],
+      "example": "You keep a second version of your files somewhere safe, in case your computer dies."
+    },
+    {
+      "id": "leftovers",
+      "area": "everyday",
+      "word": "leftovers",
+      "banned": [
+        "food",
+        "eat",
+        "dinner"
+      ],
+      "forms": [
+        "ate",
+        "eaten",
+        "eating",
+        "meal"
+      ],
+      "example": "It's what stays in the pot when everybody is full. You put it in the fridge and have it the next day."
+    },
+    {
+      "id": "password",
+      "area": "work",
+      "word": "password",
+      "banned": [
+        "login",
+        "secret",
+        "account"
+      ],
+      "forms": [
+        "secretly"
+      ],
+      "accept": [
+        "passcode"
+      ],
+      "example": "It's a string of characters that only you should know, and you type it in to prove who you are."
+    },
+    {
+      "id": "receipt",
+      "area": "everyday",
+      "word": "receipt",
+      "banned": [
+        "buy",
+        "shop",
+        "pay"
+      ],
+      "forms": [
+        "bought",
+        "paid",
+        "payment",
+        "shopping"
+      ],
+      "accept": [
+        "sales slip",
+        "sales receipt"
+      ],
+      "example": "It's the little piece of paper you get at the checkout, and you need it if you want to return something."
+    },
+    {
+      "id": "interview",
+      "area": "work",
+      "word": "interview",
+      "banned": [
+        "job",
+        "question",
+        "hire"
+      ],
+      "accept": [
+        "job interview"
+      ],
+      "example": "You sit in front of two strangers who want to find out if you're the right person for their team."
+    },
+    {
+      "id": "luggage",
+      "area": "everyday",
+      "word": "luggage",
+      "banned": [
+        "suitcase",
+        "bag",
+        "travel"
+      ],
+      "forms": [
+        "traveler",
+        "traveller",
+        "backpack"
+      ],
+      "accept": [
+        "baggage"
+      ],
+      "example": "It's everything you pack and take with you to the airport, and sometimes the airline loses it."
+    },
+    {
+      "id": "spreadsheet",
+      "area": "work",
+      "word": "spreadsheet",
+      "banned": [
+        "Excel",
+        "table",
+        "cell"
+      ],
+      "accept": [
+        "excel file",
+        "excel sheet",
+        "excel spreadsheet"
+      ],
+      "example": "It's a file with rows and columns where you keep numbers, and it adds them up for you."
+    },
+    {
+      "id": "dentist",
+      "area": "everyday",
+      "word": "dentist",
+      "banned": [
+        "tooth",
+        "doctor",
+        "pain"
+      ],
+      "forms": [
+        "teeth",
+        "toothache",
+        "painful"
+      ],
+      "example": "You go to see her twice a year. You lie back in a big chair, open your mouth and hope she won't have to drill."
+    },
+    {
+      "id": "budget",
+      "area": "work",
+      "word": "budget",
+      "banned": [
+        "money",
+        "spend",
+        "plan"
+      ],
+      "forms": [
+        "spent",
+        "planner"
+      ],
+      "example": "It's the amount you've set aside for a project. Once you've used it up, you have to ask your boss for more."
+    },
+    {
+      "id": "elevator",
+      "area": "everyday",
+      "word": "elevator",
+      "banned": [
+        "stairs",
+        "floor",
+        "building"
+      ],
+      "forms": [
+        "built"
+      ],
+      "accept": [
+        "lift"
+      ],
+      "example": "You press a button, the doors close, and it takes you up to your office without any effort."
+    },
+    {
+      "id": "overtime",
+      "area": "work",
+      "word": "overtime",
+      "banned": [
+        "hour",
+        "late",
+        "work"
+      ],
+      "forms": [
+        "worker",
+        "workplace"
+      ],
+      "example": "It's when you stay at the office long after everyone else has gone home, and you usually get paid extra for it."
+    },
+    {
+      "id": "recipe",
+      "area": "everyday",
+      "word": "recipe",
+      "banned": [
+        "cook",
+        "food",
+        "ingredient"
+      ],
+      "forms": [
+        "cooker",
+        "cookbook"
+      ],
+      "example": "It tells you step by step how to make a dish, and my grandma never wanted to share hers."
+    },
+    {
+      "id": "outage",
+      "area": "work",
+      "word": "outage",
+      "banned": [
+        "server",
+        "down",
+        "internet"
+      ],
+      "accept": [
+        "downtime",
+        "power outage",
+        "blackout",
+        "service outage"
+      ],
+      "example": "It's when a service suddenly stops responding for everybody, and the whole team drops everything to bring it back."
+    },
+    {
+      "id": "neighbor",
+      "area": "everyday",
+      "word": "neighbor",
+      "banned": [
+        "live",
+        "door",
+        "next"
+      ],
+      "forms": [
+        "life",
+        "lives",
+        "living"
+      ],
+      "accept": [
+        "neighbour"
+      ],
+      "example": "She's the person on the other side of your wall, and you hear her music whether you want to or not."
+    },
+    {
+      "id": "prototype",
+      "area": "work",
+      "word": "prototype",
+      "banned": [
+        "first",
+        "test",
+        "version"
+      ],
+      "forms": [
+        "tester"
+      ],
+      "accept": [
+        "mockup",
+        "mock-up"
+      ],
+      "example": "It's a rough model you build quickly to see if an idea makes sense before you make the real thing."
+    },
+    {
+      "id": "allergy",
+      "area": "everyday",
+      "word": "allergy",
+      "banned": [
+        "sneeze",
+        "nose",
+        "reaction"
+      ],
+      "forms": [
+        "react",
+        "sneezing"
+      ],
+      "accept": [
+        "allergic reaction",
+        "allergies"
+      ],
+      "example": "It's when your body can't stand something harmless, like cats or peanuts, and you start itching or coughing."
+    },
+    {
+      "id": "headphones",
+      "area": "work",
+      "word": "headphones",
+      "banned": [
+        "music",
+        "ear",
+        "listen"
+      ],
+      "forms": [
+        "listener",
+        "hearing"
+      ],
+      "accept": [
+        "headset",
+        "earphones",
+        "earbuds"
+      ],
+      "example": "You put them on in a noisy office so that you can hear your call and nobody else can."
+    },
+    {
+      "id": "souvenir",
+      "area": "everyday",
+      "word": "souvenir",
+      "banned": [
+        "trip",
+        "buy",
+        "remember"
+      ],
+      "forms": [
+        "bought",
+        "memory"
+      ],
+      "example": "It's a small thing you bring home from your vacation, like a magnet for the fridge."
+    },
+    {
+      "id": "refund",
+      "area": "work",
+      "word": "refund",
+      "banned": [
+        "money",
+        "return",
+        "back"
+      ],
+      "accept": [
+        "reimbursement",
+        "money back"
+      ],
+      "example": "It's what you ask for when a product doesn't work and you want what you paid for it transferred to your card."
+    },
+    {
+      "id": "detour",
+      "area": "everyday",
+      "word": "detour",
+      "banned": [
+        "road",
+        "way",
+        "drive"
+      ],
+      "forms": [
+        "drove",
+        "driven",
+        "driver"
+      ],
+      "example": "It's a longer route you have to take when the street you wanted is closed."
+    },
+    {
+      "id": "bottleneck",
+      "area": "work",
+      "word": "bottleneck",
+      "banned": [
+        "slow",
+        "problem",
+        "process"
+      ],
+      "forms": [
+        "slower",
+        "slowly",
+        "slowest"
+      ],
+      "example": "It's the one place in a system where everything gets stuck, so nothing else can go any faster."
+    },
+    {
+      "id": "babysitter",
+      "area": "everyday",
+      "word": "babysitter",
+      "banned": [
+        "child",
+        "parent",
+        "care"
+      ],
+      "forms": [
+        "children"
+      ],
+      "accept": [
+        "nanny",
+        "sitter"
+      ],
+      "example": "It's a teenager you call when you and your partner want to go out for the evening and the kids have to stay at home."
+    },
+    {
+      "id": "colleague",
+      "area": "work",
+      "word": "colleague",
+      "banned": [
+        "work",
+        "office",
+        "team"
+      ],
+      "forms": [
+        "worker"
+      ],
+      "accept": [
+        "coworker",
+        "co-worker",
+        "workmate",
+        "teammate"
+      ],
+      "example": "It's somebody employed by the same company as you, and you might have lunch together every day."
+    },
+    {
+      "id": "insurance",
+      "area": "everyday",
+      "word": "insurance",
+      "banned": [
+        "accident",
+        "pay",
+        "company"
+      ],
+      "forms": [
+        "paid",
+        "payment",
+        "accidental"
+      ],
+      "accept": [
+        "insurance policy"
+      ],
+      "example": "You give them a small amount every month, and if your house burns down, they cover the damage."
+    },
+    {
+      "id": "shortcut",
+      "area": "work",
+      "word": "shortcut",
+      "banned": [
+        "key",
+        "fast",
+        "keyboard"
+      ],
+      "forms": [
+        "faster",
+        "quick",
+        "quickly"
+      ],
+      "accept": [
+        "keyboard shortcut",
+        "hotkey"
+      ],
+      "example": "It's a combination like Control and C that saves you from reaching for the mouse."
+    },
+    {
+      "id": "sunscreen",
+      "area": "everyday",
+      "word": "sunscreen",
+      "banned": [
+        "sun",
+        "skin",
+        "burn"
+      ],
+      "forms": [
+        "sunny",
+        "burnt",
+        "sunburn",
+        "sunburned",
+        "sunburnt"
+      ],
+      "accept": [
+        "sunblock",
+        "sun cream",
+        "suntan lotion"
+      ],
+      "example": "It's a white cream you rub into your shoulders on the beach so that you don't turn red."
+    },
+    {
+      "id": "contract",
+      "area": "work",
+      "word": "contract",
+      "banned": [
+        "sign",
+        "agreement",
+        "paper"
+      ],
+      "forms": [
+        "agree",
+        "signature"
+      ],
+      "example": "It's a legal document that says what both sides have to do, and you should read it before you put your name on it."
+    },
+    {
+      "id": "thermostat",
+      "area": "everyday",
+      "word": "thermostat",
+      "banned": [
+        "temperature",
+        "heat",
+        "warm"
+      ],
+      "forms": [
+        "heater",
+        "heating",
+        "hot",
+        "warmer"
+      ],
+      "example": "It's the little dial on the wall that you turn up in winter when everybody complains."
+    },
+    {
+      "id": "feedback",
+      "area": "work",
+      "word": "feedback",
+      "banned": [
+        "opinion",
+        "comment",
+        "tell"
+      ],
+      "forms": [
+        "told"
+      ],
+      "example": "It's what you give people after their presentation, so that they know what was good and what they could improve."
+    },
+    {
+      "id": "hangover",
+      "area": "everyday",
+      "word": "hangover",
+      "banned": [
+        "alcohol",
+        "drink",
+        "headache"
+      ],
+      "forms": [
+        "drank",
+        "drunk",
+        "drinker",
+        "drinking"
+      ],
+      "example": "It's how you feel the morning after a wild party, when all you want is water and silence."
+    },
+    {
+      "id": "internship",
+      "area": "work",
+      "word": "internship",
+      "banned": [
+        "student",
+        "learn",
+        "job"
+      ],
+      "forms": [
+        "learnt",
+        "study",
+        "studies"
+      ],
+      "accept": [
+        "apprenticeship",
+        "traineeship"
+      ],
+      "example": "You spend a few months at a company during college, often for very little money, to get some experience."
+    },
+    {
+      "id": "traffic",
+      "area": "everyday",
+      "word": "traffic",
+      "banned": [
+        "car",
+        "road",
+        "jam"
+      ],
+      "accept": [
+        "heavy traffic",
+        "rush hour",
+        "traffic congestion"
+      ],
+      "example": "It's the reason why it takes you an hour to get home at five o'clock and only fifteen minutes at midnight."
+    },
+    {
+      "id": "workaround",
+      "area": "work",
+      "word": "workaround",
+      "banned": [
+        "solution",
+        "problem",
+        "fix"
+      ],
+      "forms": [
+        "solve",
+        "solved",
+        "solving"
+      ],
+      "accept": [
+        "work around",
+        "work-around",
+        "temporary solution",
+        "temporary fix"
+      ],
+      "example": "The real bug is still there, but you've found another way to get the job done for now."
+    },
+    {
+      "id": "charger",
+      "area": "everyday",
+      "word": "charger",
+      "banned": [
+        "battery",
+        "phone",
+        "plug"
+      ],
+      "accept": [
+        "phone charger",
+        "power cable",
+        "charging cable"
+      ],
+      "example": "It's the cable you forget at the hotel, and by the evening your screen is black."
+    },
+    {
+      "id": "presentation",
+      "area": "work",
+      "word": "presentation",
+      "banned": [
+        "slide",
+        "show",
+        "talk"
+      ],
+      "forms": [
+        "shown",
+        "speech"
+      ],
+      "accept": [
+        "powerpoint presentation"
+      ],
+      "example": "You stand in front of a room full of people, click through your PowerPoint and hope nobody falls asleep."
+    },
+    {
+      "id": "wedding",
+      "area": "everyday",
+      "word": "wedding",
+      "banned": [
+        "marry",
+        "bride",
+        "love"
+      ],
+      "forms": [
+        "married",
+        "marriage",
+        "groom",
+        "lovely"
+      ],
+      "example": "Two families get together, someone cries during the vows, and then everybody dances until the morning."
+    },
+    {
+      "id": "salary",
+      "area": "work",
+      "word": "salary",
+      "banned": [
+        "money",
+        "month",
+        "earn"
+      ],
+      "forms": [
+        "monthly"
+      ],
+      "accept": [
+        "wage",
+        "wages",
+        "pay",
+        "paycheck"
+      ],
+      "example": "It's what your employer transfers to your account at the end of every pay period."
+    },
+    {
+      "id": "blanket",
+      "area": "everyday",
+      "word": "blanket",
+      "banned": [
+        "bed",
+        "warm",
+        "cover"
+      ],
+      "forms": [
+        "warmer",
+        "warmth"
+      ],
+      "example": "It's a big soft thing you wrap around yourself on the couch when you're watching a movie in winter."
+    },
+    {
+      "id": "recruiter",
+      "area": "work",
+      "word": "recruiter",
+      "banned": [
+        "job",
+        "hire",
+        "candidate"
+      ],
+      "accept": [
+        "headhunter"
+      ],
+      "example": "He keeps writing to me on LinkedIn about an exciting opportunity that has nothing to do with my experience."
+    },
+    {
+      "id": "vaccine",
+      "area": "everyday",
+      "word": "vaccine",
+      "banned": [
+        "sick",
+        "doctor",
+        "needle"
+      ],
+      "forms": [
+        "sickness",
+        "illness"
+      ],
+      "accept": [
+        "vaccination",
+        "shot"
+      ],
+      "example": "It's an injection that teaches your body to fight a disease before you ever catch it."
+    },
+    {
+      "id": "milestone",
+      "area": "work",
+      "word": "milestone",
+      "banned": [
+        "project",
+        "important",
+        "goal"
+      ],
+      "forms": [
+        "importance",
+        "importantly"
+      ],
+      "example": "It's a big moment on the way to the end, like the first release, and teams often celebrate it."
+    },
+    {
+      "id": "corkscrew",
+      "area": "everyday",
+      "word": "corkscrew",
+      "banned": [
+        "wine",
+        "bottle",
+        "open"
+      ],
+      "forms": [
+        "opener"
+      ],
+      "accept": [
+        "wine opener",
+        "bottle opener"
+      ],
+      "example": "It's a metal spiral with a handle, and without one your nice Italian red stays closed all evening."
+    },
+    {
+      "id": "handover",
+      "area": "work",
+      "word": "handover",
+      "banned": [
+        "holiday",
+        "task",
+        "leave"
+      ],
+      "forms": [
+        "vacation",
+        "left"
+      ],
+      "accept": [
+        "hand over",
+        "hand-over",
+        "handoff",
+        "hand-off",
+        "knowledge transfer"
+      ],
+      "example": "Before you go away for two weeks, you explain everything to the person who will replace you."
+    },
+    {
+      "id": "tip",
+      "area": "everyday",
+      "word": "tip",
+      "banned": [
+        "waiter",
+        "restaurant",
+        "money"
+      ],
+      "forms": [
+        "waitress"
+      ],
+      "accept": [
+        "gratuity"
+      ],
+      "example": "It's a little extra you put on the table after a meal because the service was good."
+    }
+  ]
+}
