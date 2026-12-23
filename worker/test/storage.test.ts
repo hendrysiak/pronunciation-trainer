@@ -47,6 +47,21 @@ describe("GitHub storage", () => {
     expect(calls[1]!.url).toBe("https://api.github.com/repos/owner/data/git/blobs/big");
   });
 
+  it("opens a file as raw bytes, without reading it as text", async () => {
+    const { storage, calls } = fakeGitHub(() => new Response(TEXT));
+    expect(await new Response(await storage.open("books/a/book.json")).text()).toBe(TEXT);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.headers.get("Accept")).toBe("application/vnd.github.raw+json");
+    const missing = fakeGitHub(() => Response.json({ message: "Not Found" }, { status: 404 }));
+    expect(await missing.storage.open("books/a/book.json")).toBeNull();
+  });
+
+  it("writes bytes as they are", async () => {
+    const { storage, calls } = fakeGitHub(() => Response.json({ content: { sha: "new" } }));
+    await storage.write("books/a/book.json", new TextEncoder().encode(TEXT), null, "Import");
+    expect(fromBase64(calls[0]!.body!.content as string)).toBe(TEXT);
+  });
+
   it("gives null for a missing file", async () => {
     const { storage } = fakeGitHub(() => Response.json({ message: "Not Found" }, { status: 404 }));
     expect(await storage.read("state.json")).toBeNull();

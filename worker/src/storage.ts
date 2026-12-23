@@ -12,11 +12,13 @@ export interface StoredFile {
 export interface Storage {
   /** The file, or null if it does not exist. */
   read(path: string): Promise<StoredFile | null>;
+  /** The file's bytes as they arrive, to pass on without reading them; null if it does not exist. */
+  open(path: string): Promise<ReadableStream | Uint8Array<ArrayBuffer> | null>;
   /**
    * Writes the file over the version `sha` names (null: the file must not exist yet).
    * Throws WriteConflict if the file changed since; returns the new SHA.
    */
-  write(path: string, content: string, sha: string | null, message: string): Promise<string>;
+  write(path: string, content: string | Uint8Array, sha: string | null, message: string): Promise<string>;
   /** The names of the files in a folder; empty if there is none. Reads no file, so it stays cheap as they grow. */
   list(folder: string): Promise<string[]>;
   /**
@@ -56,6 +58,7 @@ export function gitHubCaller({ token, repo, fetchFn = fetch }: GitHubOptions) {
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "pronunciation-trainer-worker",
         ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(init.headers as Record<string, string> | undefined),
       },
     });
 }
@@ -95,10 +98,18 @@ export function createGitHubStorage(options: GitHubOptions): Storage {
       return { content: fromBase64(data.content), sha: body.sha };
     },
 
+    async open(path) {
+      // Raw content has no 1 MB limit, unlike the JSON answer.
+      const res = await call(contentsPath(path), { headers: { Accept: "application/vnd.github.raw+json" } });
+      if (res.status === 404) return null;
+      if (!res.ok || !res.body) throw await gitHubFailure("open", path, res);
+      return res.body;
+    },
+
     async write(path, content, sha, message) {
       const res = await call(contentsPath(path), {
         method: "PUT",
-        body: JSON.stringify({ message, content: toBase64(content), ...(sha ? { sha } : {}) }),
+        body: JSON.stringify({ message, content: typeof content === "string" ? toBase64(content) : bytesToBase64(content), ...(sha ? { sha } : {}) }),
       });
       // 409: the SHA is not the current one. 422 without a SHA: the file was created meanwhile.
       if (res.status === 409 || (res.status === 422 && sha === null)) throw new WriteConflict(path);

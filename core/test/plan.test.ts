@@ -238,3 +238,15 @@ describe("the grammar step", () => {
     expect(outline(plan(15, []))).toEqual(["warm-up", "grammar", "conversation"]);
   });
 });
+
+describe("the Vocabulary List in the plan", () => {
+  const steps = (minutes: number, vocabulary: number, targets = three) => buildPlan({ targets, minutes, vocabulary });
+  it("takes a minute from the warm-up or from spare time, never from a Target or the conversation", () => {
+    expect(steps(5, 10)).toEqual(steps(5, 0));
+    expect(outline(steps(10, 10))).toEqual(["warm-up", "vocabulary", "G4", "conversation"]);
+    expect(steps(10, 10).find((s) => s.kind === "vocabulary")).toEqual({ kind: "vocabulary", minutes: 1, cards: 6 });
+    expect(steps(20, 4, three.slice(0, 1)).find((s) => s.kind === "vocabulary")).toMatchObject({ minutes: 1, cards: 4 });
+    expect(steps(20, 9, three.slice(0, 1)).find((s) => s.kind === "vocabulary")).toMatchObject({ minutes: 2, cards: 9 });
+    for (const minutes of PLAN_MINUTES) expect(total(steps(minutes, 9))).toBe(minutes);
+  });
+});

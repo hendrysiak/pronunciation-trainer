@@ -8,6 +8,7 @@ import { day, strings } from "../strings";
 import { RangeProgress } from "../range/RangeProgress";
 import type { LearnerRangeState } from "../range/use-range";
 import { TargetStanding } from "../TargetsView";
+import type { VocabularyState } from "../vocabulary/use-vocabulary";
 import type { WordListState } from "../words/use-words";
 import { loadPracticeDays } from "./api";
 import { localDay, type PracticeDay } from "./practice-day";
@@ -21,6 +22,7 @@ type Loaded = Extract<ProfileState, { kind: "loaded" }>;
 export function ProgressView(props: {
   learner: ProfileState | "loading";
   words: WordListState;
+  vocabulary: VocabularyState;
   practice: PracticeDay;
   range: LearnerRangeState;
   apiUrl: string;
@@ -28,14 +30,14 @@ export function ProgressView(props: {
   reload: () => void;
   showTrend: () => void;
 }) {
-  const { learner, words, practice, range, apiUrl, signIn, reload, showTrend } = props;
+  const { learner, words, vocabulary, practice, range, apiUrl, signIn, reload, showTrend } = props;
   const loaded = learner !== "loading" && learner.kind === "loaded" ? learner : null;
   return (
     <>
       <Streak apiUrl={apiUrl} practice={practice} />
       {loaded ? (
         <>
-          <DueToday learner={loaded} words={words} />
+          <DueToday learner={loaded} words={words} vocabulary={vocabulary} />
           <ActiveTargets targets={loaded.targets} />
           <Trend trend={loaded.trend} showAll={showTrend} />
         </>
@@ -107,12 +109,12 @@ function Streak({ apiUrl, practice }: { apiUrl: string; practice: PracticeDay })
 
 const MARKS: Record<StreakDayState, string> = { done: "✓", off: "–", open: "", ahead: "", none: "" };
 
-function DueToday({ learner, words }: { learner: Loaded; words: WordListState }) {
+function DueToday({ learner, words, vocabulary }: { learner: Loaded; words: WordListState; vocabulary: VocabularyState }) {
   const p = strings.progress;
   const checks = learner.parked.due;
   const diagnosis = learner.nextDiagnosis?.due ?? false;
   const { due, forStart } = words.stats;
-  const nothing = words.status === "loaded" && due === 0 && checks.length === 0 && !diagnosis;
+  const nothing = words.status === "loaded" && due === 0 && vocabulary.stats.due === 0 && checks.length === 0 && !diagnosis;
   return (
     <section class="card">
       <h2>{p.dueTitle}</h2>
@@ -126,6 +128,12 @@ function DueToday({ learner, words }: { learner: Loaded; words: WordListState })
             {words.status === "failed" && <span class="muted small">{p.wordsFailed}</span>}
             {words.status === "loaded" && due > forStart && <span class="muted small">{p.wordsForStart(forStart)}</span>}
           </li>
+          {vocabulary.stats.total > 0 && (
+            <li>
+              <span>{p.vocabulary}</span>
+              <strong>{vocabulary.stats.due}</strong>
+            </li>
+          )}
           <li>
             <span>{p.checks}</span>
             <strong>{checks.length}</strong>

@@ -1,0 +1,44 @@
+# Copy this file to .github/workflows/narrator.yml in the private data repo.
+# It runs when the Reading Room asks for a human narrator, or by hand.
+name: Narrator
+
+on:
+  push:
+    branches: [main]
+    paths: ["books/*/narrator/request.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One at a time: a later run picks up whatever was asked for meanwhile.
+concurrency:
+  group: narrator
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: data
+          ref: main
+      - uses: actions/checkout@v5
+        with:
+          repository: hendrysiak/pronunciation-trainer
+          path: trainer
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # The CPU build of PyTorch: the default one brings gigabytes of GPU libraries.
+      - run: |
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu whisperx==3.8.6
+      - run: |
+          git -C data config user.name "github-actions[bot]"
+          git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node trainer/scripts/narrator/sync.mjs --data data --push

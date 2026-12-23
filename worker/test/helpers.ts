@@ -11,6 +11,9 @@ import guessPromptJson from "../../skill/prompts/word-guess.v1.json";
 import grammarItemsPromptJson from "../../skill/prompts/grammar-items.v2.json";
 import grammarQuestionsPromptJson from "../../skill/prompts/grammar-questions.v1.json";
 import grammarAnswerPromptJson from "../../skill/prompts/grammar-answer.v2.json";
+import translationPromptJson from "../../skill/prompts/word-translation.v1.json";
+import questionsPromptJson from "../../skill/prompts/comprehension-questions.v1.json";
+import marksPromptJson from "../../skill/prompts/comprehension-answers.v1.json";
 import behavioursJson from "../../content/partner-behaviours.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
@@ -74,6 +77,9 @@ export const content: Deps["content"] = {
   retellingTopics: loadRetellingTopics(retellingTopicsJson),
   guessCards: loadGuessCards(guessCardsJson),
   guessPrompt: guessPromptJson,
+  translationPrompt: translationPromptJson,
+  questionsPrompt: questionsPromptJson,
+  marksPrompt: marksPromptJson,
   grammarItemsPrompt: grammarItemsPromptJson,
   grammarQuestionsPrompt: grammarQuestionsPromptJson,
   grammarAnswerPrompt: grammarAnswerPromptJson,
@@ -147,11 +153,16 @@ export class MemoryStorage implements Storage {
     return this.files.get(path) ?? null;
   }
 
-  async write(path: string, content: string, sha: string | null): Promise<string> {
+  async open(path: string): Promise<Uint8Array<ArrayBuffer> | null> {
+    const file = await this.read(path);
+    return file && new TextEncoder().encode(file.content);
+  }
+
+  async write(path: string, content: string | Uint8Array, sha: string | null): Promise<string> {
     this.beforeWrite?.(path);
     const current = this.files.get(path);
     if ((current?.sha ?? null) !== sha) throw new WriteConflict(path);
-    return this.put(path, content);
+    return this.put(path, typeof content === "string" ? content : new TextDecoder().decode(content));
   }
 
   async list(folder: string): Promise<string[]> {

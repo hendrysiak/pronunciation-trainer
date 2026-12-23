@@ -284,7 +284,7 @@ The pronunciation lexicon for coverage and for mapping words to expected phoneme
 All endpoints require a valid Access JWT for the owner's email; otherwise 403. All responses are JSON. Each endpoint has a daily limit (about 3× normal use) and returns 429 beyond it.
 
 - `GET /session`: who is signed in, the learner id, Azure usage this month, today's limits left.
-- `GET /claude/spend`: what Claude has cost this month, in total and by purpose (conversations, tips, scenarios, diagnosis texts, grammar, phrases in conversations, Phrase Sets, Three Ways, Without the Word).
+- `GET /claude/spend`: what Claude has cost this month, in total and by purpose (conversations, tips, scenarios, diagnosis texts, grammar, phrases in conversations, Phrase Sets, Three Ways, Without the Word, translations in books, questions about books).
 - `POST /azure/token`: a 10-minute Azure Speech token and region, for scoring and TTS in the browser.
 - `POST /attempts`: store one or more Attempts (scores, transcripts, metadata; never audio). With a `batchId` chosen by the app, a batch sent again is stored once. The Worker recomputes derived state through the core (profile, Targets, schedules) and stores it.
 - `GET /state`: the current derived state (Error Profile, Targets, due reviews, progress, settings) for the app to render. While `state.recount` is there, each request also counts a little more of the state again (after a change of the Error Catalogue, or if the state was lost), so the app asks until it is gone.
@@ -315,7 +315,13 @@ All endpoints require a valid Access JWT for the owner's email; otherwise 403. A
 - `POST /register/comment`: Haiku comments on the tone of three versions of one message.
 - `POST /words/guess`: Haiku guesses the word from the transcript of an explanation; the core says whether that is the word and which banned words were said. Both also remember the date; if that fails, the answer still comes.
 - `POST /audit/...`: probe items, speaking-task scoring and report generation (Sonnet), in the Skills Audit stage.
-- `POST /reading/...`: word translation, Comprehension Check questions, chapter TTS storage, in the Reading Room stage.
+- `GET /reading/search`, `GET /reading/gutenberg/:id/epub`: finds books on Project Gutenberg and passes an EPUB on.
+- `GET /reading/books`: the library. `PUT /reading/books/:id` stores a book's text and `POST /reading/books` then adds it to the library; `GET /reading/books/:id` and `GET`/`PUT /reading/books/:id/audio/:chapter/:segment` pass books and audio on without reading them, because parsing a novel takes more than the 10 ms of CPU a request gets. The app checks them.
+- `POST /reading/translate`: Haiku says what a tapped word means in its sentence, in Polish, as the expression it belongs to there; the IPA comes from the lexicon. Nothing is stored.
+- `GET /vocabulary`: the Vocabulary List. `POST /vocabulary` adds a word with its sentence and meaning, `POST /vocabulary/remove` takes one out, `POST /vocabulary/reviews` takes the Learner's own grade (`forgot`, `hard`, `knew`), and FSRS sets when the word comes back.
+- `GET /reading/progress`: the place in each book, reading time and words by day, and the results of checks. `POST /reading/progress`: what was read since the last report, counted once.
+- `POST /reading/questions`: Haiku writes 3 questions about the text just read, each with 4 options. `POST /reading/checks`: the core marks chosen options and Haiku, in one call, the answers in the Learner's own words; the result is stored.
+- `GET /reading/narrators` (`?title=&author=`) and `GET /reading/narrators/:id`: LibriVox recordings of a book, and one with its sections. `POST /reading/books/:id/narrator` (`{ recording, wanted }`) asks for sections to be matched to the text; `GET /reading/books/:id/narrator` says how far that is, and `GET /reading/books/:id/narrator/:chapter` gives a chapter's word times.
 
 Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (GitHub contents API on the data repo), **Llm** (Anthropic API: Haiku 5.5 `claude-haiku-5-5`, Sonnet 5.5 `claude-sonnet-5-5`), **Transcriber** (Workers AI Whisper), **SpeechTokens** (Azure STS). The scoring engine in the browser also sits behind a **Scorer** interface (Azure now; a local GOP engine possible later).
 
@@ -327,7 +333,8 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 - Derived state: one current state document (profile, Targets, schedules, word-list cards, settings such as per-item thresholds), rewritten on each write; it can always be rebuilt from the append-only records with the core. The Grammar Profile's numbers are a second document (`grammar.json`), rebuilt from the grammar records and holding the last 24 weeks, so that saving Attempts does not cost more CPU time or conflict with it. Grammar Targets with their latest sessions are a third (`grammar-targets.json`); it cannot be rebuilt, so it is never replaced when it does not read. The Word List's reviews, own words and removed ones are a fourth (`words.json`), under the same rule. The days that count for the streak are a fifth (`practice-days.json`), also under it: the app reports them, because time without a recording is known only there. The speaking exercises are a sixth (`speaking.json`), also under it: stories with the pace of each telling and dates of the others, never what was said.
 - Writes use the GitHub contents API with the file's SHA; on a conflict the Worker re-reads and retries once.
 - Kept recordings: only the two Fresh Passage recordings for the optional human rating, deleted after rating or opt-out.
-- Reading Room: imported books, generated chapter audio and word timestamps, reading statistics, Vocabulary List.
+- Reading Room: imported books with generated chapter audio and word timestamps (`books/`), the reading log (`reading.json`: place in each book, time and words by day, Comprehension Checks) and the Vocabulary List (`vocabulary.json`). The last two cannot be rebuilt, so they are never replaced when they do not read.
+- Narrator: `books/<id>/narrator/request.json` names a LibriVox recording and the sections to match. Writing it starts a job in the data repo (`scripts/narrator`): whisperX hears when each word is said, the core finds the words in the book, and the job writes word times by chapter. Introductions and disclaimers match nothing and drop out. The app plays the recording itself from archive.org.
 
 ### Scoring details
 
