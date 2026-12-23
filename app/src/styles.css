@@ -729,6 +729,42 @@ button.caught:disabled {
   display: grid;
   gap: 0.5rem;
 }
+.written {
+  display: grid;
+  gap: 0.5rem;
+}
+.written textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.5rem;
+  resize: none;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.written button {
+  justify-content: center;
+}
+.verdict {
+  color: var(--band);
+  font-weight: 600;
+}
+.rule summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rule summary::before {
+  content: "▸";
+  margin-right: 0.5rem;
+}
+.rule[open] summary::before {
+  content: "▾";
+}
 .check-card > .actions {
   justify-content: space-between;
 }

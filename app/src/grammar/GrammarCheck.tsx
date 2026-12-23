@@ -1,10 +1,11 @@
-import { checkQuestions, GAP, loadGrammarCheck, type CheckAnswer } from "@pronunciation-trainer/core";
+import { checkQuestions, loadGrammarCheck, type CheckAnswer } from "@pronunciation-trainer/core";
 import { useMemo, useState } from "preact/hooks";
 import checkJson from "../../../content/grammar-check.v1.json";
 import type { ApiProblem } from "../api";
 import { strings } from "../strings";
 import { submitCheck } from "./api";
 import { grammarCatalogue } from "./GrammarView";
+import { GapSentence, Options } from "./Question";
 
 const check = loadGrammarCheck(checkJson, grammarCatalogue);
 
@@ -57,20 +58,14 @@ export function GrammarCheck({ apiUrl, signIn, onDone }: { apiUrl: string; signI
     );
   }
 
-  const [before, after] = question.prompt.split(GAP);
   return (
     <section class="card check-card">
       <h2>{t.title}</h2>
       <progress max={answers.length + left.length} value={answers.length} aria-label={t.progressLabel} />
       <p class="muted small">{question.instruction}</p>
-      <p class="sentence" lang="en" aria-live="polite">{before}<span class="gap" role="img" aria-label={t.gap} />{after}</p>
+      <GapSentence prompt={question.prompt} />
       {question.options ? (
-        <div class="options" lang="en">
-          {/* Keyed by question, so the last tapped button does not stay focused on the next one. */}
-          {question.options.map((o) => (
-            <button key={`${question.id} ${o}`} type="button" onClick={() => answer(o)}>{o === "—" ? t.noWord : o}</button>
-          ))}
-        </div>
+        <Options id={question.id} options={question.options} answer={answer} />
       ) : (
         <form
           class="search"
