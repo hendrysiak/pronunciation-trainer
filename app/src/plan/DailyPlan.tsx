@@ -19,6 +19,7 @@ import type { ModelVoice } from "../practice/model-voice";
 import { Practice } from "../practice/Practice";
 import { Round } from "../practice/Round";
 import { FocusStart } from "../range/FocusStart";
+import type { TalkQueue } from "../range/TalkFeedback";
 import type { LearnerRangeState } from "../range/use-range";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
@@ -45,9 +46,11 @@ export function DailyPlan(props: {
   save: (batch: Batch) => Promise<SaveResult>;
   /** Has Claude check the grammar of free speech. */
   analyse: (text: GrammarTextRequest) => void;
+  /** Takes the finished conversation to the analysis of phrases and structures. */
+  talks: TalkQueue;
   onDone: () => void;
 }) {
-  const { targets: before, active, range, save, onDone, ...exercise } = props;
+  const { targets: before, active, range, save, talks, onDone, ...exercise } = props;
   const t = strings.plan;
   const [targets, setTargets] = useState(before);
   const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
@@ -130,7 +133,7 @@ export function DailyPlan(props: {
             }}
           />
         ) : (
-          <FocusStart {...exercise} state={range} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
+          <FocusStart {...exercise} talks={talks} state={range} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}
       </section>
     );

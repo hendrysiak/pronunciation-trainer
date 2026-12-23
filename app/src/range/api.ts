@@ -1,4 +1,4 @@
-import type { RangeView } from "@pronunciation-trainer/core";
+import type { RangeFeedback, RangeTextRequest, RangeView } from "@pronunciation-trainer/core";
 import { callApi, postJson, type ApiResult } from "../api";
 
 const readRange = ({ range }: Record<string, unknown>): RangeView | null => {
@@ -26,4 +26,14 @@ export function swapItem(apiUrl: string, code: string, fetchFn?: typeof fetch): 
 /** Notes that the Learner has finished a new item's card. */
 export function markIntroduced(apiUrl: string, code: string, fetchFn?: typeof fetch): Promise<ApiResult<RangeView>> {
   return postJson(apiUrl, "range/introduced", { code }, readRange, fetchFn);
+}
+
+const readFeedback = ({ feedback }: Record<string, unknown>): RangeFeedback | null => {
+  const f = feedback as RangeFeedback | null | undefined;
+  return Array.isArray(f?.uses) && Array.isArray(f.tries) && Array.isArray(f.suggestions) ? f : null;
+};
+
+/** Has Claude look for the Learner's phrases and structures in a finished conversation; with the same id it is counted once. */
+export function analyseTalk(apiUrl: string, talk: RangeTextRequest, fetchFn?: typeof fetch): Promise<ApiResult<RangeFeedback>> {
+  return postJson(apiUrl, "range/analyse", talk, readFeedback, fetchFn);
 }

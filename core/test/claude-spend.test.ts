@@ -33,6 +33,7 @@ describe("claudeSpend", () => {
         scenarios: { calls: 0, usd: 0 },
         passages: { calls: 0, usd: 0 },
         grammar: { calls: 0, usd: 0 },
+        range: { calls: 0, usd: 0 },
       },
     });
   });

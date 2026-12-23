@@ -3,7 +3,8 @@
 // Claude, checked here), and scoring and promotion.
 import { exerciseItemProblems, GRAMMAR_RUNGS, type GrammarCatalogue, type GrammarItem, type GrammarRung, type ItemPattern, type PatternKind } from "./content/grammar";
 import { filledSentence } from "./content/grammar-check";
-import { fields, isCorrect, isDate, isRecord, recordId, words, type GrammarCounts, type GrammarProfile } from "./grammar";
+import { isCorrect, isDate, isRecord, type GrammarCounts, type GrammarProfile } from "./grammar";
+import { parseRecordId, plainWords, readFields } from "./transcript";
 import { InvalidSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
 import { MAX_TARGET_SESSIONS, PROMOTION_SESSIONS } from "./targets";
@@ -183,8 +184,8 @@ export function readGrammarExercise(item: GrammarItem, rung: WrittenRung, value:
   if (exerciseItemProblems({ ...open, ...(options ? { options } : {}) }, candidate).length > 0) return null;
 
   const right = [answer, ...others];
-  if (pattern.kind === "correct" && right.some((a) => words(a) === words(prompt))) return null;
-  if (pattern.kind === "transform" && right.some((a) => !words(a).includes(words(cue ?? "")))) return null;
+  if (pattern.kind === "correct" && right.some((a) => plainWords(a) === plainWords(prompt))) return null;
+  if (pattern.kind === "transform" && right.some((a) => !plainWords(a).includes(plainWords(cue ?? "")))) return null;
   // "Put the verb in brackets": the brackets must be there.
   if (pattern.kind === "gap" && pattern.sample.prompt.includes("(") && !/\([^)]+\)/.test(prompt)) return null;
   return { pattern: pattern.id, kind: pattern.kind, instruction: pattern.instruction, ...candidate, ...(options ? { options } : {}), why: why.trim() };
@@ -193,11 +194,11 @@ export function readGrammarExercise(item: GrammarItem, rung: WrittenRung, value:
 /** The usable exercises in Claude's answer, without repeats of each other, of `taken` or of the catalogue's samples. */
 export function readGrammarExercises(item: GrammarItem, rung: WrittenRung, value: unknown, taken: readonly GrammarExercise[] = []): GrammarExercise[] {
   const list = isRecord(value) && Array.isArray(value.items) ? value.items : [];
-  const seen = new Set([...item.patterns.map((p) => p.sample.prompt), ...taken.map((e) => e.prompt)].map(words));
+  const seen = new Set([...item.patterns.map((p) => p.sample.prompt), ...taken.map((e) => e.prompt)].map(plainWords));
   return list.flatMap((v) => {
     const exercise = readGrammarExercise(item, rung, v);
-    if (!exercise || seen.has(words(exercise.prompt))) return [];
-    seen.add(words(exercise.prompt));
+    if (!exercise || seen.has(plainWords(exercise.prompt))) return [];
+    seen.add(plainWords(exercise.prompt));
     return exercise;
   });
 }
@@ -205,11 +206,11 @@ export function readGrammarExercises(item: GrammarItem, rung: WrittenRung, value
 /** Whether an answer is right, as far as the exercise itself tells; null when only Claude can say. */
 export function closedVerdict(exercise: GrammarExercise, answer: string): boolean | null {
   if (isCorrect(exercise, answer)) return true;
-  const said = words(answer);
+  const said = plainWords(answer);
   if (exercise.options || said.trim() === "") return false;
-  if ([exercise.answer, ...(exercise.accept ?? [])].some((right) => words(right) === said)) return true;
+  if ([exercise.answer, ...(exercise.accept ?? [])].some((right) => plainWords(right) === said)) return true;
   // The wrong sentence sent back as it was.
-  if (exercise.kind === "correct" && said === words(exercise.prompt)) return false;
+  if (exercise.kind === "correct" && said === plainWords(exercise.prompt)) return false;
   return null;
 }
 
@@ -217,7 +218,7 @@ export function closedVerdict(exercise: GrammarExercise, answer: string): boolea
 
 /** Body of `POST /grammar/items`: `{ code, rung }`. Throws InvalidSubmission. */
 export function parseItemsRequest(body: unknown, catalogue: GrammarCatalogue): { item: GrammarItem; rung: WrittenRung } {
-  const o = fields(body, "body", ["code", "rung"]);
+  const o = readFields(body, "body", ["code", "rung"]);
   return { item: itemOf(o.code, catalogue), rung: rungOf(o.rung) };
 }
 
@@ -228,7 +229,7 @@ export interface GrammarItemsResponse {
 
 /** Body of `POST /grammar/answer`: `{ code, exercise, answer }`, an answer only Claude can judge. Throws InvalidSubmission. */
 export function parseAnswerRequest(body: unknown, catalogue: GrammarCatalogue): { item: GrammarItem; exercise: GrammarExercise; answer: string } {
-  const o = fields(body, "body", ["code", "exercise", "answer"]);
+  const o = readFields(body, "body", ["code", "exercise", "answer"]);
   const item = itemOf(o.code, catalogue);
   const exercise = readGrammarExercise(item, "correct", o.exercise);
   if (!exercise) throw new InvalidSubmission("exercise", "does not match its pattern");
@@ -284,7 +285,7 @@ export interface GrammarPracticeResponse {
 
 /** Reads the body of `POST /grammar/practice`: `{ id, code, rung, answers }`. Throws InvalidSubmission. */
 export function parseGrammarPractice(body: unknown, catalogue: GrammarCatalogue): GrammarPracticeSubmission {
-  const o = fields(body, "body", ["id", "code", "rung", "answers"]);
+  const o = readFields(body, "body", ["id", "code", "rung", "answers"]);
   const item = itemOf(o.code, catalogue);
   const rung = rungOf(o.rung);
   if (!Array.isArray(o.answers) || o.answers.length < MIN_GRAMMAR_SESSION_ITEMS || o.answers.length > GRAMMAR_SESSION_ITEMS[rung]) {
@@ -292,7 +293,7 @@ export function parseGrammarPractice(body: unknown, catalogue: GrammarCatalogue)
   }
   const answers = o.answers.map((value, i): GrammarAnswer => {
     const path = `answers[${i}]`;
-    const a = fields(value, path, ["exercise", "answer", "judged"]);
+    const a = readFields(value, path, ["exercise", "answer", "judged"]);
     const exercise = readGrammarExercise(item, rung, a.exercise);
     if (!exercise) throw new InvalidSubmission(`${path}.exercise`, "does not match its pattern");
     const answer = answerOf(a.answer, `${path}.answer`);
@@ -300,7 +301,7 @@ export function parseGrammarPractice(body: unknown, catalogue: GrammarCatalogue)
     if (a.judged === null && closedVerdict(exercise, answer) === null) throw new InvalidSubmission(`${path}.judged`, "is needed for an open answer");
     return { exercise, answer, judged: a.judged };
   });
-  return { id: recordId(o.id), code: item.code, rung, answers };
+  return { id: parseRecordId(o.id), code: item.code, rung, answers };
 }
 
 const isRight = ({ exercise, answer, judged }: GrammarAnswer) => closedVerdict(exercise, answer) ?? judged === true;

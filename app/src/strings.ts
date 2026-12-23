@@ -28,7 +28,7 @@ export const strings = {
   // Claude's cost this month
   claudeSpend: {
     total: (usd: string) => `Claude this month: ${usd}`,
-    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts", grammar: "Grammar" },
+    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts", grammar: "Grammar", range: "Phrases in conversations" },
     calls: (n: number) => (n === 1 ? "1 answer" : `${n} answers`),
     since: (date: string) => `Counted since ${date}.`,
     estimate: "Estimated from list prices. The exact bill is in the Claude Console.",
@@ -430,9 +430,26 @@ export const strings = {
   },
 
   // Range practice
+  richer: {
+    title: "Your phrases in this conversation",
+    working: "Claude is looking at your phrases and at what you could say in a richer way…",
+    uses: "You used them well",
+    tries: "Good try, almost there",
+    triesHint: "These don't count against you.",
+    suggestions: "You could also say",
+    said: "You said:",
+    say: "Say it aloud",
+    sayTitle: "The richer version",
+    close: "Close",
+    nothing: "None of your phrases would have fitted this time. That's fine: they are not worth forcing in.",
+    failed: "Claude could not look at your phrases just now.",
+    signedOut: "Your sign-in has expired. Sign in again in a new tab, then retry here.",
+    unavailable: "Your phrases cannot be checked now.",
+    kept: "The conversation is kept on this device and will be sent again later.",
+  },
   focus: {
     title: "Phrases and structures to use",
-    intro: "Your partner makes room for these in your conversations, up to 3 at a time. After a week in use, the next ones come.",
+    intro: "Your partner makes room for these in your conversations, up to 3 at a time. Use one correctly on 2 different days and the next one takes its place.",
     loading: "Loading your phrases and structures…",
     failed: "Your phrases and structures could not be loaded. Conversations work without them.",
     isNew: "new",

@@ -29,6 +29,9 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /conversation/turn": 120,
   // One Haiku call per conversation, diagnosis or free-response answer, plus retries: ~15 on a long practice day.
   "POST /grammar/analyse": 60,
+  // One Haiku call per conversation, plus retries.
+  "POST /range/analyse": 30,
+  "POST /range/rebuild": 10,
   "POST /grammar/check": 10,
   // Up to 2 Haiku calls a session; about 4 sessions a day.
   "POST /grammar/items": 15,

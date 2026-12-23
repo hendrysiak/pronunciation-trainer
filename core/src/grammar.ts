@@ -4,11 +4,12 @@
 import { PRIORITY_WEIGHT, type Priority } from "./content/catalogue";
 import type { GrammarArea, GrammarCatalogue } from "./content/grammar";
 import { filledSentence, type CheckQuestion, type GrammarCheck } from "./content/grammar-check";
+import type { Turn } from "./conversation";
 import type { GrammarTargetView } from "./grammar-practice";
-import { CONVERSATION_LIMITS, type Turn } from "./conversation";
 import { errorFrequency, profileWindow } from "./error-profile";
 import { dayOf, InvalidSubmission } from "./records";
 import { SCHEMA_VERSION } from "./session";
+import { learnerWords, parseLines, parseRecordId, plainWords, readFields } from "./transcript";
 
 /** Opportunities needed before a grammar item's frequency is trusted. */
 export const MIN_GRAMMAR_OPPORTUNITIES = 5;
@@ -147,17 +148,17 @@ export function scoreGrammarCheck(check: GrammarCheck, answers: readonly CheckAn
 
 /** Reads the body of `POST /grammar/check`: `{ id, answers }`, with every question the check asks. Throws InvalidSubmission. */
 export function parseGrammarCheck(body: unknown, check: GrammarCheck, catalogue: GrammarCatalogue): { id: string; answers: CheckAnswer[] } {
-  const o = fields(body, "body", ["id", "answers"]);
+  const o = readFields(body, "body", ["id", "answers"]);
   if (!Array.isArray(o.answers)) throw new InvalidSubmission("answers", "is not a list");
   const known = new Set(check.items.flatMap((i) => i.questions.map((q) => q.id)));
   const answers = o.answers.map((value, i): CheckAnswer => {
-    const { question, answer } = fields(value, `answers[${i}]`, ["question", "answer"]);
+    const { question, answer } = readFields(value, `answers[${i}]`, ["question", "answer"]);
     if (typeof question !== "string" || !known.delete(question)) throw new InvalidSubmission(`answers[${i}].question`, "is not a question, or is answered twice");
     if (typeof answer !== "string" || answer.length > MAX_ANSWER_LENGTH) throw new InvalidSubmission(`answers[${i}].answer`, `must be text of at most ${MAX_ANSWER_LENGTH} characters`);
     return { question, answer };
   });
   if (checkQuestions(check, catalogue, answers).length > 0) throw new InvalidSubmission("answers", "leave questions unanswered");
-  return { id: recordId(o.id), answers };
+  return { id: parseRecordId(o.id), answers };
 }
 
 // ---- Claude's analysis of a text ----
@@ -172,19 +173,9 @@ export interface GrammarTextRequest {
 
 /** Reads the body of `POST /grammar/analyse`. Throws InvalidSubmission. */
 export function parseGrammarText(body: unknown): GrammarTextRequest {
-  const o = fields(body, "body", ["id", "source", "lines"]);
+  const o = readFields(body, "body", ["id", "source", "lines"]);
   if (!(GRAMMAR_TEXT_SOURCES as readonly unknown[]).includes(o.source)) throw new InvalidSubmission("source", `must be one of ${GRAMMAR_TEXT_SOURCES.join(", ")}`);
-  if (!Array.isArray(o.lines) || o.lines.length > CONVERSATION_LIMITS.utterances * 2 + 1) throw new InvalidSubmission("lines", "is not a list, or is too long");
-  const lines = o.lines.map((value, i): Turn => {
-    const { speaker, text } = fields(value, `lines[${i}]`, ["speaker", "text"]);
-    if (speaker !== "partner" && speaker !== "learner") throw new InvalidSubmission(`lines[${i}].speaker`, "must be partner or learner");
-    if (typeof text !== "string" || text.trim() === "" || text.length > CONVERSATION_LIMITS.learnerText) {
-      throw new InvalidSubmission(`lines[${i}].text`, `must be text of at most ${CONVERSATION_LIMITS.learnerText} characters`);
-    }
-    return { speaker, text };
-  });
-  if (!lines.some((l) => l.speaker === "learner")) throw new InvalidSubmission("lines", "hold nothing the learner said");
-  return { id: recordId(o.id), source: o.source as GrammarTextSource, lines };
+  return { id: parseRecordId(o.id), source: o.source as GrammarTextSource, lines: parseLines(o.lines) };
 }
 
 /** The JSON schema of the analysis. */
@@ -211,8 +202,8 @@ export function grammarAnalysisSchema(catalogue: GrammarCatalogue): Record<strin
 export function readGrammarAnalysis(value: unknown, lines: readonly Turn[], catalogue: GrammarCatalogue): GrammarCounts | null {
   const list = isRecord(value) ? value.items : undefined;
   if (!Array.isArray(list)) return null;
-  // One text, searched as few times as possible: a long conversation holds hundreds of places. A quote never spans two lines.
-  const said = lines.filter((l) => l.speaker === "learner").map((l) => words(l.text)).join("\n");
+  // Searched as few times as possible: a long conversation holds hundreds of places.
+  const said = learnerWords(lines);
   const codes = new Set(catalogue.items.map((i) => i.code));
   const counts: GrammarCounts = {};
   /** Where to look for the next place with the same words, by item. */
@@ -234,15 +225,15 @@ export function readGrammarAnalysis(value: unknown, lines: readonly Turn[], cata
       if (!isRecord(error)) return null;
       const { words: wrong, sentence, corrected } = error;
       if (typeof wrong !== "string" || typeof sentence !== "string" || typeof corrected !== "string") return null;
-      const quoted = words(sentence);
+      const quoted = plainWords(sentence);
       const isMistake =
         said.includes(quoted) &&
-        quoted.includes(words(wrong)) &&
+        quoted.includes(plainWords(wrong)) &&
         // A change of punctuation or capitals alone is no grammar error: speech has none.
-        words(corrected).trim() !== "" &&
-        words(corrected) !== quoted &&
+        plainWords(corrected).trim() !== "" &&
+        plainWords(corrected) !== quoted &&
         corrected.length <= 2 * sentence.length + 100;
-      if (!isMistake || !take(code, words(wrong))) continue;
+      if (!isMistake || !take(code, plainWords(wrong))) continue;
       const into = countsOf(counts, code);
       into.errors++;
       into.opportunities++;
@@ -252,14 +243,11 @@ export function readGrammarAnalysis(value: unknown, lines: readonly Turn[], cata
   for (const { code, correct } of items) {
     for (const quote of correct) {
       if (typeof quote !== "string") return null;
-      if (take(code, words(quote))) countsOf(counts, code).opportunities++;
+      if (take(code, plainWords(quote))) countsOf(counts, code).opportunities++;
     }
   }
   return counts;
 }
-
-/** Only the words, lower case, one space around each, so a quote can be found whatever its punctuation. */
-export const words = (text: string) => ` ${text.replace(/[’‘`´]/g, "'").toLowerCase().replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
 
 // ---- The derived document and the Grammar Profile ----
 
@@ -361,17 +349,6 @@ function isCounts(value: unknown): value is GrammarCounts {
 
 export function isDate(value: unknown): value is string {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
-}
-
-export function recordId(value: unknown): string {
-  if (typeof value !== "string" || !/^[a-z0-9][a-z0-9-]{7,63}$/.test(value)) throw new InvalidSubmission("id", "must be 8–64 lowercase letters, digits or dashes");
-  return value;
-}
-
-export function fields(value: unknown, path: string, known: readonly string[]): Record<string, unknown> {
-  if (!isRecord(value)) throw new InvalidSubmission(path, "must be an object");
-  for (const key of Object.keys(value)) if (!known.includes(key)) throw new InvalidSubmission(`${path}.${key}`, "is not a known field");
-  return value;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

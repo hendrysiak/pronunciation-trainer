@@ -4,7 +4,9 @@
 //   passages/fresh/<id>.json   one Fresh Passage, written once
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
-//   range.json                the LearnerRange: the Range Pace, the Focus Items and the end of their queue
+//   range/YYYY-MM-DD.jsonl    append-only, one RangeRecord per line: an analysed conversation, by the day it was held
+//   range.json                the LearnerRange: the Range Pace, the Focus Items, their queue, the Acquired Items,
+//                             and the Range Profile derived from range/
 //   grammar/YYYY-MM-DD.jsonl  append-only, one GrammarRecord per line: a Grammar Check or an analysed text
 //   grammar.json              the derived LearnerGrammar, apart from state.json so that neither
 //                             costs the other CPU time or write conflicts
@@ -19,6 +21,7 @@ import {
   parseLibrary,
   parseRange,
   deriveGrammar,
+  deriveRangeProfile,
   deriveState,
   diagnosisResults,
   diagnosisSummary,
@@ -28,6 +31,7 @@ import {
   parseGrammar,
   noGrammarTargets,
   parseGrammarRecord,
+  parseRangeRecord,
   parseGrammarTargets,
   parseRecord,
   parseState,
@@ -44,6 +48,7 @@ import {
   type LearnerGrammarTargets,
   type LearnerRange,
   type LearnerState,
+  type RangeRecord,
   type ScenarioLibrary,
   type TipRecord,
 } from "@pronunciation-trainer/core";
@@ -54,6 +59,7 @@ const DIAGNOSES = "diagnoses";
 const FRESH = "passages/fresh";
 const FEEDBACK = "feedback";
 const GRAMMAR_DAYS = "grammar";
+const RANGE_DAYS = "range";
 export const GRAMMAR = "grammar.json";
 export const GRAMMAR_TARGETS = "grammar-targets.json";
 const STATE = "state.json";
@@ -104,6 +110,14 @@ export interface DataStore {
    * unchanged one is not written. Throws if the file does not read.
    */
   updateRange(change: (range: LearnerRange) => LearnerRange): Promise<LearnerRange>;
+  /** The Learner's range; empty if there is none yet. Throws if the file does not read. */
+  readRange(): Promise<LearnerRange>;
+  /** The record with this id, of a conversation held on this day; null if there is none. */
+  findRangeRecord(id: string, day: string): Promise<RangeRecord | null>;
+  /** Stores a record, once however often it is sent. `updateRange` counts it. */
+  saveRangeRecord(record: RangeRecord): Promise<void>;
+  /** Counts the Range Profile again from every stored record; the Focus Items and the pace stay as they are. */
+  rebuildRange(): Promise<LearnerRange>;
   /** The Learner's grammar; empty if there is none yet, rebuilt from the records if it does not read. */
   readGrammar(): Promise<LearnerGrammar>;
   /** The record with this id stored on this day; null if there is none. */
@@ -139,6 +153,10 @@ export function feedbackPath(day: string): string {
 
 export function grammarPath(day: string): string {
   return `${GRAMMAR_DAYS}/${day}.jsonl`;
+}
+
+export function rangePath(day: string): string {
+  return `${RANGE_DAYS}/${day}.jsonl`;
 }
 
 export function diagnosisPath(id: string): string {
@@ -243,14 +261,18 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     return parsed;
   }
 
-  function grammarLines(path: string, content: string): GrammarRecord[] {
+  /** The records of a day file with one JSON object per line; one that does not read is logged and skipped. */
+  function recordLines<T>(path: string, content: string, parse: (value: unknown) => T | null): T[] {
     return content.split("\n").flatMap((line, i) => {
       if (line.trim() === "") return [];
-      const record = parseGrammarRecord(safeJson(line));
-      if (!record) console.warn("data: skipped unreadable grammar record", path, i + 1);
+      const record = parse(safeJson(line));
+      if (!record) console.warn("data: skipped unreadable record", path, i + 1);
       return record ?? [];
     });
   }
+
+  const grammarLines = (path: string, content: string) => recordLines(path, content, parseGrammarRecord);
+  const rangeLines = (path: string, content: string) => recordLines(path, content, parseRangeRecord);
 
   async function rebuiltGrammar(): Promise<LearnerGrammar> {
     return deriveGrammar(learnerId, (await storage.readFolder(GRAMMAR_DAYS)).flatMap((f) => grammarLines(f.path, f.content)));
@@ -466,6 +488,30 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
         "Update Focus Items",
       );
       return next!;
+    },
+
+    async readRange() {
+      return range((await storage.read(RANGE))?.content ?? null);
+    },
+
+    async findRangeRecord(id, day) {
+      const path = rangePath(day);
+      return rangeLines(path, (await storage.read(path))?.content ?? "").find((r) => r.id === id) ?? null;
+    },
+
+    async saveRangeRecord(record) {
+      const day = dayOf(record.createdAt);
+      const path = rangePath(day);
+      await update(
+        path,
+        async (current) => (rangeLines(path, current ?? "").some((r) => r.id === record.id) ? current! : `${endLine(current)}${JSON.stringify(record)}\n`),
+        `Add a conversation's use of phrases on ${day}`,
+      );
+    },
+
+    async rebuildRange() {
+      const profile = deriveRangeProfile((await storage.readFolder(RANGE_DAYS)).flatMap((f) => rangeLines(f.path, f.content)));
+      return this.updateRange((r) => ({ ...r, profile }));
     },
 
     async readGrammar() {
