@@ -35,6 +35,8 @@ describe("claudeSpend", () => {
         grammar: { calls: 0, usd: 0 },
         range: { calls: 0, usd: 0 },
         phrases: { calls: 0, usd: 0 },
+        register: { calls: 0, usd: 0 },
+        guessing: { calls: 0, usd: 0 },
       },
     });
   });

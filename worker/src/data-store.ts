@@ -13,6 +13,7 @@
 //   grammar-targets.json      the LearnerGrammarTargets: the Grammar Targets and their latest sessions
 //   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
 //   phrases.json              the LearnerPhrases: the Phrase Sets taken and their reviews
+//   speaking.json             the LearnerSpeaking: stories with the pace of each telling, and exercises done
 //   practice-days.json        the LearnerPracticeDays: the days that count for the streak
 //   state.json                the derived LearnerState, rewritten on every write; it keeps less of older days
 import {
@@ -21,10 +22,12 @@ import {
   emptyGrammar,
   emptyLibrary,
   emptyPhrases,
+  emptySpeaking,
   emptyRange,
   emptyWords,
   parseLibrary,
   parsePhrases,
+  parseSpeaking,
   parseWords,
   parsePracticeDays,
   practiceDaysFromAttempts,
@@ -59,6 +62,7 @@ import {
   type LearnerRange,
   type LearnerState,
   type LearnerPhrases,
+  type LearnerSpeaking,
   type LearnerPracticeDays,
   type LearnerWords,
   type RangeRecord,
@@ -80,6 +84,7 @@ export const LIBRARY = "scenarios.json";
 export const RANGE = "range.json";
 export const WORDS = "words.json";
 export const PHRASES = "phrases.json";
+export const SPEAKING = "speaking.json";
 export const PRACTICE_DAYS = "practice-days.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
@@ -157,6 +162,10 @@ export interface DataStore {
   readPhrases(): Promise<LearnerPhrases>;
   /** Changes them, like `updateWords`. */
   updatePhrases(change: (phrases: LearnerPhrases) => LearnerPhrases): Promise<LearnerPhrases>;
+  /** What was done of the speaking exercises; empty before the first one. Throws if the file does not read. */
+  readSpeaking(): Promise<LearnerSpeaking>;
+  /** Changes it, like `updateWords`. */
+  updateSpeaking(change: (speaking: LearnerSpeaking) => LearnerSpeaking): Promise<LearnerSpeaking>;
   /** The days that count for the streak; worked out from the Attempts if there is no file yet. Throws if it does not read. */
   readPracticeDays(): Promise<LearnerPracticeDays>;
   /** Changes them, like `updateWords`. */
@@ -303,6 +312,14 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return emptyPhrases(learnerId);
     const parsed = parsePhrases(safeJson(content));
     if (!parsed) throw new Error(`${PHRASES} cannot be read`);
+    return parsed;
+  }
+
+  /** The pace of a story's tellings is only in it, so an unreadable file is an error here too. */
+  function speaking(content: string | null): LearnerSpeaking {
+    if (content === null) return emptySpeaking(learnerId);
+    const parsed = parseSpeaking(safeJson(content));
+    if (!parsed) throw new Error(`${SPEAKING} cannot be read`);
     return parsed;
   }
 
@@ -643,6 +660,24 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
         },
         "Update Phrase Sets",
+      );
+      return next!;
+    },
+
+    async readSpeaking() {
+      return speaking((await storage.read(SPEAKING))?.content ?? null);
+    },
+
+    async updateSpeaking(change) {
+      let next: LearnerSpeaking | null = null;
+      await update(
+        SPEAKING,
+        async (content) => {
+          const current = speaking(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
+        },
+        "Update speaking exercises",
       );
       return next!;
     },

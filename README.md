@@ -40,6 +40,8 @@ After sign-in the app opens on the **Error Profile** (from diagnoses and Free Pr
 
 **Phrases** has the Phrase Sets, phrasal verbs and collocations in fives. A new set is shown first; then each phrase is recalled aloud from its plainer wording, in a sentence of the Learner's own, and Claude checks it. Phrases come back with FSRS; a new set is suggested when at most 10 reviews are due, and any other can be taken at any time.
 
+**Speaking** has three exercises. **Three Ways**: one message said to a friend, a colleague and a client, with Claude's comment on the tone of each and a natural version to repeat. **Retelling**: a story told in 2 minutes, at once again in a minute and a half, and once more a week later, with speech rate and pauses side by side. **Without the Word**: a word explained in 45 seconds without saying it or three words close to it, while Claude guesses. From 15 minutes up, **Start** suggests at most one of these or a few due phrases after the conversation.
+
 **Quick round** mixes cards of the active Targets with Word List words: one tap records, a weak card comes back three cards later, and every card counts towards promotion even if the round stops early.
 
 The home screen also says when the next **Pronunciation Diagnosis** is due and opens the **trend** of all diagnoses against the Baseline. **Settings** has the opt-out from the two recordings kept for a human rating.

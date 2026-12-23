@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "went-wrong-trip",
+      "prompt": "A trip on which something went wrong. What happened, and how did it end?"
+    },
+    {
+      "id": "first-job",
+      "prompt": "Your first day in a new job. What surprised you?"
+    },
+    {
+      "id": "lucky",
+      "prompt": "A time you were very lucky. What could have happened instead?"
+    },
+    {
+      "id": "bad-buy",
+      "prompt": "Something you bought and regretted. Why did you buy it, and what did you do with it?"
+    },
+    {
+      "id": "fixed-it",
+      "prompt": "A time you fixed something that nobody else could fix. How did you do it?"
+    },
+    {
+      "id": "misunderstanding",
+      "prompt": "A misunderstanding that turned out to be funny or expensive."
+    },
+    {
+      "id": "late-for",
+      "prompt": "A time you were late for something important. What did you do?"
+    },
+    {
+      "id": "stranger",
+      "prompt": "A stranger who helped you, or whom you helped."
+    },
+    {
+      "id": "lost",
+      "prompt": "A time you got lost. How did you find your way?"
+    },
+    {
+      "id": "big-decision",
+      "prompt": "A difficult decision you made. What were the options, and are you happy with it now?"
+    },
+    {
+      "id": "wrong-at-work",
+      "prompt": "A day at work when everything went wrong at once."
+    },
+    {
+      "id": "scared",
+      "prompt": "A time you were really scared. What happened next?"
+    },
+    {
+      "id": "childhood",
+      "prompt": "Something you did as a child that your family still talks about."
+    },
+    {
+      "id": "animal",
+      "prompt": "A story about an animal, yours or someone else's."
+    },
+    {
+      "id": "moved",
+      "prompt": "The time you moved to a new place. What was the hardest part?"
+    },
+    {
+      "id": "learned-hard-way",
+      "prompt": "Something you learned the hard way."
+    },
+    {
+      "id": "broke-it",
+      "prompt": "A time you broke something that was not yours. Did you admit it?"
+    },
+    {
+      "id": "surprise",
+      "prompt": "A surprise you prepared for someone, or someone prepared for you."
+    },
+    {
+      "id": "movie-plot",
+      "prompt": "The story of a movie, a series or a book you liked, from the beginning to the end."
+    },
+    {
+      "id": "this-week",
+      "prompt": "The most interesting thing that has happened to you in the last two weeks."
+    }
+  ]
+}
