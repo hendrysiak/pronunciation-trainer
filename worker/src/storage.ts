@@ -143,7 +143,8 @@ export function toBase64(text: string): string {
 export function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    // apply, not spread: spreading walks an iterator, about five times slower.
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]);
   }
   return btoa(binary);
 }
@@ -151,5 +152,9 @@ export function bytesToBase64(bytes: Uint8Array): string {
 /** GitHub's base64 (wrapped in newlines) to UTF-8 text. */
 export function fromBase64(b64: string): string {
   const binary = atob(b64.replace(/\s/g, ""));
-  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+  // A plain loop: Uint8Array.from() with a callback took most of the 10 ms of CPU
+  // a request gets on the free plan, once a day file held a diagnosis.
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
 }
