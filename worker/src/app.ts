@@ -105,6 +105,16 @@ import {
   removeWord,
   reviewWord,
   wordScore,
+  forgottenPhrase,
+  parsePhraseCheck,
+  parsePhraseSetChoice,
+  phraseGrade,
+  reviewPhrase,
+  takePhraseSet,
+  type PhraseCheck,
+  type PhraseCheckResponse,
+  type PhraseSets,
+  type PhrasesResponse,
   type LearnerWords,
   type WordReviewResponse,
   type WordsResponse,
@@ -149,6 +159,7 @@ import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-p
 import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, writeGrammarQuestions, type GrammarAnswerPrompt, type GrammarItemsPrompt, type GrammarQuestionsPrompt } from "./grammar";
+import { checkPhrase } from "./phrases";
 import { analyseRange } from "./range";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
@@ -165,7 +176,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -618,6 +629,43 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         );
         const words = await data.updateWords((w) => reviewWord(w, deps.content.wordList, { id, word, score: wordScore(review) }, at));
         return json({ words, azureUsage: state && azureUsage(state, at) } satisfies WordReviewResponse, 201);
+      }),
+  },
+  "/phrases": {
+    // The Phrase Sets the Learner has taken and their reviews. The sets themselves are in the app, which
+    // also works out what is due and when to suggest a new one.
+    GET: (_req, { deps }) => withData(deps, "phrases not read", async (data) => json({ phrases: await data.readPhrases() } satisfies PhrasesResponse)),
+  },
+  "/phrases/sets": {
+    // Takes a new set: its items are due at once. They do not become Focus Items.
+    POST: (req, { deps }) =>
+      withData(deps, "phrase set not taken", async (data) => {
+        const code = await readPractice(req, deps, (body) => parsePhraseSetChoice(body, deps.content.phraseSets), "invalid_set");
+        if (code instanceof Response) return code;
+        return json({ phrases: await data.updatePhrases((p) => takePhraseSet(p, code, now(deps))) } satisfies PhrasesResponse, 201);
+      }),
+  },
+  "/phrases/check": {
+    // Haiku checks how the item is used in a spoken sentence, and FSRS sets when it comes back. Without
+    // a sentence (the Learner did not remember) there is nothing to ask. The sentence is not stored here:
+    // the recording is an Attempt like any other.
+    POST: (req, { deps }) =>
+      withData(deps, "phrase review not stored", async (data) => {
+        const said = await readPractice(req, deps, (body) => parsePhraseCheck(body, deps.content.phraseSets), "invalid_check");
+        if (said instanceof Response) return said;
+        const { id, item, sentence, hinted } = said;
+        let check: PhraseCheck = forgottenPhrase();
+        if (sentence !== "") {
+          if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+          try {
+            check = await checkPhrase({ llm: deps.llm, prompt: deps.content.phrasePrompt, item, sentence, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+          } catch (error) {
+            return llmFailure(error, "phrase check");
+          }
+        }
+        const review = { id, code: item.code, grade: phraseGrade(check.result, hinted) };
+        const phrases = await data.updatePhrases((p) => reviewPhrase(p, deps.content.phraseSets, review, now(deps)));
+        return json({ check, phrases } satisfies PhraseCheckResponse, 201);
       }),
   },
   "/feedback": {

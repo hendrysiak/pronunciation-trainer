@@ -25,7 +25,7 @@ describe("ClaudeSpendCounter (Durable Object)", () => {
       month: "2026-12",
       usd: 6,
       since: "2026-12-23",
-      purposes: { conversation: { calls: 2, usd: 4 }, tips: { calls: 1, usd: 2 }, scenarios: zero, passages: zero, grammar: zero, range: zero },
+      purposes: { conversation: { calls: 2, usd: 4 }, tips: { calls: 1, usd: 2 }, scenarios: zero, passages: zero, grammar: zero, range: zero, phrases: zero },
     };
     expect(await meter.read()).toEqual(december);
 

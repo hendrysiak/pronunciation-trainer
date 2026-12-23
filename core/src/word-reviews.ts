@@ -1,12 +1,13 @@
 // Reviews of the Word List: FSRS decides when each word comes back, from the
 // score Azure gave it. Also the Learner's own words, the words they removed,
 // and how many reviews one day of 'Start' holds.
-import { createEmptyCard, fsrs, Rating, State, type FSRS, type Grade } from "ts-fsrs";
+import { Rating, type Grade } from "ts-fsrs";
 import type { Lexicon } from "./content/lexicon";
 import { WORD_TAGS, type WordList, type WordTag } from "./content/word-list";
 import { isVowel } from "./phonemes";
 import { cardScore, fields, idOf, practiceAttempts } from "./practice";
 import { dayOf, InvalidSubmission, type AttemptSubmission } from "./records";
+import { isReviewCard, reviewCard, type ReviewCard } from "./review-card";
 import { SCHEMA_VERSION } from "./session";
 
 /** Azure's word score that counts as remembered well, and as remembered with difficulty; below it the word is forgotten. */
@@ -19,20 +20,7 @@ export const MASTERED_WORD_DAYS = 182;
 export const MAX_OWN_WORDS = 500;
 
 /** What FSRS remembers about one word, after its first review. */
-export interface WordCard {
-  /** UTC day it comes back, `YYYY-MM-DD`. */
-  due: string;
-  /** Days from the latest review to `due`. */
-  interval: number;
-  stability: number;
-  difficulty: number;
-  reps: number;
-  lapses: number;
-  /** ISO 8601. */
-  reviewedAt: string;
-  /** Id of the latest review, so one sent again is counted once. */
-  lastReview: string;
-}
+export type WordCard = ReviewCard;
 
 /** A word the Learner added. */
 export interface OwnWord {
@@ -93,55 +81,20 @@ export function listedWords(list: WordList, words: LearnerWords): ListedWord[] {
 
 // ---- Reviews ----
 
-/** Built on first use. Whole days only: a word forgotten today comes back within the round, and then tomorrow. */
-let scheduler: FSRS | undefined;
-
 export function wordGrade(score: number): Grade {
   return score >= WORD_GRADES.good ? Rating.Good : score >= WORD_GRADES.hard ? Rating.Hard : Rating.Again;
 }
 
 /**
- * Counts a review of a word with Azure's score for it. The first review of a
- * day is the one that counts: a word said again right after a correction shows
- * that it was corrected, not that it was remembered. A word that is not on the
- * Learner's list changes nothing. Pure.
+ * Counts a review of a word with Azure's score for it; only the first one of a
+ * day counts. A word that is not on the Learner's list changes nothing. Pure.
  */
 export function reviewWord(words: LearnerWords, list: WordList, review: { id: string; word: string; score: number }, now: Date): LearnerWords {
   const key = wordKey(review.word);
   const listed = listedWords(list, words).find((w) => wordKey(w.word) === key);
   if (!listed) return words;
-  const before = listed.card;
-  if (before && (before.lastReview === review.id || dayOf(before.reviewedAt) >= dayOf(now))) return words;
-  scheduler ??= fsrs({ enable_short_term: false, enable_fuzz: false });
-  const { card } = scheduler.next(
-    before
-      ? {
-          due: new Date(`${before.due}T00:00:00Z`),
-          stability: before.stability,
-          difficulty: before.difficulty,
-          elapsed_days: 0,
-          scheduled_days: before.interval,
-          learning_steps: 0,
-          reps: before.reps,
-          lapses: before.lapses,
-          state: State.Review,
-          last_review: new Date(before.reviewedAt),
-        }
-      : createEmptyCard(now),
-    now,
-    wordGrade(review.score),
-  );
-  const next: WordCard = {
-    due: dayOf(card.due),
-    interval: card.scheduled_days,
-    stability: card.stability,
-    difficulty: card.difficulty,
-    reps: card.reps,
-    lapses: card.lapses,
-    reviewedAt: now.toISOString(),
-    lastReview: review.id,
-  };
-  return { ...words, cards: { ...words.cards, [key]: next } };
+  const next = reviewCard(listed.card, { id: review.id, grade: wordGrade(review.score) }, now);
+  return next === listed.card ? words : { ...words, cards: { ...words.cards, [key]: next } };
 }
 
 const reviewedOn = (card: WordCard | null, day: string) => card !== null && dayOf(card.reviewedAt) === day;
@@ -296,15 +249,9 @@ export function parseWords(value: unknown): LearnerWords | null {
     (WORD_TAGS as readonly unknown[]).includes(w.tag) &&
     (w.ipa === undefined || typeof w.ipa === "string") &&
     isDate(w.addedAt);
-  const isCard = (c: unknown) =>
-    isRecord(c) &&
-    isDate(c.due) &&
-    isDate(c.reviewedAt) &&
-    typeof c.lastReview === "string" &&
-    [c.interval, c.stability, c.difficulty, c.reps, c.lapses].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0);
   if (!Array.isArray(own) || !own.every(isOwn)) return null;
   if (!Array.isArray(removed) || !removed.every((w) => typeof w === "string")) return null;
-  if (!isRecord(cards) || !Object.values(cards).every(isCard)) return null;
+  if (!isRecord(cards) || !Object.values(cards).every(isReviewCard)) return null;
   return value as unknown as LearnerWords;
 }
 
