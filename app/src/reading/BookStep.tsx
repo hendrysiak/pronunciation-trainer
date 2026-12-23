@@ -36,6 +36,8 @@ export function BookStep({ exercise, reading, list, ...props }: Omit<SpeakingExe
     };
   }, []);
 
+  /** Leaving after a recording is not skipping. */
+  const [spoken, setSpoken] = useState(false);
   const step = {
     signIn,
     scorer,
@@ -45,6 +47,7 @@ export function BookStep({ exercise, reading, list, ...props }: Omit<SpeakingExe
     doneLabel: strings.plan.continue,
     onDone,
     onSpoken() {
+      setSpoken(true);
       // The place stays where the Learner stopped reading, not at this paragraph.
       reading.log.at({ book: current!.id, chapter: current!.chapter, paragraph: current!.paragraph });
       reading.log.exercise(exercise);
@@ -65,7 +68,7 @@ export function BookStep({ exercise, reading, list, ...props }: Omit<SpeakingExe
       )}
       {(found === null || (found !== "loading" && exercise === "aloud")) && (
         <div class="actions">
-          <button type="button" class="link" onClick={() => onDone(false)}>{strings.plan.skip}</button>
+          <button type="button" class="link" onClick={() => onDone(spoken)}>{spoken ? s.stopHere : strings.plan.skip}</button>
         </div>
       )}
     </section>
