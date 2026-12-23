@@ -134,7 +134,6 @@ function SignedIn(props: {
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const range = useRange(apiUrl, screen === "talk" || screen === "plan");
-  const phrases = usePhrases(apiUrl, screen === "phrases");
   const [unchecked, setUnchecked] = useState(0);
   const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const talks = useMemo(
@@ -145,6 +144,7 @@ function SignedIn(props: {
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
   const words = useWords(apiUrl, load);
+  const phrases = usePhrases(apiUrl, screen === "phrases");
   /** Where the trend was opened from. */
   const [trendFrom, setTrendFrom] = useState<"profile" | "progress">("profile");
   /** A book is open, not only the library. */
