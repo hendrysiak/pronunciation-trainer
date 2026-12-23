@@ -114,14 +114,18 @@ export interface TargetCheck {
 /** Target Checks kept: months of them, still small in the state file. */
 export const MAX_KEPT_CHECKS = 60;
 
-export interface Targets {
-  active: ActiveTarget[];
+/** The Targets outside the active ones; pronunciation and Grammar Targets share this part of the lifecycle. */
+export interface ParkedLists {
   /** Failed a Target Check and waits for a free place; comes back before any new item. */
   demoted: ParkedTarget[];
   consolidating: ConsolidatingTarget[];
   mastered: MasteredTarget[];
   /** The latest Target Checks, oldest first, at most MAX_KEPT_CHECKS. */
   checks: TargetCheck[];
+}
+
+export interface Targets extends ParkedLists {
+  active: ActiveTarget[];
 }
 
 /** Learner settings kept in the derived state. */
@@ -305,16 +309,6 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
     seen.add(code);
     return true;
   };
-  const parked = (list: unknown): ParkedTarget[] | null => {
-    if (!Array.isArray(list)) return null;
-    const out: ParkedTarget[] = [];
-    for (const t of list) {
-      if (!isRecord(t) || !known(t.code) || !isDate(t.since)) return null;
-      if (t.lastSession !== undefined && typeof t.lastSession !== "string") return null;
-      out.push({ code: t.code, since: t.since, ...(typeof t.lastSession === "string" ? { lastSession: t.lastSession } : {}) });
-    }
-    return out;
-  };
   if (!Array.isArray(value.active)) return null;
   const active: ActiveTarget[] = [];
   for (const t of value.active) {
@@ -329,6 +323,22 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
     const open = parseOpenSession(t.open);
     active.push({ code: t.code, rung: t.rung as Rung, since: t.since, demoted: t.demoted, sessions, practised, ...(open ? { open } : {}) });
   }
+  const parked = parseParked(value, known);
+  return parked && { active, ...parked };
+}
+
+/** Reads the lists outside the active Targets; null if one does not read. `known` tells whether a code may come (once more). */
+export function parseParked(value: Record<string, unknown>, known: (code: unknown) => code is string): ParkedLists | null {
+  const parked = (list: unknown): ParkedTarget[] | null => {
+    if (!Array.isArray(list)) return null;
+    const out: ParkedTarget[] = [];
+    for (const t of list) {
+      if (!isRecord(t) || !known(t.code) || !isDate(t.since)) return null;
+      if (t.lastSession !== undefined && typeof t.lastSession !== "string") return null;
+      out.push({ code: t.code, since: t.since, ...(typeof t.lastSession === "string" ? { lastSession: t.lastSession } : {}) });
+    }
+    return out;
+  };
   const demoted = parked(value.demoted);
   const consolidating = parked(value.consolidating);
   const mastered = parked(value.mastered);
@@ -336,7 +346,6 @@ export function parseTargets(value: unknown, catalogue: Catalogue): Targets | nu
   // What Target Checks need is newer than the lists: without it, a Target counts as not checked yet.
   const raw = (list: unknown, i: number) => (list as Record<string, unknown>[])[i]!;
   return {
-    active,
     demoted,
     consolidating: consolidating.map((t, i) => {
       const { passed, checkedAt } = raw(value.consolidating, i);

@@ -6,6 +6,8 @@ import {
   type GrammarExercise,
   type GrammarItemsResponse,
   type GrammarPracticeResponse,
+  type GrammarQuestionsResponse,
+  type GrammarTargetCheckResponse,
   type GrammarResponse,
   type LearnerGrammar,
   type RangeResponse,
@@ -25,14 +27,17 @@ const corrections = (count: number) =>
 /** Does not match its pattern: the answer is not one of the options. */
 const broken = { ...choices(1, 100)[0]!, answer: "was closing" };
 
+type SpokenOrWritten = "recognise" | "correct" | "say";
+
 function setup(answers: unknown[] = []) {
+  let now = NOW;
   const storage = new MemoryStorage();
   const llm = fakeLlm(answers);
   const deps: Deps = {
     ...baseDeps,
     llm,
-    data: createDataStore(storage, config.learnerId, { catalogue, sleep: async () => {}, now: () => NOW }),
-    now: () => NOW,
+    data: createDataStore(storage, config.learnerId, { catalogue, sleep: async () => {}, now: () => now }),
+    now: () => now,
   };
   const call = async <T>(req: Request) => {
     const res = await handle(req, deps);
@@ -44,18 +49,34 @@ function setup(answers: unknown[] = []) {
     for (let next; (next = checkQuestions(content.grammarCheck(), content.grammar, taken)[0]); ) taken.push({ question: next.id, answer: wrong.includes(next.code) ? "" : next.answer });
     return call<GrammarResponse>(postJson("/grammar/check", { id: "check-001", answers: taken }));
   };
-  return { storage, llm, deps, call, check };
+  return { storage, llm, deps, call, check, setNow: (date: string) => (now = new Date(date)) };
 }
 const items = (rung = "recognise") => postJson("/grammar/items", { code: "GR1", rung });
 type Setup = ReturnType<typeof setup>;
 
-async function exercisesFor(rung: "recognise" | "correct"): Promise<GrammarExercise[]> {
+async function exercisesFor(rung: SpokenOrWritten): Promise<GrammarExercise[]> {
   const { call } = setup([{ items: rung === "recognise" ? choices(10) : corrections(6) }]);
   return (await call<GrammarItemsResponse>(items(rung))).body.exercises;
 }
-async function practise({ call }: Setup, id: string, rung: "recognise" | "correct", wrong = 0) {
+async function practise({ call }: Setup, id: string, rung: SpokenOrWritten, wrong = 0) {
   const answers = (await exercisesFor(rung)).map((exercise, i) => ({ exercise, answer: i < wrong ? "" : exercise.answer, judged: null }));
   return call<GrammarPracticeResponse & { error?: string }>(postJson("/grammar/practice", { id, code: "GR1", rung, answers }));
+}
+/** Answers in free speech: analysed first, then counted as a session. Each place for GR1 is one sentence. */
+async function speakFreely(s: Setup, id: string, right: number, wrong: number) {
+  const good = Array.from({ length: right }, (_, i) => `I called client ${i} yesterday.`);
+  const bad = Array.from({ length: wrong }, (_, i) => `I have called team ${i} yesterday.`);
+  s.deps.llm = fakeLlm([{ items: [{ code: "GR1", errors: bad.map((b) => ({ words: b.slice(0, -1), sentence: b, corrected: b.replace("have called", "called") })), correct: good.map((g) => g.slice(0, -1)) }] }]);
+  const lines = [{ speaker: "partner", text: "What did you do?" }, { speaker: "learner", text: [...good, ...bad].join(" ") }];
+  expect((await s.call(postJson("/grammar/analyse", { id, source: "practice", lines }))).status).toBe(201);
+  return s.call<GrammarPracticeResponse>(postJson("/grammar/practice", { id, code: "GR1", rung: "use" }));
+}
+/** GR1 on the last rung, GR7 active, GR16 next in the profile. */
+async function onLastRung() {
+  const s = setup();
+  await s.check("GR1", "GR7", "GR16");
+  for (const rung of ["recognise", "correct", "say"] as const) for (const i of [1, 2]) await practise(s, `${rung}-000${i}`, rung);
+  return s;
 }
 
 describe("POST /grammar/items", () => {
@@ -89,13 +110,35 @@ describe("POST /grammar/items", () => {
     expect(llm.requests).toHaveLength(2);
   });
 
-  it("is 400 for a rung without exercises, 502 when Claude fails, 503 without the key", async () => {
+  it("is 400 for an unknown rung, 502 when Claude fails, 503 without the key", async () => {
     const { llm, deps, call } = setup([new LlmError("unavailable", "529")]);
-    expect((await call(items("say"))).status).toBe(400);
+    expect((await call(items("sing"))).status).toBe(400);
     expect((await call(postJson("/grammar/items", { code: "GR99", rung: "recognise" }))).status).toBe(400);
     expect(llm.requests).toHaveLength(0);
     expect((await call(items())).status).toBe(502);
     expect((await handle(items(), { ...deps, llm: null })).status).toBe(503);
+  });
+
+  it("asks for sentences that can be heard on the spoken rung", async () => {
+    const { llm, call } = setup([{ items: corrections(6) }]);
+    const { body } = await call<GrammarItemsResponse>(items("say"));
+    expect(body.exercises).toHaveLength(6);
+    const [spoken] = content.grammarItemsPrompt.spoken;
+    expect(llm.requests[0]!.prompt).toContain(spoken);
+    const written = setup([{ items: corrections(6) }]);
+    await written.call(items("correct"));
+    expect(written.llm.requests[0]!.prompt).not.toContain(spoken);
+  });
+
+  it("answers with questions on the last rung, asking once more for what is missing", async () => {
+    const question = (prompt: string) => ({ pattern: "tense-prompt", prompt });
+    const { llm, call } = setup([{ items: [question("What have you done this week?"), { pattern: "tense-correct", prompt: "No." }] }, { items: [question("What did you do last year?"), question("And before?")] }]);
+    const { status, body } = await call<GrammarQuestionsResponse>(items("use"));
+    expect(status).toBe(201);
+    expect(body.questions.map((q) => q.prompt)).toEqual(["What have you done this week?", "What did you do last year?"]);
+    expect(llm.requests.map((r) => r.purpose)).toEqual(["grammar", "grammar"]);
+    expect(llm.requests[0]!.prompt).toContain("tense-prompt");
+    expect((await setup([{ items: [] }]).call(items("use"))).status).toBe(502);
   });
 
   it("has its own daily limit, as has judging", () => {
@@ -117,6 +160,17 @@ describe("POST /grammar/answer", () => {
     expect(llm.requests).toHaveLength(1);
   });
 
+  it("tells Haiku when the answer is a transcript", async () => {
+    const [exercise] = await exercisesFor("say");
+    const { llm, call } = setup([{ correct: true, feedback: "" }]);
+    const ask = (more: object) => call(postJson("/grammar/answer", { code: "GR1", exercise, answer: "I called the client yesterday", ...more }));
+    expect((await ask({ spoken: true })).status).toBe(201);
+    expect((await ask({})).status).toBe(201);
+    expect((await ask({ spoken: "yes" })).status).toBe(400);
+    const [hint] = content.grammarAnswerPrompt.spoken;
+    expect(llm.requests.map((r) => r.prompt.includes(hint!))).toEqual([true, false]);
+  });
+
   it("is 502 for a wrong answer without a reason", async () => {
     const [exercise] = await exercisesFor("correct");
     const { call } = setup([{ correct: false, feedback: " " }]);
@@ -134,22 +188,78 @@ describe("Grammar Targets", () => {
     expect(storage.files.get(GRAMMAR_TARGETS)!.sha).toBe(sha);
   });
 
-  it("climb through both written rungs and make room for the next error", async () => {
+  it("climb through the written rungs", async () => {
     const s = setup();
     await s.check("GR1", "GR7", "GR16");
     expect((await practise(s, "session-01", "recognise", 3)).body).toMatchObject({ session: { correct: 7, passed: false }, promotion: null });
-    expect((await practise(s, "session-02", "recognise", 2)).body.session.passed).toBe(true);
+    expect((await practise(s, "session-02", "recognise", 2)).body.session!.passed).toBe(true);
     expect((await practise(s, "session-03", "recognise")).body.promotion).toEqual({ code: "GR1", from: "recognise", to: "correct" });
     // Picking from options says nothing about the Learner's own English.
     expect(JSON.parse(s.storage.files.get(GRAMMAR)!.content).days["2026-12-23"].GR1.opportunities).toBe(5);
 
-    expect((await practise(s, "session-04", "correct", 1)).body.session.passed).toBe(true);
+    expect((await practise(s, "session-04", "correct", 1)).body.session!.passed).toBe(true);
     const last = await practise(s, "session-05", "correct");
     expect(last.status).toBe(201);
     expect(last.body.promotion).toEqual({ code: "GR1", from: "correct", to: "say" });
-    expect(last.body.targets.map((t) => [t.code, t.waiting])).toEqual([["GR7", false], ["GR16", false], ["GR1", true]]);
+    expect(last.body.targets.map((t) => [t.code, t.waiting])).toEqual([["GR1", false], ["GR7", false]]);
     expect((JSON.parse(s.storage.files.get(GRAMMAR)!.content) as LearnerGrammar).days["2026-12-23"]!.GR1).toMatchObject({ errors: 6, opportunities: 17 });
     expect(s.storage.files.get(grammarPath("2026-12-23"))!.content).toContain('"source":"writing"');
+  });
+
+  it("say sentences without changing the Grammar Profile, then use the form in free speech and make room for the next error", async () => {
+    const s = setup();
+    await s.check("GR1", "GR7", "GR16");
+    for (const rung of ["recognise", "correct"] as const) for (const i of [1, 2]) await practise(s, `${rung}-000${i}`, rung);
+    const profile = s.storage.files.get(GRAMMAR)!.content;
+    await practise(s, "say-0001", "say", 1);
+    expect((await practise(s, "say-0002", "say")).body.promotion).toEqual({ code: "GR1", from: "say", to: "use" });
+    expect(s.storage.files.get(GRAMMAR)!.content).toBe(profile);
+
+    expect((await speakFreely(s, "use-0001", 4, 1)).body).toMatchObject({ session: { correct: 4, total: 5, passed: true }, promotion: null });
+    expect(JSON.parse(s.storage.files.get(GRAMMAR)!.content).days["2026-12-23"].GR1.opportunities).toBe(22);
+    const last = await speakFreely(s, "use-0002", 3, 0);
+    expect(last).toMatchObject({ status: 201, body: { promotion: { code: "GR1", from: "use", to: "consolidating" } } });
+    expect(last.body.targets.map((t) => t.code)).toEqual(["GR7", "GR16"]);
+    // Sent again after a lost answer.
+    const again = await s.call<GrammarPracticeResponse>(postJson("/grammar/practice", { id: "use-0002", code: "GR1", rung: "use" }));
+    expect(again).toMatchObject({ status: 200, body: { session: { correct: 3 }, promotion: { to: "consolidating" } } });
+    const { body } = await s.call<GrammarResponse>(get("/grammar", asOwner()));
+    expect(body.parked).toMatchObject({ consolidating: [{ code: "GR1", nextCheckOn: "2026-12-30" }], due: [] });
+    expect(body.start).toEqual({ kind: "practice", code: "GR7" });
+    expect(body.trend.items.map((i) => i.code)).toContain("GR1");
+  });
+
+  it("do not count free speech with too few chances, or not analysed", async () => {
+    const s = await onLastRung();
+    expect(await speakFreely(s, "use-0001", 2, 0)).toMatchObject({ status: 200, body: { session: null, promotion: null } });
+    expect((await s.call<GrammarResponse>(get("/grammar", asOwner()))).body.targets[0]).toMatchObject({ rung: "use", passedInARow: 0, last: null });
+    expect(await s.call(postJson("/grammar/practice", { id: "use-0009", code: "GR1", rung: "use" }))).toEqual({ status: 409, body: { error: "not_analysed" } });
+  });
+
+  it("find free speech analysed just before midnight", async () => {
+    const s = await onLastRung();
+    s.setNow("2026-12-23T23:59:50.000Z");
+    await speakFreely(s, "use-0001", 2, 0);
+    s.setNow("2026-12-24T00:00:10.000Z");
+    expect((await s.call(postJson("/grammar/practice", { id: "use-0001", code: "GR1", rung: "use" }))).status).toBe(200);
+  });
+
+  it("are checked a week after the ladder, once", async () => {
+    const s = await onLastRung();
+    await speakFreely(s, "use-0001", 5, 0);
+    await speakFreely(s, "use-0002", 5, 0);
+    const answers = (await exercisesFor("say")).slice(0, 5).map((exercise, i) => ({ exercise, answer: i < 2 ? "" : exercise.answer, judged: null }));
+    const send = (id: string) => s.call<GrammarTargetCheckResponse & { error?: string }>(postJson("/grammar/target-checks", { id, code: "GR1", answers }));
+    expect(await send("check-0001")).toEqual({ status: 409, body: { error: "not_due" } });
+    s.setNow("2026-12-30T09:00:00.000Z");
+    expect((await s.call<GrammarResponse>(get("/grammar", asOwner()))).body.start).toMatchObject({ kind: "check", check: { code: "GR1" } });
+    const failed = await send("check-0002");
+    expect(failed).toMatchObject({ status: 201, body: { check: { score: 60, passed: false, to: "active" } } });
+    // Both places are taken, so it waits for one.
+    expect(failed.body.targets.map((t) => [t.code, t.waiting])).toEqual([["GR7", false], ["GR16", false], ["GR1", true]]);
+    expect(await send("check-0002")).toEqual({ status: 200, body: failed.body });
+    expect((await send("check-0003")).status).toBe(409);
+    expect((await s.call(postJson("/grammar/target-checks", { id: "check-0004", code: "GR1", answers: [] }))).status).toBe(400);
   });
 
   it("count a session once, also when storing it failed half-way", async () => {

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "model": "claude-haiku-5-5",
+  "system": "You write questions for a Polish software engineer at B2/C1 level who practises spoken English. The learner answers each question aloud for up to a minute. Each question trains one grammar item: a good answer needs that form several times.",
+  "instructions": [
+    "Follow the patterns below: each question names the pattern it is made from (\"pattern\") and has the same shape as that pattern's sample, but do not repeat the samples.",
+    "The answer must naturally need the trained form at least three times. Ask about something with several parts (several events, people, habits, plans or opinions), and make sure the learner cannot answer well while avoiding the form.",
+    "Ask about the learner's own work or everyday life, or give a role in a short everyday situation. Every question has a different topic. Nobody should need special knowledge, and nothing should be too private: no health problems, money, politics or religion.",
+    "Do not name the grammar, do not explain it, and do not say which form to use.",
+    "\"prompt\": one question or task in natural English, at most 35 words."
+  ],
+  "themes": [
+    "the last project you finished",
+    "colleagues and teams you have worked with",
+    "tools and apps you use",
+    "a problem at work and how it was solved",
+    "learning something new",
+    "your town and your home",
+    "travel and holidays",
+    "weekends and free time",
+    "food and cooking",
+    "friends and family",
+    "films, books and games",
+    "sport and the outdoors",
+    "plans for next year",
+    "changes at work",
+    "meetings and how they are run",
+    "your first job",
+    "shopping and things you own",
+    "advice for someone new in your job"
+  ]
+}

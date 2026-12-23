@@ -12,7 +12,6 @@ import {
   type PracticeCard,
   type RangeItem,
   type TranscriptPiece,
-  type GrammarTextRequest,
   type Turn,
 } from "@pronunciation-trainer/core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -24,6 +23,8 @@ import { Card } from "../practice/Card";
 import type { ModelVoice } from "../practice/model-voice";
 import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
+import { CaughtGrammar, useGrammarAnalysis } from "../grammar/CaughtGrammar";
+import type { GrammarQueue } from "../grammar/queue";
 import { TalkFeedback, useTalkAnalysis, type TalkQueue } from "../range/TalkFeedback";
 import { ScoreError, type ScoreFailure, type Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
@@ -64,8 +65,8 @@ export function Conversation(props: {
   scorer: Scorer;
   voice: ModelVoice;
   save: (batch: Batch) => Promise<SaveResult>;
-  /** Has Claude check the grammar of the whole conversation. */
-  analyse: (text: GrammarTextRequest) => void;
+  /** Has Claude check the grammar of the whole conversation, and tells what it found. */
+  analyse: GrammarQueue["add"];
   /** Takes the finished conversation to the analysis of phrases and structures. */
   talks: TalkQueue;
   /** True as a step of the daily plan: leaving goes on with the plan. */
@@ -85,6 +86,7 @@ export function Conversation(props: {
   const [now, setNow] = useState(Date.now());
   const [saving, setSaving] = useState<OutboxStatus>({ waiting: 0, sending: false, lost: 0 });
   const phrases = useTalkAnalysis(talks);
+  const grammar = useGrammarAnalysis(analyse);
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
   const focusCodes = focusItems.map((i) => i.code);
@@ -188,7 +190,7 @@ export function Conversation(props: {
     if (utterances === 0) return onDone(false);
     const said = lines.map(({ speaker, text }) => ({ speaker, text }));
     phrases.start({ id, at: new Date().toISOString(), lines: said, focusItems: focusCodes });
-    analyse({ id, source: "conversation", lines: said });
+    grammar.analyse({ id, source: "conversation", lines: said });
     setStage("end");
   }
 
@@ -212,6 +214,7 @@ export function Conversation(props: {
           <>
             <p class="notice good">{t.roundDone}</p>
             {saved}
+            <CaughtGrammar analysis={grammar.analysis} {...exercise} />
             <TalkFeedback analysis={phrases} {...exercise} />
           </>
         )}
@@ -234,8 +237,8 @@ export function Conversation(props: {
             <ul class="caught-list" lang="en">{round.map((c) => <li key={c.word}>{c.word}</li>)}</ul>
           </>
         )}
+        <CaughtGrammar analysis={grammar.analysis} {...exercise} />
         <TalkFeedback analysis={phrases} {...exercise} />
-        <p class="muted small">{t.grammarNote}</p>
         {saved}
         <div class="actions">
           {round.length > 0 && <button type="button" class="primary" onClick={() => setStage("round")}>{t.startRound}</button>}

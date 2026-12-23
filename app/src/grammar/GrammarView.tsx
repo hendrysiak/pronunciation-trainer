@@ -1,9 +1,10 @@
-import { grammarItem, loadGrammarCatalogue, MIN_GRAMMAR_OPPORTUNITIES, type GrammarMistake, type GrammarProfileEntry, type GrammarResponse, type GrammarTargetView } from "@pronunciation-trainer/core";
+import { grammarItem, loadGrammarCatalogue, MIN_GRAMMAR_OPPORTUNITIES, type GrammarMistake, type GrammarProfileEntry, type GrammarResponse, type GrammarTargetView, type ParkedGrammar } from "@pronunciation-trainer/core";
 import { useEffect, useState } from "preact/hooks";
 import grammarJson from "../../../content/grammar-catalogue.v1.json";
 import type { ApiResult } from "../api";
 import { day, strings } from "../strings";
 import { loadGrammar } from "./api";
+import type { GrammarTask } from "./GrammarPractice";
 
 export const grammarCatalogue = loadGrammarCatalogue(grammarJson);
 
@@ -14,7 +15,7 @@ export function GrammarView(props: {
   /** Texts Claude has not checked yet; the profile is read again when that changes. */
   waiting: number;
   startCheck: () => void;
-  practise: (target: GrammarTargetView) => void;
+  practise: (task: GrammarTask) => void;
 }) {
   const { apiUrl, signIn, waiting, startCheck, practise } = props;
   const t = strings.grammar;
@@ -47,7 +48,7 @@ export function GrammarView(props: {
   }
 
   const { from, to, checkedAt, entries } = loaded.body.profile;
-  const { targets } = loaded.body;
+  const { targets, parked } = loaded.body;
   const wrong = entries.filter((e) => e.frequency !== null && e.errors > 0);
   const right = entries.filter((e) => e.frequency !== null && e.errors === 0);
   const unsure = entries.filter((e) => e.frequency === null);
@@ -62,7 +63,7 @@ export function GrammarView(props: {
           </div>
         </section>
       )}
-      {(targets.length > 0 || checkedAt !== null) && <GrammarTargets targets={targets} practise={practise} />}
+      {(targets.length > 0 || checkedAt !== null) && <GrammarTargets targets={targets} parked={parked} practise={practise} />}
       <section class="card profile">
         <h2>{t.title}</h2>
         <p class="muted small">{t.intro(day(from), day(to))}</p>
@@ -111,7 +112,7 @@ export function GrammarView(props: {
   );
 }
 
-function GrammarTargets({ targets, practise }: { targets: GrammarTargetView[]; practise: (target: GrammarTargetView) => void }) {
+function GrammarTargets({ targets, parked, practise }: { targets: GrammarTargetView[]; parked: ParkedGrammar; practise: (task: GrammarTask) => void }) {
   const t = strings.grammar.targets;
   return (
     <section class="card targets">
@@ -120,9 +121,9 @@ function GrammarTargets({ targets, practise }: { targets: GrammarTargetView[]; p
       {targets.length === 0 && <p class="notice">{t.empty(MIN_GRAMMAR_OPPORTUNITIES)}</p>}
       <ol class="entries">
         {targets.map((target) => (
-          <li key={target.code} class={`entry target ${target.waiting ? "good" : ""}`}>
+          <li key={target.code} class={`entry target`}>
             <p class="entry-title">
-              {target.isNew && <span class="badge">{t.isNew}</span>} <strong>{target.title}</strong>
+              {target.isNew && !target.waiting && <span class="badge">{t.isNew}</span>}{target.demoted && <span class="badge">{strings.targets.demoted}</span>} <strong>{target.title}</strong>
             </p>
             {target.waiting ? (
               <p class="small">{t.waiting}</p>
@@ -135,14 +136,57 @@ function GrammarTargets({ targets, practise }: { targets: GrammarTargetView[]; p
                 <p class="muted small">{target.last ? t.last(target.last.correct, target.last.total) : t.noSession}</p>
                 {target.passedInARow > 0 && <p class="small">{strings.targets.inARow(target.passedInARow)}</p>}
                 <div class="actions">
-                  <button type="button" class="primary" onClick={() => practise(target)}>{strings.targets.practise}</button>
+                  <button type="button" class="primary" onClick={() => practise({ kind: "practice", target })}>{strings.targets.practise}</button>
                 </div>
               </>
             )}
           </li>
         ))}
       </ol>
+      <Parked parked={parked} practise={practise} />
     </section>
+  );
+}
+
+/** The Targets that finished the ladder, with a button for each check that is due. */
+function Parked({ parked: { consolidating, mastered, due }, practise }: { parked: ParkedGrammar; practise: (task: GrammarTask) => void }) {
+  const t = strings.targets;
+  const p = strings.grammar.parked;
+  const entry = (code: string, title: string, detail: string) => {
+    const check = due.find((d) => d.code === code);
+    return (
+      <li key={code} class="entry target">
+        <p class="entry-title"><strong>{title}</strong></p>
+        <p class="small">{check ? `${detail} · ${check.early ? p.dueEarly : p.due}` : detail}</p>
+        {check && (
+          <div class="actions">
+            <button type="button" onClick={() => practise({ kind: "check", check })}>{p.check}</button>
+          </div>
+        )}
+      </li>
+    );
+  };
+  return (
+    <>
+      {consolidating.length > 0 && (
+        <>
+          <h3>{t.consolidatingTitle}</h3>
+          <p class="muted small">{p.consolidatingIntro}</p>
+          <ul class="entries">
+            {consolidating.map((c) =>
+              entry(c.code, c.title, `${t.checksPassed(c.checksPassed, c.checkCount)}${due.some((d) => d.code === c.code) ? "" : ` · ${t.nextCheck(day(c.nextCheckOn))}`}`),
+            )}
+          </ul>
+        </>
+      )}
+      {mastered.length > 0 && (
+        <>
+          <h3>{t.masteredTitle}</h3>
+          <p class="muted small">{p.masteredIntro}</p>
+          <ul class="entries">{mastered.map((m) => entry(m.code, m.title, t.lastCheck(day(m.checkedOn))))}</ul>
+        </>
+      )}
+    </>
   );
 }
 

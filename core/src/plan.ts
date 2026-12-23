@@ -2,6 +2,7 @@
 // It only decides; the exercises themselves are the same ones the Learner can
 // pick by hand, so they count towards the same Targets and Error Profile.
 import type { Scenario } from "./content/scenarios";
+import type { GrammarStart } from "./grammar-checks";
 import { ROUND_CARDS } from "./round";
 import type { OwnScenario, ScenarioLibraryView } from "./scenario-library";
 import type { DueCheck } from "./target-checks";
@@ -18,6 +19,10 @@ const CARDS_PER_MINUTE = 4;
 export const TARGET_MINUTES = 4;
 /** One Target Check: three cards. */
 export const CHECK_MINUTES = 1;
+/** One grammar session or Target Check. */
+export const GRAMMAR_MINUTES = 3;
+/** The grammar step takes no more of the session than this, so pronunciation stays the main thing. */
+const GRAMMAR_SHARE = 0.2;
 /** A conversation shorter than this hardly starts; one longer than this crowds out the rest of the day. */
 export const TALK_MINUTES = { min: 4, max: 10 } as const;
 
@@ -28,13 +33,17 @@ export type PlanStep =
   | { kind: "check"; minutes: number; check: DueCheck }
   /** One Targeted Practice session of an active Target, on whatever rung it is by then. */
   | { kind: "target"; minutes: number; code: string }
+  /** A session of an active Grammar Target on its rung, or a Target Check of one that finished the ladder. */
+  | { kind: "grammar"; minutes: number; start: GrammarStart }
   | { kind: "conversation"; minutes: number };
 
 /**
  * The steps for the time available, in order: Return Checks after a break, a
  * warm-up, Target Checks, the active Targets (the one practised longest ago
- * first), a conversation. When time is short a Target comes before the
- * conversation, and the conversation before a second Target. Target Checks take
+ * first), grammar, a conversation. When time is short a Target comes before the
+ * conversation, and the conversation before a second Target. The grammar step
+ * is there when its 3 minutes are at most a fifth of the session (15 minutes
+ * and up), and then it comes before a second Target too. Target Checks take
  * spare time, then time from the warm-up, never from a Target; one that does
  * not fit stays due for the next session. What is spare after that goes to due
  * words, then to the conversation. The steps never add up to more than
@@ -46,9 +55,11 @@ export function buildPlan(input: {
   checks?: readonly DueCheck[];
   /** Due words for today (`wordStats().forStart`). */
   words?: number;
+  /** As `grammarForStart` gives it. */
+  grammar?: GrammarStart | null;
   minutes: number;
 }): PlanStep[] {
-  const { targets, checks = [], words = 0 } = input;
+  const { targets, checks = [], words = 0, grammar = null } = input;
   const returning = checks.filter((c) => c.status === "active").slice(0, Math.floor(input.minutes / CHECK_MINUTES));
   // The rest is planned as a session that is shorter by the Return Checks.
   const minutes = input.minutes - returning.length * CHECK_MINUTES;
@@ -66,6 +77,8 @@ export function buildPlan(input: {
   takeTarget();
   const talks = left >= TALK_MINUTES.min;
   if (talks) left -= TALK_MINUTES.min;
+  const hasGrammar = grammar !== null && GRAMMAR_MINUTES <= input.minutes * GRAMMAR_SHARE && left >= GRAMMAR_MINUTES;
+  if (hasGrammar) left -= GRAMMAR_MINUTES;
   while (takeTarget());
 
   const dueNow: DueCheck[] = [];
@@ -94,6 +107,7 @@ export function buildPlan(input: {
     ...(round > 0 ? [{ kind: "warm-up", minutes: round, cards, words: Math.min(dueWords, cards), targets: trained.map((t) => t.code) } as const] : []),
     ...dueNow.map(checkStep),
     ...chosen.map((code): PlanStep => ({ kind: "target", minutes: TARGET_MINUTES, code })),
+    ...(hasGrammar ? [{ kind: "grammar", minutes: GRAMMAR_MINUTES, start: grammar } as const] : []),
     ...(talks ? [{ kind: "conversation", minutes: talk } as const] : []),
   ];
 }

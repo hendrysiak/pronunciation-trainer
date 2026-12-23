@@ -9,7 +9,8 @@ import {
   type AzureUsage,
   type LearnerWords,
   type DueCheck,
-  type GrammarTextRequest,
+  type GrammarResponse,
+  type GrammarTargetView,
   type PlanStep,
   type TargetView,
 } from "@pronunciation-trainer/core";
@@ -19,6 +20,9 @@ import type { SaveResult } from "../attempts";
 import type { WordListState } from "../words/use-words";
 import { loadLibrary } from "../conversation/api";
 import type { Batch } from "../conversation/outbox";
+import { loadGrammar } from "../grammar/api";
+import { GrammarPractice, type GrammarTask } from "../grammar/GrammarPractice";
+import type { GrammarQueue } from "../grammar/queue";
 import type { ModelVoice } from "../practice/model-voice";
 import { Practice } from "../practice/Practice";
 import { Round } from "../practice/Round";
@@ -31,6 +35,9 @@ import { strings } from "../strings";
 import { TargetStanding } from "../TargetsView";
 
 const { scenarios: builtIn } = loadScenarios(scenariosJson);
+
+/** How long the plan waits for the Learner's grammar before it goes without. */
+const GRAMMAR_WAIT_MS = 5000;
 
 type Outcome = "done" | "skipped";
 
@@ -57,7 +64,7 @@ export function DailyPlan(props: {
   voice: ModelVoice;
   save: (batch: Batch) => Promise<SaveResult>;
   /** Has Claude check the grammar of free speech. */
-  analyse: (text: GrammarTextRequest) => void;
+  analyse: GrammarQueue["add"];
   /** Takes the finished conversation to the analysis of phrases and structures. */
   talks: TalkQueue;
   onDone: () => void;
@@ -69,10 +76,16 @@ export function DailyPlan(props: {
   /** Fixed from the first step on: each review makes one less due. */
   const [startedWith, setStartedWith] = useState<number | null>(null);
   const dueWords = startedWith ?? words.stats.forStart;
-  const steps = useMemo(() => buildPlan({ targets: active, checks, words: dueWords, minutes }), [active, checks, dueWords, minutes]);
+  /** The Learner's grammar for the grammar step; without it the plan has none. */
+  const [grammar, setGrammar] = useState<GrammarResponse | "loading" | null>("loading");
+  const grammarStart = grammar === "loading" ? null : (grammar?.start ?? null);
+  const steps = useMemo(
+    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, minutes }),
+    [active, checks, dueWords, grammarStart, minutes],
+  );
   /** How each step so far ended; the next one is at its length. */
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
-  /** How each finished check went, by code. */
+  /** How each finished check went, by code; the codes of Targets and Grammar Targets differ. */
   const [checked, setChecked] = useState<Record<string, keyof typeof t.checkResults>>({});
   const [stage, setStage] = useState<"choose" | "between" | "step" | "end">("choose");
   const [scenarios, setScenarios] = useState(() => scenarioQueue(builtIn, null, Math.random));
@@ -92,6 +105,17 @@ export function DailyPlan(props: {
     };
   }, [exercise.apiUrl]);
   useEffect(() => {
+    let live = true;
+    // The plan must not change once it has started, so it waits for the answer, but not for long.
+    const settle = (value: GrammarResponse | null) => live && setGrammar((old) => (old === "loading" ? value : old));
+    const timer = setTimeout(() => settle(null), GRAMMAR_WAIT_MS);
+    void loadGrammar(exercise.apiUrl).then((r) => settle(r.kind === "ok" ? r.body : null));
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [exercise.apiUrl]);
+  useEffect(() => {
     if (stage !== "choose") top.current?.scrollIntoView({ block: "start" });
   }, [stage, outcomes.length]);
 
@@ -99,6 +123,7 @@ export function DailyPlan(props: {
   const step = steps[index];
   const scenario = scenarios[scenarioIndex % scenarios.length]!;
   const viewOf = (code: string) => targets.find((v) => v.code === code);
+  const grammarTarget = (code: string) => (grammar === "loading" ? undefined : grammar?.targets.find((v) => v.code === code));
 
   function startStep() {
     setStartedWith(dueWords);
@@ -113,6 +138,7 @@ export function DailyPlan(props: {
 
   function title(s: PlanStep): string {
     if (s.kind === "check") return s.check.title;
+    if (s.kind === "grammar") return t.grammar(s.start.kind === "check" ? s.start.check.title : (grammarTarget(s.start.code)?.title ?? s.start.code));
     if (s.kind !== "target") return t.steps[s.kind];
     const code = s.code;
     return (viewOf(code) ?? before.find((v) => v.code === code))?.title ?? code;
@@ -123,6 +149,11 @@ export function DailyPlan(props: {
     if (s.kind === "warm-up") return t.cards(s.cards, s.words);
     if (s.kind === "check") return checked[s.check.code] ? t.checkResults[checked[s.check.code]!] : s.check.status === "active" ? t.returnCheck : t.check;
     if (s.kind === "conversation") return scenario.title;
+    if (s.kind === "grammar") {
+      if (s.start.kind === "check") return checked[s.start.check.code] ? t.checkResults[checked[s.start.check.code]!] : t.check;
+      const practised = grammarTarget(s.start.code);
+      return practised ? strings.grammar.rungs[practised.rung] : "";
+    }
     const view = outcome ? before.find((v) => v.code === s.code) : viewOf(s.code);
     return view ? (strings.targets.rungs[view.rung] ?? view.rung) : "";
   }
@@ -165,6 +196,16 @@ export function DailyPlan(props: {
             done={(now) => {
               if (now) setTargets(now);
               finishStep(now ? "done" : "skipped");
+            }}
+          />
+        ) : step.kind === "grammar" ? (
+          <GrammarStep
+            {...exercise}
+            save={save}
+            task={step.start.kind === "check" ? step.start : practiceTask(grammarTarget(step.start.code))}
+            onDone={(outcome) => {
+              if (outcome?.check) setChecked({ ...checked, [outcome.check.code]: outcome.check.passed ? "passed" : "failed" });
+              finishStep(outcome ? "done" : "skipped");
             }}
           />
         ) : (
@@ -235,12 +276,22 @@ export function DailyPlan(props: {
         </div>
       )}
       <div class="actions">
-        <button type="button" class="primary" onClick={startStep}>{stage === "choose" ? t.go : t.startStep}</button>
+        <button type="button" class="primary" disabled={grammar === "loading"} onClick={startStep}>{stage === "choose" ? t.go : t.startStep}</button>
         {stage === "between" && <button type="button" onClick={() => finishStep("skipped")}>{t.skip}</button>}
         <button type="button" onClick={() => (stage === "choose" ? onDone() : setStage("end"))}>{stage === "choose" ? t.back : t.stop}</button>
       </div>
     </section>
   );
+}
+
+const practiceTask = (target: GrammarTargetView | undefined): GrammarTask | null => (target ? { kind: "practice", target } : null);
+
+/** The grammar step; passed over in the unlikely case that its Target is not in the list. */
+function GrammarStep({ task, ...props }: Omit<Parameters<typeof GrammarPractice>[0], "task" | "inPlan"> & { task: GrammarTask | null }) {
+  useEffect(() => {
+    if (!task) props.onDone(null);
+  }, []);
+  return task && <GrammarPractice {...props} task={task} inPlan />;
 }
 
 /** One Targeted Practice session; passed over when its Target left the active ones meanwhile, e.g. on another device. */

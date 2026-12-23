@@ -11,13 +11,17 @@ import {
   parseGrammarTargets,
   readGrammarExercise,
   readGrammarExercises,
+  readGrammarQuestions,
   recordGrammarSession,
   rungPatterns,
   scoreGrammarSession,
+  scoreGrammarUse,
   selectGrammarTargets,
   withGrammarDay,
   emptyGrammar,
   type GrammarExercise,
+  type GrammarPracticeSubmission,
+  type GrammarRecord,
   type GrammarSession,
   type LearnerGrammarTargets,
 } from "../src/index";
@@ -27,7 +31,7 @@ const catalogue = loadGrammarCatalogue(grammarJson);
 const item = (code: string) => catalogue.items.find((i) => i.code === code)!;
 const NOW = new Date("2026-12-23T09:00:00.000Z");
 const WHY = "„Yesterday” to zakończony czas, więc potrzebny jest past simple.";
-const RUNGS = ["recognise", "correct"] as const;
+const RUNGS = ["recognise", "correct", "say"] as const;
 
 /** A profile with these errors out of 5 chances per item. */
 function profile(errors: Record<string, number>, opportunities = 5) {
@@ -70,14 +74,31 @@ describe("promotion", () => {
     expect(active(practise(second, "GR1", "correct", true))).toEqual(["GR1 correct"]);
   });
 
-  it("waits past the written rungs, so the next error gets its place, and is not picked again", () => {
-    const start = pick({ GR1: 5, GR2: 4 });
-    const before = practise(practise(start, "GR1", "recognise", true, true), "GR1", "correct", true);
-    const { targets, promotion } = recordGrammarSession(before, "GR1", session("correct", true));
-    expect(promotion).toEqual({ code: "GR1", from: "correct", to: "say" });
-    expect(targets.waiting.map((t) => t.code)).toEqual(["GR1"]);
-    expect(active(pick({ GR1: 5, GR2: 4, GR7: 3 }, targets))).toEqual(["GR2 recognise", "GR7 recognise"]);
-    expect(grammarTargetViews(catalogue, targets).map((v) => [v.code, v.waiting])).toEqual([["GR2", false], ["GR1", true]]);
+  it("climbs all four rungs, then consolidates, so the next error gets its place, and is not picked again", () => {
+    let targets = pick({ GR1: 5, GR2: 4 });
+    for (const rung of RUNGS) targets = practise(targets, "GR1", rung, true, true);
+    expect(active(targets)).toEqual(["GR1 use", "GR2 recognise"]);
+    targets = practise(targets, "GR1", "use", true, false, true);
+    expect(active(targets)).toEqual(["GR1 use", "GR2 recognise"]);
+    const last = session("use", true);
+    const done = recordGrammarSession(targets, "GR1", last);
+    expect(done.promotion).toEqual({ code: "GR1", from: "use", to: "consolidating" });
+    expect(done.targets.consolidating).toEqual([{ code: "GR1", since: last.at, lastSession: last.id, passed: 0 }]);
+    expect(active(pick({ GR1: 5, GR2: 4, GR7: 3 }, done.targets))).toEqual(["GR2 recognise", "GR7 recognise"]);
+  });
+
+  it("goes on with the Targets that waited for the spoken rungs, before new ones", () => {
+    const say = { code: "GR1", rung: "say", since: NOW.toISOString(), sessions: [session("correct", true)] } as const;
+    // As stored before there were spoken rungs and Target Checks.
+    const { demoted: _d, consolidating: _c, mastered: _m, checks: _k, ...old } = pick({ GR2: 4, GR7: 3 });
+    const stored = parseGrammarTargets({ ...old, waiting: [say] })!;
+    expect(stored).toMatchObject({ demoted: [], consolidating: [], mastered: [], checks: [] });
+    // No free place yet.
+    expect(pick({ GR1: 5 }, stored)).toBe(stored);
+    expect(grammarTargetViews(catalogue, stored).map((v) => [v.code, v.waiting])).toEqual([["GR2", false], ["GR7", false], ["GR1", true]]);
+    const free = pick({ GR1: 5, GR16: 5 }, { ...stored, active: stored.active.slice(0, 1) });
+    expect(active(free)).toEqual(["GR2 recognise", "GR1 say"]);
+    expect(free.waiting).toEqual([]);
   });
 
   it("counts a session once, and none of a rung the Target has left", () => {
@@ -93,6 +114,7 @@ describe("promotion", () => {
     const targets = practise(pick({ GR1: 5 }), "GR1", "recognise", true);
     expect(parseGrammarTargets(JSON.parse(JSON.stringify(targets)))).toEqual(targets);
     expect(parseGrammarTargets({ ...targets, active: [{ code: "GR1" }] })).toBeNull();
+    expect(parseGrammarTargets({ ...targets, consolidating: [{ code: "GR2" }] })).toBeNull();
     expect(parseGrammarTargets(null)).toBeNull();
   });
 });
@@ -103,7 +125,7 @@ const correct = { pattern: "tense-correct", prompt: "I have called him yesterday
 const cued = { pattern: "duration-transform", prompt: "I bought this car two years ago.", cue: "for", options: [], answer: "I've had this car for two years.", accept: ["I have had this car for two years."], why: WHY };
 
 describe("generated exercises", () => {
-  it("has patterns for both written rungs of every item, and accepts their samples", () => {
+  it("has patterns for every rung with exercises, of every item, and accepts their samples", () => {
     for (const i of catalogue.items) {
       for (const rung of RUNGS) {
         const patterns = rungPatterns(i, rung);
@@ -154,7 +176,31 @@ describe("generated exercises", () => {
   });
 });
 
+describe("questions for free speech", () => {
+  const ask = (prompt: string, pattern = "tense-prompt") => ({ pattern, prompt });
+  it("keeps those made from the item's pattern, once each", () => {
+    const items = [ask("What have you built this year?"), ask("what have you built this year"), ask("What ___ you built?"), ask("Correct this.", "tense-correct"), ask(" "), null];
+    const read = readGrammarQuestions(item("GR1"), { items });
+    expect(read).toEqual([{ pattern: "tense-prompt", instruction: "Answer in 3–4 sentences.", prompt: "What have you built this year?" }]);
+    expect(readGrammarQuestions(item("GR1"), { items }, read)).toEqual([]);
+    expect(readGrammarQuestions(item("GR1"), null)).toEqual([]);
+  });
+
+  it("scores free speech by the places for the trained form, and not at all with fewer than 3", () => {
+    const score = (errors: number, opportunities: number, code = "GR1") => {
+      const analysis = { id: "session-0001", source: "practice", items: { [code]: { errors, opportunities, examples: [] } } } as unknown as GrammarRecord;
+      return scoreGrammarUse({ id: "session-0001", code: "GR1", rung: "use" }, analysis, NOW);
+    };
+    expect(score(1, 5)).toEqual({ id: "session-0001", at: NOW.toISOString(), rung: "use", correct: 4, total: 5, passed: true });
+    expect(score(1, 4)).toMatchObject({ correct: 3, passed: false });
+    expect(score(0, 3)).toMatchObject({ passed: true });
+    expect(score(0, 2)).toBeNull();
+    expect(score(0, 9, "GR2")).toBeNull();
+  });
+});
+
 describe("scoring", () => {
+  const parse = (body: unknown) => parseGrammarPractice(body, catalogue) as GrammarPracticeSubmission;
   const read = (code: string, value: object): GrammarExercise => readGrammarExercise(item(code), "correct", value)!;
 
   it("settles what the exercise tells, and leaves the rest to Claude", () => {
@@ -176,20 +222,26 @@ describe("scoring", () => {
   const right: [string, null] = ["I called him yesterday.", null];
 
   it("passes at 80%, with Claude's verdicts for open answers", () => {
-    const passed = parseGrammarPractice(body([right, right, right, ["Yesterday I called him.", true], ["I call him yesterday.", false]]), catalogue);
+    const passed = parse(body([right, right, right, ["Yesterday I called him.", true], ["I call him yesterday.", false]]));
     expect(scoreGrammarSession(passed, NOW)).toEqual({ id: "session-0001", at: NOW.toISOString(), rung: "correct", correct: 4, total: 5, passed: true });
-    const failed = parseGrammarPractice(body([right, right, right, right, ["", null], ["", null]]), catalogue);
+    const failed = parse(body([right, right, right, right, ["", null], ["", null]]));
     expect(scoreGrammarSession(failed, NOW)).toMatchObject({ correct: 4, total: 6, passed: false });
   });
 
   it("does not let a verdict overrule the exercise", () => {
-    const all = parseGrammarPractice(body([right, right, right, ["I called him yesterday.", false], ["", true]]), catalogue);
+    const all = parse(body([right, right, right, ["I called him yesterday.", false], ["", true]]));
     expect(scoreGrammarSession(all, NOW).correct).toBe(4);
   });
 
   it("counts written errors for the Grammar Profile", () => {
-    const all = parseGrammarPractice(body([right, right, right, ["I call him yesterday.", false], ["", null]]), catalogue);
+    const all = parse(body([right, right, right, ["I call him yesterday.", false], ["", null]]));
     expect(grammarSessionCounts(all)).toEqual({ GR1: { errors: 2, opportunities: 5, examples: [{ sentence: "I call him yesterday.", corrected: "I called him yesterday." }] } });
+  });
+
+  it("takes spoken sentences like written ones, and free speech without answers", () => {
+    const spoken = parse({ ...body([right, right, right, right, right]), rung: "say" });
+    expect(scoreGrammarSession(spoken, NOW)).toMatchObject({ rung: "say", correct: 5, passed: true });
+    expect(parse({ id: "session-0001", code: "GR1", rung: "use" })).toEqual({ id: "session-0001", code: "GR1", rung: "use" });
   });
 
   it("refuses a session that is too short, unjudged or with a broken exercise", () => {
@@ -197,7 +249,8 @@ describe("scoring", () => {
     const bad = [
       { ...five, answers: five.answers.slice(1) },
       { ...five, code: "GR99" },
-      { ...five, rung: "say" },
+      { ...five, rung: "sing" },
+      { ...five, rung: "use" },
       { ...five, id: "x" },
       body([right, right, right, right, ["Yesterday I called him.", null]]),
       { ...five, answers: five.answers.map((a) => ({ ...a, exercise: { ...a.exercise, answer: a.exercise.prompt } })) },
