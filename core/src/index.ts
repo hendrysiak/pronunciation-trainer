@@ -893,6 +893,7 @@ export {
   readWritingScore,
   saidWords,
   speakingScoreSchema,
+  speechScores,
   writingScoreSchema,
   type Judgement,
   type SpeakingMeasures,

@@ -1,6 +1,7 @@
 // The speaking and writing tasks of a Skills Audit: what the app sends, and how
 // Claude's judgement by the rubric is read. Claude reads the transcript, so
 // pronunciation is never judged by it but taken from Azure's scores.
+import type { Attempt } from "./attempt";
 import { CEFR_LEVELS, isCefrLevel, levelFromAzure, type CefrLevel } from "./cefr";
 import { JUDGED_CRITERIA, SPEAKING_TASKS, WRITING_CRITERIA, type SpeakingTaskKind, type WritingCriterion } from "./content/audit";
 import type { Turn } from "./conversation";
@@ -104,6 +105,17 @@ export function parseSpeakingTask(body: unknown): SpeakingSubmission {
     scores = { ...numbers(rest, "scores", ["pronunciation", "accuracy"], 100), prosody: prosody === null ? null : number(prosody, "scores.prosody", 100) };
   }
   return { kind, lines, pace, scores };
+}
+
+/** Azure's scores over a whole task from its Attempts, each weighted by its words; null when nothing was scored. */
+export function speechScores(attempts: readonly Attempt[]): SpeechScores | null {
+  const mean = (of: (a: Attempt) => number | null): number | null => {
+    const known = attempts.filter((a) => a.words.length > 0 && of(a) !== null);
+    const words = known.reduce((n, a) => n + a.words.length, 0);
+    return words === 0 ? null : Math.round((10 * known.reduce((sum, a) => sum + of(a)! * a.words.length, 0)) / words) / 10;
+  };
+  const [pronunciation, accuracy] = [mean((a) => a.scores.pronunciation), mean((a) => a.scores.accuracy)];
+  return pronunciation === null || accuracy === null ? null : { pronunciation, accuracy, prosody: mean((a) => a.scores.prosody) };
 }
 
 export function pronunciationLevels(scores: SpeechScores | null): SpeakingResult["pronunciation"] {

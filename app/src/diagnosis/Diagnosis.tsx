@@ -42,11 +42,13 @@ export function Diagnosis(props: {
   scorer: Scorer;
   /** Has Claude check the grammar of the free speech. */
   analyse: (text: GrammarTextRequest) => void;
+  /** Say every word of the Word List: Part A of a Skills Audit. */
+  allWords?: boolean;
   /** The diagnosis is completed: show the updated Error Profile. */
   onDone: () => void;
   onPause: () => void;
 }) {
-  const { apiUrl, signIn, scorer, analyse, onDone, onPause } = props;
+  const { apiUrl, signIn, scorer, analyse, allWords = false, onDone, onPause } = props;
   const [body, setBody] = useState<DiagnosisResponse | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,7 +61,7 @@ export function Diagnosis(props: {
   useEffect(() => {
     let live = true;
     setProblem(null);
-    void startDiagnosis(apiUrl).then((r) => {
+    void startDiagnosis(apiUrl, allWords).then((r) => {
       if (!live) return;
       if (r.kind !== "ok") return setProblem(r);
       setBody(r.body);
