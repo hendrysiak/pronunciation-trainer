@@ -1,6 +1,7 @@
 import {
   buildPlan,
   DEFAULT_PLAN_MINUTES,
+  extraOffers,
   loadScenarios,
   PLAN_MINUTES,
   planProgress,
@@ -9,6 +10,7 @@ import {
   type AzureUsage,
   type LearnerWords,
   type DueCheck,
+  type ExtraOffer,
   type GrammarResponse,
   type GrammarTargetView,
   type PlanStep,
@@ -30,6 +32,9 @@ import { TargetCheckStep } from "../practice/TargetCheckStep";
 import { FocusStart } from "../range/FocusStart";
 import type { TalkQueue } from "../range/TalkFeedback";
 import type { LearnerRangeState } from "../range/use-range";
+import type { PhrasesState } from "../phrases/use-phrases";
+import { ExtraStep } from "../speaking/ExtraStep";
+import type { SpeakingState } from "../speaking/use-speaking";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { TargetStanding } from "../TargetsView";
@@ -59,6 +64,9 @@ export function DailyPlan(props: {
   /** Called when the warm-up round is finished, not stopped. */
   onRound: () => void;
   range: LearnerRangeState;
+  /** For the one speaking exercise after the conversation; what has not loaded is not suggested. */
+  phrases: PhrasesState;
+  speaking: SpeakingState;
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
@@ -70,21 +78,31 @@ export function DailyPlan(props: {
   talks: TalkQueue;
   onDone: () => void;
 }) {
-  const { targets: before, active, checks, words, onReview, onRound, range, save, talks, onDone, ...exercise } = props;
+  const { targets: before, active, checks, words, onReview, onRound, range, phrases, speaking, save, talks, onDone, ...exercise } = props;
   const t = strings.plan;
   const [targets, setTargets] = useState(before);
   const [minutes, setMinutes] = useState<number>(DEFAULT_PLAN_MINUTES);
   /** Fixed from the first step on: each review makes one less due. */
-  const [startedWith, setStartedWith] = useState<number | null>(null);
-  const dueWords = startedWith ?? words.stats.forStart;
+  const [startedWith, setStartedWith] = useState<{ words: number; extras: ExtraOffer[] } | null>(null);
+  const dueWords = startedWith?.words ?? words.stats.forStart;
+  const offers = useMemo(
+    () =>
+      extraOffers({
+        phrases: phrases.status === "loaded" ? phrases.listed : null,
+        speaking: speaking.status === "loaded" ? speaking.speaking : null,
+        now: new Date(),
+      }),
+    [phrases.status, phrases.listed, speaking.status, speaking.speaking],
+  );
+  const extras = startedWith?.extras ?? offers;
   /** The Learner's grammar for the grammar step; without it the plan has none. */
   const [grammar, setGrammar] = useState<GrammarResponse | "loading" | null>("loading");
   const grammarStart = grammar === "loading" ? null : (grammar?.start ?? null);
   // They can come after the plan is shown, or not at all: they change only what the conversation carries.
   const focusItems = typeof range.range === "object" ? range.range.conversation : NO_ITEMS;
   const steps = useMemo(
-    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, focusItems, minutes }),
-    [active, checks, dueWords, grammarStart, focusItems, minutes],
+    () => buildPlan({ targets: active, checks, words: dueWords, grammar: grammarStart, focusItems, extras, minutes }),
+    [active, checks, dueWords, grammarStart, focusItems, extras, minutes],
   );
   /** How each step so far ended; the next one is at its length. */
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -129,7 +147,7 @@ export function DailyPlan(props: {
   const grammarTarget = (code: string) => (grammar === "loading" ? undefined : grammar?.targets.find((v) => v.code === code));
 
   function startStep() {
-    setStartedWith(dueWords);
+    setStartedWith({ words: dueWords, extras });
     talking.current = step?.kind === "conversation";
     setStage("step");
   }
@@ -142,6 +160,7 @@ export function DailyPlan(props: {
   function title(s: PlanStep): string {
     if (s.kind === "check") return s.check.title;
     if (s.kind === "grammar") return t.grammar(s.start.kind === "check" ? s.start.check.title : (grammarTarget(s.start.code)?.title ?? s.start.code));
+    if (s.kind === "extra") return t.extras[s.offer.exercise];
     if (s.kind !== "target") return t.steps[s.kind];
     const code = s.code;
     return (viewOf(code) ?? before.find((v) => v.code === code))?.title ?? code;
@@ -152,6 +171,7 @@ export function DailyPlan(props: {
     if (s.kind === "warm-up") return t.cards(s.cards, s.words);
     if (s.kind === "check") return checked[s.check.code] ? t.checkResults[checked[s.check.code]!] : s.check.status === "active" ? t.returnCheck : t.check;
     if (s.kind === "conversation") return scenario.title;
+    if (s.kind === "extra") return s.offer.story ? t.storyDue : t.extraDetails[s.offer.exercise];
     if (s.kind === "grammar") {
       if (s.start.kind === "check") return checked[s.start.check.code] ? t.checkResults[checked[s.start.check.code]!] : t.check;
       const practised = grammarTarget(s.start.code);
@@ -218,6 +238,8 @@ export function DailyPlan(props: {
               finishStep(outcome ? "done" : "skipped");
             }}
           />
+        ) : step.kind === "extra" ? (
+          <ExtraStep {...exercise} offer={step.offer} phrases={phrases} state={speaking} save={save} onRound={onRound} onDone={(did) => finishStep(did ? "done" : "skipped")} />
         ) : (
           <FocusStart {...exercise} talks={talks} state={range} codes={step.focusItems} scenario={scenario} save={save} inPlan onDone={(spoke) => finishStep(spoke ? "done" : "skipped")} />
         )}

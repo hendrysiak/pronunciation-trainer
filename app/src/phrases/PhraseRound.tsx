@@ -39,9 +39,11 @@ export function PhraseRound(props: {
   onRound: () => void;
   /** The due items for another round; null when there are none. */
   more: (() => void) | null;
+  /** A step of the daily plan, which goes on afterwards. */
+  inPlan?: boolean;
   onDone: () => void;
 }) {
-  const { task, apiUrl, signIn, scorer, voice, save, onReview, onRound, more, onDone } = props;
+  const { task, apiUrl, signIn, scorer, voice, save, onReview, onRound, more, inPlan = false, onDone } = props;
   const p = strings.phrases;
   const id = useMemo(() => crypto.randomUUID(), []);
   const [learning, setLearning] = useState(task.learn !== null);
@@ -128,7 +130,7 @@ export function PhraseRound(props: {
       </ul>
       <SavingNote status={recordings.status} retry={recordings.retry} />
       <div class="actions">
-        <button type="button" class="primary" onClick={onDone}>{p.back}</button>
+        <button type="button" class="primary" onClick={onDone}>{inPlan ? strings.plan.continue : p.back}</button>
         {more && <button type="button" onClick={more}>{p.another}</button>}
       </div>
     </section>

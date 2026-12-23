@@ -1,4 +1,4 @@
-import { freeSpeechSubmissions, MAX_GRAMMAR_ANSWER, type Activity, type AttemptSubmission } from "@pronunciation-trainer/core";
+import { freeSpeechSubmissions, MAX_GRAMMAR_ANSWER, type Activity, type AttemptSubmission, type SpokenWord } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SaveResult } from "../attempts";
@@ -53,9 +53,12 @@ export function Speak(props: {
   label: string;
   /** There is an answer already: the button to go on comes first. */
   next?: ComponentChildren;
-  heard: (attempts: AttemptSubmission[]) => void;
+  /** Shows the time left instead of the time spoken: the limit is part of the exercise. */
+  countdown?: boolean;
+  /** `timings`: when each word was said, over the whole recording. */
+  heard: (attempts: AttemptSubmission[], timings: SpokenWord[]) => void;
 }) {
-  const { speech, signIn, seconds, label, next, heard } = props;
+  const { speech, signIn, seconds, label, next, countdown = false, heard } = props;
   const [elapsed, setElapsed] = useState(0);
   const stop = useRef<AbortController | null>(null);
   const recorder = useRecorder(
@@ -63,11 +66,12 @@ export function Speak(props: {
       speech.voice.stop();
       setElapsed(0);
       stop.current = new AbortController();
-      return freeSpeechSubmissions(await speech.scorer.scoreFreeSpeech({ stop: stop.current.signal, cancel, maxSeconds: seconds }), speech.activity);
+      const segments = await speech.scorer.scoreFreeSpeech({ stop: stop.current.signal, cancel, maxSeconds: seconds, onListening: () => setElapsed(0) });
+      return { attempts: freeSpeechSubmissions(segments, speech.activity), timings: segments.flatMap((s) => s.timings) };
     },
-    (attempts) => {
+    ({ attempts, timings }) => {
       speech.keep(attempts);
-      heard(attempts);
+      heard(attempts, timings);
     },
   );
   const recording = recorder.phase.kind === "recording";
@@ -81,7 +85,7 @@ export function Speak(props: {
     <RecorderControls
       recorder={recorder}
       signIn={signIn}
-      prompt={strings.diagnosis.freeElapsed(elapsed)}
+      prompt={countdown ? strings.speaking.timeLeft(Math.max(0, seconds - elapsed)) : strings.diagnosis.freeElapsed(elapsed)}
       whileRecording={<button type="button" class="primary" onClick={() => stop.current?.abort()}>{strings.practice.promptDone}</button>}
     >
       {next}

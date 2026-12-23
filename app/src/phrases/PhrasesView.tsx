@@ -14,9 +14,9 @@ export interface PhraseTask {
   items: PhraseSetItem[];
 }
 
-export const dueTask = (listed: readonly ListedPhrase[]): PhraseTask => ({
+export const dueTask = (listed: readonly ListedPhrase[], count = PHRASE_ROUND): PhraseTask => ({
   learn: null,
-  items: phraseQueue(listed, new Date()).slice(0, PHRASE_ROUND).map((p) => p.item),
+  items: phraseQueue(listed, new Date()).slice(0, count).map((p) => p.item),
 });
 
 /** The Phrase Sets: what is due, a new set when there is room for it, all the others to choose from, and those taken. */

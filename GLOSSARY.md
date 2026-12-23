@@ -137,7 +137,7 @@ The same conversation again after feedback, compared with the first.
 ## Practice
 
 **Daily Plan**:
-The session that 'Start' builds for the time the **Learner** has: a warm-up of cards, the active **Targets** on their rungs, a little grammar (from 15 minutes up) and a conversation. Its steps are the ordinary exercises, so each one can be skipped or done on its own instead.
+The session that 'Start' builds for the time the **Learner** has: a warm-up of cards, the active **Targets** on their rungs, a little grammar (from 15 minutes up), a conversation and, when it fits, one of **Phrase Sets**, **Three Ways**, **Retelling** and **Without the Word**. Its steps are the ordinary exercises, so each one can be skipped or done on its own instead.
 _Avoid_: learning plan (that comes from a **Skills Audit**)
 
 **Day Streak**:
