@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AUDIT_SKILLS,
+  emptyReading,
   emptyState,
   SPEAKING_TASKS,
   type AuditResponse,
@@ -298,6 +299,15 @@ describe("the report", () => {
     const list = await on.send<AuditsResponse>("/audit");
     expect(list.body).toMatchObject({ current: null, last: { id: "audit-1", levels: { speaking: { level: "B2" } } }, next: { dueOn: "2027-03-24", due: false } });
     expect(await on.send("/audits/audit-1")).toMatchObject({ status: 200, body: { audit: { report: { text: { phonology: "W przybliżeniu C1." } } } } });
+  });
+
+  it("shows what was read in the Reading Room, for Claude too", async () => {
+    const on = setup();
+    await everyPart(on);
+    on.storage.put("reading.json", JSON.stringify({ ...emptyReading(config.learnerId), days: { "2026-12-01": { seconds: 600, words: 1500 }, "2026-12-22": { seconds: 300, words: 800 } } }));
+    const { body } = await on.send("/audits/audit-1/report", {});
+    expect(body.audit.report!.reading).toEqual({ week: { seconds: 300, words: 800 }, total: { seconds: 900, words: 2300 }, checks: { count: 0, correct: 0, total: 0 } });
+    expect(on.llm.requests.at(-1)!.prompt).toContain("2300");
   });
 
   it("asked for again, only finishes what failed, and never brings old Targets back", async () => {

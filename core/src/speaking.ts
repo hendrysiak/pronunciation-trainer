@@ -3,6 +3,7 @@
 // suggest after the conversation (Phrase Sets included).
 import type { ListedPhrase } from "./phrase-reviews";
 import { phraseQueue } from "./phrase-reviews";
+import { currentBook, type LearnerReading } from "./reading-log";
 import { isStory, storiesDue, type Story } from "./retelling";
 import { SCHEMA_VERSION } from "./session";
 
@@ -59,7 +60,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // ---- The suggestion for a session ----
 
-export const EXTRA_EXERCISES = ["phrases", "three-ways", "retelling", "without-word"] as const;
+export const EXTRA_EXERCISES = ["phrases", "three-ways", "retelling", "without-word", "book-aloud", "book-shadowing"] as const;
 export type ExtraExercise = (typeof EXTRA_EXERCISES)[number];
 
 /** An exercise a session could end with. */
@@ -73,7 +74,7 @@ export interface ExtraOffer {
 /** Phrases said in a session's phrase step: about half a minute each. */
 export const STEP_PHRASES = 4;
 
-const EXTRA_MINUTES: Readonly<Record<ExtraExercise, number>> = { phrases: 2, "three-ways": 3, retelling: 4, "without-word": 2 };
+const EXTRA_MINUTES: Readonly<Record<ExtraExercise, number>> = { phrases: 2, "three-ways": 3, retelling: 4, "without-word": 2, "book-aloud": 2, "book-shadowing": 2 };
 /** The third telling of a story: one recording. */
 const LATER_MINUTES = 2;
 
@@ -82,10 +83,11 @@ const LATER_MINUTES = 2;
  * plan takes the first one that fits, and never more than one. A story whose
  * third telling is due comes first, because its week is over. The others take
  * turns: the one done longest ago comes first. Phrases are offered only when
- * some are due. What has not loaded (null) is left out. Pure.
+ * some are due. A book being read takes one turn, with a paragraph read aloud
+ * and sentences shadowed by turns. What has not loaded (null) is left out. Pure.
  */
-export function extraOffers(input: { phrases: readonly ListedPhrase[] | null; speaking: LearnerSpeaking | null; now: Date }): ExtraOffer[] {
-  const { phrases, speaking, now } = input;
+export function extraOffers(input: { phrases: readonly ListedPhrase[] | null; speaking: LearnerSpeaking | null; reading?: LearnerReading | null; now: Date }): ExtraOffer[] {
+  const { phrases, speaking, reading = null, now } = input;
   const offers: { exercise: ExtraExercise; last: string }[] = [];
   const latest = (dates: readonly string[]) => dates.reduce((a, b) => (b > a ? b : a), "");
   if (phrases && phraseQueue(phrases, now).length > 0) {
@@ -97,6 +99,10 @@ export function extraOffers(input: { phrases: readonly ListedPhrase[] | null; sp
       { exercise: "retelling", last: latest(speaking.stories.flatMap((s) => s.tellings.map((t) => t.at))) },
       { exercise: "without-word", last: latest(Object.values(speaking.cards)) },
     );
+  }
+  if (reading && currentBook(reading)) {
+    const { aloud = "", shadow = "" } = reading.exercises;
+    offers.push({ exercise: aloud <= shadow ? "book-aloud" : "book-shadowing", last: latest([aloud, shadow]) });
   }
   const due = speaking ? storiesDue(speaking.stories, now)[0] : undefined;
   return [

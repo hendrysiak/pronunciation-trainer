@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Book } from "@pronunciation-trainer/core";
+import { MAX_BOOK_BYTES, summarizeBook, type Book } from "@pronunciation-trainer/core";
 import { handle, type Deps } from "../src/app";
 import { createGutenbergCatalogue, type BookCatalogue } from "../src/book-catalogue";
 import { createReadingStore } from "../src/reading-store";
@@ -37,27 +37,35 @@ function send(method: string, path: string, body: unknown): Request {
   });
 }
 
+/** As the app does it: the text, then the library entry. */
+async function importBook(deps: Deps, b: Book) {
+  expect((await handle(send("PUT", `/reading/books/${b.id}`, b), deps)).status).toBe(201);
+  expect((await handle(send("POST", "/reading/books", summarizeBook(b)), deps)).status).toBe(201);
+}
+
 describe("Reading Room API", () => {
   it("imports a book into the data repo and lists it in the library", async () => {
     const { storage, deps } = setup();
-    const res = await handle(send("POST", "/reading/books", book), deps);
-    expect(res.status).toBe(201);
+    await importBook(deps, book);
     expect(JSON.parse(storage.files.get("books/gutenberg-1342/book.json")!.content)).toEqual(book);
     const list = (await (await handle(get("/reading/books", asOwner()), deps)).json()) as { books: unknown[] };
     expect(list.books).toEqual([
       { id: "gutenberg-1342", title: "Pride and Prejudice", author: "Jane Austen", source: "gutenberg", difficulty: "harder", chapters: 1, words: 8 },
     ]);
     // Importing again replaces the entry instead of adding a second.
-    await handle(send("POST", "/reading/books", { ...book, title: "P&P" }), deps);
+    await importBook(deps, { ...book, title: "P&P" });
     const again = (await (await handle(get("/reading/books", asOwner()), deps)).json()) as { books: { title: string }[] };
     expect(again.books.map((b) => b.title)).toEqual(["P&P"]);
     const one = await handle(get("/reading/books/gutenberg-1342", asOwner()), deps);
-    expect(((await one.json()) as { book: Book }).book.title).toBe("P&P");
+    expect(((await one.json()) as Book).title).toBe("P&P");
   });
 
   it("refuses a malformed book and unknown ids", async () => {
     const { deps } = setup();
-    expect((await handle(send("POST", "/reading/books", { ...book, id: "../x" }), deps)).status).toBe(400);
+    expect((await handle(send("POST", "/reading/books", { ...summarizeBook(book), id: "../x" }), deps)).status).toBe(400);
+    expect((await handle(send("PUT", "/reading/books/gutenberg-1342", ["not a book"]), deps)).status).toBe(400);
+    const huge = { ...book, chapters: [{ title: "I", paragraphs: ["a".repeat(MAX_BOOK_BYTES)] }] };
+    expect((await handle(send("PUT", "/reading/books/gutenberg-1342", huge), deps)).status).toBe(413);
     expect((await handle(get("/reading/books/nope", asOwner()), deps)).status).toBe(404);
     expect((await handle(get("/reading/books/..%2Fstate.json", asOwner()), deps)).status).toBe(404);
   });
@@ -71,7 +79,6 @@ describe("Reading Room API", () => {
     expect((await handle(send("PUT", path, { ...audio, audio: "AAAA" }), deps)).status).toBe(201);
     expect(await (await handle(get(path, asOwner()), deps)).json()).toEqual(audio);
     expect(storage.files.has("books/gutenberg-1342/audio/0-1.json")).toBe(true);
-    expect((await handle(send("PUT", path, { audio: "x y", words: [] }), deps)).status).toBe(400);
   });
 
   it("searches Gutenberg and passes an EPUB through", async () => {

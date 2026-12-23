@@ -1,4 +1,4 @@
-import type { Activity, AzureUsage, LearnerWords, NextDiagnosis, RangeFeedback, RangeTextSubmission, TargetView } from "@pronunciation-trainer/core";
+import { VOCABULARY_ROUND, type Activity, type AzureUsage, type LearnerWords, type NextDiagnosis, type RangeFeedback, type RangeTextSubmission, type TargetView } from "@pronunciation-trainer/core";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { AuditScreen } from "./audit/AuditScreen";
@@ -40,6 +40,10 @@ import { dueTask, PhrasesView, type PhraseTask } from "./phrases/PhrasesView";
 import { usePhrases } from "./phrases/use-phrases";
 import { SpeakingExercise, SpeakingView, type SpeakingTask } from "./speaking/SpeakingView";
 import { useSpeaking } from "./speaking/use-speaking";
+import { useReading } from "./reading/use-reading";
+import { useVocabulary } from "./vocabulary/use-vocabulary";
+import { VocabularyRound } from "./vocabulary/VocabularyRound";
+import { VocabularyView } from "./vocabulary/VocabularyView";
 import { useWords } from "./words/use-words";
 import { WordsView } from "./words/WordsView";
 import { browserModelVoice } from "./practice/model-voice";
@@ -129,7 +133,7 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend" | "audit">("profile");
+  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "vocabulary-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend" | "audit">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [phraseTask, setPhraseTask] = useState<{ task: PhraseTask; round: number } | null>(null);
@@ -148,6 +152,10 @@ function SignedIn(props: {
   const words = useWords(apiUrl, load);
   const phrases = usePhrases(apiUrl, screen === "phrases" || screen === "plan");
   const speaking = useSpeaking(apiUrl, screen === "speaking" || screen === "plan");
+  const vocabulary = useVocabulary(apiUrl, screen === "words" || screen === "plan" || screen === "progress" || screen === "reading");
+  const readingState = useReading(apiUrl, screen === "reading" || screen === "plan");
+  /** The screen the vocabulary round was started from. */
+  const [vocabularyFrom, setVocabularyFrom] = useState<"words" | "reading">("words");
   const [speakingTask, setSpeakingTask] = useState<SpeakingTask | null>(null);
   /** Where the trend was opened from. */
   const [trendFrom, setTrendFrom] = useState<"profile" | "progress">("profile");
@@ -205,6 +213,11 @@ function SignedIn(props: {
     setScreen("phrase-round");
   }
 
+  function reviewVocabulary(from: typeof vocabularyFrom) {
+    setVocabularyFrom(from);
+    setScreen("vocabulary-round");
+  }
+
   function reviewed(next: LearnerWords, azureUsage: AzureUsage | null) {
     words.set(next);
     if (azureUsage) setUsage(azureUsage);
@@ -223,7 +236,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && screen !== "audit" && (
+        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "vocabulary-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && screen !== "audit" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -237,11 +250,13 @@ function SignedIn(props: {
           active={learner.active}
           checks={learner.parked.forStart}
           words={words}
+          vocabulary={vocabulary}
           onReview={reviewed}
           onRound={practice.roundDone}
           range={range}
           phrases={phrases}
           speaking={speaking}
+          reading={readingState}
           apiUrl={apiUrl}
           signIn={signIn}
           scorer={scorer}
@@ -284,6 +299,8 @@ function SignedIn(props: {
             reload();
           }}
         />
+      ) : screen === "vocabulary-round" ? (
+        <VocabularyRound state={vocabulary} voice={voice} limit={VOCABULARY_ROUND} onRound={practice.roundDone} onDone={() => setScreen(vocabularyFrom)} />
       ) : screen === "conversation" && scorer && talk ? (
         <FocusStart
           state={range}
@@ -393,6 +410,7 @@ function SignedIn(props: {
             <ProgressView
               learner={learner}
               words={words}
+              vocabulary={vocabulary}
               practice={practice}
               range={range}
               apiUrl={apiUrl}
@@ -421,7 +439,10 @@ function SignedIn(props: {
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}
           {screen === "words" && (
-            <WordsView apiUrl={apiUrl} state={words} signIn={signIn} reload={reload} review={scorer && learner !== "loading" ? () => setScreen("word-round") : null} />
+            <>
+              <WordsView apiUrl={apiUrl} state={words} signIn={signIn} reload={reload} review={scorer && learner !== "loading" ? () => setScreen("word-round") : null} />
+              <VocabularyView apiUrl={apiUrl} state={vocabulary} signIn={signIn} start={() => reviewVocabulary("words")} />
+            </>
           )}
           {screen === "grammar" && (
             <GrammarView
@@ -467,7 +488,21 @@ function SignedIn(props: {
               />
             </>
           )}
-          {screen === "reading" && tokens && <ReadingRoom apiUrl={apiUrl} signIn={signIn} tokens={tokens} onReading={setReading} />}
+          {screen === "reading" && tokens && scorer && (
+            <ReadingRoom
+              apiUrl={apiUrl}
+              signIn={signIn}
+              tokens={tokens}
+              scorer={scorer}
+              voice={voice}
+              save={saveBatch}
+              state={readingState}
+              vocabulary={vocabulary}
+              list={{ apiUrl, words: words.words, setWords: words.set }}
+              reviewVocabulary={() => reviewVocabulary("reading")}
+              onReading={setReading}
+            />
+          )}
           {screen === "test" && scorer && <ScoreTest scorer={scorer} signIn={signIn} save={save} />}
         </>
       )}

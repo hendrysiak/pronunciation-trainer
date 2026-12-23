@@ -20,6 +20,9 @@ import speakingRubricJson from "../../skill/rubrics/speaking.v1.json";
 import writingRubricJson from "../../skill/rubrics/writing.v1.json";
 import probeRubricJson from "../../skill/rubrics/probes.v1.json";
 import auditTasksJson from "../../content/audit-tasks.v1.json";
+import translationPromptJson from "../../skill/prompts/word-translation.v1.json";
+import questionsPromptJson from "../../skill/prompts/comprehension-questions.v1.json";
+import marksPromptJson from "../../skill/prompts/comprehension-answers.v1.json";
 import behavioursJson from "../../content/partner-behaviours.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
@@ -40,6 +43,7 @@ import { readConfig, type Env } from "./config";
 import { createGutenbergCatalogue } from "./book-catalogue";
 import { createDurableSpendMeter, type ClaudeSpendCounter } from "./claude-spend";
 import { createDataStore } from "./data-store";
+import { createLibriVoxCatalogue } from "./narrator-catalogue";
 import { createReadingStore } from "./reading-store";
 import { createDurableLimiter, type DailyLimits } from "./limits";
 import { createAnthropicLlm } from "./llm";
@@ -86,6 +90,9 @@ const content: Deps["content"] = {
   retellingTopics: loadRetellingTopics(retellingTopicsJson),
   guessCards: loadGuessCards(guessCardsJson),
   guessPrompt: guessPromptJson,
+  translationPrompt: translationPromptJson,
+  questionsPrompt: questionsPromptJson,
+  marksPrompt: marksPromptJson,
   grammarItemsPrompt: grammarItemsPromptJson,
   grammarQuestionsPrompt: grammarQuestionsPromptJson,
   grammarAnswerPrompt: grammarAnswerPromptJson,
@@ -116,6 +123,7 @@ export default {
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });
     const reading = storage && createReadingStore(storage);
     const books = createGutenbergCatalogue();
+    const narrators = createLibriVoxCatalogue();
     const limiter = createDurableLimiter(env.LIMITS);
     const spend = createDurableSpendMeter(env.CLAUDE_SPEND);
     const llm = config.anthropicApiKey
@@ -138,6 +146,7 @@ export default {
       transcriber,
       reading,
       books,
+      narrators,
       limiter,
       llm,
       spend,

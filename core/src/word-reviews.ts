@@ -122,6 +122,7 @@ export interface WordStats {
   isNew: number;
   /** Their interval is over MASTERED_WORD_DAYS; they still come back. */
   mastered: number;
+  reviewedToday: number;
   /** Due words 'Start' may still give today: a backlog is spread over days this way. */
   forStart: number;
 }
@@ -135,6 +136,7 @@ export function wordStats(words: readonly ListedWord[], now: Date): WordStats {
     due,
     isNew: words.filter((w) => w.card === null).length,
     mastered: words.filter((w) => w.card !== null && w.card.interval > MASTERED_WORD_DAYS).length,
+    reviewedToday: doneToday,
     forStart: Math.min(due, Math.max(0, MAX_SESSION_WORDS - doneToday)),
   };
 }

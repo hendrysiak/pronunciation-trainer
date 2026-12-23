@@ -136,7 +136,7 @@ describe("the limit of a day", () => {
   });
 
   it("holds for words never reviewed too", () => {
-    expect(stats(none, 0)).toEqual({ total, due: total, isNew: total, mastered: 0, forStart: 15 });
+    expect(stats(none, 0)).toEqual({ total, due: total, reviewedToday: 0, isNew: total, mastered: 0, forStart: 15 });
   });
 });
 

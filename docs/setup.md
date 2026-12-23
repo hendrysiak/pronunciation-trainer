@@ -59,6 +59,9 @@ What the Worker writes to the data repo (scores and transcripts; the only audio 
 
 - `attempts/YYYY-MM-DD.jsonl`: append-only, one Attempt per line, grouped by UTC day. Each line has `id`, `learnerId`, `schemaVersion`, `createdAt`.
 - Branches `recordings/<diagnosis id>`: the Fresh Passage recordings (`fresh-1.wav`, …) of the first Baseline diagnosis and of the one after 6 months, for the optional human rating. Each branch shares no history with `main`, so the opt-out in the app's **Settings** takes the audio out of the repo's history by deleting the branch (GitHub removes the unreferenced data on its own schedule).
+- `books/`: imported books with the audio Azure made for them, and the narrator's word times (section 9).
+- `reading.json`: the place in each book, reading time and words by day, and the results of Comprehension Checks. Do not delete it: it cannot be rebuilt.
+- `vocabulary.json`: the Vocabulary List with its reviews. Do not delete it: it cannot be rebuilt.
 - `practice-days.json`: the days that count for the streak, in the time zone of the device. Do not delete it: time without a recording (reading, written grammar) is kept nowhere else.
 - `state.json`: the derived state (counts per day, diagnoses, Targets, settings), rewritten on every write. So that it does not grow with the years, older days keep less: error examples for 4 weeks, error counts for 12, totals for a year. The full history is in `attempts/`. If it is lost or wrong, `POST /state/rebuild` counts it again from the day files. That also happens by itself when the file is missing or the Error Catalogue has a new version: a little with each `GET /state`, which the app repeats until `recount` is gone from the file. Until then the old numbers stay.
 - `passages/fresh-index.json`: the words of every Fresh Passage, so that none is used twice. If it is deleted, it is made again from `passages/fresh/`.
@@ -97,7 +100,24 @@ The browser shows the same error for being offline, an expired sign-in and a Wor
 - Another outcome than `ok`, or a warning: the message says what failed.
 - No entry at all: the request never reached the Worker. The device was offline, or the 24-hour Access sign-in had expired.
 
-## 9. The Claude project on Pro
+## 9. Human narrator (optional)
+
+LibriVox recordings have no word times, so a job in the **data repo** makes them: it hears a recording with whisperX and matches it to the book. Without it everything else in the Reading Room works; a chosen recording just stays "being matched".
+
+1. In the data repo: **Add file → Create new file**, name `.github/workflows/narrator.yml`, and paste [`scripts/narrator/workflow.yml`](../scripts/narrator/workflow.yml). Commit to `main`. The Worker cannot do this: its token may only change contents, not workflows.
+2. In a book, choose **Human narrator → Find recordings → Use**. The app asks for the sections around the open chapter, at most 4 at a time, and that commit starts the job.
+3. When the job is green under **Actions**, open the book again. For later chapters press **Prepare this chapter and the next ones**.
+
+The job runs on GitHub's CPU and uses the Actions minutes of a private repo (2,000 a month on the free plan: [billing](https://docs.github.com/en/billing)). How long a section takes has not been measured yet: look at the first run.
+
+It also runs on your own computer, with Node 22.18 or later, ffmpeg and `pip install whisperx==3.8.6`:
+
+```
+git -C ../pronunciation-trainer-data pull
+node scripts/narrator/sync.mjs --data ../pronunciation-trainer-data --push
+```
+
+## 10. The Claude project on Pro
 
 A project on claude.ai that reads your audit reports and helps you plan. It works from a copy of files on GitHub; the app does not need it. Steps checked on 2026-12-23 in [Use the GitHub integration](https://support.claude.com/en/articles/10167454-use-the-github-integration).
 

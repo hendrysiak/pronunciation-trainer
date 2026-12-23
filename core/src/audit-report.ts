@@ -1,6 +1,7 @@
 // The report of a Skills Audit. Everything that can be counted is counted here;
 // Claude gets the facts, writes the words around them, and picks the next
 // Targets from the candidates it is given.
+import type { ReadingStats } from "./reading-log";
 import { auditLevels, latestExternal, phonologyLevels, type AuditLevels, type AuditRecord, type AuditSkill, type AuditSummary, type ExternalResult, type LearnerAudits, type PhonologyLevels, AUDIT_SKILLS, EXTERNAL_TESTS } from "./audit";
 import { levelFromEfSet } from "./cefr";
 import { catalogueItem, type Catalogue } from "./content/catalogue";
@@ -41,11 +42,7 @@ export interface ThresholdEvidence {
 }
 
 /** What the Reading Room counted; indicative only. */
-export interface ReportReading {
-  week: { seconds: number; words: number };
-  total: { seconds: number; words: number };
-  checks: { count: number; correct: number; total: number };
-}
+export type ReportReading = ReadingStats;
 
 /** What the report rests on, counted by the app. */
 export interface ReportFacts {

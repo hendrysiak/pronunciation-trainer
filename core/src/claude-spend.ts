@@ -3,7 +3,7 @@
 import { monthOf } from "./records";
 
 /** What the Worker asks Claude for. */
-export const CLAUDE_PURPOSES = ["conversation", "tips", "scenarios", "passages", "grammar", "range", "phrases", "register", "guessing", "audit"] as const;
+export const CLAUDE_PURPOSES = ["conversation", "tips", "scenarios", "passages", "grammar", "range", "phrases", "register", "guessing", "translation", "comprehension", "audit"] as const;
 export type ClaudePurpose = (typeof CLAUDE_PURPOSES)[number];
 
 /** Tokens of one answer, as the API bills them. */
