@@ -686,6 +686,7 @@ export {
   type TurnRequest,
 } from "./conversation";
 export { BEHAVIOUR_IDS, loadBehaviours, type Behaviour, type BehaviourId, type Behaviours } from "./content/behaviours";
+export { loadTestList, type TestItem } from "./content/test-list";
 export {
   MAX_CONVERSATION_FOCUS,
   MAX_OPENINGS,

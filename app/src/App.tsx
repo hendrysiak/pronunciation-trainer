@@ -30,6 +30,8 @@ import { createTextQueue } from "./text-queue";
 import { TrendView } from "./TrendView";
 import { TargetsView } from "./TargetsView";
 import { SettingsView } from "./SettingsView";
+import { TestListView } from "./testing/TestListView";
+import { useTestList } from "./testing/use-test-list";
 import { submitPracticeDay } from "./progress/api";
 import { createPracticeDay, usePracticeTimer } from "./progress/practice-day";
 import { ProgressView } from "./progress/ProgressView";
@@ -49,7 +51,7 @@ import { WordsView } from "./words/WordsView";
 import { browserModelVoice } from "./practice/model-voice";
 
 /** Screens to look at or choose from. On every other one the Learner exercises, and the time counts for the streak. */
-const NOT_EXERCISES: readonly string[] = ["progress", "profile", "targets", "words", "grammar", "phrases", "speaking", "talk", "test", "settings", "trend"];
+const NOT_EXERCISES: readonly string[] = ["progress", "profile", "targets", "words", "grammar", "phrases", "speaking", "talk", "test", "settings", "trend", "test-list"];
 
 export function App({ apiUrl }: { apiUrl: string | undefined }) {
   const [state, setState] = useState<SessionState | "loading">("loading");
@@ -133,7 +135,8 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "vocabulary-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend" | "audit">("profile");
+  const [screen, setScreen] = useState<"progress" | "profile" | "plan" | "targets" | "words" | "word-round" | "vocabulary-round" | "grammar" | "grammar-check" | "grammar-practice" | "phrases" | "phrase-round" | "speaking" | "speaking-exercise" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend" | "audit" | "test-list">("profile");
+  const testList = useTestList();
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [grammarTask, setGrammarTask] = useState<GrammarTask | null>(null);
   const [phraseTask, setPhraseTask] = useState<{ task: PhraseTask; round: number } | null>(null);
@@ -236,11 +239,12 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "vocabulary-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && screen !== "audit" && (
+        {screen !== "settings" && screen !== "test-list" && screen !== "plan" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "word-round" && screen !== "vocabulary-round" && screen !== "conversation" && screen !== "grammar-check" && screen !== "grammar-practice" && screen !== "phrase-round" && screen !== "speaking-exercise" && screen !== "audit" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
             </button>
+            <button type="button" onClick={() => setScreen("test-list")}>{strings.testList.open(testList.left)}</button>
           </div>
         )}
       </section>
@@ -344,6 +348,8 @@ function SignedIn(props: {
             reload();
           }}
         />
+      ) : screen === "test-list" ? (
+        <TestListView state={testList} onBack={() => setScreen("profile")} />
       ) : screen === "trend" && learner !== "loading" && learner.kind === "loaded" ? (
         <TrendView trend={learner.trend} onBack={() => setScreen(trendFrom)} />
       ) : screen === "audit" && scorer ? (

@@ -1,0 +1,29 @@
+{
+  "items": [
+    {"number":1,"added":"2026-12-23","title":"Start","check":"Wybierz 15 lub 20 minut. Czy sesja przechodzi do końca i zawiera krok z gramatyką?"},
+    {"number":2,"added":"2026-12-23","title":"Słowa","check":"Czy powtórki w „Start” się zapisują i czy w „Words” da się dodać i usunąć słowo?"},
+    {"number":3,"added":"2026-12-23","title":"Gramatyka pisemna","check":"Czy zadania w „Grammar” są jednoznaczne, a wyjaśnienia trafne?"},
+    {"number":4,"added":"2026-12-23","title":"Gramatyka mówiona","check":"Czy aplikacja dobrze Cię słyszy i trafnie ocenia? Odblokuje się dopiero po zaliczeniu części pisemnej."},
+    {"number":5,"added":"2026-12-23","title":"Ocena rozmowy","check":"Czy po „End conversation” widać ocenę zwrotów i bogatsze wersje zdań?"},
+    {"number":6,"added":"2026-12-23","title":"Dzień w postępach","check":"Zrób rundę kart. Czy w „Progress” jest „Today counts”?"},
+    {"number":7,"added":"2026-12-23","title":"Serwer","check":"Czy nigdzie nie wraca „server did not answer”? Jeśli tak, zapisz godzinę."},
+    {"number":8,"added":"2026-12-23","title":"Zwroty w „Start”","check":"Czy karta nowego zwrotu otwiera się tuż przed rozmową, a „Skip for now” pomija tylko kartę?"},
+    {"number":9,"added":"2026-12-23","title":"Zwroty w „Progress”","check":"Czy po poprawnym użyciu zwrotu widać Twoje zdanie i „Used correctly on 1 of 2 days”?"},
+    {"number":10,"added":"2026-12-23","title":"Phrases","check":"Weź jeden zestaw i raz celowo powiedz coś źle, np. „figure out it”. Czy ocena jest trafna i czy z prostszych słów da się zgadnąć zwrot?"},
+    {"number":11,"added":"2026-12-23","title":"Powtórki w „Phrases”","check":"Czy daty następnej powtórki zostają po ponownym otwarciu aplikacji?"},
+    {"number":12,"added":"2026-12-23","title":"Okazje w rozmowie","check":"Czy rozmówca nie mówi zwrotu przed Tobą, a poprawne użycie zalicza powtórkę?"},
+    {"number":13,"added":"2026-12-23","title":"Make it harder","check":"Wybierz „Cuts in” i mów ponad 20 sekund. Czy rozmówca przerywa, a Twoja wypowiedź zostaje i ma ocenę?"},
+    {"number":14,"added":"2026-12-23","title":"Trudne rozmowy","check":"Przejdź jeden scenariusz z „Difficult talks”, a potem powtórz go przez „Have it again now”. Czy widać porównanie?"},
+    {"number":15,"added":"2026-12-23","title":"Three Ways","check":"Czy uwagi o tonie są trafne, a wersje Claude naturalne?"},
+    {"number":16,"added":"2026-12-23","title":"Retelling","check":"Czy tempo i pauzy zgadzają się z Twoim wrażeniem?"},
+    {"number":17,"added":"2026-12-23","title":"Without the Word","check":"Użyj raz zakazanego słowa. Czy aplikacja je wyłapie?"},
+    {"number":18,"added":"2026-12-23","title":"Nowa diagnoza","check":"Czy rusza bez błędu i zawiera nowy tekst do czytania?"},
+    {"number":19,"added":"2026-12-23","title":"Wznowienie diagnozy","check":"Zamknij aplikację w trakcie diagnozy i otwórz ponownie. Czy wraca do tego samego miejsca?"},
+    {"number":20,"added":"2026-12-23","title":"Dane","check":"Czy profil błędów, cele i streak wyglądają jak wcześniej?"},
+    {"number":21,"added":"2026-12-23","title":"Książki","check":"Zaimportuj książkę, dotknij słowa i wypróbuj „Listen”, „Read aloud” i „Shadow”. Czy wszystko działa?"},
+    {"number":22,"added":"2026-12-23","title":"Koniec rozdziału","check":"Zrób „3 quick questions”, a potem powtórz zapisane słówka w „Words”. Czy pytania pasują do rozdziału, a powtórki się zapisują?"},
+    {"number":23,"added":"2026-12-23","title":"Audyt, część A","check":"Progress → CEFR levels → Start the audit, ok. 30 minut. Czy przechodzi do końca? Zawiera pełną diagnozę, więc sprawdzisz przy niej też punkty 18 i 19."},
+    {"number":24,"added":"2026-12-23","title":"Audyt, części B i C","check":"Czy pytania mają jedną sensowną odpowiedź, a poziomy w raporcie są trafne? To może poczekać na kolejne dni."},
+    {"number":25,"added":"2026-12-23","title":"Lista testów","check":"Odhacz punkt, zamknij aplikację i otwórz ją ponownie. Czy punkt dalej jest odhaczony?"}
+  ]
+}

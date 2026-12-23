@@ -61,6 +61,19 @@ export const strings = {
     },
   },
 
+  // Test List: what to try out after the latest changes (the items themselves are Polish, in content/test-list.json)
+  testList: {
+    title: "Things to test",
+    open: (left: number) => (left === 0 ? "Tests" : `To test: ${left}`),
+    back: "Back",
+    progress: (done: number, all: number) => `${done} of ${all} done`,
+    allDone: "All done. New items appear here after an update.",
+    intro: "Tick what works. If something does not, leave it open and give Claude its number. Ticks are kept on this device only.",
+    finished: (n: number) => `Done earlier (${n})`,
+    added: (date: string) => `Added ${date}`,
+    unsaved: "This device could not keep the tick. It will be gone when you close the app.",
+  },
+
   // Trend screen
   trend: {
     title: "Trend",
