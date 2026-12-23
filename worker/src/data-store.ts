@@ -12,7 +12,7 @@
 //                             costs the other CPU time or write conflicts
 //   grammar-targets.json      the LearnerGrammarTargets: the Grammar Targets and their latest sessions
 //   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
-//   state.json                 the derived LearnerState, rewritten on every write
+//   state.json                the derived LearnerState, rewritten on every write; it keeps less of older days
 import {
   carriedFrom,
   dayOf,
@@ -42,6 +42,7 @@ import {
   withDay,
   withDiagnosis,
   withGrammarDay,
+  withRecords,
   type AttemptRecord,
   type Catalogue,
   type DiagnosisRecord,
@@ -181,17 +182,18 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
   const now = options.now ?? (() => new Date());
   const sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
-  /**
-   * Lines already read, by their text. One request reads the same day file before
-   * and after its write; checking every line again would double its CPU time, and
-   * the free plan gives a request 10 ms. A store lives for one request.
-   */
+  /** Records this request wrote, by their line: checked when they came in, so not again. A store lives for one request. */
   const known = new Map<string, AttemptRecord>();
 
-  /** The records of one day file. A line that does not read is logged and skipped, so one bad line cannot block the rest. */
-  function readLines(path: string, content: string): AttemptRecord[] {
+  /**
+   * The records of one day file, of the lines `wanted` picks. A line that does
+   * not read is logged and skipped, so one bad line cannot block the rest.
+   * Reading a line takes most of a request's CPU time (the free plan allows
+   * 10 ms), so a caller that needs only a few says which.
+   */
+  function readLines(path: string, content: string, wanted: (line: string) => boolean = () => true): AttemptRecord[] {
     return content.split("\n").flatMap((line, i) => {
-      if (line.trim() === "") return [];
+      if (line.trim() === "" || !wanted(line)) return [];
       let record = known.get(line);
       if (!record) {
         try {
@@ -318,18 +320,12 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     return stored ?? (await rebuilt(content));
   }
 
-  /**
-   * The day's records: what this request wrote, or a fresh read if that already
-   * holds more (another device appended since). Day files only grow, so the
-   * longer one that starts with our write is the newer one. GitHub can serve
-   * the old file for a moment after a write, so a fresh read alone could miss
-   * the records just written.
-   */
-  async function dayRecords(day: string, written: string): Promise<AttemptRecord[]> {
+  /** The state with every record of a day file counted; only lines it has not counted yet are read. */
+  function withDayFile(state: LearnerState, day: string, content: string): LearnerState {
     const path = attemptsPath(day);
-    const fresh = (await storage.read(path))?.content;
-    const latest = fresh !== undefined && fresh.length > written.length && fresh.startsWith(written) ? fresh : written;
-    return readLines(path, latest);
+    const counted = new Set(state.days[day]?.ids);
+    const fresh = readLines(path, content, (line) => !counted.has(lineId(line)));
+    return withRecords(state, day, fresh, catalogue) ?? withDay(state, day, readLines(path, content), catalogue);
   }
 
   return {
@@ -345,8 +341,15 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           attemptsPath(day),
           async (current) => {
             // A record whose id is already stored is not added again, so a retried request cannot count twice.
-            const stored = new Set(readLines(attemptsPath(day), current ?? "").map((r) => r.id));
-            const lines = list.filter((r) => !stored.has(r.id)).map((r) => `${JSON.stringify(r)}\n`).join("");
+            const stored = new Set((current ?? "").split("\n").map(lineId));
+            const lines = list
+              .filter((r) => !stored.has(r.id))
+              .map((r) => {
+                const line = JSON.stringify(r);
+                known.set(line, r);
+                return `${line}\n`;
+              })
+              .join("");
             return lines ? endLine(current) + lines : (current ?? "");
           },
           `Add ${list.length} attempt(s) on ${day}`,
@@ -362,11 +365,11 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           async (current) => {
             // No usable state (also one counted with another catalogue version):
             // rebuild from the archive, which may lag behind the write just made,
-            // so the days written here are summarised on top.
+            // so the days written here are counted on top.
             let next = await currentState(current);
-            // Each day is summarised again from its whole file, so a record another
-            // device wrote meanwhile is counted, and none twice.
-            for (const [day, content] of written) next = withDay(next, day, await dayRecords(day, content), catalogue);
+            // The day knows which records it has counted. So one whose state update failed
+            // is counted now, and one that another device has counted meanwhile is not again.
+            for (const [day, content] of written) next = withDayFile(next, day, content);
             next = refreshTargets(next, catalogue, now());
             state = next;
             return serialise(next);
@@ -443,7 +446,7 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     async listDiagnosis(record) {
       // All of a diagnosis's Attempts are in one day file: it can only be continued on the day it started.
       const path = attemptsPath(dayOf(record.createdAt));
-      const attempts = record.completedAt === null ? [] : readLines(path, (await storage.read(path))?.content ?? "");
+      const attempts = record.completedAt === null ? [] : readLines(path, (await storage.read(path))?.content ?? "", (line) => line.includes(record.id));
       const summary = diagnosisSummary(record, resultsOf(record, attempts));
       return this.updateState((s) => {
         // A Whisper check can land while the diagnosis is being completed: the summary with more of them wins.
@@ -605,7 +608,16 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
 }
 
 function serialise(state: LearnerState): string {
-  return `${JSON.stringify(state, null, 2)}\n`;
+  // Not indented: that doubled the file, which every request reads.
+  return `${JSON.stringify(state)}\n`;
+}
+
+/** The id of a stored record's line, without reading the rest of it: `toRecord` puts it first. */
+function lineId(line: string): string {
+  const id = /^\{"id":"([^"\\]*)"/.exec(line)?.[1];
+  if (id !== undefined || line.trim() === "") return id ?? "";
+  const record = safeJson(line) as { id?: unknown } | null;
+  return typeof record?.id === "string" ? record.id : "";
 }
 
 /** The file so far, ending in a newline, so a new line never joins the last one. */

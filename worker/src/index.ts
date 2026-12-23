@@ -40,9 +40,29 @@ interface Bindings extends Env {
   AI?: Ai;
 }
 
-// Validated once per isolate; a broken catalogue fails loudly at the first request.
-let catalogue: ReturnType<typeof loadCatalogue> | undefined;
-let content: Deps["content"] | undefined;
+// Read while the Worker starts, which has a limit of its own (1 s) and is not part of the 10 ms
+// of CPU a request gets on the free plan. A broken catalogue fails the deploy.
+const catalogue = loadCatalogue(catalogueJson);
+const content: Deps["content"] = {
+  passage: loadPassage(passageJson, catalogue),
+  wordList: loadWordList(wordListJson, catalogue),
+  topics: loadTopics(topicsJson),
+  // Validated by the content tests; read here without copying its 126,000 words.
+  lexicon: trustedLexicon(lexiconJson),
+  freshPrompt: freshPromptJson,
+  tipPrompt: tipPromptJson,
+  scenarios: loadScenarios(scenariosJson),
+  partnerPrompt: partnerPromptJson,
+  scenarioPrompt: scenarioPromptJson,
+  range: trustedRangeCatalogue(rangeJson),
+  grammar: trustedGrammarCatalogue(grammarJson),
+  // Read only when a check comes in: it is taken once in a while.
+  grammarCheck: () => loadGrammarCheck(grammarCheckJson, trustedGrammarCatalogue(grammarJson)),
+  grammarPrompt: grammarPromptJson,
+  rangePrompt: rangePromptJson,
+  grammarItemsPrompt: grammarItemsPromptJson,
+  grammarAnswerPrompt: grammarAnswerPromptJson,
+};
 
 // One verifier per isolate, so the Access keys are cached between requests.
 let verifier: { key: string; value: AccessVerifier } | undefined;
@@ -62,27 +82,6 @@ export default {
       };
     }
     const speechTokens = config.azureSpeech && createAzureSpeechTokens(config.azureSpeech);
-    catalogue ??= loadCatalogue(catalogueJson);
-    content ??= {
-      passage: loadPassage(passageJson, catalogue),
-      wordList: loadWordList(wordListJson, catalogue),
-      topics: loadTopics(topicsJson),
-      // Validated by the content tests; read here without copying its 126,000 words.
-      lexicon: trustedLexicon(lexiconJson),
-      freshPrompt: freshPromptJson,
-      tipPrompt: tipPromptJson,
-      scenarios: loadScenarios(scenariosJson),
-      partnerPrompt: partnerPromptJson,
-      scenarioPrompt: scenarioPromptJson,
-      range: trustedRangeCatalogue(rangeJson),
-      grammar: trustedGrammarCatalogue(grammarJson),
-      // Read only when a check comes in: it is taken once in a while.
-      grammarCheck: () => loadGrammarCheck(grammarCheckJson, trustedGrammarCatalogue(grammarJson)),
-      grammarPrompt: grammarPromptJson,
-      rangePrompt: rangePromptJson,
-      grammarItemsPrompt: grammarItemsPromptJson,
-      grammarAnswerPrompt: grammarAnswerPromptJson,
-    };
     const storage = config.dataRepo && createGitHubStorage(config.dataRepo);
     const data = storage && createDataStore(storage, config.learnerId, { catalogue });
     const reading = storage && createReadingStore(storage);
