@@ -1,5 +1,17 @@
 import {
   type ClaudeSpend,
+  dayOf,
+  grammarProfile,
+  parseGrammarCheck,
+  parseGrammarText,
+  SCHEMA_VERSION,
+  scoreGrammarCheck,
+  type GrammarAnalysisResponse,
+  type GrammarCatalogue,
+  type GrammarCheck,
+  type GrammarRecord,
+  type GrammarResponse,
+  type LearnerGrammar,
   addScenarios,
   addTalk,
   carryFocusItems,
@@ -85,6 +97,7 @@ import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
 import { partnerLine, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
+import { analyseGrammar } from "./grammar";
 import { LlmError, type Llm } from "./llm";
 import type { SpendMeter } from "./claude-spend";
 import type { RecordingStore } from "./recordings";
@@ -100,7 +113,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -620,6 +633,65 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
     // The Learner has finished a new Focus Item's card.
     POST: (req, { deps }) => focusItemRoute(req, deps, "item not marked as introduced", (r, code, { now }) => introduceFocusItem(r, code, now)),
   },
+  "/grammar": {
+    // The Grammar Profile of the last 4 weeks.
+    GET: (_req, { deps }) => withData(deps, "grammar not read", async (data) => grammarBody(deps, await data.readGrammar())),
+  },
+  "/grammar/check": {
+    // The closed answers of a Grammar Check, scored by the core.
+    POST: (req, { deps }) =>
+      withData(deps, "grammar check not stored", async (data) => {
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const { grammar } = deps.content;
+        const check = deps.content.grammarCheck();
+        let taken: ReturnType<typeof parseGrammarCheck>;
+        try {
+          taken = parseGrammarCheck(body.value, check, grammar);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_check", details: error.message }, 400);
+          throw error;
+        }
+        const record: GrammarRecord = { ...grammarMeta(deps, taken.id), source: "check", checkVersion: check.version, items: scoreGrammarCheck(check, taken.answers) };
+        return grammarBody(deps, await data.saveGrammarRecord(record), 201);
+      }),
+  },
+  "/grammar/analyse": {
+    // Haiku marks the grammar errors and correct uses in what the Learner said or wrote. The app
+    // chooses the id: a text sent again is not analysed or counted twice.
+    POST: (req, { deps }) =>
+      withData(deps, "grammar analysis not stored", async (data) => {
+        const { llm } = deps;
+        if (!llm) return json({ error: "llm_not_configured" }, 503);
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        let text: ReturnType<typeof parseGrammarText>;
+        try {
+          text = parseGrammarText(body.value);
+        } catch (error) {
+          if (error instanceof InvalidSubmission) return json({ error: "invalid_text", details: error.message }, 400);
+          throw error;
+        }
+        const meta = grammarMeta(deps, text.id);
+        const known = await data.findGrammarRecord(text.id, dayOf(meta.createdAt));
+        let analysis = known;
+        if (!analysis) {
+          const { grammar, grammarPrompt } = deps.content;
+          try {
+            const items = await analyseGrammar({ llm, prompt: grammarPrompt, lines: text.lines, catalogue: grammar, signal: AbortSignal.timeout(GRAMMAR_DEADLINE_MS) });
+            analysis = { ...meta, source: text.source, promptVersion: grammarPrompt.version, model: grammarPrompt.model, items };
+          } catch (error) {
+            return llmFailure(error, "grammar analysis");
+          }
+        }
+        // Also when it is known: the earlier try may have failed before its day was counted.
+        await data.saveGrammarRecord(analysis);
+        return json({ analysis } satisfies GrammarAnalysisResponse, known ? 200 : 201);
+      }),
+  },
+  "/grammar/rebuild": {
+    POST: (_req, { deps }) => withData(deps, "grammar not rebuilt", async (data) => grammarBody(deps, await data.rebuildGrammar())),
+  },
   "/passages/fresh": {
     // A new Fresh Passage, checked and stored; never one served before.
     POST: (_req, { deps }) =>
@@ -860,12 +932,23 @@ function focusItemRoute(req: Request, deps: Deps, what: string, change: (range: 
   });
 }
 
+function grammarBody(deps: Deps, grammar: LearnerGrammar, status = 200): Response {
+  return json({ profile: grammarProfile(deps.content.grammar, grammar, now(deps)) } satisfies GrammarResponse, status);
+}
+
+function grammarMeta(deps: Deps, id: string) {
+  return { id, learnerId: deps.config.learnerId, schemaVersion: SCHEMA_VERSION, createdAt: now(deps).toISOString(), catalogueVersion: deps.content.grammar.version } as const;
+}
+
 function scenarioWriter(deps: Deps, llm: Llm) {
   return { llm, prompt: deps.content.scenarioPrompt, newId: () => newId(deps), now: now(deps), signal: AbortSignal.timeout(LLM_DEADLINE_MS) };
 }
 
 /** How long the Learner waits for a short answer from Claude. */
 const LLM_DEADLINE_MS = 20_000;
+
+/** A whole conversation takes longer to go through, and the Learner does not wait for it. */
+const GRAMMAR_DEADLINE_MS = 60_000;
 
 /** How long starting a diagnosis waits for its Fresh Passage before going on without one. */
 const FRESH_PASSAGE_DEADLINE_MS = 25_000;

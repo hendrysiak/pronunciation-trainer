@@ -1,6 +1,6 @@
 # content
 
-Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadRangeCatalogue`, `loadPhraseSets`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
+Learning content as data, so changing it needs no code change. The core loads and validates every file (`loadCatalogue`, `loadWordList`, `loadLexicon`, `loadGrammarCatalogue`, `loadGrammarCheck`, `loadRangeCatalogue`, `loadPhraseSets`) and throws a `ContentError` that lists every problem, with its path, when an entry is malformed. Never put personal data here: results, transcripts and the profile live only in the private data repo.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +10,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `lexicon/supplement.json` | Reviewed additions to the lexicon (words CMU lacks, weak forms, common GA variants), each with its reason |
 | `diagnostic-passage.v1.json` | Diagnostic Passage v1: the fixed text of every Pronunciation Diagnosis, in chunks of a sentence or two with prosodic annotations. Needs Łukasz's approval |
 | `grammar-catalogue.v1.json` | Grammar Catalogue v1: the 17 grammar items of research note 39 in priority order, each with a Polish explanation, examples and item patterns |
+| `grammar-check.v1.json` | Grammar Check v1: 5 closed questions for each Grammar Catalogue item |
 | `range-catalogue.v1.json` | Range Catalogue v1: the phrases and structures of research note 66 in priority order, each with a Polish explanation, examples and, for phrases, the forms that count as a use |
 | `phrase-sets.v1.json` | Phrase Sets v1: the phrasal verbs and collocations of research note 73 in sets of 5, most useful first, each with the plainer wording, a Polish explanation, examples and a typical mistake |
 | `free-speech-topics.v1.json` | Topics for the 1–2 minutes of free speech in a Pronunciation Diagnosis, one per diagnosis in turn |
@@ -68,6 +69,10 @@ Each item has a `clarity` and a `frequency` (high, medium, low); its `priority` 
 | `prompt` | use | a free-response `prompt`, no answer |
 
 `accept` lists other correct answers; `guidance` tells the generating model what to vary. Answers are matched exactly as written, with straight apostrophes (`haven't`); the scorer should normalise case, spaces and curly quotes from phone keyboards before comparing. The core's `exerciseItemProblems` checks an item against its pattern: it runs on every sample when the catalogue loads, and on generated items before they are shown.
+
+## Grammar Check
+
+Each question names a `choice` or `gap` `pattern` of its catalogue item, which gives the instruction and, unless the question has its own `options`, the options. The core's `checkQuestions` asks the first question of every item, a second one for medium priority and up, and all 5 for the 5 most important items with a wrong answer. So the first two questions of an item should show its most typical error. Every question needs one answer that is right in both American and British English; list the others in `accept`.
 
 ## Range Catalogue
 

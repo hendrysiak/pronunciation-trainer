@@ -28,7 +28,7 @@ export const strings = {
   // Claude's cost this month
   claudeSpend: {
     total: (usd: string) => `Claude this month: ${usd}`,
-    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts" },
+    purposes: { conversation: "Conversations", tips: "Tips", scenarios: "Scenarios", passages: "Diagnosis texts", grammar: "Grammar" },
     calls: (n: number) => (n === 1 ? "1 answer" : `${n} answers`),
     since: (date: string) => `Counted since ${date}.`,
     estimate: "Estimated from list prices. The exact bill is in the Claude Console.",
@@ -36,7 +36,7 @@ export const strings = {
   },
 
   // Navigation
-  nav: { profile: "Error Profile", targets: "Targets", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
+  nav: { profile: "Error Profile", targets: "Targets", grammar: "Grammar", talk: "Conversation", reading: "Reading Room", test: "Scoring test" },
   navLabel: "Screens",
 
   // Settings screen
@@ -125,6 +125,41 @@ export const strings = {
     server: (status: number) => `The server answered with an error (${status}).`,
   },
   reload: "Reload",
+
+  // Grammar Profile screen and the Grammar Check
+  grammar: {
+    title: "Grammar Profile",
+    loading: "Loading your grammar…",
+    intro: (from: string, to: string) =>
+      `Typical Polish grammar errors in what you said and wrote from ${from} to ${to}, most important first: priority × how often you make the error.`,
+    empty: "Nothing here yet. Take the Grammar Check above, or have a conversation: Claude checks the grammar of what you say.",
+    waiting: (n: number) => (n === 1 ? "Claude has one more text of yours to check." : `Claude has ${n} more texts of yours to check.`),
+    rightTitle: "No errors",
+    right: (n: number) => `${n} of ${n} right`,
+    waitingIntro: (min: number) => `An item enters the profile after ${min} chances to make the error.`,
+    yours: "What you said:",
+    corrected: "Corrected:",
+    check: {
+      title: "Grammar Check",
+      intro: "About 5 minutes of short questions, for a first picture of your grammar. After that, Claude finds errors in what you say in conversations, diagnoses and free-response practice.",
+      start: "Start the check",
+      progressLabel: "Grammar Check progress",
+      gap: "gap",
+      noWord: "— (no word)",
+      answerLabel: "Your answer",
+      next: "Next",
+      notSure: "Not sure",
+      stop: "Stop without saving",
+      saving: "Saving your answers…",
+      leave: "Leave without saving",
+      failure: {
+        "signed-out": "Your sign-in has expired. Sign in again in a new tab, then retry here: your answers are kept.",
+        unreachable: "The trainer's server did not answer. Your answers are kept: try again.",
+        daily_limit: "Today's limit for the check is reached.",
+        server: (status: number) => `Your answers could not be saved (error ${status}). Try again.`,
+      },
+    },
+  },
 
   // Targets screen
   targets: {
@@ -295,6 +330,7 @@ export const strings = {
     caught: (n: number) => (n === 1 ? "1 word caught" : `${n} words caught`),
     endTitle: "Conversation ended",
     nothingCaught: "No weak words this time. Well done!",
+    grammarNote: "Claude is checking the grammar of what you said. Errors will appear in your Grammar Profile.",
     caughtIntro: "These words came out weak. Practise them while they are fresh:",
     startRound: "Practise these words",
     roundCard: (n: number, count: number) => `Word ${n} of ${count}`,

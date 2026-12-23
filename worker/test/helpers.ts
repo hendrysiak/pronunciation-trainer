@@ -1,11 +1,14 @@
-import { loadCatalogue, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadPassage, loadScenarios, loadTopics, loadWordList, trustedLexicon, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v2.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
+import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
+import grammarJson from "../../content/grammar-catalogue.v1.json";
+import grammarCheckJson from "../../content/grammar-check.v1.json";
 import rangeJson from "../../content/range-catalogue.v1.json";
 import passageJson from "../../content/diagnostic-passage.v1.json";
 import topicsJson from "../../content/free-speech-topics.v1.json";
@@ -33,7 +36,9 @@ export const API = "https://api.example.com";
 /** The shipped Error Catalogue, as the Worker loads it. */
 export const catalogue = loadCatalogue(catalogueJson);
 
-/** The shipped diagnosis content. */
+const grammar = loadGrammarCatalogue(grammarJson);
+
+/** The shipped content. */
 export const content: Deps["content"] = {
   passage: loadPassage(passageJson, catalogue),
   wordList: loadWordList(wordListJson, catalogue),
@@ -45,6 +50,9 @@ export const content: Deps["content"] = {
   partnerPrompt: partnerPromptJson,
   scenarioPrompt: scenarioPromptJson,
   range: trustedRangeCatalogue(rangeJson),
+  grammar,
+  grammarCheck: () => loadGrammarCheck(grammarCheckJson, grammar),
+  grammarPrompt: grammarPromptJson,
 };
 
 /** Accepts tokens of the form `valid:<email>` and rejects everything else. */

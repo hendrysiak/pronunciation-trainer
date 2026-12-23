@@ -214,6 +214,14 @@ export function loadGrammarCatalogue(data: unknown): GrammarCatalogue {
   return catalogue;
 }
 
+/**
+ * The catalogue read without checking it, for the Worker, which has 10 ms of CPU
+ * time a request. The content tests validate the shipped file with `loadGrammarCatalogue`.
+ */
+export function trustedGrammarCatalogue(data: unknown): GrammarCatalogue {
+  return data as GrammarCatalogue;
+}
+
 /** The item with this code; throws if the catalogue has none. */
 export function grammarItem(catalogue: GrammarCatalogue, code: string): GrammarItem {
   const item = catalogue.items.find((i) => i.code === code);

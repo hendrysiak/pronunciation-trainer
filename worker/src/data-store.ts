@@ -5,29 +5,39 @@
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
 //   range.json                the LearnerRange: the Range Pace, the Focus Items and the end of their queue
+//   grammar/YYYY-MM-DD.jsonl  append-only, one GrammarRecord per line: a Grammar Check or an analysed text
+//   grammar.json              the derived LearnerGrammar, apart from state.json so that neither
+//                             costs the other CPU time or write conflicts
 //   state.json                 the derived LearnerState, rewritten on every write
 import {
   carriedFrom,
   dayOf,
+  emptyGrammar,
   emptyLibrary,
   emptyRange,
   parseLibrary,
   parseRange,
+  deriveGrammar,
   deriveState,
   diagnosisResults,
   diagnosisSummary,
   fingerprint,
   parseDiagnosis,
   parseFreshPassage,
+  parseGrammar,
+  parseGrammarRecord,
   parseRecord,
   parseState,
   refreshTargets,
   withDay,
   withDiagnosis,
+  withGrammarDay,
   type AttemptRecord,
   type Catalogue,
   type DiagnosisRecord,
   type FreshPassage,
+  type GrammarRecord,
+  type LearnerGrammar,
   type LearnerRange,
   type LearnerState,
   type ScenarioLibrary,
@@ -39,6 +49,8 @@ const ATTEMPTS = "attempts";
 const DIAGNOSES = "diagnoses";
 const FRESH = "passages/fresh";
 const FEEDBACK = "feedback";
+const GRAMMAR_DAYS = "grammar";
+export const GRAMMAR = "grammar.json";
 const STATE = "state.json";
 export const LIBRARY = "scenarios.json";
 export const RANGE = "range.json";
@@ -87,6 +99,14 @@ export interface DataStore {
    * unchanged one is not written. Throws if the file does not read.
    */
   updateRange(change: (range: LearnerRange) => LearnerRange): Promise<LearnerRange>;
+  /** The Learner's grammar; empty if there is none yet, rebuilt from the records if it does not read. */
+  readGrammar(): Promise<LearnerGrammar>;
+  /** The record with this id stored on this day; null if there is none. */
+  findGrammarRecord(id: string, day: string): Promise<GrammarRecord | null>;
+  /** Stores a record (once, however often it is sent) and counts its day again. */
+  saveGrammarRecord(record: GrammarRecord): Promise<LearnerGrammar>;
+  /** Counts the Learner's grammar again from every stored record. */
+  rebuildGrammar(): Promise<LearnerGrammar>;
 }
 
 export interface DataStoreOptions {
@@ -103,6 +123,10 @@ export function attemptsPath(day: string): string {
 
 export function feedbackPath(day: string): string {
   return `${FEEDBACK}/${day}.jsonl`;
+}
+
+export function grammarPath(day: string): string {
+  return `${GRAMMAR_DAYS}/${day}.jsonl`;
 }
 
 export function diagnosisPath(id: string): string {
@@ -196,6 +220,30 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     const parsed = parseRange(safeJson(content));
     if (!parsed) throw new Error(`${RANGE} cannot be read`);
     return parsed;
+  }
+
+  function grammarLines(path: string, content: string): GrammarRecord[] {
+    return content.split("\n").flatMap((line, i) => {
+      if (line.trim() === "") return [];
+      const record = parseGrammarRecord(safeJson(line));
+      if (!record) console.warn("data: skipped unreadable grammar record", path, i + 1);
+      return record ?? [];
+    });
+  }
+
+  async function rebuiltGrammar(): Promise<LearnerGrammar> {
+    return deriveGrammar(learnerId, (await storage.readFolder(GRAMMAR_DAYS)).flatMap((f) => grammarLines(f.path, f.content)));
+  }
+
+  /** A missing file is a new Learner's: looking for records costs a download of the whole repo. */
+  async function grammar(content: string | null): Promise<LearnerGrammar> {
+    return content === null ? emptyGrammar(learnerId) : (parseGrammar(safeJson(content)) ?? (await rebuiltGrammar()));
+  }
+
+  async function updateGrammar(change: (current: string | null) => Promise<LearnerGrammar>): Promise<LearnerGrammar> {
+    let next: LearnerGrammar | null = null;
+    await update(GRAMMAR, async (content) => `${JSON.stringify((next = await change(content)))}\n`, "Update grammar");
+    return next!;
   }
 
   /** What a completed diagnosis measured; null for an unfinished one. */
@@ -398,6 +446,31 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       );
       return next!;
     },
+
+    async readGrammar() {
+      const content = (await storage.read(GRAMMAR))?.content;
+      if (content === undefined) return emptyGrammar(learnerId);
+      // Stored, so the next read does not rebuild again.
+      return parseGrammar(safeJson(content)) ?? this.rebuildGrammar();
+    },
+
+    async findGrammarRecord(id, day) {
+      const path = grammarPath(day);
+      return grammarLines(path, (await storage.read(path))?.content ?? "").find((r) => r.id === id) ?? null;
+    },
+
+    async saveGrammarRecord(record) {
+      const day = dayOf(record.createdAt);
+      const path = grammarPath(day);
+      const { content } = await update(
+        path,
+        async (current) => (grammarLines(path, current ?? "").some((r) => r.id === record.id) ? current! : `${endLine(current)}${JSON.stringify(record)}\n`),
+        `Add a grammar record on ${day}`,
+      );
+      return updateGrammar(async (current) => withGrammarDay(await grammar(current), day, grammarLines(path, content)));
+    },
+
+    rebuildGrammar: () => updateGrammar(rebuiltGrammar),
 
     async saveTip(tip) {
       const day = dayOf(tip.createdAt);

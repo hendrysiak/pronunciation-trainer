@@ -60,6 +60,8 @@ What the Worker writes to the data repo (scores and transcripts; the only audio 
 - `attempts/YYYY-MM-DD.jsonl`: append-only, one Attempt per line, grouped by UTC day. Each line has `id`, `learnerId`, `schemaVersion`, `createdAt`.
 - Branches `recordings/<diagnosis id>`: the Fresh Passage recordings (`fresh-1.wav`, …) of the first Baseline diagnosis and of the one after 6 months, for the optional human rating. Each branch shares no history with `main`, so the opt-out in the app's **Settings** takes the audio out of the repo's history by deleting the branch (GitHub removes the unreferenced data on its own schedule).
 - `state.json`: the derived state (Attempts and Azure seconds per day), rewritten on every write. If it is lost or wrong, `POST /state/rebuild` rebuilds it from the day files (one download of the repo archive).
+- `grammar/YYYY-MM-DD.jsonl`: append-only, one Grammar Check or analysed text per line, with the errors found.
+- `grammar.json`: the numbers behind the Grammar Profile. If it is wrong, `POST /grammar/rebuild` counts it again from the day files; run it also after deleting the file, or it starts from zero.
 
 ## 5a. Workers AI (Whisper)
 

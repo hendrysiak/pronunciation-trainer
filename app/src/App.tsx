@@ -12,6 +12,10 @@ import { loadProfile, type ProfileState } from "./profile";
 import { FocusPanel } from "./range/FocusPanel";
 import { FocusStart } from "./range/FocusStart";
 import { useRange } from "./range/use-range";
+import { analyseText } from "./grammar/api";
+import { GrammarCheck } from "./grammar/GrammarCheck";
+import { GrammarView } from "./grammar/GrammarView";
+import { createGrammarQueue } from "./grammar/queue";
 import { ReadingRoom } from "./reading/ReadingRoom";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
@@ -108,11 +112,13 @@ function SignedIn(props: {
 }) {
   const { session, apiUrl, signIn, scorer, tokens } = props;
   const [usage, setUsage] = useState<AzureUsage | null>(session.azureUsage);
-  const [screen, setScreen] = useState<"profile" | "targets" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
+  const [screen, setScreen] = useState<"profile" | "targets" | "grammar" | "grammar-check" | "talk" | "conversation" | "reading" | "test" | "diagnosis" | "practice" | "round" | "settings" | "trend">("profile");
   const [practising, setPractising] = useState<TargetView | null>(null);
   const [scenario, setScenario] = useState<AnyScenario | null>(null);
   const voice = useMemo(() => browserModelVoice(tokens), [tokens]);
   const range = useRange(apiUrl, screen === "talk");
+  const [unchecked, setUnchecked] = useState(0);
+  const grammar = useMemo(() => createGrammarQueue({ send: (text) => analyseText(apiUrl, text), onChange: setUnchecked }), [apiUrl]);
   const [learner, setLearner] = useState<ProfileState | "loading">("loading");
   const [load, setLoad] = useState(0);
   const reload = () => setLoad((n) => n + 1);
@@ -128,6 +134,12 @@ function SignedIn(props: {
       live = false;
     };
   }, [apiUrl, load]);
+
+  // Texts left from last time, e.g. when the app was closed or offline.
+  useEffect(() => {
+    setUnchecked(grammar.waiting());
+    void grammar.flush();
+  }, [grammar]);
 
   function leaveDiagnosis() {
     setScreen("profile");
@@ -155,7 +167,7 @@ function SignedIn(props: {
         <p class="muted">{strings.learnerId(session.learnerId)}</p>
         <Usage usage={usage} />
         <ClaudeSpendView apiUrl={apiUrl} screen={screen} />
-        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && (
+        {screen !== "settings" && screen !== "diagnosis" && screen !== "practice" && screen !== "round" && screen !== "conversation" && screen !== "grammar-check" && (
           <div class="actions">
             <button type="button" disabled={learner === "loading" || learner.kind !== "loaded"} onClick={() => setScreen("settings")}>
               {strings.settings.open}
@@ -170,6 +182,7 @@ function SignedIn(props: {
           signIn={signIn}
           scorer={scorer}
           voice={voice}
+          analyse={grammar.add}
           onDone={() => {
             setScreen("targets");
             reload();
@@ -197,8 +210,11 @@ function SignedIn(props: {
           scorer={scorer}
           voice={voice}
           save={saveBatch}
+          analyse={grammar.add}
           onDone={() => setScreen("talk")}
         />
+      ) : screen === "grammar-check" ? (
+        <GrammarCheck apiUrl={apiUrl} signIn={signIn} onDone={() => setScreen("grammar")} />
       ) : screen === "settings" && learner !== "loading" && learner.kind === "loaded" ? (
         <SettingsView
           keepRecordings={learner.keepRecordings}
@@ -216,6 +232,7 @@ function SignedIn(props: {
           apiUrl={apiUrl}
           signIn={signIn}
           scorer={scorer}
+          analyse={grammar.add}
           onDone={() => leaveDiagnosis()}
           onPause={() => leaveDiagnosis()}
         />
@@ -230,7 +247,7 @@ function SignedIn(props: {
             </div>
           </section>
           <nav class="tabs" aria-label={strings.navLabel}>
-            {(["profile", "targets", "talk", "reading", "test"] as const).map((s) => (
+            {(["profile", "targets", "grammar", "talk", "reading", "test"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -238,6 +255,7 @@ function SignedIn(props: {
                 onClick={() => {
                   // The state may have changed since (practice, Reading Room): read it again.
                   if (s === "profile" || s === "targets") reload();
+                  if (s === "grammar") void grammar.flush();
                   setScreen(s);
                 }}
               >
@@ -262,6 +280,7 @@ function SignedIn(props: {
             ) : (
               <ErrorProfileView state={learner} reload={reload} signIn={signIn} />
             ))}
+          {screen === "grammar" && <GrammarView apiUrl={apiUrl} signIn={signIn} waiting={unchecked} startCheck={() => setScreen("grammar-check")} />}
           {screen === "talk" && (
             <>
               <FocusPanel apiUrl={apiUrl} state={range} voice={voice} />

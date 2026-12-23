@@ -69,7 +69,11 @@ An ordered list of typical grammar errors of Polish speakers at B2/C1, prioritis
 _Avoid_: confusing it with the **Error Catalogue**, which is about pronunciation
 
 **Grammar Profile**:
-The subset of the **Grammar Catalogue** that the **Learner** actually gets wrong in free speech and written answers, with how often.
+The subset of the **Grammar Catalogue** that the **Learner** actually gets wrong in free speech, written answers and the **Grammar Check**, with how often.
+
+**Grammar Check**:
+A short set of closed questions taken once, when grammar practice starts, for a first **Grammar Profile**.
+_Avoid_: grammar test; confusing it with a **Target Check**
 
 **Grammar Target**:
 One error from the **Grammar Profile** that the **Learner** is currently working on; one or two are active at once, next to the pronunciation **Targets**. It follows the same cycle (consolidating, mastered, **Target Checks**).

@@ -38,6 +38,12 @@ function isCount(n: number): boolean {
 /** The Error Profile looks at natural-speech Attempts from this many days, today included. */
 export const PROFILE_WINDOW_DAYS = 28;
 
+/** First and last UTC day of the window that ends today, `YYYY-MM-DD`. */
+export function profileWindow(now: Date): { from: string; to: string } {
+  const to = dayOf(now);
+  return { from: dayOf(new Date(Date.parse(`${to}T00:00:00Z`) - (PROFILE_WINDOW_DAYS - 1) * 86_400_000)), to };
+}
+
 /** One catalogue item in the Error Profile. */
 export interface ProfileEntry {
   code: string;
@@ -73,8 +79,7 @@ export interface ErrorProfile {
  * not enough data. Indicative items are returned separately.
  */
 export function errorProfile(catalogue: Catalogue, state: LearnerState, now: Date): ErrorProfile {
-  const to = dayOf(now);
-  const from = dayOf(new Date(Date.parse(`${to}T00:00:00Z`) - (PROFILE_WINDOW_DAYS - 1) * 86_400_000));
+  const { from, to } = profileWindow(now);
   const days = Object.keys(state.days)
     .filter((day) => day >= from && day <= to)
     .sort()

@@ -10,9 +10,11 @@ import {
   type DiagnosisPart,
   type DiagnosisPlan,
   type DiagnosisResponse,
+  type GrammarTextRequest,
   type RepeatRequests,
 } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { answerLines } from "../grammar/queue";
 import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "../scoring/scorer";
@@ -38,11 +40,13 @@ export function Diagnosis(props: {
   apiUrl: string;
   signIn: string;
   scorer: Scorer;
+  /** Has Claude check the grammar of the free speech. */
+  analyse: (text: GrammarTextRequest) => void;
   /** The diagnosis is completed: show the updated Error Profile. */
   onDone: () => void;
   onPause: () => void;
 }) {
-  const { apiUrl, signIn, scorer, onDone, onPause } = props;
+  const { apiUrl, signIn, scorer, analyse, onDone, onPause } = props;
   const [body, setBody] = useState<DiagnosisResponse | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,8 +74,10 @@ export function Diagnosis(props: {
 
   /** Saves a part; a Fresh Passage recording then goes to Whisper while the diagnosis continues. */
   async function submit(part: DiagnosisPart, attempts: AttemptSubmission[], audio: Blob | undefined) {
-    const id = body!.diagnosis.id;
+    const { id, plan } = body!.diagnosis;
     const stored = await change({ part, attempts });
+    const spoken = stored && part.kind === "free-speech" ? answerLines(plan.topic.prompt, attempts) : null;
+    if (spoken) analyse({ id: `${id}-free`, source: "diagnosis", lines: spoken });
     if (part.kind !== "fresh") return;
     if (stored) void check(id, part.index, audio);
     else unsure.current = { index: part.index, audio };

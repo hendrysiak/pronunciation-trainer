@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "catalogueVersion": 1,
+  "items": [
+    { "code": "GR1", "questions": [
+      {"pattern": "tense-choice", "prompt": "I ___ Anna at the conference last week.", "options": ["have met", "met"], "answer": "met"},
+      {"pattern": "tense-choice", "prompt": "We ___ three incidents so far this week, and it's only Tuesday.", "options": ["had", "have had"], "answer": "have had"},
+      {"pattern": "tense-choice", "prompt": "When ___ the new version?", "options": ["did you release", "have you released"], "answer": "did you release"},
+      {"pattern": "tense-gap", "prompt": "She ___ (leave) the company two years ago.", "answer": "left"},
+      {"pattern": "tense-choice", "prompt": "I ___ to Japan twice, and I'd love to go again.", "options": ["was", "have been"], "answer": "have been"}
+    ] },
+    { "code": "GR2", "questions": [
+      {"pattern": "duration-choice", "prompt": "I ___ here since 2019.", "options": ["work", "have worked"], "answer": "have worked"},
+      {"pattern": "duration-choice", "prompt": "How long ___ this car?", "options": ["have you had", "do you have"], "answer": "have you had"},
+      {"pattern": "duration-choice", "prompt": "She ___ ill since Monday.", "options": ["is", "has been"], "answer": "has been"},
+      {"pattern": "duration-choice", "prompt": "They ___ married for ten years, and they still live in the same flat.", "options": ["have been", "are"], "answer": "have been"},
+      {"pattern": "duration-choice", "prompt": "We ___ on this feature all week, and it still isn't finished.", "options": ["are working", "have been working"], "answer": "have been working"}
+    ] },
+    { "code": "GR3", "questions": [
+      {"pattern": "ed-ing-choice", "prompt": "I'm ___ in your opinion on this design.", "options": ["interesting", "interested"], "answer": "interested"},
+      {"pattern": "ed-ing-choice", "prompt": "The documentation is really ___. Nobody understands it.", "options": ["confusing", "confused"], "answer": "confusing"},
+      {"pattern": "ed-ing-choice", "prompt": "We were all ___ when the release was cancelled.", "options": ["disappointing", "disappointed"], "answer": "disappointed"},
+      {"pattern": "ed-ing-choice", "prompt": "It was such a ___ talk that half the audience left.", "options": ["bored", "boring"], "answer": "boring"},
+      {"pattern": "ed-ing-choice", "prompt": "I was ___ by how fast the new laptop is.", "options": ["surprised", "surprising"], "answer": "surprised"}
+    ] },
+    { "code": "GR4", "questions": [
+      {"pattern": "question-choice", "prompt": "You want to know the reason for the failure. ___", "options": ["Why the test failed?", "Why did the test fail?", "Why failed the test?"], "answer": "Why did the test fail?"},
+      {"pattern": "question-choice", "prompt": "You want to know your friend's address. ___", "options": ["Where do you live?", "Where you live?", "Where live you?"], "answer": "Where do you live?"},
+      {"pattern": "question-choice", "prompt": "You want to know who the author is. ___", "options": ["Who did wrote this function?", "Who this function wrote?", "Who wrote this function?"], "answer": "Who wrote this function?"},
+      {"pattern": "question-choice", "prompt": "You want to know your colleague's plans. ___", "options": ["What you are doing tonight?", "What are you doing tonight?", "What do you doing tonight?"], "answer": "What are you doing tonight?"},
+      {"pattern": "question-choice", "prompt": "You need someone who can drive. ___", "options": ["Can you drive?", "Do you can drive?", "Are you can drive?"], "answer": "Can you drive?"}
+    ] },
+    { "code": "GR5", "questions": [
+      {"pattern": "a-an-choice", "prompt": "I'm ___ software engineer.", "answer": "a"},
+      {"pattern": "a-an-choice", "prompt": "It took us ___ hour to find the bug.", "answer": "an"},
+      {"pattern": "a-an-choice", "prompt": "My brother works as ___ nurse.", "answer": "a"},
+      {"pattern": "a-an-choice", "prompt": "Do you have ___ umbrella I could borrow?", "answer": "an"},
+      {"pattern": "a-an-choice", "prompt": "This is slow. We need ___ better way to test it.", "answer": "a"}
+    ] },
+    { "code": "GR6", "questions": [
+      {"pattern": "the-zero-choice", "prompt": "I usually listen to ___ music when I work.", "answer": "—"},
+      {"pattern": "the-zero-choice", "prompt": "Could you close ___ door? It's cold in here.", "answer": "the"},
+      {"pattern": "the-zero-choice", "prompt": "She moved to ___ Germany last year.", "answer": "—"},
+      {"pattern": "the-zero-choice", "prompt": "___ people I work with are very friendly.", "answer": "the"},
+      {"pattern": "the-zero-choice", "prompt": "I'm afraid of ___ spiders.", "answer": "—"}
+    ] },
+    { "code": "GR7", "questions": [
+      {"pattern": "preposition-choice", "prompt": "We discussed ___ the budget for an hour.", "options": ["about", "on", "—"], "answer": "—"},
+      {"pattern": "preposition-choice", "prompt": "I'm waiting ___ the test results.", "options": ["—", "for", "at"], "answer": "for"},
+      {"pattern": "preposition-gap", "prompt": "The meeting is ___ Monday at ten.", "answer": "on"},
+      {"pattern": "preposition-gap", "prompt": "I'm really interested ___ machine learning.", "answer": "in"},
+      {"pattern": "preposition-choice", "prompt": "We arrived ___ the airport two hours early.", "options": ["to", "at", "—"], "answer": "at"}
+    ] },
+    { "code": "GR8", "questions": [
+      {"pattern": "since-for-choice", "prompt": "We've had this problem ___ three weeks.", "answer": "for"},
+      {"pattern": "since-for-choice", "prompt": "I haven't seen him ___ last summer.", "answer": "since"},
+      {"pattern": "since-for-choice", "prompt": "I joined the company four years ___.", "answer": "ago"},
+      {"pattern": "since-for-choice", "prompt": "She's been on holiday ___ Friday.", "answer": "since"},
+      {"pattern": "since-for-choice", "prompt": "They lived in Berlin ___ two years before they moved here.", "answer": "for"}
+    ] },
+    { "code": "GR9", "questions": [
+      {"pattern": "subject-choice", "prompt": "___ important to write tests.", "options": ["Is", "It's", "There's"], "answer": "It's"},
+      {"pattern": "subject-choice", "prompt": "I think ___ a problem with the login page.", "options": ["is", "it is", "there is"], "answer": "there is"},
+      {"pattern": "subject-choice", "prompt": "I restarted the router and now ___ works.", "options": ["it", "—"], "answer": "it"},
+      {"pattern": "subject-choice", "prompt": "___ raining, so let's take the car.", "options": ["Is", "There's", "It's"], "answer": "It's"},
+      {"pattern": "subject-choice", "prompt": "How far ___ from your flat to the office?", "options": ["is it", "is", "is there"], "answer": "is it"}
+    ] },
+    { "code": "GR10", "questions": [
+      {"pattern": "simple-continuous-choice", "prompt": "This week I ___ from home because of the strike.", "options": ["work", "am working"], "answer": "am working"},
+      {"pattern": "simple-continuous-choice", "prompt": "I ___ coffee every morning.", "options": ["drink", "am drinking"], "answer": "drink"},
+      {"pattern": "simple-continuous-choice", "prompt": "Quiet, please. The baby ___.", "options": ["sleeps", "is sleeping"], "answer": "is sleeping"},
+      {"pattern": "simple-continuous-gap", "prompt": "My sister ___ (work) in a bank.", "answer": "works"},
+      {"pattern": "simple-continuous-gap", "prompt": "Look out of the window! It ___ (snow).", "answer": "is snowing", "accept": ["'s snowing"]}
+    ] },
+    { "code": "GR11", "questions": [
+      {"pattern": "verb-pattern-choice", "prompt": "I really enjoy ___ in the mountains.", "options": ["to hike", "hiking", "hike"], "answer": "hiking"},
+      {"pattern": "verb-pattern-choice", "prompt": "My manager let me ___ early.", "options": ["leave", "to leave", "leaving"], "answer": "leave"},
+      {"pattern": "verb-pattern-gap", "prompt": "I'm looking forward to ___ (see) you.", "answer": "seeing"},
+      {"pattern": "verb-pattern-choice", "prompt": "She suggested ___ the meeting.", "options": ["to move", "to moving", "moving"], "answer": "moving"},
+      {"pattern": "verb-pattern-gap", "prompt": "I want you ___ (check) this before we merge it.", "answer": "to check"}
+    ] },
+    { "code": "GR12", "questions": [
+      {"pattern": "indirect-choice", "prompt": "Do you know ___?", "options": ["where is the printer", "where the printer is"], "answer": "where the printer is"},
+      {"pattern": "indirect-choice", "prompt": "I'm not sure ___.", "options": ["what this error means", "what does this error mean"], "answer": "what this error means"},
+      {"pattern": "indirect-choice", "prompt": "I wonder ___.", "options": ["why did she leave", "why she left"], "answer": "why she left"},
+      {"pattern": "indirect-choice", "prompt": "Can you tell me ___?", "options": ["how much it costs", "how much does it cost"], "answer": "how much it costs"},
+      {"pattern": "indirect-choice", "prompt": "He asked me ___.", "options": ["where did I work", "where I worked"], "answer": "where I worked"}
+    ] },
+    { "code": "GR13", "questions": [
+      {"pattern": "countable-choice", "prompt": "Can you give me ___ advice?", "options": ["an", "some"], "answer": "some"},
+      {"pattern": "countable-choice", "prompt": "There ___ a lot of useful information on this page.", "options": ["is", "are"], "answer": "is"},
+      {"pattern": "countable-choice", "prompt": "How ___ equipment do we need?", "options": ["many", "much"], "answer": "much"},
+      {"pattern": "countable-choice", "prompt": "I have ___ good news for you.", "options": ["some", "a"], "answer": "some"},
+      {"pattern": "countable-choice", "prompt": "The new software ___ much faster.", "options": ["are", "is"], "answer": "is"}
+    ] },
+    { "code": "GR14", "questions": [
+      {"pattern": "conditional-choice", "prompt": "I'll call you when I ___ home.", "options": ["will get", "get"], "answer": "get"},
+      {"pattern": "conditional-choice", "prompt": "If I ___ more time, I'd learn another language.", "options": ["had", "would have"], "answer": "had"},
+      {"pattern": "conditional-choice", "prompt": "If it ___ tomorrow, we'll stay at home.", "options": ["will rain", "rains"], "answer": "rains"},
+      {"pattern": "conditional-choice", "prompt": "Let's wait until the tests ___.", "options": ["pass", "will pass"], "answer": "pass"},
+      {"pattern": "conditional-choice", "prompt": "If we ___ about the bug earlier, we would have fixed it.", "options": ["would have known", "had known"], "answer": "had known"}
+    ] },
+    { "code": "GR15", "questions": [
+      {"pattern": "stative-choice", "prompt": "I ___ what you mean.", "options": ["am understanding", "understand"], "answer": "understand"},
+      {"pattern": "stative-choice", "prompt": "This laptop ___ to the company.", "options": ["belongs", "is belonging"], "answer": "belongs"},
+      {"pattern": "stative-choice", "prompt": "He ___ a new phone for his birthday.", "options": ["is wanting", "wants"], "answer": "wants"},
+      {"pattern": "stative-choice", "prompt": "I ___ that this is the right solution.", "options": ["believe", "am believing"], "answer": "believe"},
+      {"pattern": "stative-gap", "prompt": "We ___ (not / have) any tests for this module.", "answer": "don't have", "accept": ["do not have", "haven't got", "have not got"]}
+    ] },
+    { "code": "GR16", "questions": [
+      {"pattern": "negative-choice", "prompt": "I didn't tell ___ about the outage.", "options": ["nobody", "anybody"], "answer": "anybody"},
+      {"pattern": "negative-choice", "prompt": "Nobody ___ what happened.", "options": ["knows", "doesn't know"], "answer": "knows"},
+      {"pattern": "negative-choice", "prompt": "We never ___ on Fridays.", "options": ["don't deploy", "deploy"], "answer": "deploy"},
+      {"pattern": "negative-choice", "prompt": "There isn't ___ in the fridge.", "options": ["anything", "nothing"], "answer": "anything"},
+      {"pattern": "negative-choice", "prompt": "I can't find my keys ___.", "options": ["nowhere", "anywhere"], "answer": "anywhere"}
+    ] },
+    { "code": "GR17", "questions": [
+      {"pattern": "pronoun-choice", "prompt": "I like this book. ___ is really well written.", "options": ["He", "It", "She"], "answer": "It"},
+      {"pattern": "pronoun-choice", "prompt": "The table is old, but I don't want to sell ___.", "options": ["it", "him", "her"], "answer": "it"},
+      {"pattern": "pronoun-choice", "prompt": "The company is small, but ___ has offices in three countries.", "options": ["she", "he", "it"], "answer": "it"},
+      {"pattern": "pronoun-choice", "prompt": "Don't switch off the computer while ___ is updating.", "options": ["he", "it", "she"], "answer": "it"},
+      {"pattern": "pronoun-choice", "prompt": "I had an idea yesterday, but I've forgotten ___.", "options": ["it", "him", "her"], "answer": "it"}
+    ] }
+  ]
+}
