@@ -63,6 +63,20 @@ export const DAILY_LIMITS: Record<string, number> = {
   "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,
   "POST /reading/books": 20,
+  "PUT /reading/books/:id": 20,
+  // One Haiku call per tapped word: a hard chapter can have 100.
+  "POST /reading/translate": 400,
+  // One Haiku call each: a check after a chapter or 20 minutes, plus retries.
+  "POST /reading/questions": 30,
+  "POST /reading/checks": 30,
+  // Every 5 minutes of reading, and whenever a chapter or the book is left.
+  "POST /reading/progress": 200,
+  "POST /vocabulary": 200,
+  "POST /vocabulary/remove": 100,
+  // LibriVox is a volunteer project: a few searches a day are enough.
+  "GET /reading/narrators": 50,
+  // Each one can start a job in the data repo.
+  "POST /reading/books/:id/narrator": 20,
 };
 export const DEFAULT_DAILY_LIMIT = 300;
 

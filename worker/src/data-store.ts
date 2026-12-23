@@ -14,6 +14,8 @@
 //   words.json                the LearnerWords: the Word List's reviews, own words and removed ones
 //   phrases.json              the LearnerPhrases: the Phrase Sets taken and their reviews
 //   speaking.json             the LearnerSpeaking: stories with the pace of each telling, and exercises done
+//   vocabulary.json           the LearnerVocabulary: words from books with their sentences and reviews
+//   reading.json              the LearnerReading: the place in each book, reading time and Comprehension Checks
 //   practice-days.json        the LearnerPracticeDays: the days that count for the streak
 //   state.json                the derived LearnerState, rewritten on every write; it keeps less of older days
 import {
@@ -24,6 +26,10 @@ import {
   emptyPhrases,
   emptySpeaking,
   emptyRange,
+  emptyReading,
+  emptyVocabulary,
+  parseReading,
+  parseVocabulary,
   emptyWords,
   parseLibrary,
   parsePhrases,
@@ -63,6 +69,8 @@ import {
   type LearnerState,
   type LearnerPhrases,
   type LearnerSpeaking,
+  type LearnerReading,
+  type LearnerVocabulary,
   type LearnerPracticeDays,
   type LearnerWords,
   type RangeRecord,
@@ -85,6 +93,8 @@ export const RANGE = "range.json";
 export const WORDS = "words.json";
 export const PHRASES = "phrases.json";
 export const SPEAKING = "speaking.json";
+export const VOCABULARY = "vocabulary.json";
+export const READING = "reading.json";
 export const PRACTICE_DAYS = "practice-days.json";
 /** GitHub can serve the old SHA for a moment after a write: wait before the one retry. */
 const RETRY_DELAY_MS = 750;
@@ -166,6 +176,14 @@ export interface DataStore {
   readSpeaking(): Promise<LearnerSpeaking>;
   /** Changes it, like `updateWords`. */
   updateSpeaking(change: (speaking: LearnerSpeaking) => LearnerSpeaking): Promise<LearnerSpeaking>;
+  /** The words whose meaning the Learner keeps; empty if there is no file yet. Throws if it does not read. */
+  readVocabulary(): Promise<LearnerVocabulary>;
+  /** Changes them, like `updateWords`. */
+  updateVocabulary(change: (vocabulary: LearnerVocabulary) => LearnerVocabulary): Promise<LearnerVocabulary>;
+  /** What the Learner has read; empty if there is no file yet. Throws if it does not read. */
+  readReading(): Promise<LearnerReading>;
+  /** Changes it, like `updateWords`. */
+  updateReading(change: (reading: LearnerReading) => LearnerReading): Promise<LearnerReading>;
   /** The days that count for the streak; worked out from the Attempts if there is no file yet. Throws if it does not read. */
   readPracticeDays(): Promise<LearnerPracticeDays>;
   /** Changes them, like `updateWords`. */
@@ -320,6 +338,22 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
     if (content === null) return emptySpeaking(learnerId);
     const parsed = parseSpeaking(safeJson(content));
     if (!parsed) throw new Error(`${SPEAKING} cannot be read`);
+    return parsed;
+  }
+
+  /** The Learner chose these words, so an unreadable file is an error here too. */
+  function vocabulary(content: string | null): LearnerVocabulary {
+    if (content === null) return emptyVocabulary(learnerId);
+    const parsed = parseVocabulary(safeJson(content));
+    if (!parsed) throw new Error(`${VOCABULARY} cannot be read`);
+    return parsed;
+  }
+
+  /** Reading time is only in it, so an unreadable file is an error here too. */
+  function readingLog(content: string | null): LearnerReading {
+    if (content === null) return emptyReading(learnerId);
+    const parsed = parseReading(safeJson(content));
+    if (!parsed) throw new Error(`${READING} cannot be read`);
     return parsed;
   }
 
@@ -678,6 +712,42 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
           return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
         },
         "Update speaking exercises",
+      );
+      return next!;
+    },
+
+    async readVocabulary() {
+      return vocabulary((await storage.read(VOCABULARY))?.content ?? null);
+    },
+
+    async updateVocabulary(change) {
+      let next: LearnerVocabulary | null = null;
+      await update(
+        VOCABULARY,
+        async (content) => {
+          const current = vocabulary(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
+        },
+        "Update Vocabulary List",
+      );
+      return next!;
+    },
+
+    async readReading() {
+      return readingLog((await storage.read(READING))?.content ?? null);
+    },
+
+    async updateReading(change) {
+      let next: LearnerReading | null = null;
+      await update(
+        READING,
+        async (content) => {
+          const current = readingLog(content);
+          next = change(current);
+          return next === current ? (content ?? "") : `${JSON.stringify(next)}\n`;
+        },
+        "Update reading log",
       );
       return next!;
     },

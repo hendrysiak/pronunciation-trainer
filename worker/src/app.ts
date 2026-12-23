@@ -144,9 +144,8 @@ import {
   type Promotion,
   MAX_BOOK_BYTES,
   MAX_SEGMENT_AUDIO_BYTES,
-  parseBook,
+  parseBookSummary,
   parseFeedbackRequest,
-  parseSegmentAudio,
   toRecord,
   type AzureUsage,
   type Catalogue,
@@ -168,6 +167,27 @@ import {
   type WhisperResponse,
   type StateResponse,
   type SessionInfo,
+  addReadingCheck,
+  addReadingReport,
+  addVocabulary,
+  parseCheckAnswers,
+  parseNarratorChoice,
+  parseNewVocabulary,
+  parseQuestionsRequest,
+  parseReadingReport,
+  parseTranslationRequest,
+  parseVocabularyRemoval,
+  parseVocabularyReview,
+  removeVocabulary,
+  reviewVocabulary,
+  type CheckAnswersResponse,
+  type LearnerReading,
+  type LearnerVocabulary,
+  type NarratorResponse,
+  type QuestionsResponse,
+  type ReadingResponse,
+  type TranslationResponse,
+  type VocabularyResponse,
 } from "@pronunciation-trainer/core";
 import type { AccessVerifier } from "./access";
 import type { BookCatalogue } from "./book-catalogue";
@@ -185,6 +205,8 @@ import type { SpendMeter } from "./claude-spend";
 import type { RecordingStore } from "./recordings";
 import { TranscriberError, type Transcriber } from "./transcriber";
 import type { Limiter } from "./limits";
+import type { NarratorCatalogue } from "./narrator-catalogue";
+import { markAnswers, translateWord, writeQuestions } from "./reading-help";
 import type { ReadingStore } from "./reading-store";
 import { scenarioFromTopic, suggestScenarios, type ScenarioPrompt } from "./scenarios";
 import type { SpeechTokens } from "./speech-tokens";
@@ -195,7 +217,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt };
+  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; translationPrompt: Prompt; questionsPrompt: Prompt; marksPrompt: Prompt };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -212,6 +234,8 @@ export interface Deps {
   reading?: ReadingStore | null;
   /** Gutenberg search and downloads. */
   books?: BookCatalogue | null;
+  /** LibriVox recordings. */
+  narrators?: NarratorCatalogue | null;
   limiter: Limiter;
   /** How long starting a diagnosis waits for its Fresh Passage; 25 s by default. */
   freshDeadlineMs?: number;
@@ -1168,45 +1192,154 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   },
   "/reading/books": {
     GET: (_req, { deps }) => withReading(deps, async (reading) => json({ books: await reading.list() })),
+    // Adds a book stored with PUT to the library.
     POST: (req, { deps }) =>
       withReading(deps, async (reading) => {
-        const body = await readJson(req, MAX_BOOK_BYTES);
-        if ("error" in body) return json({ error: body.error }, body.status);
-        let book;
-        try {
-          book = parseBook(body.value);
-        } catch (error) {
-          return json({ error: "invalid_book", details: String((error as Error).message) }, 400);
-        }
-        return json({ book: await reading.save(book) }, 201);
+        const book = await readPractice(req, deps, parseBookSummary, "invalid_book");
+        if (book instanceof Response) return book;
+        await reading.addToLibrary(book);
+        return json({ book }, 201);
       }),
   },
   "/reading/books/:id": {
-    GET: (_req, { deps, params }) =>
+    // The stored book, as the app wrote it.
+    GET: (_req, { deps, params }) => withReading(deps, async (reading) => passOn(await reading.book(params.id!))),
+    PUT: (req, { deps, params }) =>
       withReading(deps, async (reading) => {
-        const book = await reading.get(params.id!);
-        return book ? json({ book }) : json({ error: "not_found" }, 404);
+        const body = await readBytes(req, MAX_BOOK_BYTES);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        await reading.saveBook(params.id!, body.bytes);
+        return json({ stored: true }, 201);
       }),
   },
   "/reading/books/:id/audio/:n/:n": {
-    GET: (_req, { deps, params }) =>
-      withReading(deps, async (reading) => {
-        const audio = await reading.audio(params.id!, Number(params.n0), Number(params.n1));
-        return audio ? json(audio) : json({ error: "not_found" }, 404);
-      }),
+    GET: (_req, { deps, params }) => withReading(deps, async (reading) => passOn(await reading.audio(params.id!, Number(params.n0), Number(params.n1)))),
     PUT: (req, { deps, params }) =>
       withReading(deps, async (reading) => {
-        const body = await readJson(req, MAX_SEGMENT_AUDIO_BYTES);
+        const body = await readBytes(req, MAX_SEGMENT_AUDIO_BYTES);
         if ("error" in body) return json({ error: body.error }, body.status);
-        let audio;
-        try {
-          audio = parseSegmentAudio(body.value);
-        } catch (error) {
-          return json({ error: "invalid_audio", details: String((error as Error).message) }, 400);
-        }
-        await reading.saveAudio(params.id!, Number(params.n0), Number(params.n1), audio);
+        await reading.saveAudio(params.id!, Number(params.n0), Number(params.n1), body.bytes);
         return json({ stored: true }, 201);
       }),
+  },
+  "/reading/narrators": {
+    // LibriVox recordings of a book: ?title=…&author=…
+    GET: async (req, { deps }) => {
+      if (!deps.narrators) return json({ error: "catalogue_not_configured" }, 503);
+      const query = new URL(req.url).searchParams;
+      const title = query.get("title")?.trim() ?? "";
+      const author = query.get("author")?.trim() ?? "";
+      if (title === "" || title.length > 300 || author.length > 300) return json({ error: "invalid_query" }, 400);
+      try {
+        return json({ recordings: await deps.narrators.find(title, author) });
+      } catch (error) {
+        console.warn("reading: LibriVox search failed", String(error));
+        return json({ error: "catalogue_unavailable" }, 502);
+      }
+    },
+  },
+  "/reading/books/:id/narrator": {
+    GET: (_req, { deps, params }) => withReading(deps, async (reading) => json((await reading.narrator(params.id!)) satisfies NarratorResponse)),
+    // Chooses a recording, or asks for more sections of the one chosen before.
+    POST: (req, { deps, params }) =>
+      withReading(deps, async (reading) => {
+        if (!deps.narrators) return json({ error: "catalogue_not_configured" }, 503);
+        const body = await readJson(req);
+        if ("error" in body) return json({ error: body.error }, body.status);
+        const choice = parseNarratorChoice(body.value);
+        if (!choice) return json({ error: "invalid_narrator" }, 400);
+        const { request: before, status } = await reading.narrator(params.id!);
+        const same = before?.recording === choice.recording;
+        let details;
+        try {
+          details = same ? before : await deps.narrators.recording(choice.recording);
+        } catch (error) {
+          console.warn("reading: LibriVox recording not read", String(error));
+          return json({ error: "catalogue_unavailable" }, 502);
+        }
+        if (!details) return json({ error: "not_found" }, 404);
+        const { recording, title, readers, sections } = details;
+        const done = status?.recording === recording ? status.sections : {};
+        // A section that failed is tried again when it is asked for again.
+        const isDone = (n: number) => Object.hasOwn(done, n) && done[n]!.error === undefined;
+        const asked = new Set([...(same ? before.wanted.filter((n) => !Object.hasOwn(done, n)) : []), ...choice.wanted]);
+        const wanted = sections.map((s) => s.number).filter((n) => asked.has(n) && !isDone(n));
+        if (wanted.length === 0) return json({ request: before, status } satisfies NarratorResponse);
+        const request = { recording, title, readers, sections, wanted, requestedAt: now(deps).toISOString() };
+        await reading.requestNarrator(params.id!, request);
+        return json({ request, status } satisfies NarratorResponse, 201);
+      }),
+  },
+  "/reading/books/:id/narrator/:n": {
+    GET: (_req, { deps, params }) => withReading(deps, async (reading) => passOn(await reading.narratedChapter(params.id!, Number(params.n)))),
+  },
+  "/reading/translate": {
+    // What a tapped word means in its sentence. Nothing is stored: the Learner decides what to keep.
+    POST: async (req, { deps }) => {
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const request = await readPractice(req, deps, parseTranslationRequest, "invalid_word");
+      if (request instanceof Response) return request;
+      try {
+        const translation = await translateWord({ llm: deps.llm, prompt: deps.content.translationPrompt, request, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+        return json({ translation, ipa: lexiconIpa(request.word.replaceAll("’", "'"), deps.content.lexicon) ?? null } satisfies TranslationResponse, 201);
+      } catch (error) {
+        return llmFailure(error, "word not translated");
+      }
+    },
+  },
+  "/reading/questions": {
+    // Three questions about what was just read.
+    POST: async (req, { deps }) => {
+      if (!deps.llm) return json({ error: "llm_not_configured" }, 503);
+      const text = await readPractice(req, deps, parseQuestionsRequest, "invalid_text");
+      if (text instanceof Response) return text;
+      try {
+        return json({ questions: await writeQuestions({ llm: deps.llm, prompt: deps.content.questionsPrompt, text, signal: AbortSignal.timeout(LLM_DEADLINE_MS) }) } satisfies QuestionsResponse, 201);
+      } catch (error) {
+        return llmFailure(error, "no comprehension questions");
+      }
+    },
+  },
+  "/reading/checks": {
+    // The answers of a Comprehension Check: the core marks choices, Claude the Learner's own words.
+    POST: async (req, { deps }) => {
+      const check = await readPractice(req, deps, parseCheckAnswers, "invalid_check");
+      if (check instanceof Response) return check;
+      let results;
+      try {
+        results = await markAnswers({ llm: deps.llm ?? null, prompt: deps.content.marksPrompt, check, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+      } catch (error) {
+        return llmFailure(error, "comprehension answers not marked");
+      }
+      let reading: LearnerReading | null = null;
+      try {
+        reading = (await deps.data?.updateReading((r) => addReadingCheck(r, check, results, now(deps)))) ?? null;
+      } catch (error) {
+        console.warn("data: comprehension check not stored", String(error));
+      }
+      return json({ results, reading } satisfies CheckAnswersResponse, 201);
+    },
+  },
+  "/reading/progress": {
+    // Where the Learner is in each book, reading time and words, and the results of checks.
+    GET: (_req, { deps }) => withData(deps, "reading log not read", async (data) => json({ reading: await data.readReading() } satisfies ReadingResponse)),
+    POST: (req, { deps }) =>
+      withData(deps, "reading not logged", async (data) => {
+        const report = await readPractice(req, deps, (body) => parseReadingReport(body, now(deps)), "invalid_report");
+        if (report instanceof Response) return report;
+        return json({ reading: await data.updateReading((r) => addReadingReport(r, report, now(deps))) } satisfies ReadingResponse, 201);
+      }),
+  },
+  "/vocabulary": {
+    GET: (_req, { deps }) => withData(deps, "vocabulary not read", async (data) => json({ vocabulary: await data.readVocabulary() } satisfies VocabularyResponse)),
+    POST: (req, { deps }) => changeVocabulary(req, deps, parseNewVocabulary, (v, word) => addVocabulary(v, word, now(deps))),
+  },
+  "/vocabulary/remove": {
+    POST: (req, { deps }) => changeVocabulary(req, deps, parseVocabularyRemoval, removeVocabulary),
+  },
+  "/vocabulary/reviews": {
+    // The Learner's own grade of one card; FSRS sets when the word comes back.
+    POST: (req, { deps }) => changeVocabulary(req, deps, parseVocabularyReview, (v, review) => reviewVocabulary(v, review, now(deps))),
   },
   // Opened as a page: Access signs the owner in on the way, then we go back to the app.
   "/login": {
@@ -1233,6 +1366,20 @@ function changeWords<T extends object | string>(req: Request, deps: Deps, parse:
     if (value instanceof Response) return value;
     try {
       return json({ words: await data.updateWords((words) => change(words, value)) } satisfies WordsResponse, 201);
+    } catch (error) {
+      if (error instanceof InvalidSubmission) return json({ error: "list_full", details: error.message }, 409);
+      throw error;
+    }
+  });
+}
+
+/** Changes the Vocabulary List, and answers with it. */
+function changeVocabulary<T extends object | string>(req: Request, deps: Deps, parse: (body: unknown) => T, change: (vocabulary: LearnerVocabulary, value: T) => LearnerVocabulary): Promise<Response> {
+  return withData(deps, "vocabulary not changed", async (data) => {
+    const value = await readPractice(req, deps, parse, "invalid_word");
+    if (value instanceof Response) return value;
+    try {
+      return json({ vocabulary: await data.updateVocabulary((v) => change(v, value)) } satisfies VocabularyResponse, 201);
     } catch (error) {
       if (error instanceof InvalidSubmission) return json({ error: "list_full", details: error.message }, 409);
       throw error;
@@ -1546,6 +1693,20 @@ async function readJson(
   } catch {
     return { error: "invalid_json", status: 400 };
   }
+}
+
+/** A JSON body that is stored as it is. Only its size and first byte are looked at: see reading-store.ts. */
+async function readBytes(req: Request, maxBytes: number): Promise<{ bytes: Uint8Array } | { error: string; status: number }> {
+  if (!/^application\/json\s*(;|$)/i.test(req.headers.get("Content-Type") ?? "")) return { error: "unsupported_media_type", status: 415 };
+  if (Number(req.headers.get("Content-Length") ?? "0") > maxBytes) return { error: "too_large", status: 413 };
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length > maxBytes) return { error: "too_large", status: 413 };
+  return bytes[0] === 0x7b ? { bytes } : { error: "invalid_json", status: 400 };
+}
+
+/** A stored JSON file, sent on as it arrives. */
+function passOn(file: ReadableStream | Uint8Array<ArrayBuffer> | null): Response {
+  return file ? new Response(file, { headers: { "Content-Type": "application/json; charset=utf-8" } }) : json({ error: "not_found" }, 404);
 }
 
 async function readWav(req: Request): Promise<{ wav: Uint8Array } | { error: string; status: number }> {

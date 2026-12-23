@@ -2,6 +2,8 @@
 // are read aloud by a General American TTS voice with word timestamps.
 import { wordsOf } from "./content/lexicon";
 import { sentencesOf } from "./content/passage";
+import { InvalidSubmission } from "./records";
+import { readFields } from "./transcript";
 
 export const BOOK_SOURCES = ["gutenberg", "standard-ebooks", "epub"] as const;
 export type BookSource = (typeof BOOK_SOURCES)[number];
@@ -210,6 +212,21 @@ export function parseBook(value: unknown): Book {
     difficulty: v.difficulty as Difficulty,
     chapters,
   };
+}
+
+/** Reads a library entry sent by the app. Throws InvalidSubmission. */
+export function parseBookSummary(body: unknown): BookSummary {
+  const o = readFields(body, "body", ["id", "title", "author", "source", "difficulty", "chapters", "words"]);
+  const fail = (key: string): never => {
+    throw new InvalidSubmission(key, "is not valid");
+  };
+  if (typeof o.id !== "string" || !ID.test(o.id)) fail("id");
+  if (typeof o.title !== "string" || o.title.length === 0 || o.title.length > 300) fail("title");
+  if (typeof o.author !== "string" || o.author.length > 300) fail("author");
+  if (!(BOOK_SOURCES as readonly unknown[]).includes(o.source)) fail("source");
+  if (!(DIFFICULTIES as readonly unknown[]).includes(o.difficulty)) fail("difficulty");
+  for (const key of ["chapters", "words"]) if (!Number.isSafeInteger(o[key]) || (o[key] as number) < 0) fail(key);
+  return o as unknown as BookSummary;
 }
 
 export function summarizeBook(book: Book): BookSummary {
