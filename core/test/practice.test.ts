@@ -15,6 +15,12 @@ import {
   SCHEMA_VERSION,
   scoreSession,
   sessionCards,
+  itemCounts,
+  missedWords,
+  pairsOf,
+  recordCard,
+  defaultSettings,
+  noTargets,
   targetScore,
   type Annotation,
   type Attempt,
@@ -178,14 +184,14 @@ describe("practiceSubmission", () => {
     const s = scoreSession(
       catalogue,
       { sessionId: "session-0001", code: "I1", attempts: [practiceSubmission(item("I1"), scored)], selfAssessment: "good", claudeAgrees: true },
-      { rung: "free-response", threshold: 80, lexicon, now: NOW },
+      { sets, rung: "free-response", threshold: 80, lexicon, now: NOW },
     );
     expect(s).toMatchObject({ passed: true, indicative: { indicator: true } });
   });
 });
 
 describe("scoreSession", () => {
-  const options = { rung: "minimal-pairs" as const, threshold: 80, lexicon, now: NOW };
+  const options = { sets, rung: "minimal-pairs" as const, threshold: 80, lexicon, now: NOW };
 
   it("passes a hard item when its average phoneme score reaches the threshold", () => {
     expect(scoreSession(catalogue, submission("G3", [shipSheep(80, 80)]), options)).toEqual({
@@ -250,5 +256,81 @@ describe("parsePracticeSubmission", () => {
     refuse({ ...body(), sessionId: "../../etc" }, /^sessionId/);
     refuse({ ...body(), selfAssessment: "great" }, /^selfAssessment/);
     refuse({ ...body(), attempts: [] }, /attempts/);
+  });
+});
+
+describe("a minimal pair said as one word twice", () => {
+  /** One word of a recording; `other` names what Azure's best match was, where it was another sound. */
+  const heard = (text: string, phonemes: string[], other: Record<string, string> = {}): WordScore => ({
+    word: text,
+    accuracy: 95,
+    errorType: "None",
+    phonemes: phonemes.map((phoneme) => ({
+      phoneme,
+      accuracy: 90,
+      alternatives: other[phoneme] ? [{ phoneme: other[phoneme]!, score: 100 }, { phoneme, score: 90 }] : [{ phoneme, score: 100 }],
+    })),
+  });
+  const missed = (code: string, a: Attempt) => missedWords(item(code), pairsOf(item(code), sets), a, lexicon);
+  const score = (code: string, a: Attempt) => targetScore(item(code), [a], lexicon, pairsOf(item(code), sets));
+
+  const bad = heard("bad", ["b", "æ", "d"]);
+  const badBad = attempt([bad, heard("bed", ["b", "ɛ", "d"], { ɛ: "æ" })]);
+  const badBed = attempt([bad, heard("bed", ["b", "ɛ", "d"])]);
+
+  it("is caught by the sound heard, also in the word without the item's own sound", () => {
+    expect(missed("G4", badBad)).toEqual([{ word: "bed", heardAs: "bad" }]);
+    expect(score("G4", badBad)).toBe(45);
+    expect(itemCounts(catalogue, sets, "G4", [practice(badBad)], lexicon)).toEqual({ errors: 1, opportunities: 2 });
+  });
+
+  it("leaves two different words alone, and a tie between the two sounds", () => {
+    expect(missed("G4", badBed)).toEqual([]);
+    expect(score("G4", badBed)).toBe(90);
+    const tie = JSON.parse(JSON.stringify(badBad)) as Attempt;
+    tie.words[1]!.phonemes[1]!.alternatives = [{ phoneme: "æ", score: 100 }, { phoneme: "ɛ", score: 100 }];
+    expect(missed("G4", tie)).toEqual([]);
+  });
+
+  it("is caught when Azure recognised the same word twice", () => {
+    const a = attempt([bad, { ...heard("bed", []), errorType: "Omission" }, { ...bad, errorType: "Insertion" }]);
+    a.referenceText = "bad bed";
+    a.recognizedText = "Bad bad.";
+    expect(missed("G4", a)).toEqual([{ word: "bed", heardAs: "bad" }]);
+    expect(score("G4", a)).toBe(45);
+  });
+
+  it("compares only the item's sound, and finds it in words of different length", () => {
+    // "dog" and "dock" also differ in the vowel, which many Americans merge.
+    const dog = (sounds: Record<string, string>) => attempt([heard("dog", ["d", "ɔ", "g"], sounds), heard("dock", ["d", "ɑ", "k"])]);
+    expect(missed("G2", dog({ ɔ: "ɑ" }))).toEqual([]);
+    expect(missed("G2", dog({ g: "k" }))).toEqual([{ word: "dog", heardAs: "dock" }]);
+    const ward = attempt([heard("word", ["w", "ɝ", "d"]), heard("ward", ["w", "ɔ", "ɹ", "d"], { ɔ: "ɝ" })]);
+    expect(missed("G5", ward)).toEqual([{ word: "ward", heardAs: "word" }]);
+  });
+
+  it("does not touch sentences", () => {
+    expect(missed("G4", attempt([bad, heard("bed", ["b", "ɛ", "d"], { ɛ: "æ" }), heard("men", ["m", "ɛ", "n"])]))).toEqual([]);
+  });
+
+  it("fails a session made of such pairs, which used to pass", () => {
+    const session = { rung: "minimal-pairs" as const, threshold: 80, lexicon, now: NOW, sets };
+    expect(scoreSession(catalogue, submission("G4", [badBad, badBad]), session)).toMatchObject({ score: 45, passed: false });
+    expect(scoreSession(catalogue, submission("G4", [badBed, badBed]), session)).toMatchObject({ score: 90, passed: true });
+  });
+
+  it("has no score, and does not count as a round card, when a word was not heard", () => {
+    const a = attempt([bad, { ...heard("bed", []), errorType: "Omission" }]);
+    a.recognizedText = "Bad.";
+    expect(missed("G4", a)).toEqual([{ word: "bed", heardAs: null }]);
+    expect(score("G4", a)).toBeNull();
+    const targets = {
+      ...noTargets(),
+      active: [{ code: "G4", rung: "minimal-pairs" as const, since: NOW.toISOString(), practised: 0, sessions: [], demoted: false }],
+    };
+    const context = { catalogue, sets, settings: defaultSettings(), lexicon, now: NOW };
+    const card = { cardId: "round-0001-1", code: "G4", rung: "minimal-pairs" as const, attempts: [practice(a)] };
+    expect(recordCard(targets, card, context).targets).toBe(targets);
+    expect(recordCard(targets, { ...card, attempts: [practice(badBad)] }, context).targets.active[0]!.open).toMatchObject({ cards: 1, scoreSum: 90, scoreCount: 2 });
   });
 });

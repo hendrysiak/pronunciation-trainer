@@ -35,7 +35,7 @@ const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 const wordList = loadWordList(wordListJson, catalogue);
 const NOW = new Date("2026-12-22T10:00:00Z");
-const context = { catalogue, settings: defaultSettings(), lexicon: loadLexicon(lexiconJson), now: NOW };
+const context = { catalogue, sets, settings: defaultSettings(), lexicon: loadLexicon(lexiconJson), now: NOW };
 
 const word = (text: string): RoundCard => ({ card: { kind: "phrase", text }, target: null, returns: 0 });
 const texts = (queue: RoundCard[]) => queue.map((c) => (c.card.kind === "pair" ? `${c.card.a.word}/${c.card.b.word}` : c.card.text));

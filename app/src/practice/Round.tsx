@@ -35,7 +35,7 @@ import { Tip } from "../feedback/Tip";
 import type { ScoreFailure, Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitAssessment, submitCard } from "./api";
-import { Model, recordCard, stagePrompt, WordScores, type Stage } from "./Card";
+import { missedText, Model, recordCard, stagePrompt, WordScores, type Stage } from "./Card";
 import type { ModelVoice } from "./model-voice";
 import { RecorderControls, useRecorder } from "./recorder";
 
@@ -274,7 +274,7 @@ function QuickCard(
       return item ? submission : { ...submission, activity: "word-review" as const };
     },
     (submission) => {
-      const score = cardScore(item, [submission.attempt]);
+      const score = cardScore(item, [submission.attempt], undefined, current.card.kind === "pair" ? [current.card] : []);
       keep(submission, score);
       setScored({ submission, score });
     },
@@ -282,6 +282,7 @@ function QuickCard(
       if (CARD_FAILURES.includes(failure.kind)) setFailures((n) => n + 1);
     },
   );
+  const missed = scored && missedText(current.card, item, scored.submission.attempt);
   const good = scored !== null && scored.score !== null && scored.score >= ROUND_PASS_SCORE;
 
   useEffect(() => {
@@ -318,7 +319,8 @@ function QuickCard(
       ) : (
         <div class="result" aria-live="polite">
           <p class={`round-score ${good ? "good" : "fair"}`}>{scored.score ?? "–"}</p>
-          <p>{good ? r.good : current.returns >= MAX_RETURNS ? r.lastTry : scored.score === null ? r.unclear : r.returns}</p>
+          <p>{good ? r.good : current.returns >= MAX_RETURNS ? r.lastTry : scored.score === null && !missed ? r.unclear : r.returns}</p>
+          {missed && <p>{missed}</p>}
           {why && (
             <>
               <p class="muted" lang="en">{strings.heard(scored.submission.attempt.recognizedText)}</p>

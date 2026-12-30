@@ -1,4 +1,4 @@
-import { loadAuditTasks, loadBehaviours, loadCatalogue, loadGrammarCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadRubrics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
+import { loadAuditTasks, loadBehaviours, loadCatalogue, loadExerciseSets, loadGrammarCatalogue, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadRubrics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
 import partnerPromptJson from "../../skill/prompts/conversation-partner.v3.json";
@@ -28,6 +28,7 @@ import behavioursJson from "../../content/partner-behaviours.v1.json";
 import scenariosJson from "../../content/scenarios.v1.json";
 import lexiconJson from "../../content/lexicon/lexicon.v1.json";
 import catalogueJson from "../../content/error-catalogue.v1.json";
+import setsJson from "../../content/exercise-sets.v1.json";
 import grammarJson from "../../content/grammar-catalogue.v1.json";
 import grammarCheckJson from "../../content/grammar-check.v1.json";
 import rangeJson from "../../content/range-catalogue.v1.json";
@@ -68,6 +69,7 @@ export const content: Deps["content"] = {
   passage: loadPassage(passageJson, catalogue),
   wordList: loadWordList(wordListJson, catalogue),
   topics: loadTopics(topicsJson),
+  sets: loadExerciseSets(setsJson, catalogue),
   lexicon: trustedLexicon(lexiconJson),
   freshPrompt: freshPromptJson,
   tipPrompt: tipPromptJson,
