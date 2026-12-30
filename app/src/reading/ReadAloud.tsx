@@ -43,9 +43,9 @@ export function ReadAloud({ paragraph, signIn, scorer, voice, save, list, doneLa
   const recordings = useRecordings(save, useMemo(() => crypto.randomUUID(), []));
   const part = parts[index];
   const recorder = useRecorder(
-    (signal) => {
+    (signal, turn) => {
       voice.stop();
-      return scorer.score(spokenText(part!), signal);
+      return scorer.score(spokenText(part!), signal, turn);
     },
     ({ attempt, audioSeconds }) => {
       recordings.keep([{ activity: "free-practice", audioSeconds, attempt } satisfies AttemptSubmission]);

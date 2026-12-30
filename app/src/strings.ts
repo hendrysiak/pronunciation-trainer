@@ -1122,7 +1122,7 @@ export const strings = {
     readAloud: "Read aloud",
     shadow: "Shadow",
     part: (n: number, total: number) => `Part ${n} of ${total}`,
-    readNow: "Listening… read the text aloud. Scoring starts when you stop talking.",
+    readNow: "Listening… read the text aloud, then tap “I’m done”.",
     nextPart: "Next part",
     skipPart: "Skip this part",
     finish: "Finish",
@@ -1203,7 +1203,8 @@ export const strings = {
   record: "Record",
   recordAgain: "Record again",
   cancel: "Cancel",
-  listening: "Listening… read the sentence aloud. Scoring starts when you stop talking.",
+  listening: "Listening… read it aloud, then tap “I’m done”.",
+  scoring: "Scoring…",
   micTitle: "The trainer needs your microphone",
   micBody:
     "Your voice goes straight from this device to Azure for scoring and is not stored; the new text in a diagnosis is the one exception, and it says so there. The browser asks once; after that, recording starts with one tap.",
