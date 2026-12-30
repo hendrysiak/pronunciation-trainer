@@ -196,6 +196,7 @@ import {
   type FeedbackResponse,
   type FreshPassage,
   type Lexicon,
+  type ExerciseSets,
   type DiagnosisResponse,
   type LearnerState,
   type Passage,
@@ -261,7 +262,7 @@ export interface Deps {
   /** The Error Catalogue the profile is computed with. */
   catalogue: Catalogue;
   /** What a Pronunciation Diagnosis is made of. */
-  content: { passage: Passage; wordList: WordList; topics: Topics; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; translationPrompt: Prompt; sentencePrompt: Prompt; questionsPrompt: Prompt; marksPrompt: Prompt; auditTasks: AuditTasks; rubrics: Rubrics; auditPrompts: AuditPrompts };
+  content: { passage: Passage; wordList: WordList; topics: Topics; sets: ExerciseSets; lexicon: Lexicon; freshPrompt: Prompt; tipPrompt: TipPrompt; scenarios: Scenarios; behaviours: Behaviours; partnerPrompt: PartnerPrompt; scenarioPrompt: ScenarioPrompt; range: RangeCatalogue; grammar: GrammarCatalogue; grammarCheck: () => GrammarCheck; grammarPrompt: Prompt; grammarItemsPrompt: GrammarItemsPrompt; grammarQuestionsPrompt: GrammarQuestionsPrompt; grammarAnswerPrompt: GrammarAnswerPrompt; rangePrompt: Prompt; phraseSets: PhraseSets; phrasePrompt: Prompt; situations: Situations; registerPrompt: Prompt; retellingTopics: RetellingTopics; guessCards: GuessCards; guessPrompt: Prompt; translationPrompt: Prompt; sentencePrompt: Prompt; questionsPrompt: Prompt; marksPrompt: Prompt; auditTasks: AuditTasks; rubrics: Rubrics; auditPrompts: AuditPrompts };
   /** Claude through the Anthropic API; null when the API key is not set. */
   llm?: Llm | null;
   /** Counts what Claude costs. */
@@ -574,7 +575,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           const finished = state.targets.consolidating.find((t) => t.code === code && t.lastSession === sessionId);
           if (!finished) return json({ error: "not_active" }, 409);
           const last = EXERCISE_LADDER[EXERCISE_LADDER.length - 1]!;
-          const session = scoreSession(deps.catalogue, submission, { rung: last, threshold, lexicon: deps.content.lexicon, now: at });
+          const session = scoreSession(deps.catalogue, submission, { sets: deps.content.sets, rung: last, threshold, lexicon: deps.content.lexicon, now: at });
           return json({
             session,
             promotion: { code, from: last, to: "consolidating" },
@@ -589,6 +590,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         await data.appendAttempts(records);
 
         const session = scoreSession(deps.catalogue, submission, {
+          sets: deps.content.sets,
           rung: target.rung,
           threshold,
           lexicon: deps.content.lexicon,
@@ -655,7 +657,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         await data.appendAttempts(
           attempts.map((s, i) => toRecord(s, { id: `${checkId}-${i}`, learnerId: deps.config.learnerId, createdAt: at, target: code })),
         );
-        const result = scoreCheck(deps.catalogue, submission, { threshold: thresholdFor(state.settings, code), lexicon: deps.content.lexicon });
+        const result = scoreCheck(deps.catalogue, submission, { sets: deps.content.sets, threshold: thresholdFor(state.settings, code), lexicon: deps.content.lexicon });
         if (!result) return answer(null, state, 201);
         let check: TargetCheck | null = null;
         const next = await data.updateState((s) => {
@@ -823,6 +825,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
           prompt: deps.content.tipPrompt,
           request: parseFeedbackRequest(body.value, deps.catalogue),
           catalogue: deps.catalogue,
+          sets: deps.content.sets,
           lexicon: deps.content.lexicon,
           id: newId(deps),
           learnerId: deps.config.learnerId,
@@ -1709,7 +1712,7 @@ async function roundResponse(
 ): Promise<Response> {
   let outcome: RoundOutcome | null = null;
   const { targets, settings } = await data.updateState((s) => {
-    outcome = change(s.targets, { catalogue: deps.catalogue, settings: s.settings, lexicon: deps.content.lexicon, now: at });
+    outcome = change(s.targets, { catalogue: deps.catalogue, sets: deps.content.sets, settings: s.settings, lexicon: deps.content.lexicon, now: at });
     return { ...s, targets: outcome.targets };
   });
   const { session, promotion } = outcome!;

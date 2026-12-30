@@ -8,6 +8,7 @@ import { catalogueItem } from "./content/catalogue";
 import type { ExerciseSets } from "./content/exercise-sets";
 import type { Lexicon } from "./content/lexicon";
 import { MIN_OPPORTUNITIES, PROFILE_WINDOW_DAYS, type ItemCounts } from "./error-profile";
+import { pairsOf } from "./pair-check";
 import {
   codeOf,
   evidenceOf,
@@ -213,14 +214,14 @@ export function parseCheckSubmission(body: unknown, catalogue: Catalogue): Check
 export function scoreCheck(
   catalogue: Catalogue,
   submission: CheckSubmission,
-  options: { threshold: number; lexicon?: Lexicon | undefined },
+  options: { sets: ExerciseSets; threshold: number; lexicon?: Lexicon | undefined },
 ): Pick<TargetCheck, "score" | "passed"> | null {
   const { code, attempts, selfAssessment, claudeAgrees } = submission;
-  const { threshold, lexicon } = options;
+  const { sets, threshold, lexicon } = options;
   const item = catalogueItem(catalogue, code);
-  const score = targetScore(item, attempts.map((s) => s.attempt), lexicon);
+  const score = targetScore(item, attempts.map((s) => s.attempt), lexicon, pairsOf(item, sets));
   if (item.measure === "hard") return score === null ? null : { score, passed: score >= threshold };
-  const counts = itemCounts(catalogue, code, attempts, lexicon);
+  const counts = itemCounts(catalogue, sets, code, attempts, lexicon);
   const evidence = [
     selfAssessment === null ? null : selfAssessment === "good",
     claudeAgrees,

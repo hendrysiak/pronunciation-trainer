@@ -2,10 +2,11 @@
 // Haiku gets the scores as text: it cannot hear, and it is told so.
 import {
   catalogueItem,
-  detectErrors,
-  addDetections,
   heardInstead,
+  itemCounts,
   isWeak,
+  missedWords,
+  pairsOf,
   readTip,
   SCHEMA_VERSION,
   soundToFix,
@@ -13,8 +14,10 @@ import {
   type Attempt,
   type Catalogue,
   type CatalogueItem,
+  type ExerciseSets,
   type FeedbackRequest,
   type Lexicon,
+  type MissedWord,
   type SoundToFix,
   type TipRecord,
 } from "@pronunciation-trainer/core";
@@ -34,13 +37,14 @@ export async function giveFeedback(input: {
   prompt: TipPrompt;
   request: FeedbackRequest;
   catalogue: Catalogue;
+  sets: ExerciseSets;
   lexicon: Lexicon;
   id: string;
   learnerId: string;
   now: Date;
   signal: AbortSignal;
 }): Promise<TipRecord> {
-  const { llm, prompt, request, catalogue, lexicon } = input;
+  const { llm, prompt, request, catalogue, sets, lexicon } = input;
   const { scope, code } = request;
   const item = code === null ? null : catalogueItem(catalogue, code);
   const attempts = request.attempts.map((s) => s.attempt);
@@ -54,9 +58,12 @@ export async function giveFeedback(input: {
       "",
       ...(item ? describeItem(item) : []),
       ...(sound ? [describeSound(sound)] : []),
-      ...(item && scope === "session" ? [describeCounts(catalogue, item, request, lexicon)] : []),
+      ...(item && scope === "session" ? [describeCounts(catalogue, sets, item, request, lexicon)] : []),
       "",
-      ...attempts.map((a, i) => describeAttempt(a, i + 1)),
+      ...attempts.flatMap((a, i) => [
+        describeAttempt(a, i + 1),
+        ...(item ? missedWords(item, pairsOf(item, sets), a, lexicon).map(describeMissed) : []),
+      ]),
     ].join("\n"),
     schema: tipSchema(scope),
     maxTokens: 1000,
@@ -91,13 +98,16 @@ function describeSound({ word, phoneme, heard }: SoundToFix): string {
 }
 
 /** How often the practised error showed up in the session, as the core's detector counts it. */
-function describeCounts(catalogue: Catalogue, item: CatalogueItem, request: FeedbackRequest, lexicon: Lexicon): string {
-  const found = addDetections(
-    request.attempts.map((s) => detectErrors(catalogue, s.attempt, { lexicon, ...(s.annotations ? { annotations: s.annotations } : {}) })),
-  )[item.code];
-  return found
+function describeCounts(catalogue: Catalogue, sets: ExerciseSets, item: CatalogueItem, request: FeedbackRequest, lexicon: Lexicon): string {
+  const found = itemCounts(catalogue, sets, item.code, request.attempts, lexicon);
+  return found.opportunities > 0
     ? `Ślady ćwiczonego błędu: ${found.errors} na ${found.opportunities} miejsc, w których mógł wystąpić`
     : "Ślady ćwiczonego błędu: program nie miał gdzie go zmierzyć";
+}
+
+/** A word of a minimal pair that was not said as itself; its own score can still be high. */
+function describeMissed({ word, heardAs }: MissedWord): string {
+  return heardAs === null ? `  nie usłyszano słowa „${word}”` : `  „${word}” zabrzmiało jak „${heardAs}”: oba słowa pary wyszły tak samo albo zamienione`;
 }
 
 /** One recording: what was to be said, what was recognised, and the weak sounds of each word. */

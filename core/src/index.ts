@@ -77,6 +77,7 @@ export {
 export { loadWordList, type WordList, type WordListEntry, type WordTag, WORD_TAGS } from "./content/word-list";
 export { loadLexicon, missingWords, pronunciations, trustedLexicon, wordsOf, type Lexicon } from "./content/lexicon";
 export { checkLexiconCoverage, compareWithLexicon } from "./content/coverage";
+export { missedWords, pairsOf, type MissedWord } from "./pair-check";
 export { MIN_LINES_PER_ITEM, MIN_PAIRS_PER_HARD_ITEM, MIN_PROMPTS_PER_ITEM, loadExerciseSets, type ExerciseSet, type ExerciseSets } from "./content/exercise-sets";
 export {
   CARDS_PER_SESSION,
@@ -84,6 +85,7 @@ export {
   cardScore,
   cardText,
   indicatorSupports,
+  itemCounts,
   parseAssessment,
   parseCardSubmission,
   parsePracticeSubmission,

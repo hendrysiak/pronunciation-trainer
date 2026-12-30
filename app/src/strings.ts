@@ -652,6 +652,8 @@ export const strings = {
     finish: "Finish session",
     cardScore: (score: number) => `Your score on this sound: ${score}`,
     wordScore: (score: number) => `Your score: ${score}`,
+    heardAs: (word: string, other: string) => `“${word}” sounded like “${other}”. Make the two words different.`,
+    notHeard: (word: string) => `“${word}” was not heard. Say both words.`,
     noCardScore: "This recording had none of the sounds you are practising. Try again.",
     selfTitle: "How did it go?",
     selfHint: "This Target is indicative: Azure cannot measure it well, so your own judgement counts.",
