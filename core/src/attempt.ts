@@ -56,8 +56,10 @@ export interface Attempt {
 }
 
 export type ScoringFailure =
-  /** Azure heard no speech, or none of the reference was said. */
+  /** Azure heard no speech. */
   | "no_speech"
+  /** Azure heard speech, but none of the reference. */
+  | "other_words"
   /** Azure reported that recognition failed. */
   | "failed"
   /** The result is not a pronunciation assessment we can read. */
@@ -68,6 +70,8 @@ export class ScoringError extends Error {
   constructor(
     readonly reason: ScoringFailure,
     message: string = reason,
+    /** What Azure heard, for `other_words`. */
+    readonly heard: string = "",
   ) {
     super(message);
     this.name = "ScoringError";
@@ -106,12 +110,17 @@ export function attemptFromAzure(raw: unknown, referenceText: string): Attempt {
 
   const words = best.Words.map(readWord);
   const spoken = words.filter((w) => w.errorType !== "Omission" && w.errorType !== "Insertion");
-  if (spoken.length === 0) throw new ScoringError("no_speech", "None of the sentence was recognised");
+  const recognizedText = str(result.DisplayText) ?? str(best.Display) ?? "";
+  if (spoken.length === 0) {
+    const others = words.filter((w) => w.errorType === "Insertion").map((w) => w.word);
+    if (others.length === 0) throw new ScoringError("no_speech", "None of the sentence was recognised");
+    throw new ScoringError("other_words", "Only other words were recognised", recognizedText || others.join(" "));
+  }
 
   return {
     schemaVersion: SCHEMA_VERSION,
     referenceText,
-    recognizedText: str(result.DisplayText) ?? str(best.Display) ?? "",
+    recognizedText,
     scores: {
       pronunciation: score(assessment.PronScore, "PronScore"),
       accuracy: score(assessment.AccuracyScore, "AccuracyScore"),

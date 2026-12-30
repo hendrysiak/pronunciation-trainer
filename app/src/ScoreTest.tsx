@@ -236,6 +236,8 @@ function failureText(failure: ScoreFailure): string {
       return f.server(failure.status);
     case "azure":
       return f.azure(failure.code);
+    case "other-words":
+      return f.otherWords(failure.heard);
     default:
       return f[failure.kind];
   }

@@ -58,6 +58,7 @@ Prerequisites: Node 22 or later, npm 11 (`npm install -g npm@11`), then `npm ins
 What the Worker writes to the data repo (scores and transcripts; the only audio is the two recordings below):
 
 - `attempts/YYYY-MM-DD.jsonl`: append-only, one Attempt per line, grouped by UTC day. Each line has `id`, `learnerId`, `schemaVersion`, `createdAt`.
+- `failures/YYYY-MM-DD.jsonl`: append-only, one recording without a score per line: what was to be said, why there is no score, and what Azure heard instead. No audio. Nothing is counted from it, so it can be deleted.
 - Branches `recordings/<diagnosis id>`: the Fresh Passage recordings (`fresh-1.wav`, …) of the first Baseline diagnosis and of the one after 6 months, for the optional human rating. Each branch shares no history with `main`, so the opt-out in the app's **Settings** takes the audio out of the repo's history by deleting the branch (GitHub removes the unreferenced data on its own schedule).
 - `books/`: imported books with the audio Azure made for them, and the narrator's word times (section 9).
 - `reading.json`: the place in each book, reading time and words by day, and the results of Comprehension Checks. Do not delete it: it cannot be rebuilt.

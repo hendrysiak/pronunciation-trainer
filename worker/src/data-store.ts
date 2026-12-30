@@ -4,6 +4,7 @@
 //   passages/fresh/<id>.json   one Fresh Passage, written once
 //   passages/fresh-index.json  the words of every Fresh Passage, so that none is used twice
 //   feedback/YYYY-MM-DD.jsonl  append-only, one TipRecord per line: Claude's tips with their prompt version
+//   failures/YYYY-MM-DD.jsonl  append-only, one FailedRecordingRecord per line: why a recording got no score
 //   scenarios.json            the ScenarioLibrary: scenarios Claude wrote for the Learner, and the talks held
 //   range/YYYY-MM-DD.jsonl    append-only, one RangeRecord per line: an analysed conversation, by the day it was held
 //   range.json                the LearnerRange: the Range Pace, the Focus Items, their queue, the Acquired Items,
@@ -92,6 +93,7 @@ import {
   type RangeRecord,
   type ScenarioLibrary,
   type TipRecord,
+  type FailedRecordingRecord,
 } from "@pronunciation-trainer/core";
 import { WriteConflict, type Storage } from "./storage";
 
@@ -164,6 +166,8 @@ export interface DataStore {
   readFreshPassage(id: string): Promise<FreshPassage | null>;
   /** Appends a tip to its day file. */
   saveTip(tip: TipRecord): Promise<void>;
+  /** Appends the reason a recording got no score to its day file. */
+  saveFailure(failure: FailedRecordingRecord): Promise<void>;
   /** The Learner's own scenarios and talks; empty if there are none yet. Throws if the file does not read. */
   readLibrary(): Promise<ScenarioLibrary>;
   /** Changes the library (read, change, write with the SHA, one retry on a conflict). Returns the new one. */
@@ -248,6 +252,10 @@ export interface DataStoreOptions {
 
 export function attemptsPath(day: string): string {
   return `${ATTEMPTS}/${day}.jsonl`;
+}
+
+export function failuresPath(day: string): string {
+  return `failures/${day}.jsonl`;
 }
 
 export function feedbackPath(day: string): string {
@@ -967,6 +975,10 @@ export function createDataStore(storage: Storage, learnerId: string, options: Da
       return counts;
     },
 
+    async saveFailure(failure) {
+      const day = dayOf(failure.createdAt);
+      await update(failuresPath(day), async (current) => `${endLine(current)}${JSON.stringify(failure)}\n`, `Add a failed recording on ${day}`);
+    },
     async saveTip(tip) {
       const day = dayOf(tip.createdAt);
       await update(feedbackPath(day), async (current) => `${endLine(current)}${JSON.stringify(tip)}\n`, `Add a tip on ${day}`);

@@ -116,6 +116,7 @@ import {
   diagnosisTrend,
   errorProfile,
   InvalidSubmission,
+  parseFailedRecording,
   isResumable,
   newDiagnosis,
   nextDiagnosis,
@@ -362,6 +363,25 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         },
         201,
       );
+    },
+  },
+  "/attempts/failed": {
+    // Why a recording got no score, so that a bad evening can be explained later. Never audio.
+    POST: async (req, { deps }) => {
+      const body = await readJson(req);
+      if ("error" in body) return json({ error: body.error }, body.status);
+      let failed;
+      try {
+        failed = parseFailedRecording(body.value);
+      } catch (error) {
+        if (error instanceof InvalidSubmission) return json({ error: "invalid_failure", details: error.message }, 400);
+        throw error;
+      }
+      return withData(deps, "failure not stored", async (data) => {
+        const id = newId(deps);
+        await data.saveFailure({ id, learnerId: deps.config.learnerId, schemaVersion: SCHEMA_VERSION, createdAt: now(deps).toISOString(), ...failed });
+        return json({ id }, 201);
+      });
     },
   },
   "/state": {

@@ -114,6 +114,16 @@ describe("attemptFromAzure", () => {
     expect(reasonOf(() => attemptFromAzure(raw, "I think it takes three minutes"))).toBe("no_speech");
   });
 
+  it("says what was heard when only other words were said", () => {
+    const raw = clone(hello) as unknown as { DisplayText: string; NBest: { Words: Record<string, unknown>[] }[] };
+    raw.DisplayText = "Colonial.";
+    raw.NBest[0]!.Words = [
+      { Word: "colonel", PronunciationAssessment: { AccuracyScore: 0, ErrorType: "Omission" } },
+      { Word: "colonial", PronunciationAssessment: { AccuracyScore: 0, ErrorType: "Insertion" } },
+    ];
+    expect(() => attemptFromAzure(raw, "colonel")).toThrow(expect.objectContaining({ reason: "other_words", heard: "Colonial." }));
+  });
+
   it.each([
     ["nothing", null],
     ["an HTML page", "<html></html>"],

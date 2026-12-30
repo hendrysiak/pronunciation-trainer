@@ -304,6 +304,15 @@ export {
   type LearnerState,
   type Recount,
 } from "./records";
+export {
+  FAILED_RECORDING_KINDS,
+  FAILED_RECORDING_LIMITS,
+  MAX_FAILED_TRIES,
+  parseFailedRecording,
+  type FailedRecording,
+  type FailedRecordingKind,
+  type FailedRecordingRecord,
+} from "./failed-recording";
 export { isToRecount, refreshCounted, startRecount, withAdded, withDayPart, withDiagnosisCounted } from "./recount";
 export {
   diagnosticPassageProblems,

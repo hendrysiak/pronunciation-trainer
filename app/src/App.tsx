@@ -21,6 +21,7 @@ import { createGrammarQueue } from "./grammar/queue";
 import { ReadingRoom } from "./reading/ReadingRoom";
 import { ScoreTest } from "./ScoreTest";
 import { createAzureScorer } from "./scoring/azure-scorer";
+import { sendFailure, withFailureLog } from "./scoring/failure-log";
 import { createTokenSource, type TokenSource } from "./scoring/azure-token";
 import type { Scored, Scorer } from "./scoring/scorer";
 import { loadSession, loginUrl, type SessionState } from "./session";
@@ -71,7 +72,7 @@ export function App({ apiUrl }: { apiUrl: string | undefined }) {
 
   const retry = () => setAttempt((n) => n + 1);
   const tokens = useMemo(() => (apiUrl ? createTokenSource(apiUrl) : null), [apiUrl]);
-  const scorer = useMemo(() => (tokens ? createAzureScorer(tokens) : null), [tokens]);
+  const scorer = useMemo(() => (apiUrl && tokens ? withFailureLog(createAzureScorer(tokens), (failed) => sendFailure(apiUrl, failed)) : null), [apiUrl, tokens]);
 
   return (
     <main>
