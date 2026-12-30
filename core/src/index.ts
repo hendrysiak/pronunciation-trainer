@@ -340,7 +340,6 @@ export {
   bookFromEpub,
   chapterCharacters,
   difficultyOf,
-  euPublicDomain,
   fleschKincaidGrade,
   locate,
   parseBook,
@@ -358,6 +357,7 @@ export {
   type Piece,
   type SegmentAudio,
   type WordTiming,
+  euPublicDomain,
 } from "./reading";
 export {
   MAX_CONTEXT,
@@ -1049,3 +1049,4 @@ export {
   type ThresholdEvidence,
   type ThresholdProposal,
 } from "./audit-report";
+export { gutenbergSearch, readGutenbergCatalogue, type CatalogueBook, type GutenbergCatalogue } from "./gutenberg-catalogue";

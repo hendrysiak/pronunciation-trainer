@@ -31,6 +31,8 @@
     {"number":29,"added":"2026-12-30","title":"Przycisk „I'm done”","check":"W „Quick round” powiedz słowa z karty i od razu dotknij „I'm done”. Czy ocena przychodzi wyraźnie szybciej niż bez przycisku, a końcówka ostatniego słowa nie jest ucięta?"},
     {"number":30,"added":"2026-12-30","title":"Pary: dwa razy to samo słowo","check":"W parze wyrazów, np. „ship” i „sheep”, powiedz dwa razy pierwsze słowo. Czy karta ma słaby wynik i pokazuje „sounded like”, a poprawnie powiedziana para dalej przechodzi?"},
     {"number":31,"added":"2026-12-30","title":"Karta bez oceny","check":"W „Start” lub „Quick round” trzy razy naciśnij „Speak” i nic nie mów. Czy aplikacja pisze, że nie słyszała mowy, a po trzeciej próbie sama przechodzi do następnej karty?"},
-    {"number":32,"added":"2026-12-30","title":"Inne słowo","check":"Na karcie z jednym słowem powiedz zupełnie inne słowo. Czy widać, co Azure zrozumiał, albo zwykłą ocenę, a nie komunikat o ciszy?"}
+    {"number":32,"added":"2026-12-30","title":"Inne słowo","check":"Na karcie z jednym słowem powiedz zupełnie inne słowo. Czy widać, co Azure zrozumiał, albo zwykłą ocenę, a nie komunikat o ciszy?"},
+    {"number":33,"added":"2026-12-30","title":"Szukanie książek od razu","check":"W „Reading Room” wyszukaj „Sherlock Holmes”. Czy wyniki są po kilku sekundach, a przy następnym szukaniu od razu?"},
+    {"number":34,"added":"2026-12-30","title":"Import z wyszukiwarki","check":"Dotknij „Import” przy „The Adventures of Sherlock Holmes”. Czy książka trafia do biblioteki, a wynik lub błąd widać przy tej książce?"}
   ]
 }
