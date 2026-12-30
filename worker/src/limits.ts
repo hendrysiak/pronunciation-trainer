@@ -9,6 +9,8 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /azure/token": 100,
   // One request per scored recording: a diagnosis is ~60, a long practice day ~100.
   "POST /attempts": 300,
+  // One per recording without a score; a bad evening had a few dozen.
+  "POST /attempts/failed": 200,
   "POST /state/rebuild": 10,
   // Each time the app opens or an exercise ends; after a change of the Error Catalogue also once per step of the recount.
   "GET /state": 600,

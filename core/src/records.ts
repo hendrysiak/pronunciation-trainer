@@ -598,7 +598,7 @@ function parseAlternative(value: unknown, path: string): PhonemeAlternative {
   return { phoneme: text(raw.phoneme, `${path}.phoneme`, 8), score: number(raw.score, `${path}.score`, 0, 100) };
 }
 
-function object(
+export function object(
   value: unknown,
   path: string,
   keys: readonly string[],
@@ -623,20 +623,20 @@ function array(value: unknown, path: string, max: number): unknown[] {
   return value;
 }
 
-function text(value: unknown, path: string, max: number): string {
+export function text(value: unknown, path: string, max: number): string {
   if (typeof value !== "string") throw new InvalidSubmission(path, "is not text");
   if (value.length > max) throw new InvalidSubmission(path, `is longer than ${max}`);
   return value;
 }
 
-function number(value: unknown, path: string, min: number, max: number): number {
+export function number(value: unknown, path: string, min: number, max: number): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
     throw new InvalidSubmission(path, `is not a number from ${min} to ${max}`);
   }
   return value;
 }
 
-function oneOf<T extends string>(value: unknown, path: string, options: readonly T[]): T {
+export function oneOf<T extends string>(value: unknown, path: string, options: readonly T[]): T {
   if (typeof value !== "string" || !(options as readonly string[]).includes(value)) {
     throw new InvalidSubmission(path, `is not one of ${options.join(", ")}`);
   }

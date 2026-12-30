@@ -12,8 +12,10 @@ export type ScoreFailure =
   | { kind: "mic-unavailable" }
   /** Azure cancelled the recognition. */
   | { kind: "azure"; code: string; details: string }
-  /** Azure heard no speech, or none of the sentence. */
+  /** Azure heard no speech. */
   | { kind: "no-speech" }
+  /** Azure heard speech, but none of the sentence. */
+  | { kind: "other-words"; heard: string }
   /** Azure answered with something that is not a score we can read. */
   | { kind: "unreadable"; details: string };
 

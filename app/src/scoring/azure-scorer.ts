@@ -194,6 +194,10 @@ function interpret(raw: string, referenceText: string) {
     return { attempt: attemptFromAzure(result, referenceText), timings: spokenWords(result) };
   } catch (error) {
     if (error instanceof ScoringError && error.reason === "no_speech") throw new ScoreError({ kind: "no-speech" });
+    if (error instanceof ScoringError && error.reason === "other_words") {
+      // Free speech has no sentence to miss: a phrase with nothing to score is like silence.
+      throw new ScoreError(referenceText === "" ? { kind: "no-speech" } : { kind: "other-words", heard: error.heard });
+    }
     throw new ScoreError({ kind: "unreadable", details: error instanceof Error ? error.message : String(error) });
   }
 }

@@ -830,6 +830,7 @@ export const strings = {
     why: "Why?",
     next: "Next",
     skip: "Skip",
+    gaveUp: (tries: number) => `${tries} tries without a score. Moving on without this card.`,
     stop: "Stop",
     doneTitle: (n: number) => (n === 1 ? "1 card done" : `${n} cards done`),
     nothing: "No cards this time.",
@@ -1258,7 +1259,8 @@ export const strings = {
       "Microphone access is blocked for this site. Allow it in the browser's site settings (the icon next to the address bar), then record again.",
     "mic-unavailable": "No microphone was found, or this browser cannot record.",
     azure: (code: string) => `Azure could not score this recording (${code}).`,
-    "no-speech": "Azure did not hear the sentence. Tap Record, then read it aloud.",
+    "no-speech": "Azure heard no speech. Check the microphone (a Bluetooth headset may have taken over), then record again.",
+    otherWords: (heard: string) => `Azure heard you, but understood something else: “${heard}”. Listen to the model, then record again.`,
     unreadable: "Azure's answer could not be read, so it is not shown as a score.",
   },
 } as const;

@@ -29,9 +29,13 @@ export interface Turn {
 /**
  * One recording at a time, from the microphone question to the result.
  * `record` does the recording and scoring; `onResult` gets its result, unless it was
- * cancelled or the component is gone.
+ * cancelled or the component is gone; `onFailed` hears why there is none.
  */
-export function useRecorder<T>(record: (signal: AbortSignal, turn: Turn) => Promise<T>, onResult: (result: T) => void): Recorder {
+export function useRecorder<T>(
+  record: (signal: AbortSignal, turn: Turn) => Promise<T>,
+  onResult: (result: T) => void,
+  onFailed?: (failure: ScoreFailure) => void,
+): Recorder {
   const [phase, setPhase] = useState<RecorderPhase>({ kind: "idle" });
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
@@ -62,7 +66,9 @@ export function useRecorder<T>(record: (signal: AbortSignal, turn: Turn) => Prom
       // A cancelled recording can end after the next one has started.
       if (!current()) return;
       if (error instanceof DOMException && error.name === "AbortError") return setPhase({ kind: "idle" });
-      setPhase({ kind: "failed", failure: error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) } });
+      const failure: ScoreFailure = error instanceof ScoreError ? error.failure : { kind: "unreadable", details: String(error) };
+      setPhase({ kind: "failed", failure });
+      onFailed?.(failure);
     }
   }
 

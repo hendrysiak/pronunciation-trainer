@@ -5,6 +5,7 @@ import {
   catalogueItem,
   loadCatalogue,
   loadExerciseSets,
+  MAX_FAILED_TRIES,
   MAX_RETURNS,
   nextCards,
   ROUND_PASS_SCORE,
@@ -31,7 +32,7 @@ import { submitWordReview } from "../words/api";
 import { createOutbox, type OutboxStatus } from "../conversation/outbox";
 import { requestFeedback } from "../feedback/api";
 import { Tip } from "../feedback/Tip";
-import type { Scorer } from "../scoring/scorer";
+import type { ScoreFailure, Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { submitAssessment, submitCard } from "./api";
 import { missedText, Model, recordCard, stagePrompt, WordScores, type Stage } from "./Card";
@@ -42,7 +43,10 @@ const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 
 /** How long a score stays before the next card; longer for a weak one, to leave time for "Why?". */
-const ADVANCE_MS = { good: 1600, weak: 3000 };
+const ADVANCE_MS = { good: 1600, weak: 3000, failed: 4000 };
+
+/** Failures about the recording itself. Without a server or a microphone the next card would fail too. */
+const CARD_FAILURES: readonly ScoreFailure["kind"][] = ["no-speech", "other-words", "azure", "unreadable"];
 
 /** One scored card: `code` null for a Word List word. */
 interface Done {
@@ -261,6 +265,8 @@ function QuickCard(
   const [scored, setScored] = useState<{ submission: AttemptSubmission; score: number | null } | null>(null);
   const [stage, setStage] = useState<Stage>("say");
   const [why, setWhy] = useState(false);
+  const [failures, setFailures] = useState(0);
+  const gaveUp = failures >= MAX_FAILED_TRIES;
   const recorder = useRecorder(
     async (signal, turn) => {
       const submission = await recordCard({ scorer, voice, card: current.card, item, signal, turn, onStage: setStage });
@@ -272,6 +278,9 @@ function QuickCard(
       keep(submission, score);
       setScored({ submission, score });
     },
+    (failure) => {
+      if (CARD_FAILURES.includes(failure.kind)) setFailures((n) => n + 1);
+    },
   );
   const missed = scored && missedText(current.card, item, scored.submission.attempt);
   const good = scored !== null && scored.score !== null && scored.score >= ROUND_PASS_SCORE;
@@ -282,14 +291,30 @@ function QuickCard(
     return () => clearTimeout(timer);
   }, [scored, why]);
 
+  // A card that cannot be scored must not hold up the round.
+  useEffect(() => {
+    if (!gaveUp) return;
+    const timer = setTimeout(skip, ADVANCE_MS.failed);
+    return () => clearTimeout(timer);
+  }, [gaveUp]);
+
   return (
     <div class="part">
       <p class="muted small">{item ? item.title : r.words}</p>
       <Model card={current.card} voice={voice} disabled={recorder.phase.kind === "recording"} />
       {!scored ? (
         <RecorderControls recorder={recorder} signIn={signIn} prompt={stagePrompt(current.card, stage)}>
-          <button type="button" class="primary speak" onClick={() => void recorder.start()}>{r.speak}</button>
-          <button type="button" onClick={skip}>{r.skip}</button>
+          {gaveUp ? (
+            <>
+              <p aria-live="polite">{r.gaveUp(failures)}</p>
+              <button type="button" class="primary" onClick={skip}>{r.next}</button>
+            </>
+          ) : (
+            <>
+              <button type="button" class="primary speak" onClick={() => void recorder.start()}>{r.speak}</button>
+              <button type="button" onClick={skip}>{r.skip}</button>
+            </>
+          )}
         </RecorderControls>
       ) : (
         <div class="result" aria-live="polite">
