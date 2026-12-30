@@ -15,7 +15,7 @@ import { Tip } from "../feedback/Tip";
 import type { Scorer } from "../scoring/scorer";
 import { strings } from "../strings";
 import { playThrough, type ModelVoice } from "./model-voice";
-import { RecorderControls, useRecorder } from "./recorder";
+import { RecorderControls, useRecorder, type Turn } from "./recorder";
 
 /** Shadowing: say the line after the model, or together with it. */
 type Shadow = "after" | "along";
@@ -43,7 +43,7 @@ export function Card(props: {
   const [stage, setStage] = useState<Stage>("say");
   const how = useRef<Shadow>("after");
   const recorder = useRecorder(
-    (signal) => recordCard({ scorer, voice, card, item, signal, along: how.current === "along", onStage: setStage }),
+    (signal, turn) => recordCard({ scorer, voice, card, item, signal, turn, along: how.current === "along", onStage: setStage }),
     (scored) => {
       keep(scored);
       setSubmission(scored);
@@ -128,24 +128,27 @@ export async function recordCard(input: {
   card: PracticeCard;
   item: CatalogueItem | null;
   signal: AbortSignal;
+  turn: Turn;
   along?: boolean;
   onStage: (stage: Stage) => void;
 }): Promise<AttemptSubmission> {
-  const { scorer, voice, card, item, signal, along = false, onStage } = input;
+  const { scorer, voice, card, item, signal, turn, along = false, onStage } = input;
   if (card.kind === "shadow") {
     onStage(along ? "ready" : "listen");
-    if (along) signal.addEventListener("abort", () => voice.stop(), { once: true });
-    else {
+    if (along) {
+      for (const end of [signal, turn.done]) end.addEventListener("abort", () => voice.stop(), { once: true });
+    } else {
       await playThrough(voice, card.text, signal, longestLine(card.text));
       onStage("ready");
     }
   }
   const onListening = () => {
+    turn.onListening();
     if (card.kind !== "shadow") return;
     onStage(along ? "along" : "say");
     if (along) void voice.play(card.text, false).catch(() => {});
   };
-  const scored = await scorer.score(cardText(card), signal, { onListening });
+  const scored = await scorer.score(cardText(card), signal, { done: turn.done, onListening });
   return practiceSubmission(item, scored, card.kind === "pair" ? [] : card.annotations);
 }
 
