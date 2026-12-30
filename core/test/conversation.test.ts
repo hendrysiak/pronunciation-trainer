@@ -13,7 +13,9 @@ import {
   loadScenarios,
   parseAttemptBatch,
   parseTurnRequest,
-  readPartnerLine,
+  hasInnerStop,
+  partnerAnswerSchema,
+  readPartnerAnswer,
   roundWords,
   SCHEMA_VERSION,
   transcriptPieces,
@@ -141,10 +143,26 @@ describe("parseTurnRequest", () => {
   });
 });
 
-describe("readPartnerLine", () => {
+describe("readPartnerAnswer", () => {
+  const heard = "I was on a. Trip with my friend. Last year.";
+
   it("reads the line, and is null for one that cannot be shown", () => {
-    expect(readPartnerLine({ line: " Nice! What's next? " })).toBe("Nice! What's next?");
-    for (const bad of [{ line: "  " }, { line: "a".repeat(5000) }, {}, null]) expect(readPartnerLine(bad)).toBeNull();
+    expect(readPartnerAnswer({ line: " Nice! What's next? " }, heard)).toEqual({ line: "Nice! What's next?", said: null, ended: false });
+    expect(readPartnerAnswer({ line: "See you!", ended: true }, heard)).toMatchObject({ ended: true });
+    for (const bad of [{ line: "  " }, { line: "a".repeat(5000) }, {}, null]) expect(readPartnerAnswer(bad, heard)).toBeNull();
+  });
+
+  it("takes new punctuation only when every word is the same", () => {
+    const said = (text: unknown) => readPartnerAnswer({ line: "Nice!", said: text }, heard)!.said;
+    expect(said("I was on a trip with my friend last year.")).toBe("I was on a trip with my friend last year.");
+    for (const other of ["I went on a trip with my friend last year.", "I was on a trip with my friend.", "", heard, 3]) expect(said(other)).toBeNull();
+  });
+
+  it("asks for the punctuation only when there is a stop inside", () => {
+    expect(hasInnerStop(heard)).toBe(true);
+    for (const text of ["I was on a trip.", "It took 2.5 hours."]) expect(hasInnerStop(text)).toBe(false);
+    expect(partnerAnswerSchema(true).required).toEqual(["said", "told", "open", "line", "ended"]);
+    expect(partnerAnswerSchema(false).required).not.toContain("said");
   });
 });
 

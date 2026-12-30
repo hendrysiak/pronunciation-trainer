@@ -93,7 +93,7 @@ describe("a conversation with Focus Items", () => {
 
   it("tells the partner to make room for them without saying them first", async () => {
     const { llm, call } = setup();
-    expect(await call(turn(["RS1", "RP2"]))).toEqual({ status: 200, body: { line: "And then what happened?" } });
+    expect(await call(turn(["RS1", "RP2"]))).toEqual({ status: 200, body: { line: "And then what happened?", ended: false } });
     const { prompt } = llm.requests[0]!;
     expect(prompt).toContain("do not use any of them in your own line until the learner has said it");
     for (const code of ["RS1", "RP2"]) {

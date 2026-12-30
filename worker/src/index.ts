@@ -1,7 +1,7 @@
 import { loadAuditTasks, loadBehaviours, loadCatalogue, loadExerciseSets, loadGrammarCheck, loadGuessCards, loadPassage, loadRetellingTopics, loadRubrics, loadScenarios, loadSituations, loadTopics, loadWordList, trustedGrammarCatalogue, trustedLexicon, trustedPhraseSets, trustedRangeCatalogue } from "@pronunciation-trainer/core";
 import freshPromptJson from "../../skill/prompts/fresh-passage.v1.json";
 import tipPromptJson from "../../skill/prompts/feedback-tip.v1.json";
-import partnerPromptJson from "../../skill/prompts/conversation-partner.v3.json";
+import partnerPromptJson from "../../skill/prompts/conversation-partner.v4.json";
 import scenarioPromptJson from "../../skill/prompts/scenario-writer.v1.json";
 import grammarPromptJson from "../../skill/prompts/grammar-analysis.v1.json";
 import rangePromptJson from "../../skill/prompts/range-analysis.v2.json";

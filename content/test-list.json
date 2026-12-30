@@ -33,6 +33,9 @@
     {"number":31,"added":"2026-12-30","title":"Karta bez oceny","check":"W „Start” lub „Quick round” trzy razy naciśnij „Speak” i nic nie mów. Czy aplikacja pisze, że nie słyszała mowy, a po trzeciej próbie sama przechodzi do następnej karty?"},
     {"number":32,"added":"2026-12-30","title":"Inne słowo","check":"Na karcie z jednym słowem powiedz zupełnie inne słowo. Czy widać, co Azure zrozumiał, albo zwykłą ocenę, a nie komunikat o ciszy?"},
     {"number":33,"added":"2026-12-30","title":"Szukanie książek od razu","check":"W „Reading Room” wyszukaj „Sherlock Holmes”. Czy wyniki są po kilku sekundach, a przy następnym szukaniu od razu?"},
-    {"number":34,"added":"2026-12-30","title":"Import z wyszukiwarki","check":"Dotknij „Import” przy „The Adventures of Sherlock Holmes”. Czy książka trafia do biblioteki, a wynik lub błąd widać przy tej książce?"}
+    {"number":34,"added":"2026-12-30","title":"Import z wyszukiwarki","check":"Dotknij „Import” przy „The Adventures of Sherlock Holmes”. Czy książka trafia do biblioteki, a wynik lub błąd widać przy tej książce?"},
+    {"number":35,"added":"2026-12-30","title":"Pauza na szukanie słowa","check":"W „Conversation” dotknij „Speak” i w środku zdania zamilknij na około 2 sekundy, a w innym na około 5. Czy po odpowiedzi rozmówcy Twoje zdania są zapisane w całości, bez kropek w miejscu pauz i bez zmienionych słów?"},
+    {"number":36,"added":"2026-12-30","title":"Rozmówca pamięta, co mówisz","check":"Zacznij rozmowę na własny temat, np. o wstąpieniu do klubu żeglarskiego, i na początku powiedz, że byłeś już na rejsie z kolegą. Czy rozmówca później do tego nawiązuje i nie pyta, czy masz jakieś doświadczenie?"},
+    {"number":37,"added":"2026-12-30","title":"Naturalny koniec rozmowy","check":"Doprowadź rozmowę do celu, np. umów się na pierwsze zajęcia. Czy rozmówca sam się żegna, a pod spodem są „End conversation” i „Keep talking”? Czy po „Keep talking” można normalnie mówić dalej?"}
   ]
 }

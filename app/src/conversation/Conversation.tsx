@@ -19,6 +19,7 @@ import {
   type Take,
   type TranscriptPiece,
   type Turn,
+  type WordScore,
 } from "@pronunciation-trainer/core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import catalogueJson from "../../../content/error-catalogue.v1.json";
@@ -43,7 +44,7 @@ const catalogue = loadCatalogue(catalogueJson);
 const sets = loadExerciseSets(setsJson, catalogue);
 
 /** One line of the talk: the partner's may be revealed in listening mode; the Learner's own holds its score and its weak words. */
-type Line = Turn & { revealed?: boolean; score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[]; /** The partner cut the Learner off. */ cut?: boolean };
+type Line = Turn & { revealed?: boolean; score?: number; pieces?: TranscriptPiece[]; caught?: CaughtWord[]; /** All its words, to mark the weak ones in the text. */ words?: WordScore[]; /** The partner cut the Learner off. */ cut?: boolean; /** The partner closed the conversation with it. */ ended?: boolean };
 
 type Phase =
   | { kind: "idle" }
@@ -63,7 +64,8 @@ type Stage = "talk" | "end" | "round" | "round-done";
  * opens a mini-exercise, and all of them make a short round at the end. The
  * openings stay in sight unless the Learner hides them. A partner who cuts in
  * gives each turn a short time limit. After the feedback the same conversation
- * can be had again, and is then compared with the one before.
+ * can be had again, and is then compared with the one before. When everything is
+ * settled the partner says goodbye; the Learner ends the conversation or talks on.
  */
 export function Conversation(props: {
   scenario: AnyScenario;
@@ -208,7 +210,8 @@ export function Conversation(props: {
     if (!live.current) return;
     if (result.kind !== "ok") return setPhase({ kind: "no-line", problem: result });
     // Not from `history`: a line may have been revealed meanwhile.
-    setLines((all) => [...all, { speaker: "partner", text: result.body }]);
+    const { line, said, ended } = result.body;
+    setLines((all) => [...all.map((l, i) => (said !== null && i === history.length - 1 ? withText(l, said) : l)), { speaker: "partner", text: line, ended }]);
     setPhase({ kind: "idle" });
   }
 
@@ -300,6 +303,7 @@ export function Conversation(props: {
   }
 
   const speaking = phase.kind === "speaking";
+  const goodbye = phase.kind === "idle" && lines.at(-1)!.ended === true;
   return (
     <section class="card talk">
       <h2>{scenario.title}</h2>
@@ -366,14 +370,15 @@ export function Conversation(props: {
           {phase.kind === "not-scored" && <Failure failure={phase.failure} signIn={signIn} />}
           {phase.kind === "no-line" && <NoLine problem={phase.problem} signIn={signIn} retry={() => void answer(lines)} />}
           <p class="muted small">
-            {utterances >= CONVERSATION_LIMITS.utterances ? t.limit : phase.kind === "idle" ? t.speakHint : ""}
+            {utterances >= CONVERSATION_LIMITS.utterances ? t.limit : goodbye ? t.goodbye : phase.kind === "idle" ? t.speakHint : ""}
             {caught.length > 0 && ` ${t.caught(caught.length)}.`}
           </p>
           <div class="actions">
+            {goodbye && <button type="button" class="primary" onClick={end}>{t.finish}</button>}
             {phase.kind !== "no-line" && utterances < CONVERSATION_LIMITS.utterances && (
-              <button type="button" class="primary" onClick={() => void speak()}>{t.speak}</button>
+              <button type="button" class={goodbye ? "" : "primary"} onClick={() => void speak()}>{goodbye ? t.keepTalking : t.speak}</button>
             )}
-            <button type="button" onClick={end}>{utterances > 0 ? t.finish : inPlan ? strings.plan.skip : t.leave}</button>
+            {!goodbye && <button type="button" onClick={end}>{utterances > 0 ? t.finish : inPlan ? strings.plan.skip : t.leave}</button>}
           </div>
         </>
       )}
@@ -404,16 +409,22 @@ function rememberListening(on: boolean): void {
 
 /** What the Learner said, from the Attempts of one utterance. */
 function learnerLine(attempts: AttemptSubmission[]): Line {
-  const parts = attempts.map(({ attempt }) => ({ attempt, caught: caughtWords(catalogue, sets, attempt) }));
-  const words = parts.reduce((n, { attempt }) => n + attempt.words.length, 0);
-  return {
-    speaker: "learner",
-    // Azure can leave the display text empty; the partner still needs the words.
-    text: parts.map(({ attempt }) => attempt.recognizedText || attempt.words.map((w) => w.word).join(" ")).join(" ").slice(0, CONVERSATION_LIMITS.learnerText),
-    score: parts.reduce((sum, { attempt }) => sum + attempt.scores.pronunciation * attempt.words.length, 0) / Math.max(1, words),
-    pieces: parts.flatMap(({ attempt, caught }, i) => [...(i > 0 ? [{ text: " ", caught: null }] : []), ...transcriptPieces(attempt, caught)]),
-    caught: parts.flatMap(({ caught }) => caught),
-  };
+  const words = attempts.flatMap(({ attempt }) => attempt.words);
+  let before = 0;
+  const caught = attempts.flatMap(({ attempt }) => {
+    const from = before;
+    before += attempt.words.length;
+    return caughtWords(catalogue, sets, attempt).map((c) => ({ ...c, index: from + c.index }));
+  });
+  // Azure can leave the display text empty; the partner still needs the words.
+  const text = attempts.map(({ attempt }) => attempt.recognizedText || attempt.words.map((w) => w.word).join(" ")).join(" ").slice(0, CONVERSATION_LIMITS.learnerText);
+  const score = attempts.reduce((sum, { attempt }) => sum + attempt.scores.pronunciation * attempt.words.length, 0) / Math.max(1, words.length);
+  return withText({ speaker: "learner", text, score, words, caught }, text);
+}
+
+/** The Learner's line with this text, its weak words marked in it. */
+function withText(line: Line, text: string): Line {
+  return { ...line, text, pieces: transcriptPieces({ recognizedText: text, words: line.words ?? [] }, line.caught ?? []) };
 }
 
 type Exercise = Pick<Parameters<typeof Card>[0], "apiUrl" | "scorer" | "voice" | "signIn" | "keep">;

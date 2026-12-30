@@ -12,6 +12,14 @@ const DONE_TAIL_MS = 250;
 /** With all the audio sent, no answer in this time means there will be none. */
 const DONE_ANSWER_MS = 15_000;
 
+/**
+ * In free speech Azure takes a silence this long for the end of a phrase, and ends the
+ * sentence there. Its own default is shorter than the time it takes to look for a word.
+ */
+const FREE_SPEECH_SILENCE_MS = 3000;
+/** Without a silence a phrase ends about here, so that it stays within what one Attempt can hold. */
+const FREE_SPEECH_PHRASE_MS = 60_000;
+
 type Sdk = typeof import("microsoft-cognitiveservices-speech-sdk");
 
 /**
@@ -36,6 +44,10 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
 
     const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(token.token, token.region);
     speechConfig.speechRecognitionLanguage = "en-US";
+    if (referenceText === "") {
+      speechConfig.setProperty(sdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, String(FREE_SPEECH_SILENCE_MS));
+      speechConfig.setProperty(sdk.PropertyId.Speech_SegmentationMaximumTimeMs, String(FREE_SPEECH_PHRASE_MS));
+    }
     // An empty reference text is Azure's unscripted mode, scored against what it recognises.
     const assessment = new sdk.PronunciationAssessmentConfig(
       referenceText,
@@ -138,6 +150,8 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
           cancel.addEventListener("abort", () => end(new DOMException("Recording cancelled", "AbortError")), { once: true });
           if (stop.aborted) return end();
           stop.addEventListener("abort", () => end(), { once: true });
+          // Phrases are long now: what is heard so far shows that it is listening.
+          recognizer.recognizing = (_s, e) => onPhrase?.(e.result.text);
           recognizer.recognized = (_s, e) => {
             if (e.result.reason !== sdk.ResultReason.RecognizedSpeech) return;
             const raw = e.result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult) ?? "";

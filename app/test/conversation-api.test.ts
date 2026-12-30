@@ -23,7 +23,7 @@ describe("nextLine", () => {
       sent = { url: String(url), body: JSON.parse(String(init?.body)) };
       return Response.json({ line: "How are you?" });
     }) as typeof fetch;
-    expect(await nextLine("https://api.example.com", builtIn, history, plain, fn)).toEqual({ kind: "ok", body: "How are you?" });
+    expect(await nextLine("https://api.example.com", builtIn, history, plain, fn)).toEqual({ kind: "ok", body: { line: "How are you?", said: null, ended: false } });
     expect(sent).toEqual({ url: "https://api.example.com/conversation/turn", body: { scenarioId: "small-talk", history } });
   });
 
@@ -55,6 +55,16 @@ describe("nextLine", () => {
     }) as typeof fetch;
     await nextLine("https://api.example.com", own, history, plain, fn);
     expect(body).toEqual({ scenario: text, history });
+  });
+
+  it("reads the Learner's new punctuation and the goodbye; an audit task asks not to have one", async () => {
+    let body: unknown;
+    const fn = (async (_url: unknown, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ line: "Bye!", said: "Hello!", ended: true });
+    }) as typeof fetch;
+    expect(await nextLine("https://api.example.com", builtIn, history, { ...plain, keepGoing: true }, fn)).toEqual({ kind: "ok", body: { line: "Bye!", said: "Hello!", ended: true } });
+    expect(body).toEqual({ scenarioId: "small-talk", history, keepGoing: true });
   });
 
   it("reports why there is no line", async () => {

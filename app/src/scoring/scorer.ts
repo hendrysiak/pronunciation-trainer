@@ -63,7 +63,7 @@ export interface Scorer {
     stop: AbortSignal;
     cancel: AbortSignal;
     maxSeconds: number;
-    /** Each recognised phrase as it arrives, to show the Learner it is listening. */
+    /** What is heard of the current phrase, as it grows, to show the Learner it is listening. */
     onPhrase?: (text: string) => void;
     /** Called once the microphone is on; `maxSeconds` count from here. */
     onListening?: () => void;

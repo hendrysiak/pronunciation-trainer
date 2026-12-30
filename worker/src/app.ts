@@ -239,7 +239,7 @@ import type { BookCatalogue } from "./book-catalogue";
 import type { Config } from "./config";
 import type { DataStore } from "./data-store";
 import { FreshPassageFailed, generateFreshPassage, type Prompt } from "./fresh-passages";
-import { partnerLine, type PartnerPrompt } from "./conversation";
+import { partnerAnswer, type PartnerPrompt } from "./conversation";
 import { giveFeedback, type TipPrompt } from "./feedback";
 import { analyseGrammar, judgeGrammarAnswer, writeGrammarItems, writeGrammarQuestions, type GrammarAnswerPrompt, type GrammarItemsPrompt, type GrammarQuestionsPrompt } from "./grammar";
 import { checkPhrase } from "./phrases";
@@ -870,8 +870,8 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
       if ("error" in body) return json({ error: body.error }, body.status);
       try {
         const turn = parseTurnRequest(body.value, deps.content);
-        const line = await partnerLine({ llm: deps.llm, prompt: deps.content.partnerPrompt, turn, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
-        return json({ line } satisfies ConversationTurnResponse);
+        const { line, said, ended } = await partnerAnswer({ llm: deps.llm, prompt: deps.content.partnerPrompt, turn, signal: AbortSignal.timeout(LLM_DEADLINE_MS) });
+        return json({ line, ...(said === null ? {} : { said }), ended } satisfies ConversationTurnResponse);
       } catch (error) {
         if (error instanceof InvalidSubmission) return json({ error: "invalid_turn", details: error.message }, 400);
         return llmFailure(error, "partner's line");

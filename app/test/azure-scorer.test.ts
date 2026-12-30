@@ -8,6 +8,7 @@ const azure = vi.hoisted(() => ({
   answer: (_result: unknown) => {},
   audioClosed: vi.fn(),
   recognizerClosed: vi.fn(),
+  setProperty: vi.fn(),
 }));
 
 vi.mock("../src/scoring/microphone", () => ({
@@ -15,18 +16,26 @@ vi.mock("../src/scoring/microphone", () => ({
   stopStream: () => {},
 }));
 vi.mock("microsoft-cognitiveservices-speech-sdk", () => ({
-  SpeechConfig: { fromAuthorizationToken: () => ({}) },
+  SpeechConfig: { fromAuthorizationToken: () => ({ setProperty: azure.setProperty }) },
   AudioConfig: { fromStreamInput: () => ({ close: azure.audioClosed }) },
   PronunciationAssessmentConfig: class {
     applyTo() {}
   },
   PronunciationAssessmentGradingSystem: {},
   PronunciationAssessmentGranularity: {},
-  PropertyId: {},
+  PropertyId: { Speech_SegmentationSilenceTimeoutMs: 31 },
   ResultReason: { NoMatch: 0, Canceled: 1, RecognizedSpeech: 3 },
   SpeechRecognizer: class {
     recognizeOnceAsync(resolve: (result: unknown) => void) {
       azure.answer = resolve;
+    }
+    recognized?: (sender: unknown, event: unknown) => void;
+    startContinuousRecognitionAsync(started: () => void) {
+      started();
+    }
+    stopContinuousRecognitionAsync(stopped: () => void) {
+      this.recognized?.(this, { result: recognized });
+      stopped();
     }
     close() {
       azure.recognizerClosed();
@@ -94,5 +103,23 @@ describe("ending a recording by hand", () => {
     await vi.advanceTimersByTimeAsync(1000);
     cancel.abort();
     expect(await failure).toMatchObject({ name: "AbortError" });
+  });
+});
+
+describe("free speech", () => {
+  afterEach(() => void vi.clearAllMocks());
+
+  it("lets the Learner stop to think in the middle of a sentence; reading aloud keeps Azure's own silence", async () => {
+    const scorer = createAzureScorer({ get: async () => ({ token: "t", region: "r" }), forget: () => {} });
+    const stop = new AbortController();
+    const scored = await scorer.scoreFreeSpeech({ stop: stop.signal, cancel: new AbortController().signal, maxSeconds: 90, onListening: () => stop.abort() });
+    expect(scored).toMatchObject([{ attempt: { recognizedText: "Hello." } }]);
+    expect(azure.setProperty).toHaveBeenCalledWith(31, "3000");
+
+    azure.setProperty.mockClear();
+    const { cancel, scored: read } = await recording();
+    cancel.abort();
+    await read.catch(() => {});
+    expect(azure.setProperty).not.toHaveBeenCalled();
   });
 });

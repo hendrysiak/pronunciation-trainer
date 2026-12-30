@@ -94,7 +94,9 @@ export interface RangeResponse {
   range: RangeView;
 }
 
-/** Body of `POST /conversation/turn`: the partner's next line. */
+/** Body of `POST /conversation/turn`: the partner's next line, with `said` only when the Learner's punctuation was put right. */
 export interface ConversationTurnResponse {
   line: string;
+  said?: string;
+  ended: boolean;
 }

@@ -1,6 +1,6 @@
 // The partner's next line in a conversation. The Worker keeps nothing between
 // turns: the app sends the whole history each time.
-import { PARTNER_LINE_SCHEMA, readPartnerLine, type BehaviourId, type GrammarItem, type PhraseSetItem, type RangeItem, type TurnRequest } from "@pronunciation-trainer/core";
+import { hasInnerStop, partnerAnswerSchema, readPartnerAnswer, type BehaviourId, type GrammarItem, type PartnerAnswer, type PhraseSetItem, type RangeItem, type TurnRequest } from "@pronunciation-trainer/core";
 import type { Prompt } from "./fresh-passages";
 import { LlmError, type Llm } from "./llm";
 
@@ -15,11 +15,18 @@ export interface PartnerPrompt extends Prompt {
   behaviours: Record<BehaviourId, string[]>;
   /** Added when the partner has just cut the Learner off. */
   interrupted: string[];
+  /** When to bring the conversation to an end; `keepGoing` instead when it must not. */
+  ending: string[];
+  keepGoing: string[];
+  /** Added when the Learner's last line has a stop inside, which may be only a pause. */
+  repunctuate: string[];
 }
 
-export async function partnerLine(input: { llm: Llm; prompt: PartnerPrompt; turn: TurnRequest; signal: AbortSignal }): Promise<string> {
+export async function partnerAnswer(input: { llm: Llm; prompt: PartnerPrompt; turn: TurnRequest; signal: AbortSignal }): Promise<PartnerAnswer> {
   const { llm, prompt, turn } = input;
-  const { scenario, behaviour, interrupted, history } = turn;
+  const { scenario, behaviour, interrupted, keepGoing, history } = turn;
+  const learnerText = history.at(-1)!.text;
+  const repunctuate = hasInnerStop(learnerText);
   const { focusItems, grammar, phrases } = turn.openings;
   const toSay = [...focusItems.map(focusLine), ...phrases.map(phraseLine)];
   const openings = [...toSay, ...(grammar ? [grammarLine(grammar)] : [])];
@@ -30,6 +37,8 @@ export async function partnerLine(input: { llm: Llm; prompt: PartnerPrompt; turn
     prompt: [
       ...[
         ...prompt.instructions,
+        ...(keepGoing ? prompt.keepGoing : prompt.ending),
+        ...(repunctuate ? prompt.repunctuate : []),
         ...(openings.length > 0 ? prompt.openings : []),
         ...(toSay.length > 0 ? prompt.phrases : []),
         ...(grammar ? prompt.grammar : []),
@@ -46,13 +55,14 @@ export async function partnerLine(input: { llm: Llm; prompt: PartnerPrompt; turn
       "",
       "Write your next line.",
     ].join("\n"),
-    schema: PARTNER_LINE_SCHEMA as unknown as Record<string, unknown>,
-    maxTokens: 500,
+    schema: partnerAnswerSchema(repunctuate),
+    // Room for the notes and for a long utterance written out again.
+    maxTokens: 3000,
     signal: input.signal,
   });
-  const line = readPartnerLine(answer);
-  if (line === null) throw new LlmError("unusable", "the partner's line did not follow the schema");
-  return line;
+  const read = readPartnerAnswer(answer, learnerText);
+  if (read === null) throw new LlmError("unusable", "the partner's line did not follow the schema");
+  return read;
 }
 
 function focusLine({ title, forms, examples, fits }: RangeItem): string {

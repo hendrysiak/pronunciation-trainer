@@ -692,13 +692,15 @@ export {
 export { loadScenarios, SCENARIO_AREAS, type Scenario, type ScenarioArea, type Scenarios, type ScenarioText } from "./content/scenarios";
 export {
   CONVERSATION_LIMITS,
-  PARTNER_LINE_SCHEMA,
   caughtWords,
   parseTurnRequest,
-  readPartnerLine,
+  hasInnerStop,
+  partnerAnswerSchema,
+  readPartnerAnswer,
   roundWords,
   transcriptPieces,
   type CaughtWord,
+  type PartnerAnswer,
   type TranscriptPiece,
   type Turn,
   type TurnContent,

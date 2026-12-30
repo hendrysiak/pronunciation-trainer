@@ -112,10 +112,12 @@ export function SpeakingTask(props: {
 
   async function answer(history: Turn[]) {
     setPartner("thinking");
-    const result = await nextLine(apiUrl, task, history, { openings: [], behaviour: null, interrupted: false });
+    const result = await nextLine(apiUrl, task, history, { openings: [], behaviour: null, interrupted: false, keepGoing: true });
     if (!live.current) return;
     if (result.kind !== "ok") return setPartner(result);
-    setLines([...history, { speaker: "partner", text: result.body }]);
+    const { line, said } = result.body;
+    const heardAs = said === null ? history : [...history.slice(0, -1), { ...history.at(-1)!, text: said }];
+    setLines([...heardAs, { speaker: "partner", text: line }]);
     setPartner("idle");
   }
 
