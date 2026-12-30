@@ -1,0 +1,37 @@
+# Once a month, turns Project Gutenberg's catalogue into the list of books the
+# app searches, and publishes it on the branch `gutenberg-catalogue`, where the
+# app reads it. No release is needed. If a run fails, the last list stays.
+name: Gutenberg catalogue
+
+on:
+  schedule:
+    - cron: "23 4 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: gutenberg-catalogue
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Download
+        run: curl -sSfL --retry 3 --max-time 300 -A pronunciation-trainer-catalogue -o "$RUNNER_TEMP/pg_catalog.csv" https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv
+      - name: Build
+        run: node scripts/build-gutenberg-catalogue.mjs "$RUNNER_TEMP/pg_catalog.csv" "$RUNNER_TEMP/gutenberg-catalogue.v1.json"
+      # The branch holds one commit with one file, so old lists do not pile up.
+      - name: Publish
+        run: |
+          git checkout --quiet --orphan gutenberg-catalogue
+          git rm -r --quiet --force .
+          cp "$RUNNER_TEMP/gutenberg-catalogue.v1.json" .
+          git add gutenberg-catalogue.v1.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Gutenberg catalogue, $(date -u +%F)"
+          git push --quiet --force origin gutenberg-catalogue

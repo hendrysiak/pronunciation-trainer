@@ -109,9 +109,11 @@ What to try out by hand, ticked off in the app under **To test**. The list is pa
 - To have something tested again, e.g. after a fix, add a new item: the old one may already be ticked.
 - `title` and `check` are in Polish; names of buttons and screens stay as they are in the app. `check` says what to do and which question to answer, in one to three sentences.
 
-## Rebuilding the Gutenberg catalogue
+## The Gutenberg catalogue
 
-The list is from June 2025, so newer entries are missing; their EPUBs can be imported as files. `scripts/build-gutenberg-catalogue.mjs` says where its source comes from and how to run it. Works still under copyright in the USA are left out, and of works entered more than once only the first is kept.
+The GitHub workflow **Gutenberg catalogue** builds the list from Project Gutenberg's own catalogue on the 2nd of every month and publishes it on the branch `gutenberg-catalogue`. The app reads it from there, so no release is needed. The first run, or one out of turn, is started by hand: GitHub → Actions → Gutenberg catalogue → Run workflow. GitHub stops scheduled runs after 60 days without activity in the repo; the same page has a button to turn them on again.
+
+`gutenberg-catalogue.v1.json` here is the list the app falls back on when it cannot get the published one. It is from June 2025 (gutenbergr's data, CC0). To renew it, copy the file from the branch.
 
 ## Rebuilding the lexicon
 
