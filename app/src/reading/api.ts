@@ -21,15 +21,6 @@ import {
 } from "@pronunciation-trainer/core";
 import { callApi, postJson, type ApiResult as Answer } from "../api";
 
-/** Search result from the Worker (Gutenberg through Gutendex). */
-export interface CatalogueBook {
-  gutenbergId: number;
-  title: string;
-  authors: { name: string; deathYear: number | null }[];
-  euPublicDomain: boolean;
-  downloads: number;
-}
-
 export type ApiResult<T> =
   | { kind: "ok"; value: T }
   | { kind: "signed-out" }
@@ -43,7 +34,7 @@ type Fetch = typeof fetch;
 
 /** How long the app waits for a whole answer. */
 const WAIT_MS = 45_000;
-/** For Gutenberg's catalogue and books: a little longer than the server waits (CATALOGUE_DEADLINE_MS). */
+/** For a book from Gutenberg: a little longer than the server waits (CATALOGUE_DEADLINE_MS). */
 const CATALOGUE_WAIT_MS = 90_000;
 /** For sending a whole book from a phone. */
 const UPLOAD_WAIT_MS = 120_000;
@@ -95,8 +86,6 @@ export function readingApi(apiUrl: string, fetchFn: Fetch = (...args) => fetch(.
   const bookPath = (id: string) => `reading/books/${encodeURIComponent(id)}`;
 
   return {
-    search: (q: string) =>
-      getJson(`reading/search?q=${encodeURIComponent(q)}`, (b) => (Array.isArray(b.results) ? (b.results as CatalogueBook[]) : undefined), waiting(CATALOGUE_WAIT_MS)),
     async gutenbergEpub(id: number): Promise<ApiResult<Uint8Array>> {
       const res = await call(`reading/gutenberg/${id}/epub`, waiting(CATALOGUE_WAIT_MS));
       if (res.kind !== "ok") return res;

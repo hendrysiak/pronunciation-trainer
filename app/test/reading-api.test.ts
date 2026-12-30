@@ -47,11 +47,11 @@ describe("waiting", () => {
       expect(init.signal).toBeInstanceOf(AbortSignal);
       throw late();
     }) as unknown as typeof fetch);
-    expect(await silent.search("sherlock holmes")).toEqual({ kind: "timeout" });
+    expect(await silent.books()).toEqual({ kind: "timeout" });
     expect(await silent.saveBook(book)).toEqual({ kind: "timeout" });
     const half = readingApi("https://api.example.com", (async () => new Response(new ReadableStream({ start: (c) => c.error(late()) }))) as unknown as typeof fetch);
     expect(await half.gutenbergEpub(1661)).toEqual({ kind: "timeout" });
-    expect(await half.search("sherlock holmes")).toEqual({ kind: "timeout" });
+    expect(await half.books()).toEqual({ kind: "timeout" });
   });
 });
 

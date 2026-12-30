@@ -15,9 +15,6 @@ const book: Book = {
 };
 
 const fakeBooks: BookCatalogue = {
-  async search(q) {
-    return [{ gutenbergId: 1342, title: `Result for ${q}`, authors: [{ name: "Austen, Jane", deathYear: 1817 }], euPublicDomain: true, downloads: 9 }];
-  },
   async epub(id) {
     return id === 1342 ? new Uint8Array([80, 75, 3, 4]).buffer : null;
   },
@@ -81,11 +78,8 @@ describe("Reading Room API", () => {
     expect(storage.files.has("books/gutenberg-1342/audio/0-1.json")).toBe(true);
   });
 
-  it("searches Gutenberg and passes an EPUB through", async () => {
+  it("passes an EPUB from Gutenberg through", async () => {
     const { deps } = setup();
-    const search = await handle(get("/reading/search?q=pride", asOwner()), deps);
-    expect(((await search.json()) as { results: { title: string }[] }).results[0]!.title).toBe("Result for pride");
-    expect((await handle(get("/reading/search?q=x", asOwner()), deps)).status).toBe(400);
     const epub = await handle(get("/reading/gutenberg/1342/epub", asOwner()), deps);
     expect(epub.headers.get("Content-Type")).toBe("application/epub+zip");
     expect(new Uint8Array(await epub.arrayBuffer())).toEqual(new Uint8Array([80, 75, 3, 4]));
@@ -100,18 +94,11 @@ describe("Reading Room API", () => {
 });
 
 describe("Gutenberg catalogue", () => {
-  it("reads Gutendex results, keeps books with an EPUB and checks the EU rule", async () => {
-    const fetchFn = (async (url: string | URL) => {
-      expect(String(url)).toBe("https://gutendex.com/books/?search=pride+prejudice&languages=en");
-      return Response.json({
-        results: [
-          { id: 1342, title: "Pride and Prejudice", authors: [{ name: "Austen, Jane", death_year: 1817 }], formats: { "application/epub+zip": "x" }, download_count: 5 },
-          { id: 2, title: "No EPUB", authors: [], formats: { "text/plain": "x" } },
-          { id: 3, title: "Recent", authors: [{ name: "Someone", death_year: 1960 }], formats: { "application/epub+zip": "x" } },
-        ],
-      });
-    }) as typeof fetch;
-    const results = await createGutenbergCatalogue(fetchFn, () => new Date("2026-12-18")).search("pride prejudice");
-    expect(results.map((r) => [r.gutenbergId, r.euPublicDomain])).toEqual([[1342, true], [3, false]]);
+  it("downloads an EPUB, and says when Gutenberg has none or fails", async () => {
+    const answers: Record<string, () => Response> = { "1661": () => new Response("PK"), "2": () => new Response("", { status: 404 }), "3": () => new Response("", { status: 503 }) };
+    const catalogue = createGutenbergCatalogue((async (url: string) => answers[/ebooks\/(\d+)\.epub3/.exec(url)![1]!]!()) as unknown as typeof fetch);
+    expect(new TextDecoder().decode((await catalogue.epub(1661))!)).toBe("PK");
+    expect(await catalogue.epub(2)).toBeNull();
+    await expect(catalogue.epub(3)).rejects.toThrow("503");
   });
 });

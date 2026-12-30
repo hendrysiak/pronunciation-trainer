@@ -22,6 +22,7 @@ Learning content as data, so changing it needs no code change. The core loads an
 | `partner-behaviours.v1.json` | How the partner makes a Challenging Dialogue harder, as the Learner sees it; `turnSeconds` limits the Learner's turn. What the partner is told is in the partner prompt (`skill/prompts`), under the same ids |
 | `exercise-sets.v1.json` | Exercise sets for Targeted Practice, one per Error Catalogue item, by Exercise Ladder rung: `minimalPairs` (at least 6 for every hard item, each pair read as one recording), `sentences` to read aloud, `shadowing` lines and free-response `prompts`. A test checks every word against the lexicon and that each sentence is full of its item |
 | `test-list.json` | The Test List: what Łukasz tries out in the app after a change (see below) |
+| `gutenberg-catalogue.v1.json` | The English books of Project Gutenberg with their authors and well-known characters, which the Reading Room searches. Generated, do not edit by hand |
 | `lexicon/CMUDICT-LICENSE` | The CMU dictionary's licence (BSD-2-Clause), which its redistribution requires |
 
 ## Versions and sources
@@ -107,6 +108,10 @@ What to try out by hand, ticked off in the app under **To test**. The list is pa
 - Never change or reuse the `number` of an item on `main`, and never delete an item: a ticked one is out of the way under "Done earlier".
 - To have something tested again, e.g. after a fix, add a new item: the old one may already be ticked.
 - `title` and `check` are in Polish; names of buttons and screens stay as they are in the app. `check` says what to do and which question to answer, in one to three sentences.
+
+## Rebuilding the Gutenberg catalogue
+
+The list is from June 2025, so newer entries are missing; their EPUBs can be imported as files. `scripts/build-gutenberg-catalogue.mjs` says where its source comes from and how to run it. Works still under copyright in the USA are left out, and of works entered more than once only the first is kept.
 
 ## Rebuilding the lexicon
 

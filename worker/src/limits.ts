@@ -75,7 +75,6 @@ export const DAILY_LIMITS: Record<string, number> = {
   "POST /audits/:id/answers": 100,
   "POST /thresholds": 30,
   // Reading Room: a few searches and imports a day; one audio write per ~1.5 min of a chapter.
-  "GET /reading/search": 100,
   "GET /reading/gutenberg/:n/epub": 20,
   "POST /reading/books": 20,
   "PUT /reading/books/:id": 20,

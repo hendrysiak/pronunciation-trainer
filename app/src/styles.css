@@ -359,6 +359,11 @@ button:disabled {
   gap: 0.5rem;
   align-items: center;
 }
+.results li > p,
+.results li > a {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .search {
   display: flex;
   gap: 0.5rem;

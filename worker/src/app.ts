@@ -1231,19 +1231,6 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
         }
       }),
   },
-  "/reading/search": {
-    GET: async (req, { deps }) => {
-      if (!deps.books) return json({ error: "catalogue_not_configured" }, 503);
-      const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
-      if (q.length < 2 || q.length > 200) return json({ error: "invalid_query" }, 400);
-      try {
-        return json({ results: await deps.books.search(q) });
-      } catch (error) {
-        console.warn("reading: search failed", String(error));
-        return json({ error: "catalogue_unavailable" }, 502);
-      }
-    },
-  },
   "/reading/gutenberg/:n/epub": {
     GET: async (_req, { deps, params }) => {
       if (!deps.books) return json({ error: "catalogue_not_configured" }, 503);
