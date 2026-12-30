@@ -54,7 +54,7 @@ describe("a scenario from the Learner's own topic", () => {
     const { title, brief, partner, opening } = body.scenario;
     const history = [{ speaker: "partner", text: opening }, { speaker: "learner", text: "I'd like to talk about my salary." }];
     const turn = await call(postJson("/conversation/turn", { scenario: { title, brief, partner, opening }, history }));
-    expect(turn).toEqual({ status: 200, body: { line: "Tell me more." } });
+    expect(turn).toEqual({ status: 200, body: { line: "Tell me more.", ended: false } });
     expect(llm.requests[1]!.prompt).toContain(partner);
   });
 

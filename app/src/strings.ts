@@ -919,6 +919,8 @@ export const strings = {
     miniWord: "Your word",
     close: "Back to the conversation",
     finish: "End conversation",
+    goodbye: "Your partner has said goodbye. End the conversation, or go on if you have more to say.",
+    keepTalking: "Keep talking",
     limit: "That was a long talk! End the conversation to practise the words it caught.",
     caught: (n: number) => (n === 1 ? "1 word caught" : `${n} words caught`),
     endTitle: "Conversation ended",

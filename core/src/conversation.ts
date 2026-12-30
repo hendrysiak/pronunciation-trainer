@@ -12,6 +12,7 @@ import { parseIpa } from "./phonemes";
 import { CARDS_PER_SESSION, practiceCards } from "./practice";
 import { InvalidSubmission } from "./records";
 import { SCENARIO_TEXT_LIMITS } from "./scenario-library";
+import { plainWords } from "./transcript";
 
 export const CONVERSATION_LIMITS = {
   /** The Learner's utterances in one conversation; each one resends the whole history. */
@@ -36,6 +37,8 @@ export interface TurnRequest {
   behaviour: Behaviour | null;
   /** The time limit ended the Learner's last turn: the partner cuts in. */
   interrupted: boolean;
+  /** The partner does not bring the conversation to an end: an audit task has a set length. */
+  keepGoing: boolean;
   openings: Openings;
   history: Turn[];
 }
@@ -51,11 +54,11 @@ export interface TurnContent extends OpeningContent {
  * from content, or `{ scenario, history }` with the text of one Claude wrote,
  * so a turn never waits for the data repo. Optional: the codes of the
  * Conversation Openings (`focusItems`, `phrases`, `grammar`), the id of a
- * partner `behaviour`, and `interrupted: true` with one that cuts in. Throws
- * InvalidSubmission.
+ * partner `behaviour`, `interrupted: true` with one that cuts in, and
+ * `keepGoing: true`. Throws InvalidSubmission.
  */
 export function parseTurnRequest(body: unknown, content: TurnContent): TurnRequest {
-  const o = fields(body, "body", ["scenarioId", "scenario", "history", "focusItems", "phrases", "grammar", "behaviour", "interrupted"]);
+  const o = fields(body, "body", ["scenarioId", "scenario", "history", "focusItems", "phrases", "grammar", "behaviour", "interrupted", "keepGoing"]);
   if ((o.scenarioId === undefined) === (o.scenario === undefined)) throw new InvalidSubmission("body", "needs a scenarioId or a scenario");
   const scenario = o.scenario === undefined ? content.scenarios.scenarios.find((s) => s.id === o.scenarioId) : scenarioText(o.scenario);
   if (!scenario) throw new InvalidSubmission("scenarioId", "is not a scenario");
@@ -76,9 +79,10 @@ export function parseTurnRequest(body: unknown, content: TurnContent): TurnReque
   if (history[0]!.text !== scenario.opening) throw new InvalidSubmission("history[0].text", "is not the scenario's opening");
   const behaviour = o.behaviour === undefined ? null : content.behaviours.behaviours.find((b) => b.id === o.behaviour);
   if (behaviour === undefined) throw new InvalidSubmission("behaviour", "is not a partner behaviour");
-  const { interrupted = false } = o;
+  const { interrupted = false, keepGoing = false } = o;
   if (typeof interrupted !== "boolean" || (interrupted && behaviour?.turnSeconds === undefined)) throw new InvalidSubmission("interrupted", "is only for a partner who cuts in");
-  return { scenario, behaviour, interrupted, openings: parseOpenings(o, content), history };
+  if (typeof keepGoing !== "boolean") throw new InvalidSubmission("keepGoing", "must be true or false");
+  return { scenario, behaviour, interrupted, keepGoing, openings: parseOpenings(o, content), history };
 }
 
 function scenarioText(value: unknown): ScenarioText {
@@ -98,19 +102,36 @@ function fields(value: unknown, path: string, known: readonly string[]): Record<
   return value as Record<string, unknown>;
 }
 
-/** The JSON schema of the partner's answer. */
-export const PARTNER_LINE_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["line"],
-  properties: { line: { type: "string" } },
-} as const;
+/** Is there a stop inside the text? Azure also puts one where the Learner paused in the middle of a sentence. */
+export function hasInnerStop(text: string): boolean {
+  return /[.?!…]\s+\S/u.test(text);
+}
 
-/** The partner's line; null if the answer cannot be shown. */
-export function readPartnerLine(value: unknown): string | null {
-  const line = typeof value === "object" && value !== null ? (value as { line?: unknown }).line : undefined;
+/**
+ * The JSON schema of the partner's answer. The notes come before the line, so
+ * that it is written with them in view; nothing else uses them.
+ */
+export function partnerAnswerSchema(repunctuate: boolean): Record<string, unknown> {
+  const text = { type: "string" };
+  const notes = { type: "array", items: text };
+  const properties = { ...(repunctuate ? { said: text } : {}), told: notes, open: notes, line: text, ended: { type: "boolean" } };
+  return { type: "object", additionalProperties: false, required: Object.keys(properties), properties };
+}
+
+export interface PartnerAnswer {
+  line: string;
+  /** The Learner's last line with the punctuation put right; null when it stays as it is. */
+  said: string | null;
+  /** The partner's line closes the conversation. */
+  ended: boolean;
+}
+
+/** The partner's answer to `learnerText`; null if the line cannot be shown. New punctuation is taken only when every word is the same. */
+export function readPartnerAnswer(value: unknown, learnerText: string): PartnerAnswer | null {
+  const { line, said, ended } = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   if (typeof line !== "string" || line.trim() === "" || line.length > CONVERSATION_LIMITS.partnerText) return null;
-  return line.trim();
+  const sameWords = typeof said === "string" && said.length <= CONVERSATION_LIMITS.learnerText && plainWords(said) === plainWords(learnerText);
+  return { line: line.trim(), said: sameWords && said.trim() !== learnerText ? said.trim() : null, ended: ended === true };
 }
 
 /** A word that came out weak in free speech, with what to practise it on. */
@@ -166,7 +187,7 @@ export interface TranscriptPiece {
  * was said is the nth in the text. A word written another way in the text (Azure
  * writes "two" as "2") is not marked there; it still goes into the final round.
  */
-export function transcriptPieces(attempt: Attempt, caught: readonly CaughtWord[]): TranscriptPiece[] {
+export function transcriptPieces(attempt: Pick<Attempt, "recognizedText" | "words">, caught: readonly CaughtWord[]): TranscriptPiece[] {
   const text = attempt.recognizedText;
   const lower = (i: number) => attempt.words[i]!.word.toLowerCase();
   const marks = caught.flatMap((c) => {

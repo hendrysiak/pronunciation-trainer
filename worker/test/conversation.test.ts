@@ -30,7 +30,7 @@ describe("POST /conversation/turn", () => {
     const { llm, deps } = setup();
     const res = await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history }), deps);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ line: "Nice! What was wrong with it?" });
+    expect(await res.json()).toEqual({ line: "Nice! What was wrong with it?", ended: false });
     const [request] = llm.requests;
     expect(request).toMatchObject({ model: "claude-haiku-5-5", system: content.partnerPrompt.system });
     expect(request!.prompt).toContain(scenario.partner);
@@ -83,6 +83,28 @@ describe("POST /conversation/turn", () => {
       expect(prompt).not.toContain(interrupted[0]);
     }
     expect(await ask({ behaviour: "cuts-in", interrupted: true })).toContain(interrupted[0]);
+  });
+
+  it("puts together a sentence that a pause cut up", async () => {
+    const { repunctuate } = content.partnerPrompt;
+    const cutUp = [history[0], { speaker: "learner", text: "I was on a. Trip with my friend." }];
+    const { llm, deps } = setup([{ said: "I was on a trip with my friend.", told: [], open: [], line: "Where to?", ended: false }]);
+    const res = await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history: cutUp }), deps);
+    expect(await res.json()).toEqual({ line: "Where to?", said: "I was on a trip with my friend.", ended: false });
+    expect(llm.requests[0]!.prompt).toContain(repunctuate[0]);
+    await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history }), deps);
+    expect(llm.requests[1]!.prompt).not.toContain(repunctuate[0]);
+  });
+
+  it("lets the partner end the conversation, except in an audit task", async () => {
+    const { ending, keepGoing } = content.partnerPrompt;
+    const { llm, deps } = setup([{ line: "Great, see you Saturday!", ended: true }]);
+    const res = await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history }), deps);
+    expect(await res.json()).toEqual({ line: "Great, see you Saturday!", ended: true });
+    expect(llm.requests[0]!.prompt).toContain(ending[0]);
+    await handle(postJson("/conversation/turn", { scenarioId: scenario.id, history, keepGoing: true }), deps);
+    expect(llm.requests[1]!.prompt).toContain(keepGoing[0]);
+    expect(llm.requests[1]!.prompt).not.toContain(ending[0]);
   });
 
   it("has its own daily limit", () => {

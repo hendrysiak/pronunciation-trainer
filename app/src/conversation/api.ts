@@ -1,4 +1,4 @@
-import { openingCodes, type BehaviourId, type Opening, type OwnScenario, type Scenario, type ScenarioLibraryView, type ScenarioText, type Turn } from "@pronunciation-trainer/core";
+import { openingCodes, type BehaviourId, type Opening, type OwnScenario, type PartnerAnswer, type Scenario, type ScenarioLibraryView, type ScenarioText, type Turn } from "@pronunciation-trainer/core";
 import { callApi, postJson, type ApiResult } from "../api";
 
 /** A built-in scenario, or one Claude wrote for the Learner. */
@@ -17,19 +17,27 @@ export interface TalkSetup {
   openings: readonly Opening[];
   /** How the partner makes it harder; null in an ordinary conversation. */
   behaviour: BehaviourId | null;
+  /** The partner never ends it by themselves. */
+  keepGoing?: boolean;
 }
 
 /**
- * Asks for the partner's next line; `history` ends with what the Learner just
+ * Asks for the partner's answer; `history` ends with what the Learner just
  * said, `interrupted` says that the partner cut them off.
  */
-export function nextLine(apiUrl: string, scenario: AnyScenario | ScenarioText, history: Turn[], setup: TalkSetup & { interrupted: boolean }, fetchFn?: typeof fetch): Promise<ApiResult<string>> {
+export function nextLine(apiUrl: string, scenario: AnyScenario | ScenarioText, history: Turn[], setup: TalkSetup & { interrupted: boolean }, fetchFn?: typeof fetch): Promise<ApiResult<PartnerAnswer>> {
   const { title, brief, partner, opening } = scenario;
   // The server knows only the built-in scenarios by their id.
   const which = "area" in scenario && !isOwn(scenario) ? { scenarioId: scenario.id } : { scenario: { title, brief, partner, opening } };
-  const { openings, behaviour, interrupted } = setup;
+  const { openings, behaviour, interrupted, keepGoing = false } = setup;
   const harder = { ...(behaviour === null ? {} : { behaviour }), ...(interrupted ? { interrupted } : {}) };
-  return postJson(apiUrl, "conversation/turn", { ...which, history, ...openingCodes(openings), ...harder }, ({ line }) => (typeof line === "string" ? line : null), fetchFn);
+  return postJson(
+    apiUrl,
+    "conversation/turn",
+    { ...which, history, ...openingCodes(openings), ...harder, ...(keepGoing ? { keepGoing } : {}) },
+    ({ line, said, ended }) => (typeof line === "string" ? { line, said: typeof said === "string" ? said : null, ended: ended === true } : null),
+    fetchFn,
+  );
 }
 
 const readLibrary = (fields: Record<string, unknown>): ScenarioLibraryView | null =>
