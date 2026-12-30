@@ -8,6 +8,7 @@ import type { Lexicon } from "./content/lexicon";
 import type { Annotation } from "./content/passage";
 import { addDetections, detectErrors, segmentsOf } from "./detection";
 import { phonemeOpportunities } from "./detector";
+import { missedWords, pairsOf } from "./pair-check";
 import { InvalidSubmission, parseSubmissions, type Activity, type AttemptSubmission } from "./records";
 import {
   EXERCISE_LADDER,
@@ -121,10 +122,16 @@ export function cardText(card: PracticeCard): string {
  * The average accuracy of the item's phonemes over the Attempts, rounded: the
  * session's "average phoneme score" for promotion. Null when the Attempts hold
  * none of them, or the item is not phoneme-based (its sessions are judged by
- * the indicative rule).
+ * the indicative rule). A recording of one of `pairs` with a word said as the
+ * other one has 0 for that word.
  */
-export function targetScore(item: CatalogueItem, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number | null {
-  const scores = targetSounds(item, attempts, lexicon);
+export function targetScore(
+  item: CatalogueItem,
+  attempts: readonly Attempt[],
+  lexicon?: Lexicon | undefined,
+  pairs: readonly MinimalPair[] = [],
+): number | null {
+  const scores = targetSounds(item, attempts, lexicon, pairs);
   return scores.length === 0 ? null : average(sum(scores), scores.length);
 }
 
@@ -134,8 +141,13 @@ export function targetScore(item: CatalogueItem, attempts: readonly Attempt[], l
  * has Azure's overall pronunciation score, which takes in fluency and prosody,
  * as a hint; a word that trains no item has its accuracy.
  */
-export function cardScore(item: CatalogueItem | null, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number | null {
-  if (item?.detector.kind === "phoneme") return targetScore(item, attempts, lexicon);
+export function cardScore(
+  item: CatalogueItem | null,
+  attempts: readonly Attempt[],
+  lexicon?: Lexicon | undefined,
+  pairs: readonly MinimalPair[] = [],
+): number | null {
+  if (item?.detector.kind === "phoneme") return targetScore(item, attempts, lexicon, pairs);
   if (attempts.length === 0) return null;
   return average(sum(attempts.map(({ scores }) => (item ? scores.pronunciation : scores.accuracy))), attempts.length);
 }
@@ -143,13 +155,28 @@ export function cardScore(item: CatalogueItem | null, attempts: readonly Attempt
 const sum = (numbers: readonly number[]) => numbers.reduce((a, b) => a + b, 0);
 const average = (total: number, count: number) => Math.round(total / count);
 
-/** The accuracy of each of the item's phonemes in the Attempts; none for an item that is not phoneme-based. */
-function targetSounds(item: CatalogueItem, attempts: readonly Attempt[], lexicon?: Lexicon | undefined): number[] {
+/**
+ * The part of a recording to score as usual, and how many words of a pair were
+ * said as the other one. A pair with a word that was not heard has nothing to
+ * score: half of it says nothing about the contrast.
+ */
+function splitMissed(item: CatalogueItem, pairs: readonly MinimalPair[], attempt: Attempt, lexicon?: Lexicon | undefined): { rest: Attempt; confused: number } {
+  const missed = missedWords(item, pairs, attempt, lexicon);
+  if (missed.length === 0) return { rest: attempt, confused: 0 };
+  if (missed.some((m) => m.heardAs === null)) return { rest: { ...attempt, words: [] }, confused: 0 };
+  const words = new Set(missed.map((m) => m.word.toLowerCase()));
+  return { rest: { ...attempt, words: attempt.words.filter((w) => !words.has(w.word.toLowerCase())) }, confused: missed.length };
+}
+
+/** The accuracy of each of the item's phonemes in the Attempts, and 0 for each confused word of a pair; none for an item that is not phoneme-based. */
+function targetSounds(item: CatalogueItem, attempts: readonly Attempt[], lexicon: Lexicon | undefined, pairs: readonly MinimalPair[]): number[] {
   if (item.detector.kind !== "phoneme") return [];
   const detector = item.detector;
   const scores: number[] = [];
   for (const attempt of attempts) {
-    for (const word of attempt.words) {
+    const { rest, confused } = splitMissed(item, pairs, attempt, lexicon);
+    for (let i = 0; i < confused; i++) scores.push(0);
+    for (const word of rest.words) {
       if (word.errorType === "Omission" || word.errorType === "Insertion") continue;
       const segments = segmentsOf(word, lexicon);
       if (!segments) continue;
@@ -169,9 +196,10 @@ export function indicatorSupports(
   code: string,
   submissions: readonly AttemptSubmission[],
   threshold: number,
+  sets: ExerciseSets,
   lexicon?: Lexicon | undefined,
 ): boolean {
-  return supports(itemCounts(catalogue, code, submissions, lexicon), threshold);
+  return supports(itemCounts(catalogue, sets, code, submissions, lexicon), threshold);
 }
 
 interface Counts {
@@ -179,14 +207,28 @@ interface Counts {
   opportunities: number;
 }
 
-export function itemCounts(catalogue: Catalogue, code: string, submissions: readonly AttemptSubmission[], lexicon?: Lexicon | undefined): Counts {
+/** The item's errors and opportunities in practice recordings; each confused word of a pair is one error. */
+export function itemCounts(
+  catalogue: Catalogue,
+  sets: ExerciseSets,
+  code: string,
+  submissions: readonly AttemptSubmission[],
+  lexicon?: Lexicon | undefined,
+): Counts {
+  const item = catalogueItem(catalogue, code);
+  const pairs = pairsOf(item, sets);
+  let confused = 0;
   const found = addDetections(
-    submissions.map((s) => detectErrors(catalogue, s.attempt, {
-      ...(lexicon ? { lexicon } : {}),
-      ...(s.annotations ? { annotations: s.annotations } : {}),
-    })),
+    submissions.map((s) => {
+      const split = splitMissed(item, pairs, s.attempt, lexicon);
+      confused += split.confused;
+      return detectErrors(catalogue, split.rest, {
+        ...(lexicon ? { lexicon } : {}),
+        ...(s.annotations ? { annotations: s.annotations } : {}),
+      });
+    }),
   )[code];
-  return found ?? { errors: 0, opportunities: 0 };
+  return { errors: (found?.errors ?? 0) + confused, opportunities: (found?.opportunities ?? 0) + confused };
 }
 
 export function supports({ errors, opportunities }: Counts, threshold: number): boolean {
@@ -285,7 +327,7 @@ export function evidenceOf(o: Record<string, unknown>): Pick<PracticeSubmission,
 export function scoreSession(
   catalogue: Catalogue,
   submission: PracticeSubmission,
-  options: { rung: Rung; threshold: number; lexicon?: Lexicon | undefined; now: Date },
+  options: { sets: ExerciseSets; rung: Rung; threshold: number; lexicon?: Lexicon | undefined; now: Date },
 ): TargetSession {
   const { code, attempts, sessionId: id } = submission;
   const item = catalogueItem(catalogue, code);
@@ -293,8 +335,8 @@ export function scoreSession(
     id,
     at: options.now.toISOString(),
     rung: options.rung,
-    score: targetScore(item, attempts.map((s) => s.attempt), options.lexicon),
-    counts: itemCounts(catalogue, code, attempts, options.lexicon),
+    score: targetScore(item, attempts.map((s) => s.attempt), options.lexicon, pairsOf(item, options.sets)),
+    counts: itemCounts(catalogue, options.sets, code, attempts, options.lexicon),
     threshold: options.threshold,
     evidence: submission,
   });
@@ -321,6 +363,7 @@ function judge(
 
 interface RoundContext {
   catalogue: Catalogue;
+  sets: ExerciseSets;
   settings: Settings;
   lexicon?: Lexicon | undefined;
   now: Date;
@@ -337,18 +380,20 @@ export interface RoundOutcome {
  * Counts one quick round card towards its Target. The cards add up across
  * rounds; as many as one practice session has make a session, scored like any
  * other. An indicative Target's session waits for `assessRound` instead, because
- * it needs the self-assessment. A card for a rung the Target has left, or one
- * already counted, changes nothing. Pure.
+ * it needs the self-assessment. A card for a rung the Target has left, one
+ * already counted, or a pair with a word that was not heard changes nothing. Pure.
  */
 export function recordCard(targets: Targets, card: CardSubmission, context: RoundContext): RoundOutcome {
   const unchanged = { targets, session: null, promotion: null };
   const target = targets.active.find((t) => t.code === card.code);
   if (!target || target.rung !== card.rung) return unchanged;
   if (target.open?.lastCard === card.cardId || target.sessions.some((s) => s.id === card.cardId)) return unchanged;
-  const { catalogue, lexicon } = context;
+  const { catalogue, sets, lexicon } = context;
   const item = catalogueItem(catalogue, card.code);
-  const sounds = targetSounds(item, card.attempts.map((s) => s.attempt), lexicon);
-  const counts = itemCounts(catalogue, card.code, card.attempts, lexicon);
+  const pairs = pairsOf(item, sets);
+  if (card.attempts.every((s) => missedWords(item, pairs, s.attempt, lexicon).some((m) => m.heardAs === null))) return unchanged;
+  const sounds = targetSounds(item, card.attempts.map((s) => s.attempt), lexicon, pairs);
+  const counts = itemCounts(catalogue, sets, card.code, card.attempts, lexicon);
   const before = target.open ?? { cards: 0, scoreSum: 0, scoreCount: 0, errors: 0, opportunities: 0 };
   const open = {
     cards: before.cards + 1,

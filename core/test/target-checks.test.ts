@@ -313,7 +313,7 @@ describe("scoreCheck", () => {
   const submission = (attempt: Attempt, code: string, evidence: Partial<CheckSubmission> = {}): CheckSubmission => ({
     checkId: "check-0001", code, attempts: [{ activity: "target-check", audioSeconds: 3, attempt }], selfAssessment: null, claudeAgrees: null, ...evidence,
   });
-  const score = (s: CheckSubmission, threshold = 80) => scoreCheck(catalogue, s, { threshold });
+  const score = (s: CheckSubmission, threshold = 80) => scoreCheck(catalogue, s, { sets, threshold });
 
   it("passes a hard item at its threshold", () => {
     expect(score(submission(said("ship", 80), "G3"))).toEqual({ score: 80, passed: true });

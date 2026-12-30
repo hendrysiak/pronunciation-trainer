@@ -349,6 +349,7 @@ Adapters behind interfaces, each with an in-memory fake for tests: **Storage** (
 ### Scoring details
 
 - Scripted exercises (passages, words, minimal pairs, sentences) use Azure with a reference text, IPA phonemes, NBest phonemes, prosody enabled, en-US.
+- A minimal pair is also scored as a pair: a word heard as the other one (recognised twice, or Azure's best match for the sound that tells them apart is the other word's) scores 0, however high its own score. A pair with a word that was not heard has no score.
 - Free speech (free response, conversation) uses Azure's unscripted mode; the transcript Azure recognises is the reference.
 - Audio is streamed from the browser to Azure and is never sent to the Worker, except Fresh Passage audio for Whisper.
 - Azure usage is counted from recording durations and shown against the 5 h F0 limit.

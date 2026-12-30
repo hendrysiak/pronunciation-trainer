@@ -1,6 +1,7 @@
 import {
   cardScore,
   cardText,
+  missedWords,
   practiceSubmission,
   weakPhonemes,
   type Annotation,
@@ -54,7 +55,9 @@ export function Card(props: {
     void recorder.start();
   };
   const recording = recorder.phase.kind === "recording";
-  const score = submission && cardScore(item, [submission.attempt]);
+  const pairs = card.kind === "pair" ? [card] : [];
+  const score = submission && cardScore(item, [submission.attempt], undefined, pairs);
+  const missed = submission && missedText(card, item, submission.attempt);
 
   return (
     <div class="part">
@@ -78,7 +81,8 @@ export function Card(props: {
       </RecorderControls>
       {submission && !recording && (
         <div class="result" aria-live="polite">
-          <p class={score === null ? "muted" : ""}>{scoreText(score, item)}</p>
+          {(score !== null || !missed) && <p class={score === null ? "muted" : ""}>{scoreText(score, item)}</p>}
+          {missed && <p>{missed}</p>}
           <p class="muted" lang="en">{strings.heard(submission.attempt.recognizedText)}</p>
           <WordScores attempt={submission.attempt} />
           <Tip apiUrl={apiUrl} item={item} submission={submission} />
@@ -93,6 +97,15 @@ export function scoreText(score: number | null, item: CatalogueItem | null): str
   const p = strings.practice;
   if (score === null) return p.noCardScore;
   return item?.detector.kind === "phoneme" ? p.cardScore(score) : p.wordScore(score);
+}
+
+/** What went wrong with a pair whose words were not both said as themselves; null for any other recording. */
+export function missedText(card: PracticeCard, item: CatalogueItem | null, attempt: Attempt): string | null {
+  if (card.kind !== "pair" || !item) return null;
+  const missed = missedWords(item, [card], attempt);
+  const first = missed.find((m) => m.heardAs === null) ?? missed[0];
+  if (!first) return null;
+  return first.heardAs === null ? strings.practice.notHeard(first.word) : strings.practice.heardAs(first.word, first.heardAs);
 }
 
 /** listen: the model voice is playing. ready: the microphone is about to open. say, along: it is on. */
