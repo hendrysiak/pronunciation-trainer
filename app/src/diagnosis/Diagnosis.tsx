@@ -15,6 +15,7 @@ import {
 } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { answerLines } from "../grammar/queue";
+import { Listening } from "../practice/recorder";
 import { Failure } from "../ScoreTest";
 import { micPermission, openMicrophone, stopStream } from "../scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "../scoring/scorer";
@@ -26,7 +27,7 @@ type Problem = Exclude<DiagnosisResult, { kind: "ok" }>;
 type Phase =
   | { kind: "idle" }
   | { kind: "explain-mic" }
-  | { kind: "recording"; controller: AbortController }
+  | { kind: "recording"; controller: AbortController; done?: AbortController }
   | { kind: "speaking"; stop: AbortController; cancel: AbortController; startedAt: number; phrases: string[] }
   | { kind: "scored"; scored: Scored[] }
   | { kind: "failed"; failure: ScoreFailure };
@@ -224,9 +225,14 @@ function Recorder(props: {
         if (live.current) setPhase({ kind: "scored", scored });
       } else {
         const controller = new AbortController();
+        const done = new AbortController();
         running.current = [controller];
         setPhase({ kind: "recording", controller });
-        const scored = await scorer.score(text, controller.signal, { withAudio: part.kind === "fresh" });
+        const scored = await scorer.score(text, controller.signal, {
+          withAudio: part.kind === "fresh",
+          done: done.signal,
+          onListening: () => live.current && !controller.signal.aborted && setPhase({ kind: "recording", controller, done }),
+        });
         if (live.current) setPhase({ kind: "scored", scored: [scored] });
       }
     } catch (error) {
@@ -281,12 +287,7 @@ function Recorder(props: {
           </div>
         </div>
       ) : phase.kind === "recording" ? (
-        <div class="notice" aria-live="polite">
-          <p class="listening">{strings.listening}</p>
-          <div class="actions">
-            <button type="button" onClick={() => phase.controller.abort()}>{strings.cancel}</button>
-          </div>
-        </div>
+        <Listening prompt={strings.listening} done={phase.done} cancel={() => phase.controller.abort()} />
       ) : phase.kind === "speaking" ? (
         <div class="notice" aria-live="polite">
           <p class="listening">{d.freeElapsed((now - phase.startedAt) / 1000)}</p>
