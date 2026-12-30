@@ -7,7 +7,8 @@ import { strings } from "../strings";
 type RecorderPhase =
   | { kind: "idle" }
   | { kind: "explain-mic" }
-  | { kind: "recording"; controller: AbortController }
+  /** `done` is there once the microphone is on, if the recording can be ended by hand. */
+  | { kind: "recording"; controller: AbortController; done?: AbortController }
   | { kind: "failed"; failure: ScoreFailure };
 
 export interface Recorder {
@@ -18,12 +19,23 @@ export interface Recorder {
   cancel: () => void;
 }
 
+/** For a recording that the Learner can end with "I'm done". */
+export interface Turn {
+  done: AbortSignal;
+  /** Call it once the microphone is on: the button shows from then. */
+  onListening: () => void;
+}
+
 /**
  * One recording at a time, from the microphone question to the result.
- * `record` does the recording and scoring; `done` gets its result, unless it was
+ * `record` does the recording and scoring; `onResult` gets its result, unless it was
  * cancelled or the component is gone; `onFailed` hears why there is none.
  */
-export function useRecorder<T>(record: (signal: AbortSignal) => Promise<T>, done: (result: T) => void, onFailed?: (failure: ScoreFailure) => void): Recorder {
+export function useRecorder<T>(
+  record: (signal: AbortSignal, turn: Turn) => Promise<T>,
+  onResult: (result: T) => void,
+  onFailed?: (failure: ScoreFailure) => void,
+): Recorder {
   const [phase, setPhase] = useState<RecorderPhase>({ kind: "idle" });
   const live = useRef(true);
   const running = useRef<AbortController | null>(null);
@@ -41,11 +53,15 @@ export function useRecorder<T>(record: (signal: AbortSignal) => Promise<T>, done
     running.current = controller;
     const current = () => live.current && running.current === controller && !controller.signal.aborted;
     setPhase({ kind: "recording", controller });
+    const done = new AbortController();
+    const onListening = () => {
+      if (current()) setPhase({ kind: "recording", controller, done });
+    };
     try {
-      const result = await record(controller.signal);
+      const result = await record(controller.signal, { done: done.signal, onListening });
       if (!current()) return;
       setPhase({ kind: "idle" });
-      done(result);
+      onResult(result);
     } catch (error) {
       // A cancelled recording can end after the next one has started.
       if (!current()) return;
@@ -75,6 +91,38 @@ export function useRecorder<T>(record: (signal: AbortSignal) => Promise<T>, done
   };
 }
 
+/** Shown while recording. With `done`, a button ends the recording, and the wait for the score is shown. */
+export function Listening(props: {
+  prompt: string;
+  done: AbortController | undefined;
+  cancel: () => void;
+  children?: preact.ComponentChildren;
+}) {
+  const { prompt, done, cancel, children } = props;
+  const [scoring, setScoring] = useState(false);
+  return (
+    <div class="notice" aria-live="polite">
+      <p class={scoring ? "" : "listening"} aria-busy={scoring}>{scoring ? strings.scoring : prompt}</p>
+      <div class="actions">
+        {children}
+        {done && !scoring && (
+          <button
+            type="button"
+            class="primary"
+            onClick={() => {
+              setScoring(true);
+              done.abort();
+            }}
+          >
+            {strings.practice.promptDone}
+          </button>
+        )}
+        <button type="button" onClick={cancel}>{strings.cancel}</button>
+      </div>
+    </div>
+  );
+}
+
 /** What replaces the buttons while the microphone is explained or recording; `children` are shown otherwise. */
 export function RecorderControls(props: {
   recorder: Recorder;
@@ -101,13 +149,7 @@ export function RecorderControls(props: {
   }
   if (phase.kind === "recording") {
     return (
-      <div class="notice" aria-live="polite">
-        <p class="listening">{prompt}</p>
-        <div class="actions">
-          {whileRecording}
-          <button type="button" onClick={recorder.cancel}>{strings.cancel}</button>
-        </div>
-      </div>
+      <Listening prompt={prompt} done={phase.done} cancel={recorder.cancel}>{whileRecording}</Listening>
     );
   }
   return (

@@ -10,6 +10,7 @@ import {
 } from "@pronunciation-trainer/core";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveResult } from "./attempts";
+import { Listening } from "./practice/recorder";
 import { micPermission, openMicrophone, stopStream, type MicPermission } from "./scoring/microphone";
 import { ScoreError, type ScoreFailure, type Scored, type Scorer } from "./scoring/scorer";
 import { strings } from "./strings";
@@ -26,7 +27,7 @@ const CUSTOM = "custom";
 type Phase =
   | { kind: "idle" }
   | { kind: "explain-mic" }
-  | { kind: "recording"; controller: AbortController }
+  | { kind: "recording"; controller: AbortController; done?: AbortController }
   | { kind: "scored"; scored: Scored; saved: SaveResult | "saving" }
   | { kind: "failed"; failure: ScoreFailure };
 
@@ -65,10 +66,14 @@ export function ScoreTest(props: {
       return;
     }
     const controller = new AbortController();
+    const done = new AbortController();
     running.current = controller;
     setPhase({ kind: "recording", controller });
     try {
-      const scored = await scorer.score(sentence, controller.signal);
+      const scored = await scorer.score(sentence, controller.signal, {
+        done: done.signal,
+        onListening: () => live.current && !controller.signal.aborted && setPhase({ kind: "recording", controller, done }),
+      });
       setMic("granted");
       if (!live.current) return;
       await store(scored);
@@ -157,12 +162,7 @@ export function ScoreTest(props: {
           </div>
         </div>
       ) : recording ? (
-        <div class="notice" aria-live="polite">
-          <p class="listening">{strings.listening}</p>
-          <div class="actions">
-            <button type="button" onClick={() => phase.controller.abort()}>{strings.cancel}</button>
-          </div>
-        </div>
+        <Listening prompt={strings.listening} done={phase.done} cancel={() => phase.controller.abort()} />
       ) : (
         <div class="actions">
           <button type="button" class="primary" disabled={!sentence} onClick={() => void record()}>

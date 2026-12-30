@@ -7,6 +7,11 @@ import { ScoreError, type Scored, type Scorer } from "./scorer";
 /** Phoneme alternatives Azure returns for each phoneme. */
 const NBEST_PHONEMES = 5;
 
+/** Kept recording after "I'm done": people tap on the last word, and the microphone runs a little behind. */
+const DONE_TAIL_MS = 250;
+/** With all the audio sent, no answer in this time means there will be none. */
+const DONE_ANSWER_MS = 15_000;
+
 type Sdk = typeof import("microsoft-cognitiveservices-speech-sdk");
 
 /**
@@ -42,13 +47,14 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
     assessment.nbestPhonemeCount = NBEST_PHONEMES;
     assessment.enableProsodyAssessment = true;
 
-    const recognizer = new sdk.SpeechRecognizer(speechConfig, sdk.AudioConfig.fromStreamInput(mic.stream));
+    const audioConfig = sdk.AudioConfig.fromStreamInput(mic.stream);
+    const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
     assessment.applyTo(recognizer);
     const close = () => {
       recognizer.close();
       stopStream(mic.stream);
     };
-    return { sdk, recognizer, stream: mic.stream, close };
+    return { sdk, recognizer, audioConfig, stream: mic.stream, close };
   }
 
   /** A cancelled recognition as a ScoreError; a refused token is forgotten, as it will not work next time either. */
@@ -59,11 +65,13 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
   }
 
   return {
-    async score(referenceText, signal, { withAudio = false, onListening } = {}) {
-      const { sdk, recognizer, stream, close } = await open(referenceText, signal);
+    async score(referenceText, signal, { withAudio = false, done, onListening } = {}) {
+      const { sdk, recognizer, audioConfig, stream, close } = await open(referenceText, signal);
       const recording = withAudio ? recordStream(stream) : null;
       // Azure bills the audio it receives: from now until the result.
       const started = Date.now();
+      let audioSeconds: number | undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
         const result = await new Promise<import("microsoft-cognitiveservices-speech-sdk").SpeechRecognitionResult>(
           (resolve, reject) => {
@@ -73,6 +81,17 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
             recognizer.recognizeOnceAsync(resolve, (details) =>
               reject(new ScoreError({ kind: "azure", code: "error", details: String(details) })),
             );
+            // Closing the source sends what is still buffered and then the end of the
+            // audio, so Azure answers at once instead of waiting for a silence.
+            const finish = () => {
+              timer = setTimeout(() => {
+                audioSeconds = secondsSince(started);
+                audioConfig.close();
+                timer = setTimeout(() => reject(new ScoreError({ kind: "azure", code: "NoAnswer", details: "" })), DONE_ANSWER_MS);
+              }, DONE_TAIL_MS);
+            };
+            if (done?.aborted) finish();
+            else done?.addEventListener("abort", finish, { once: true });
             onListening?.();
           },
         );
@@ -87,11 +106,12 @@ export function createAzureScorer(tokens: TokenSource): Scorer {
         }
 
         const raw = result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult) ?? "";
-        const audioSeconds = secondsSince(started);
+        audioSeconds ??= secondsSince(started);
         const { attempt, timings } = interpret(raw, referenceText);
         const audio = (await recording?.stop()) ?? undefined;
         return { attempt, audioSeconds, raw, timings, ...(audio ? { audio } : {}) } satisfies Scored;
       } finally {
+        clearTimeout(timer);
         close();
       }
     },

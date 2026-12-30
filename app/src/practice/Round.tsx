@@ -268,8 +268,8 @@ function QuickCard(
   const [failures, setFailures] = useState(0);
   const gaveUp = failures >= MAX_FAILED_TRIES;
   const recorder = useRecorder(
-    async (signal) => {
-      const submission = await recordCard({ scorer, voice, card: current.card, item, signal, onStage: setStage });
+    async (signal, turn) => {
+      const submission = await recordCard({ scorer, voice, card: current.card, item, signal, turn, onStage: setStage });
       // A Word List word is a review of that word, not practice of a Target.
       return item ? submission : { ...submission, activity: "word-review" as const };
     },
